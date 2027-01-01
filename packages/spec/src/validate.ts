@@ -269,16 +269,27 @@ function crossCheck(spec: Spec, reg: Registry, scope: ReadonlyMap<string, ScopeV
     hook(r, f as Record<string, unknown>, path);
   });
 
+  const nodeOf = new Map(spec.geometry.features.map((f) => [f.id, f as Record<string, unknown>]));
   const checkSel = (sel: readonly string[] | undefined, path: PathKey[]) => {
+    const gone = new Map<string, { j: number; ids: string[] }>();
     sel?.forEach((id, j) => {
       const p = parseEntityId(id);
-      for (const f of p?.features ?? []) if (!featureIds.has(f)) issues.push(issue([...path, j], 'unknown_feature', `entity '${id}': no geometry feature '${f}'`));
+      p?.features.forEach((f, k) => {
+        const n = nodeOf.get(f);
+        if (!featureIds.has(f) || !n) { issues.push(issue([...path, j], 'unknown_feature', `entity '${id}': no geometry feature '${f}'`)); return; }
+        let why: string | null = null;
+        try { why = reg.get('feature', n.type as string)?.goneName?.(n, p.subs[k]!, ctx) ?? null; } catch { /* the entry itself has an error */ }
+        if (why !== null) { const g = gone.get(why); if (g) g.ids.push(id); else gone.set(why, { j, ids: [id] }); }
+      });
     });
+    for (const [why, { j, ids }] of gone) issues.push(issue([...path, j], 'gone_name', `${ids.slice(0, 4).map((x) => `'${x}'`).join(', ')}${ids.length > 4 ? ` and ${ids.length - 4} more` : ''}: ${why}`));
   };
 
   // each domain gets at most one material; a parent id overlaps its split pieces at any depth (`dom:a` vs `dom:a#1#2`)
   const assigned: Array<{ d: string; m: string }> = [];
-  const overlaps = entityOverlaps;
+  // the name of an array stands for all its copies
+  const inArray = (all: string, one: string) => one.startsWith(`${all}.`) && nodeOf.get(parseEntityId(all)?.features[0] ?? '')?.type === 'array';
+  const overlaps = (a: string, b: string) => entityOverlaps(a, b) || inArray(a, b) || inArray(b, a);
   spec.materials?.forEach((m, i) => {
     const path: PathKey[] = ['materials', i];
     checkSel(m.select, [...path, 'select']);

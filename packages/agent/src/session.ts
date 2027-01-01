@@ -250,15 +250,18 @@ export class AgentSession {
         let op: TreeOp;
         if (x.op === 'add') {
           if (!x.parent || !x.type) return fail('missing_argument', { need: 'parent and type' }, 'input-validation');
-          op = { op: 'add', parent: x.parent, type: x.type, ...(x.id ? { id: x.id } : {}), ...(x.from ? { from: x.from } : {}), ...(x.to ? { to: x.to } : {}) };
+          op = { op: 'add', parent: x.parent, type: x.type, ...(x.id ? { id: x.id } : {}), ...(x.from ? { from: x.from } : {}), ...(x.to ? { to: x.to } : {}), ...(x.settings ? { settings: x.settings } : {}) };
         } else {
           if (!x.pointer) return fail('missing_argument', { need: 'pointer' }, 'input-validation');
           if (x.op === 'rename') { if (!x.id) return fail('missing_argument', { need: 'id' }, 'input-validation'); op = { op: 'rename', pointer: x.pointer, id: x.id }; }
           else if (x.op === 'up' || x.op === 'down') op = { op: 'move', pointer: x.pointer, by: x.op === 'up' ? -1 : 1 };
           else if (x.op === 'select') { if (!x.ids) return fail('missing_argument', { need: 'ids' }, 'input-validation'); op = { op: 'select', pointer: x.pointer, set: x.ids }; }
+          else if (x.op === 'rows') { if (!x.rows) return fail('missing_argument', { need: 'rows' }, 'input-validation'); op = { op: 'rows', pointer: x.pointer, rows: x.rows }; }
+          else if (x.op === 'set') { if (!x.settings) return fail('missing_argument', { need: 'settings' }, 'input-validation'); op = { op: 'set', pointer: x.pointer, settings: x.settings }; }
           else if (x.op === 'toggle') op = { op: 'toggle', pointer: x.pointer };
           else op = x.op === 'delete' ? { op: 'delete', pointer: x.pointer } : { op: 'duplicate', pointer: x.pointer, ...(x.id ? { id: x.id } : {}) };
         }
+        await this.editor.prepare?.(op);
         const r = this.editor.treeOp(this.log.data, op);
         if (!r.ok) {
           const choices = op.op === 'add' && this.editor.addChoices ? this.editor.addChoices(this.log.data, op.parent) : null;
@@ -525,7 +528,7 @@ export class AgentSession {
       case 'highlight_selection': {
         const x = a as ToolInput<'highlight_selection'>;
         const feats = new Set(((this.log.data as { geometry?: { features?: Array<{ id?: unknown }> } }).geometry?.features ?? []).map((f) => f.id));
-        const unknownFeature = x.ids.filter((id) => !feats.has(parseEntityId(id)?.feature));
+        const unknownFeature = x.ids.filter((id) => !(parseEntityId(id)?.features ?? ['']).every((f) => feats.has(f)));
         const g = this.geometry();
         const unknown = g ? x.ids.filter((id) => { const p = parseEntityId(id); if (!p) return true; const r = g.resolve(g.table, ENTITY_LIST[p.kind], [id]); return r.unknown.length > 0 || r.indices.length === 0; }) : [];
         if (unknownFeature.length || unknown.length) return fail('unknown_entities', { ids: [...new Set([...unknownFeature, ...unknown])] }, 'selection');

@@ -18,6 +18,10 @@ export interface PhysicsExports {
 	/** which stiffness the solid studies use for a material, in words; library: its file has a tensor C */
 	stiffnessInUse?: (spec: Spec, matId: string, library: boolean) => string[];
 	RESULT_NAMES?: Record<string, { fields: string[]; scalars: string[] }>;
+	/** plain words and unit of a result name; ids: the names in the model */
+	resultWord?: (types: readonly string[], name: string, ids?: ReadonlySet<string>) => { text: string; unit?: string; vector?: boolean } | null;
+	/** the names a study gives for sure, before it is solved */
+	sureResults?: (type: string, study: string, dims: string, couplings?: readonly string[]) => { fields: string[]; scalars: string[] };
 }
 
 const found = import.meta.glob<PhysicsExports>('../../../../../packages/physics/src/index.ts');

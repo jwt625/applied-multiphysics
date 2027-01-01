@@ -24,6 +24,7 @@
 	const shown = $derived(all || list.length <= MANY + 2 ? list : list.slice(0, MANY));
 	const what = $derived(kinds.includes('dom') ? 'bodies' : picking.flat ? 'outer edges' : 'outside faces');
 	const every = $derived(picking.every(pointer, kinds, false)), rest = $derived(picking.every(pointer, kinds, true));
+	const copies = $derived(picking.copies(list));
 	const same = $derived(sameAs(data, pointer, kinds));
 	const say = (w: string) => { const e = near.get(w); return `${w}${/#\d/.test(w) ? '\none piece of a face or body that others cut; its number can change when the number of pieces does' : ''}${e === null ? '' : drawn ? '\nnames no part of the drawn geometry' : '\ncannot be checked: the geometry is not drawn yet'}`; };
 	/** typed words that are no name the model can hold: not stored, the parts they could mean are offered */
@@ -37,10 +38,12 @@
 		const b = a.filter((w) => ENTITY_ID.test(w));
 		if (b.length) onset(on && picking.at?.fresh ? b : [...new Set([...list, ...b])]);
 	}
+	/** a piece and the face it comes from can read the same: one button for both */
+	const offer = (n: readonly string[]) => [...new Map(n.map((x) => [picking.name(x), x])).values()].slice(0, 8);
 	function more(e: Event) {
 		const el = e.currentTarget as HTMLSelectElement, v = el.value;
 		el.value = '';
-		if (v === 'all') onset(every); else if (v === 'rest') onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...rest])]); else if (v === 'none') onset([]); else if (v) onset(same[Number(v)]!.ids);
+		if (v === 'all') onset(every); else if (v === 'rest') onset([...new Set([...(on && picking.at?.fresh ? [] : list), ...rest])]); else if (v === 'none') onset([]); else if (v.startsWith('c')) onset(copies[Number(v.slice(1))]!.ids); else if (v) onset(same[Number(v)]!.ids);
 	}
 </script>
 
@@ -57,23 +60,24 @@
 		<option value="">more</option>
 		{#if every.length}<option value="all">All {what} ({every.length})</option>{/if}
 		{#if rest.length && rest.length < every.length}<option value="rest">Rest, in no other entry ({rest.length})</option>{/if}
+		{#each copies as x, i (x.label)}<option value={`c${i}`}>All copies of {x.label}</option>{/each}
 		{#each same as x, i (x.label)}<option value={i}>Same as {x.label} ({x.ids.length})</option>{/each}
 		{#if list.length}<option value="none">None</option>{/if}
 	</select>
 </span>
 {#each lost as w (w)}{@const n = near.get(w)!}
 	{#if drawn}<span class="near"><span class="crit">{w}</span>
-		{#if n.length}<span class="dim">is one of</span>{#each n.slice(0, 8) as x (x)}<button type="button" data-tip={x} onclick={() => onset([...new Set(list.map((y) => (y === w ? x : y)))])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => onset([...new Set(list.flatMap((y) => (y === w ? n : [y])))])}>all {n.length}</button>{/if}
+		{#if n.length}<span class="dim">is one of</span>{#each offer(n) as x (x)}<button type="button" data-tip={x} onclick={() => onset([...new Set(list.map((y) => (y === w ? x : y)))])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => onset([...new Set(list.flatMap((y) => (y === w ? n : [y])))])}>all {n.length}</button>{/if}
 		{:else}<span class="dim">names no part of the drawn geometry</span>{/if}</span>{/if}
 {/each}
 {#each half as { w, n } (w)}
 	<span class="near"><span class="crit">{w}</span>
-		{#if n.length}<span class="dim">is one of</span>{#each n.slice(0, 8) as x (x)}<button type="button" data-tip={x} onclick={() => take(w, [x])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => take(w, n)}>all {n.length}</button>{/if}
+		{#if n.length}<span class="dim">is one of</span>{#each offer(n) as x (x)}<button type="button" data-tip={x} onclick={() => take(w, [x])}>{picking.name(x)}</button>{/each}{#if n.length > 1}<button type="button" onclick={() => take(w, n)}>all {n.length}</button>{/if}
 		{:else}<span class="dim">{drawn ? 'names no part of the drawn geometry' : 'is no full name, such as dom:block or bnd:block.zmax'}</span>{/if}</span>
 {/each}
 
 <style>
-	.sf { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 3px; }
+	.sf { min-width: 0; display: flex; align-items: flex-start; gap: 3px; }
 	.tags { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px; padding: 1px; border: 1px solid var(--border); background: var(--field, var(--bg)); }
 	.sf.on .tags { border-color: var(--accent); }
 	.part { display: inline-flex; align-items: center; max-width: 100%; height: 18px; padding-left: 5px; font: 11px var(--mono); background: var(--surface-2, var(--hover)); overflow: hidden; white-space: nowrap; }
@@ -88,7 +92,7 @@
 	.box { flex: 1 1 60px; min-width: 40px; display: flex; }
 	.box :global(input) { border: 0; background: none; height: 18px; width: 100%; }
 	.more { flex: none; width: 54px; padding: 0 2px; color: var(--ink-2); }
-	.near { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 11px; }
+	.near { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 11px; }
 	.near button { padding: 0 5px; font: 11px var(--mono); }
 	@media (pointer: coarse) { .part, .part button, .n { height: 24px; } .part button { min-width: 24px; } }
 </style>

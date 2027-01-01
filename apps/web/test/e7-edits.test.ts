@@ -66,6 +66,22 @@ test('edit_tree over the workbench builders: parameters, studies, mesh, order an
 	assert.match(body(await s.execute('edit_tree', { op: 'add', parent: '/couplings', type: 'joule-heating', reason: 'x' })), /needs currents and heat physics/);
 });
 
+test('edit_tree: a source, an assumption and an open point, one step each', async () => {
+	const { log, s } = await setup(), n = log.ops.length;
+	const run = async (a: Record<string, unknown>) => { const r = await s.execute('edit_tree', { ...a, reason: 'as asked' }); assert.equal(head(r).ok, true, body(r)); };
+	const d = () => log.data as Record<string, any>, had = (d().assumptions ?? []).length, open = (d().missing ?? []).length;
+	await run({ op: 'add', parent: '/provenance', type: 'source', id: 'studies.std1', settings: { basis: 'user' } });
+	await run({ op: 'set', pointer: '/provenance/values/studies.std1', settings: { note: 'fine enough' } });
+	assert.equal(d().provenance.values['studies.std1'].note, 'fine enough');
+	await run({ op: 'add', parent: '/assumptions', type: 'assumption', settings: { text: 'flat', paths: ['geometry'] } });
+	assert.deepEqual(d().assumptions.at(-1), { text: 'flat', paths: ['geometry'] });
+	await run({ op: 'add', parent: '/missing', type: 'open-point', settings: { what: 'the load' } });
+	await run({ op: 'delete', pointer: `/missing/${open}` });
+	assert.deepEqual([d().assumptions.length, d().missing.length, log.ops.length - n], [had + 1, open, 5]);
+	assert.match(body(await s.execute('edit_tree', { op: 'add', parent: '/assumptions', type: 'note', reason: 'x' })), /the type is 'assumption'/);
+	assert.match(body(await s.execute('edit_tree', { op: 'set', pointer: '/assumptions/0', reason: 'x' })), /settings/);
+});
+
 test('define_sweep over the workbench builder: stored, read back, chosen; remove; refusals', async () => {
 	const { log, s, chosen } = await setup();
 	const r = await s.execute('define_sweep', { id: 'sweepD', study: 'std1', axes: [{ param: 'D', values: ['6', '8'], unit: 'mm' }], reason: 'sweep D' });
@@ -96,4 +112,18 @@ test('scripted mock model: rename and sweep in one turn, revert turn restores th
 	assert.deepEqual(p.wireViolations, []);
 	assert.equal((await s.revertTurn(s.turn)).reverted, 2);
 	assert.equal(log.text, text);
+});
+
+test('edit_tree: a shape with its values and the rows of its outline, one step each', async () => {
+	const { log, s } = await setup(), before = log.text;
+	const add = await s.execute('edit_tree', { op: 'add', parent: '/geometry', type: 'polygon', id: 'tri', settings: { points: [['0 mm', '0 mm'], ['1 mm', '0 mm'], ['0 mm', '1 mm']] }, reason: 'draw' });
+	assert.equal(head(add).ok, true, body(add));
+	const F = () => (log.data as Record<string, any>).geometry.features.at(-1);
+	assert.equal(F().settings.points.length, 3);
+	const at = '/geometry/features/@tri/settings/points', rows = await s.execute('edit_tree', { op: 'rows', pointer: at, rows: [['0 mm', '0 mm'], ['1 mm', '0 mm'], ['1 mm', '1 mm'], ['0 mm', '1 mm']], reason: 'one more' });
+	assert.equal(head(rows).ok, true, body(rows));
+	assert.equal(F().settings.points.length, 4);
+	assert.equal(log.ops.length, 2);
+	await log.undo({ actor: 'user' }); await log.undo({ actor: 'user' });
+	assert.equal(log.text, before);
 });

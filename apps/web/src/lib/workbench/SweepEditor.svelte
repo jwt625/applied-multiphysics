@@ -5,6 +5,8 @@
 	// and makes it the study Compute runs; Remove deletes it (refused while results datasets read it). The draft
 	// follows the spec until it is edited here.
 	import { untrack } from 'svelte';
+	import ExpressionList from '../ui/ExpressionList.svelte';
+	import { nameSource } from '../ui/name-source';
 	import type { Session } from './session.svelte';
 	import { paramViews } from '../state/params';
 	import { newSweepDef, parametricStudies, parseValueList, removeSweepPatch, setSweepPatch, sweepCount, sweepDefOf, sweepProblem, type SweepDef } from '../state/sweep';
@@ -13,6 +15,7 @@
 	import { unitLabel } from '../gfx/units';
 	import { poolSize } from '../engine/pool';
 
+	const from = nameSource();
 	let { s, id = null, inner = null }: { s: Session; /** existing parametric study */ id?: string | null; /** a new sweep of this study */ inner?: string | null } = $props();
 
 	type Axis = SweepDef['axes'][number] & { text: string };
@@ -105,11 +108,11 @@
 				<button class="x" onclick={() => edit(() => draft.axes.splice(i, 1))} data-tip="Remove this axis" aria-label="remove axis">x</button>
 			</div>
 			{#if a.mode === 'values'}
-				<input class="mono" value={a.text} oninput={(e) => edit(() => (a.text = e.currentTarget.value))} placeholder="1, 2, 5" data-tip="Values separated by commas, semicolons or spaces; a value may carry its own unit or be an expression of params" />
+				<span class="fx"><input class="mono" value={a.text} oninput={(e) => edit(() => (a.text = e.currentTarget.value))} placeholder="1, 2, 5" data-tip="Values separated by commas, semicolons or spaces; a value may carry its own unit or be an expression of params" />{#if from}<ExpressionList names={from.formula(a.param)} quiet />{/if}</span>
 			{:else}
 				<div class="r rng">
-					<input class="mono" value={a.start} oninput={(e) => edit(() => (a.start = e.currentTarget.value))} placeholder="start" data-tip="Start (inclusive)" />
-					<input class="mono" value={a.stop} oninput={(e) => edit(() => (a.stop = e.currentTarget.value))} placeholder="stop" data-tip="Stop (inclusive)" />
+					<span class="fx"><input class="mono" value={a.start} oninput={(e) => edit(() => (a.start = e.currentTarget.value))} placeholder="start" data-tip="Start (inclusive)" />{#if from}<ExpressionList names={from.formula(a.param)} quiet />{/if}</span>
+					<span class="fx"><input class="mono" value={a.stop} oninput={(e) => edit(() => (a.stop = e.currentTarget.value))} placeholder="stop" data-tip="Stop (inclusive)" />{#if from}<ExpressionList names={from.formula(a.param)} quiet />{/if}</span>
 					<input class="mono n" type="number" min="2" step="1" value={a.n} oninput={(e) => edit(() => (a.n = Math.round(Number(e.currentTarget.value))))} data-tip="Number of points (>= 2)" />
 				</div>
 			{/if}
@@ -135,7 +138,8 @@
 	.r { display: flex; align-items: center; gap: 4px; min-width: 0; }
 	.k { width: 40px; color: var(--ink-2); font-size: 11px; flex: none; }
 	.r input, .r select { min-width: 0; flex: 1; font-size: 11px; }
-	.ax > input { width: 100%; font-size: 11px; }
+	.fx { display: flex; flex: 1; min-width: 0; }
+	.fx input { flex: 1; min-width: 0; width: 100%; font-size: 11px; }
 	.ax { display: flex; flex-direction: column; gap: 2px; padding: 3px 0; border-top: 1px solid var(--line); }
 	.unit { max-width: 56px; }
 	.n { max-width: 48px; }

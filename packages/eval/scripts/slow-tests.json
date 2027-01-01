@@ -480,6 +480,11 @@
    "seconds": 2.1
   },
   {
+   "file": "apps/web/test/first-results.test.ts",
+   "name": "time: the table has a row per step, and a line plot over time",
+   "seconds": 2
+  },
+  {
    "file": "packages/physics/test/piezo-slice.test.ts",
    "name": "modes of a slice, also with a phase between the sides across it",
    "seconds": 2
@@ -1482,6 +1487,9 @@
   "apps/web/test/shortcuts-library.test.ts": 0.4,
   "packages/physics/test/heat-capacity.test.ts": 2.7,
   "packages/physics/test/heat-start.test.ts": 3.1,
-  "apps/web/test/start-from.test.ts": 0.5
+  "apps/web/test/start-from.test.ts": 0.5,
+  "apps/web/test/first-results.test.ts": 1,
+  "apps/web/test/expression-names.test.ts": 3.6,
+  "apps/web/test/note-ops.test.ts": 1.4
  }
 }

@@ -1,0 +1,94 @@
+999
+Written by hand for this test after the published DXF reference: the older form of polygons that layout programs can write; not saved by a program
+  0
+SECTION
+  2
+ENTITIES
+  0
+POLYLINE
+  8
+L1D0
+ 66
+1
+ 70
+1
+  0
+VERTEX
+  8
+L1D0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  0
+VERTEX
+  8
+L1D0
+ 10
+10.0
+ 20
+0.0
+ 30
+0.0
+  0
+VERTEX
+  8
+L1D0
+ 10
+10.0
+ 20
+5.0
+ 30
+0.0
+  0
+VERTEX
+  8
+L1D0
+ 10
+0.0
+ 20
+5.0
+ 30
+0.0
+  0
+SEQEND
+  0
+LWPOLYLINE
+  5
+2A
+330
+1F
+100
+AcDbEntity
+  8
+L2D0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 43
+0.0
+ 10
+0.000000
+ 20
+10.000000
+ 10
+8.000000
+ 20
+10.000000
+ 10
+8.000000
+ 20
+12.000000
+ 10
+0.000000
+ 20
+12.000000
+  0
+ENDSEC
+  0
+EOF

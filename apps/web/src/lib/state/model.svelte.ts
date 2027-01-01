@@ -9,6 +9,9 @@ import type { JsonPatchOp, Operation } from '@amp/spec/types';
 import { diffPatch, encodeShare } from './diff';
 import { originsAfter } from './origins';
 
+/** steps of one gesture are one operation, also after a pause in the middle; the first step of the next one opens its own */
+const GESTURE_MS = 60_000;
+
 export type EditListener = (op: Operation) => void;
 
 export class ModelState {
@@ -142,7 +145,7 @@ export class ModelState {
 		return this.#next(() => this.#applyNow(patch, reason, opts));
 	}
 	async #applyNow(patch: JsonPatchOp[], reason?: string, opts: { coalesce?: boolean } = {}): Promise<Operation | null> {
-		const go = (p: JsonPatchOp[]) => this.#log.apply(p, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: 1500 } } : undefined);
+		const go = (p: JsonPatchOp[]) => this.#log.apply(p, { actor: 'user', ...(reason ? { reason } : {}) }, opts.coalesce ? { coalesce: { windowMs: GESTURE_MS } } : undefined);
 		const also = originsAfter(this.data, patch);
 		if (!opts.coalesce) { this.#also = null; return this.done(await go([...patch, ...also])); }
 		// a later step of a drag takes the place of the first one, so it carries what went with that one; when the first one
@@ -168,7 +171,29 @@ export class ModelState {
 		// the first step of a gesture opens a new op; later steps merge into it
 		const first = !this.dragging;
 		this.dragging = true;
-		return this.apply(patch, reason, { coalesce: !first });
+		if (first) this.#dragged = new Set();
+		const mine = this.#dragged;
+		if (!patch.length) return null;
+		return this.#next(async () => { const op = await this.#applyNow(patch, reason, { coalesce: !first }); if (op) mine.add(op.seq); return op; });
+	}
+	/** operations of the present drag: one, or more when another edit came between its steps */
+	#dragged = new Set<number>();
+	/** Break the present drag off: the model, Undo and Redo are as before it, and no operation is left. */
+	async cancelDrag(): Promise<void> {
+		const mine = this.#dragged;
+		this.#dragged = new Set();
+		this.dragging = false;
+		await this.#next(async () => {
+			this.#also = null;
+			for (let last = this.#log.ops.at(-1); last && mine.has(last.seq); last = this.#log.ops.at(-1)) {
+				const op = await this.#log.drop(last.seq);
+				if (!op) break;
+				mine.delete(op.seq);
+				this.done({ ...op, kind: 'undo', target: op.seq, coalesced: undefined, patch: op.inverse, inverse: op.patch, before: op.after, after: op.before } as Operation);
+			}
+			// an agent wrote after a step: its operation stays, the step is taken back by one of its own
+			for (const seq of [...mine].reverse()) if (this.#log.effectOf(seq) === 'applied') try { this.done(await this.#log.revert(seq, { actor: 'user', reason: 'drag broken off' })); } catch (e) { this.refused[seq] = (e as Error).message; }
+		});
 	}
 
 	endDrag(): void {

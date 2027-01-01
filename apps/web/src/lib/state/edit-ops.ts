@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Model tree operations: add, delete, duplicate, rename, move, switch off and on. Here those on geometry features,
-// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts; names of a selection: select-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
+// materials, physics nodes and conditions; parameters, couplings, mesh and studies: block-ops.ts; sources, assumptions and open points: note-ops.ts; names of a selection: select-ops.ts; rows of a list: rows-ops.ts. Each builder is pure and returns one JSON Patch (one op-log operation, so undo / redo
 // and the YAML tab stay consistent) or a refusal with the reason. `applyTreeOp` applies one through a host (the
 // workbench model, or the agent's op log wrapper).
 //
@@ -18,12 +18,16 @@
 //     physics lists, coupling from / to, result expressions `<physics>.<name>`, parity keys, dotted paths). If the old
 //     id is still found anywhere outside free text afterwards, or the optional validator reports new issues, the
 //     rename is refused with the places named.
-import type { PathKey, Registry, SpaceDim } from '@amp/spec';
+import { applyPatch, type PathKey, type Registry, type SpaceDim } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import { diffPatch } from './diff.ts';
-import { allIds, arr, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameProblem, rewriteDotted, selPieces, str, TEXT_KEYS, exprRe,
-	type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
+import { solidType } from '@amp/geom/spec';
+import { allIds, arr, arraysOf, clone, editTarget, freshId, getKeys, idProblem, isObj, listRefs, PATH_SECTIONS, referencesTo, renameIn, renameProblem, rewriteDotted, selPieces, shapesIn, str, TEXT_KEYS, exprRe,
+	type Arrays, type EditKind, type EditResult, type ModelMenuEntry, type O, type TreeOp, type Validator } from './edit-base.ts';
 import { selectPatch, type SelectCheck } from './select-ops.ts';
+import { repeatPatch } from './array-ops.ts';
+import { rowsPatch } from './rows-ops.ts';
+import { describeNote, noteMenu, noteOpPatch } from './note-ops.ts';
 import { addBlock, blockMenu, deleteBlock, duplicateBlock, moveNode, renameBlock, toggleNode } from './block-ops.ts';
 export { ADD_PARENTS, allIds, editTarget, entryIds, freshId, idProblem, referencesTo, type EditKind, type EditResult, type EditTarget, type ModelMenuEntry, type TreeOp, type Validator } from './edit-base.ts';
 
@@ -47,8 +51,10 @@ const SOLIDS: Readonly<Record<string, true>> = { box: true, cylinder: true, extr
 /** the geometry kernel builds a solid model from boxes and cylinders, from one stack of layers, or from one turned sketch */
 function solidRule(data: unknown): (type: string) => string {
 	const has = (...t: string[]) => arr(isObj(data) && isObj(data.geometry) ? data.geometry.features : null).filter(isObj).find((f) => f.enabled !== false && t.includes(str(f.type)));
-	const prim = has('box', 'cylinder'), ext = has('extrude'), rev = has('revolve');
+	const F = arr(isObj(data) && isObj(data.geometry) ? data.geometry.features : null).filter(isObj) as never, prim = has('box', 'cylinder') ?? arr(F).filter(isObj).find((f) => f.enabled !== false && solidType(F, f as never) !== null), ext = has('extrude'), rev = has('revolve');
 	return (type) => {
+		// repeats either: which shapes, says its form
+		if (type === 'array') return rev || ext || has('rect', 'circle', 'ellipse', 'polygon', 'polyline', 'arc', 'pixels', 'union', 'intersection', 'difference', 'fragment') || prim ? '' : 'it repeats a shape: add that first';
 		const own = type === 'box' || type === 'cylinder';
 		if (rev && type in SOLIDS) return `${str(rev.id)} is a turned body, the only one of its model; draw other parts in its sketch`;
 		if (ext && type === 'extrude') return `${str(ext.id)} holds every layer; add a layer there`;
@@ -57,6 +63,9 @@ function solidRule(data: unknown): (type: string) => string {
 		return '';
 	};
 }
+
+/** why a 3D model takes no sketches ('' = it does) */
+export const sketchNo = (data: unknown): string => (spaceOf(data) === '3d' ? solidRule(data)('rect') : '');
 
 export function modelAddMenu(data: unknown, reg: Registry, pointer: string): ModelMenuEntry[] {
 	const space = spaceOf(data);
@@ -77,7 +86,7 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 			...(okDim(ready(r)) ? {} : { disabled: `not for ${space} models (supports ${ready(r)!.join(', ')})` })
 		}));
 	}
-	if (pointer !== '' && !pointer.startsWith('/physics')) return blockMenu(data, reg, pointer);
+	if (pointer !== '' && !pointer.startsWith('/physics')) return noteMenu(pointer) ?? blockMenu(data, reg, pointer);
 	const t = editTarget(data, pointer);
 	if (t?.kind === 'phys' && t.physicsType) {
 		return reg.bcsFor(t.physicsType).map((r) => ({ parent: t.pointer, kind: 'bc' as const, type: r.type, label: r.type, tip: `${firstLine(r.description) || r.type}\nfor ${(r.select ?? []).map((k) => KIND_WORD[k] ?? k).join(' or ') || 'parts'}; choose them in the form` }));
@@ -86,7 +95,7 @@ export function modelAddMenu(data: unknown, reg: Registry, pointer: string): Mod
 }
 
 /** Add a node of `type` under a parent ('/geometry', '/materials', '/physics', or a physics node for a condition). */
-export function addNodePatch(data: unknown, reg: Registry | null, parent: string, type: string, id?: string): EditResult {
+export function addNodePatch(data: unknown, reg: Registry | null, parent: string, type: string, id?: string, settings?: O): EditResult {
 	if (!isObj(data)) return { ok: false, reason: 'no model data' };
 	const used = allIds(data);
 	const pick = (prefix: string): string | { reason: string } => {
@@ -103,7 +112,15 @@ export function addNodePatch(data: unknown, reg: Registry | null, parent: string
 		const nid = pick(type);
 		if (typeof nid !== 'string') return { ok: false, ...nid };
 		const n = arr(data.geometry.features).length;
-		const node = { id: nid, type, ...settingsFor(r) };
+		const node = { id: nid, type, ...(settings && Object.keys(settings).length ? { settings: clone(settings) } : settingsFor(r)) };
+		// a stack or a turned body takes the sketches that stand before it: a new one goes in front of it
+		const body = spaceOf(data) === '3d' && !(type in SOLIDS) ? arr(data.geometry.features).findIndex((f) => isObj(f) && (f.type === 'extrude' || f.type === 'revolve')) : -1;
+		if (body >= 0) {
+			const doc = clone(data) as O, base = clone(data) as O;
+			if (body > 0) rewriteDotted(data, doc, ['geometry', 'features', body - 1], { insertAfter: true });
+			else rewriteDotted(data, doc, ['geometry', 'features', -1], { insertAfter: true });
+			return { ok: true, patch: [{ op: 'add', path: `/geometry/features/${body}`, value: node }, ...diffPatch(base, doc)], id: nid, pointer: `/geometry/features/${body}` };
+		}
 		return Array.isArray(data.geometry.features)
 			? { ok: true, patch: [{ op: 'add', path: `/geometry/features/${n}`, value: node }], id: nid, pointer: `/geometry/features/${n}` }
 			: { ok: true, patch: [{ op: 'add', path: '/geometry/features', value: [node] }], id: nid, pointer: '/geometry/features/0' };
@@ -210,11 +227,11 @@ export function duplicateNodePatch(data: unknown, pointer: string, id?: string):
 const RESULT_REFS = new Set(['data', 'a', 'b', 'from', 'table', 'columns']);
 
 /** Replace references to `from` by `to` in every non-text string of `v` (in place on a clone); returns the new value. */
-function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: string, featRefKey: (k: string) => boolean, inFeatureSettings: boolean): unknown {
+function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: string, featRefKey: (k: string) => boolean, inFeatureSettings: boolean, A: Arrays = new Map()): unknown {
 	if (typeof v === 'string') {
 		if (TEXT_KEYS.has(key)) return v;
 		const sel = selPieces(v);
-		if (sel && kind === 'feature' && sel.pieces.includes(from)) return `${sel.kind}:${sel.pieces.map((p) => (p === from ? to : p)).join('&')}${sel.rest}`;
+		if (sel && kind === 'feature' && shapesIn(A, sel).includes(from)) return renameIn(A, sel, from, to);
 		if (v === from) {
 			if (kind === 'feature' && inFeatureSettings && featRefKey(key)) return to;
 			if (kind === 'study' && (key === 'study' || key === 'startFrom' || key === 'data')) return to;
@@ -225,12 +242,12 @@ function rewriteRefs(v: unknown, from: string, to: string, kind: EditKind, key: 
 		if (kind === 'phys' && !sel) return v.replace(exprRe(from), (_m, pre: string) => `${pre}${to}`);
 		return v;
 	}
-	if (Array.isArray(v)) return v.map((x) => rewriteRefs(x, from, to, kind, key, featRefKey, inFeatureSettings));
+	if (Array.isArray(v)) return v.map((x) => rewriteRefs(x, from, to, kind, key, featRefKey, inFeatureSettings, A));
 	if (isObj(v)) {
 		const out: O = {};
 		for (const [k, x] of Object.entries(v)) {
 			const nk = kind === 'phys' && key === 'parity' && (k === from || k.startsWith(`${from}.`)) ? `${to}${k.slice(from.length)}` : k;
-			out[nk] = k === 'id' ? x : rewriteRefs(x, from, to, kind, k, featRefKey, inFeatureSettings);
+			out[nk] = k === 'id' ? x : rewriteRefs(x, from, to, kind, k, featRefKey, inFeatureSettings, A);
 		}
 		return out;
 	}
@@ -249,7 +266,7 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 	if (newId === t.id) return { ok: false, reason: `the id is already '${newId}'` };
 	const why = idProblem(data, newId);
 	if (why) return { ok: false, reason: why };
-	const from = t.id;
+	const from = t.id, A = arraysOf(data);
 	const doc = clone(data) as O;
 	// feature refs: settings keys the feature type lists (`refs`), else any settings key
 	const featRefsOf = (f: O): ((k: string) => boolean) => {
@@ -260,10 +277,10 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 		if (k === 'id' || PATH_SECTIONS.has(k)) continue;
 		if (k === 'geometry' && isObj(doc.geometry)) {
 			const g = doc.geometry;
-			if (Array.isArray(g.features)) g.features = g.features.map((f) => (isObj(f) ? { ...f, ...(isObj(f.settings) ? { settings: rewriteRefs(f.settings, from, newId, t.kind, 'settings', featRefsOf(f), true) } : {}) } : f));
+			if (Array.isArray(g.features)) g.features = g.features.map((f) => (isObj(f) ? { ...f, ...(isObj(f.settings) ? { settings: rewriteRefs(f.settings, from, newId, t.kind, 'settings', featRefsOf(f), true, A) } : {}) } : f));
 			continue;
 		}
-		doc[k] = rewriteRefs(doc[k], from, newId, t.kind, k, () => false, false);
+		doc[k] = rewriteRefs(doc[k], from, newId, t.kind, k, () => false, false, A);
 	}
 	(getKeys(doc, t.keys) as O).id = newId;
 	rewriteDotted(data, doc, t.keys, { rename: newId });
@@ -277,16 +294,40 @@ export function renameNodePatch(data: unknown, pointer: string, newId: string, o
 	return { ok: true, patch, id: newId, pointer: t.pointer, updated, ...(updated.length ? { note: `${updated.length} reference(s) updated` } : {}) };
 }
 
+function shapesPatch(data: unknown, reg: Registry | null, shapes: Extract<TreeOp, { op: 'shapes' }>['shapes']): EditResult {
+	let now = data, last: EditResult = { ok: false, reason: 'no shape' };
+	const patch: JsonPatchOp[] = [];
+	for (const x of shapes) {
+		last = addNodePatch(now, reg, '/geometry', x.type, x.id, x.settings);
+		if (!last.ok) return last;
+		patch.push(...last.patch);
+		now = applyPatch(now, last.patch).doc;
+	}
+	return last.ok ? { ...last, patch } : last;
+}
+
 // ---- one entry point (UI and agent tools) ------------------------------------------------------------------------
 
-export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck = {}): EditResult {
+/** the first plots and the table of the solved study (results/first-results.ts), known only where its solution is */
+export interface KeepResults { results?: (data: unknown) => EditResult }
+
+export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults = {}): EditResult {
+	const note = noteOpPatch(data, op);
+	if (note) return note;
 	switch (op.op) {
-		case 'add': return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id);
+		case 'add':
+			if (op.parent === '/results') return op.type !== 'plot-and-table' ? { ok: false, reason: `under /results the type is 'plot-and-table' (got '${op.type}'); other entries go into its lists` } : o.results ? o.results(data) : { ok: false, reason: 'not computed' };
+			if (op.settings && op.parent !== '/geometry') return { ok: false, reason: 'only a shape can be added with its settings; fill in another entry after it was added' };
+			return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id, op.settings);
 		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null);
 		case 'duplicate': return duplicateNodePatch(data, op.pointer, op.id);
 		case 'rename': return renameNodePatch(data, op.pointer, op.id, o);
 		case 'move': return isObj(data) ? moveNode(data, op.pointer, op.by) : { ok: false, reason: 'no model data' };
+		case 'rows': return rowsPatch(data, op);
+		case 'repeat': return repeatPatch(data, op.pointer, o.reg ?? null, op.settings);
+		case 'shapes': return shapesPatch(data, o.reg ?? null, op.shapes);
 		case 'select': return selectPatch(data, op, o);
+		case 'set': return { ok: false, reason: 'no model data' };
 		case 'toggle': return isObj(data) ? toggleNode(data, op.pointer) : { ok: false, reason: 'no model data' };
 	}
 }
@@ -300,16 +341,19 @@ export interface EditHost {
 }
 
 export const describeOp = (op: TreeOp, r: { id: string }): string =>
-	op.op === 'select' ? `select for ${r.id}` : op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
+	describeNote(op, r.id) ||
+	(op.op === 'select' ? `select for ${r.id}` : op.op === 'rows' ? `rows of ${r.id}` : op.op === 'repeat' ? `repeat as ${r.id}` : op.op === 'shapes' ? `import ${op.shapes.filter((x) => x.type === 'polygon').length} outline(s)` : op.op === 'add' ? (op.parent === '/results' ? 'keep as plot and table' : `add ${op.type} ${r.id}`) : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`);
 
 /** `at`: the place of the node when it is the turn of this op (edits before it can move it); null = it is gone.
+ *  `make`: the op itself from the model of that moment, or the reason why there is none.
  *  Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
-export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null } = {}): Promise<EditResult> {
+export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null; make?: (op: TreeOp, data: unknown) => TreeOp | string } & KeepResults = {}): Promise<EditResult> {
 	let op = op0;
 	const build = (data: unknown): EditResult => {
 		const to = o.at?.(data);
 		if (to === null) return { ok: false, reason: 'the entry is gone' };
 		if (to !== undefined && 'pointer' in op0) op = { ...op0, pointer: to };
+		if (o.make) { const m = o.make(op, data); if (typeof m === 'string') return { ok: false, reason: m }; op = m; }
 		return treeOpPatch(data, op, o);
 	};
 	try {

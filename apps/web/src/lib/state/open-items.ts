@@ -8,6 +8,7 @@ import type { Mesh } from '@amp/spec/types';
 import type { LibraryGap } from '../engine/props-in-use.ts';
 import { PLAIN } from './setup-recipes.ts';
 import { arr, getKeys, isObj, keysAt, ptrOf, str, type O, type TreeOp } from './edit-base.ts';
+import { isSketch, solidType } from '@amp/geom/spec';
 import { meaning, wholeOf } from './pick.ts';
 import { unitLabel } from '../gfx/units.ts';
 
@@ -135,7 +136,7 @@ export function openItems(o: OpenInput): OpenItem[] {
 	const put = (i: OpenItem) => { const k = `${i.pointer} ${i.key ?? ''} ${i.kind === 'note' ? i.text : ''}`; if (!seen.has(k)) { seen.add(k); out.push(i); } };
 	const feats = arr(isObj(data.geometry) ? data.geometry.features : null).filter(isObj);
 	if (!feats.length) put({ pointer: '/geometry', key: '+', text: 'geometry: no shape yet', kind: 'stop' });
-	else if (isObj(data.geometry) && data.geometry.dim === 3 && !feats.some((f) => f.enabled !== false && BODIES.has(str(f.type)))) put({ pointer: '/geometry', key: '+', text: 'geometry: only sketches so far, extrude or revolve them', kind: 'stop' });
+	else if (isObj(data.geometry) && data.geometry.dim === 3 && !feats.some((f) => f.enabled !== false && (BODIES.has(str(f.type)) || solidType(feats as never, f as never) !== null))) put({ pointer: '/geometry', key: '+', text: 'geometry: only sketches so far, extrude or revolve them', kind: 'stop' });
 
 	// ---- what the check of the model says: entries this study does not read are notes
 	const run = runnable(data, reg, study === null ? {} : { study });
@@ -223,6 +224,12 @@ export function openItems(o: OpenInput): OpenItem[] {
 		for (const [i, r] of arr(isObj(data.mesh) ? data.mesh.refine : null).entries()) if (isObj(r)) names1(r.select, `/mesh/refine/${i}`, 'stop');
 	}
 
+	// ---- shapes of a 3D model that no body takes: the model solves without them
+	for (const id of loose(live)) {
+		const all = arr((data.geometry as O).features).filter(isObj), k = all.findLastIndex((f) => f.enabled !== false && (f.type === 'extrude' || f.type === 'revolve')), t = all[k]!;
+		put({ pointer: `/geometry/features/${k}/settings/${t.type === 'extrude' ? 'layers' : 'sketch'}`, text: `${id}: not a part of the model; ${t.type === 'extrude' ? `no layer of ${str(t.id)} uses it` : `${str(t.id)} does not turn it`}`, kind: 'note' });
+	}
+
 	// ---- couplings that exist and are not used
 	const inner = s ? str(s.id) : null;
 	for (const h of couplingHints(live, reg)) if (h.study === inner) put({
@@ -230,6 +237,14 @@ export function openItems(o: OpenInput): OpenItem[] {
 		add: { name: `Add ${h.types[0]}`, op: { op: 'add', parent: '/couplings', type: h.types[0]!, from: h.from, to: h.to } },
 	});
 	return [...out.filter((i) => i.kind === 'stop'), ...out.filter((i) => i.kind === 'note')];
+}
+/** Sketches of a 3D model with an extrusion or a turned body that neither these nor a shape in them take. */
+function loose(live: O): string[] {
+	const geo = isObj(live.geometry) ? live.geometry : null, feats = arr(geo?.features).filter(isObj);
+	if (geo?.dim !== 3 || !feats.some((f) => f.type === 'extrude' || f.type === 'revolve')) return [];
+	const used = new Set<string>(), names = (v: unknown): void => { if (typeof v === 'string') used.add(v); else if (Array.isArray(v)) v.forEach(names); else if (isObj(v)) Object.values(v).forEach(names); };
+	for (const f of feats) names(f.settings);
+	return feats.filter((f) => isSketch(feats as never, f as never) && !used.has(str(f.id))).map((f) => str(f.id));
 }
 /** couplings that only bring a source or a strain: they hold nothing */
 const ONE_WAY = new Set(['joule-heating', 'thermal-expansion', 'moisture-swelling', 'thermo-optic', 'electro-optic']);

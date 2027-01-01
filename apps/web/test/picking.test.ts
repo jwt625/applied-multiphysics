@@ -4,13 +4,14 @@
 // that lead to their field, and choices that cannot work.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createOpLog, parseSpecText, validateSpec } from '@amp/spec';
+import { readFileSync, readdirSync } from 'node:fs';
+import { applyPatch, createOpLog, parseSpecText, validateSpec } from '@amp/spec';
 import { physicsRegistry, studyReadiness } from '@amp/physics';
 import { applyTreeOp, modelAddMenu, treeOpPatch, type EditHost, type TreeOp } from '../src/lib/state/edit-ops.ts';
-import { change, lastingName, meaning, movedPieces, pieceCounts, sameAs } from '../src/lib/state/pick.ts';
+import { change, lastingName, meaning, movedPieces, namesIn, pieceCounts, sameAs } from '../src/lib/state/pick.ts';
 import { isUnfinished, openItems, plainWhy, type OpenItem } from '../src/lib/state/open-items.ts';
 import { optionProblems } from '../src/lib/state/options.ts';
+import { fitting } from '../src/lib/ui/names.ts';
 import { pictureMesh } from '../src/lib/engine/picture.ts';
 
 const reg = physicsRegistry();
@@ -157,4 +158,32 @@ test('a selection with several names of a wrong kind is repaired one name at a t
 	assert.deepEqual((one.patch[0] as { value: string[] }).value, ['dom:a', 'bnd:a.y']);
 	const more = selectPatch(d, { op: 'select', pointer: '/materials/0', add: ['bnd:a.z'] }, { reg });
 	assert.ok(!more.ok); assert.match(more.reason, /bnd:a\.z is not one of them/);
+});
+
+test('every name in the selections of a library model names a part of its drawn geometry', () => {
+	for (const id of ['chirped-finger-transducer', 'si-grating-coupler-2d', 'beam-with-blocks-bands', 'hot-arm-actuator']) {
+		const d = dataOf(id), parts = namesIn(pictureMesh(d).mesh.entities);
+		assert.equal(new Set(parts).size, parts.length);
+		const named = [...(d.materials ?? []), ...d.physics, ...d.physics.flatMap((p: D) => p.bcs ?? [])].flatMap((x: D) => (x.select ?? []) as string[]);
+		assert.ok(named.length > 1);
+		assert.deepEqual(named.filter((w) => fitting(w, parts, [w.slice(0, 3)]) !== null), [], id);
+	}
+});
+
+test('a sketch that no layer uses is a note that leads to the layers; no model of the library gets one', () => {
+	const circle = { id: 'round', type: 'circle', settings: { center: ['0 mm', '0 mm'], radius: '1 mm' } }, foot = { id: 'foot', type: 'rect', settings: { size: ['9 mm', '9 mm'], center: ['0 mm', '0 mm'] } };
+	const stack = (sketch: string[]) => ({ id: 'stack', type: 'extrude', settings: { layers: [{ id: 'L', thickness: '1 mm', sketch }] } }), notes = (f: D[]) => missing(plate(f)).filter((i) => /not a part/.test(i.text));
+	assert.deepEqual(notes([foot, circle, stack(['foot'])]).map((i) => [i.kind, i.pointer]), [['note', '/geometry/features/2/settings/layers']]);
+	assert.match(notes([foot, circle, stack(['foot'])])[0]!.text, /^round: .*no layer of stack/);
+	assert.deepEqual(notes([foot, circle, stack(['foot', 'round'])]), []);
+	// used through another shape, or switched off
+	assert.deepEqual(notes([foot, circle, { id: 'cut', type: 'difference', settings: { base: 'foot', tools: ['round'] } }, stack(['cut'])]), []);
+	assert.deepEqual(notes([foot, { ...circle, enabled: false }, stack(['foot'])]), []);
+	// as the menu of the geometry adds it
+	const r = treeOpPatch(plate([foot, stack(['foot'])]), { op: 'add', parent: '/geometry', type: 'circle' }, { reg });
+	assert.ok(r.ok); assert.equal(notes((applyPatch(plate([foot, stack(['foot'])]), r.patch).doc as D).geometry.features).length, 1);
+	for (const f of readdirSync(new URL('../../../sims/', import.meta.url)).filter((x) => x.endsWith('.yaml'))) {
+		const d = parseSpecText(readFileSync(new URL(`../../../sims/${f}`, import.meta.url), 'utf8'), reg).data as D;
+		assert.deepEqual(openItems({ data: d, reg, issues: [], study: null }).filter((i) => /not a part/.test(i.text)).map((i) => i.text), [], f);
+	}
 });

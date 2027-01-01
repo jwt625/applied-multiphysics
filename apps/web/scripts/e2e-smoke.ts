@@ -826,7 +826,6 @@ async function checkToolbar(b: Browser) {
 		need(g.long && g.left >= 15 && g.small >= 20, `tree: ${JSON.stringify(g)} (an add button is at the scroll bar or under 20 px)`);
 		const row = (x: string) => p.locator(`[role=treeitem][data-row="${x}"]`), n = () => p.locator('[role=treeitem][data-row^="/geometry/features/"]').count(), was = await n();
 		await row('/geometry').click({ button: 'right' });
-		await p.getByRole('menuitem', { name: 'Add', exact: true }).click();
 		await p.getByRole('menuitem', { name: 'rect', exact: true }).click();
 		await p.waitForFunction((k) => document.querySelectorAll('[role=treeitem][data-row^="/geometry/features/"]').length === k, was + 1, { timeout: 5000 });
 		await p.locator('[role=tree]').focus();
@@ -848,6 +847,14 @@ async function checkToolbar(b: Browser) {
 		await same(p, `${id}, plot on ${dataset}`);
 	};
 	const button = (p: Page, name: string) => p.locator('.bars').getByRole('button', { name, exact: true });
+	/** a button of the group for copies, which is folded into one button where the toolbar has no room for it */
+	const copies = async <T>(p: Page, name: string, use: (b: ReturnType<typeof button>) => Promise<T>): Promise<T> => {
+		const b = button(p, name), folded = !(await b.count());
+		if (folded) await button(p, 'Copies and full body').click();
+		const got = await use(b);
+		if (folded) await p.keyboard.press('Escape');
+		return got;
+	};
 	// one visitor for the three models: the scripts of the page come from its cache. A low window: the tree is longer than
 	// its panel, and the picture, drawn without a graphics card here, is small
 	await on(1440, 'toolbar', async (p) => { await p.setViewportSize({ width: 1440, height: 560 }); for (const id of ['kirsch-plate', 'cylinder-cavity-axisym', 'layered-cantilever-bending']) {
@@ -861,7 +868,7 @@ async function checkToolbar(b: Browser) {
 		}
 		// plots on datasets of the model: a revolved body made by its button, a mirrored and a repeated one
 		if (id === 'cylinder-cavity-axisym') {
-			const press = async () => { await button(p, 'Revolve').click(); await p.keyboard.press('Escape'); }, pressed = () => button(p, 'Revolve').getAttribute('aria-pressed'), sets = () => p.evaluate(() => JSON.stringify((window as unknown as W).__ampWorkbench.session.model.data.results));
+			const press = async () => { await copies(p, 'Revolve', (b) => b.click()); await p.keyboard.press('Escape'); }, pressed = () => copies(p, 'Revolve', (b) => b.getAttribute('aria-pressed')), sets = () => p.evaluate(() => JSON.stringify((window as unknown as W).__ampWorkbench.session.model.data.results));
 			const was = await sets();
 			await press();
 			await derived(p, id, 'rev1');
@@ -873,7 +880,7 @@ async function checkToolbar(b: Browser) {
 		if (id === 'kirsch-plate') {
 			await p.evaluate(() => { const m = (window as unknown as W).__ampWorkbench.session.model, data = m.data.results.datasets[0].id, plot = (n: string) => ({ op: 'add', path: '/results/plots/-', value: { id: `${n}_map`, type: 'plot2d', data: n, items: [{ id: `s_${n}`, type: 'surface', expr: 'solid.mises' }] } }); return m.apply([{ op: 'add', path: '/results/datasets/-', value: { id: 'all', type: 'mirror', data, planes: [{ normal: [1, 0] }, { normal: [0, 1] }] } }, plot('all'), { op: 'add', path: '/results/datasets/-', value: { id: 'row', type: 'array', data, copies: [2], offsets: [['1 m', '0 m']] } }, plot('row')], 'test'); });
 			for (const n of ['all', 'row']) { await p.locator('.bars select[aria-label="Plot"]').selectOption(`${n}_map`); await derived(p, id, n); }
-			need((await button(p, 'Repeat cells').getAttribute('aria-pressed')) === 'true', `${id}: Repeat cells is not shown as pressed`);
+			need((await copies(p, 'Repeat cells', (b) => b.getAttribute('aria-pressed'))) === 'true', `${id}: Repeat cells is not shown as pressed`);
 		}
 		if (id === 'layered-cantilever-bending') await tree(p);
 	} });

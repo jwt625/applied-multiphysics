@@ -99,6 +99,9 @@ export interface OpLog {
   undo(meta: OpMeta): Promise<Operation | null>;
   redo(meta: OpMeta): Promise<Operation | null>;
   revert(seq: number, meta: OpMeta): Promise<Operation>;
+  /** Take the newest op out as if it had never been: text, stacks and record are those of before. Only an edit made in
+   *  this session, for a gesture that is broken off; null = it is no such edit, and nothing changes. */
+  drop(seq: number): Promise<Operation | null>;
   toJSONL(): string;
 }
 
@@ -210,7 +213,7 @@ function revertBlocker(st: Internal, seq: number): string | null {
 }
 
 function untrack(st: Internal, op: Operation): void {
-  // only used to drop the head edit when coalescing (an edit with no effect on other ops)
+  // only for the head edit, when coalescing or dropping it (an edit has no effect on other ops)
   st.effect.delete(op.seq);
   st.undo.pop();
 }
@@ -242,6 +245,8 @@ function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   const validate = makeValidator(opts);
   const clock = opts.clock ?? (() => isoNow());
   let queue: Promise<unknown> = Promise.resolve();
+  /** what could be redone before each edit of this session: the edit itself clears it */
+  const redoOf = new Map<number, number[]>();
   const serial = <T>(fn: () => Promise<T>): Promise<T> => {
     const p = queue.then(fn);
     queue = p.catch(() => undefined);
@@ -331,8 +336,19 @@ function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
           throw e;
         }
       }
-      const { newText, newData, inverse } = spliced(patch);
-      return commit('edit', { ...meta, ts }, structuredClone(patch), inverse, newText, newData);
+      const { newText, newData, inverse } = spliced(patch), redo = [...st.redo];
+      const op = await commit('edit', { ...meta, ts }, structuredClone(patch), inverse, newText, newData);
+      redoOf.set(op.seq, redo);
+      return op;
+    }),
+
+    drop: (seq) => serial(async () => {
+      const last = st.ops.at(-1), redo = redoOf.get(seq);
+      if (!last || last.seq !== seq || last.kind !== 'edit' || !redo || st.undo.at(-1) !== seq) return null;
+      const text = applyDelta(st.text, last.text, 'inverse');
+      st.data = parseData(text); st.text = text; st.specHash = last.before; st.head = last.prev;
+      st.ops.pop(); untrack(st, last); st.redo.push(...redo); redoOf.delete(seq);
+      return last;
     }),
 
     undo: (meta) => serial(async () => {

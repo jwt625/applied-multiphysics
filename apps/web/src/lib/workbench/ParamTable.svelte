@@ -17,9 +17,12 @@
 	import Slider from '../ui/Slider.svelte';
 	import TextCommit from '../ui/TextCommit.svelte';
 	import Tool from '../ui/Tool.svelte';
+	import ExpressionList from '../ui/ExpressionList.svelte';
+	import { nameSource } from '../ui/name-source';
 	import InfoPop from '../ui/InfoPop.svelte';
 
 	let { s, params, info, at = '', issueAt, onset, onop }: { s: Session; params: ParamView[]; info?: Map<string, ParamInfo>; /** the parameter chosen in the tree */ at?: string; issueAt: (pointer: string) => string; onset: (pointer: string, v: unknown) => unknown; onop?: (op: TreeOp, what: string) => Promise<boolean> } = $props();
+	const from = nameSource();
 	const defs = $derived(((s.model.data as { params?: Record<string, unknown> } | null)?.params ?? {}));
 	/** the row the pointer or the focus is on, and the one whose details show */
 	let over = $state(''), cur = $state('');
@@ -69,7 +72,7 @@
 		{@const bad = !!issueAt(`/params/${p.name}`)}
 		<div class="r" class:cur={p.name === cur} role="group" aria-label={p.name} data-param={p.name} data-pointer={`/params/${p.name}`} onpointerenter={() => (over = p.name)} onpointerleave={() => (over = '')} onfocusin={() => (cur = p.name)}>
 			<TextCommit mono value={p.name} tip={tip(p)} label="Name" oncommit={(v) => { const id = v.trim(); if (id && id !== p.name) void onop?.({ op: 'rename', pointer: `/params/${p.name}`, id }, `rename ${p.name} to ${id}`); }} />
-			<TextCommit mono invalid={bad} value={live?.name === p.name ? fmt(live.v, 4) : p.value !== null ? fmtExact(p.value) : (p.expr ?? '')} show={live?.name === p.name ? fmt(live.v, 4) : p.value !== null ? fmtBox(p.value) : (p.expr ?? '')} tip={tip(p)} placeholder="5 mm or 2*a" label={`Value of ${p.name}`} oncommit={(t) => set(p.name, paramFromText(defs[p.name], t))} />
+			<TextCommit mono names={from?.formula(p.name)} quiet invalid={bad} value={live?.name === p.name ? fmt(live.v, 4) : p.value !== null ? fmtExact(p.value) : (p.expr ?? '')} show={live?.name === p.name ? fmt(live.v, 4) : p.value !== null ? fmtBox(p.value) : (p.expr ?? '')} tip={tip(p)} placeholder="5 mm or 2*a" label={`Value of ${p.name}`} oncommit={(t) => set(p.name, paramFromText(defs[p.name], t))} />
 			{#if p.value !== null}<TextCommit mono value={p.unit === '1' ? '' : p.unit} show={unitLabel(p.unit)} tip="Unit" label={`Unit of ${p.name}`} oncommit={(u) => set(p.name, paramUnit(defs[p.name], u))} />{:else}<span class="dim mono u" data-tip="A formula has the unit of what it computes">{p.expr ? 'fx' : ''}</span>{/if}
 			<span class="si" class:slide={p.span !== null && p.value !== null}>
 				<span class="mono dim t">{si(p.name)}</span>
@@ -80,7 +83,7 @@
 	{/each}
 	<div class="r new" role="group" aria-label="New parameter" onfocusout={leave}>
 		<input class="mono" bind:this={first} bind:value={name} placeholder="new name" aria-label="Name of a new parameter" spellcheck="false" onkeydown={keys} />
-		<input class="mono" bind:this={second} bind:value={value} placeholder="5 mm or 2*a" aria-label="Value of the new parameter" spellcheck="false" onkeydown={keys} />
+		<span class="fx"><input class="mono" bind:this={second} bind:value={value} placeholder="5 mm or 2*a" aria-label="Value of the new parameter" spellcheck="false" onkeydown={keys} />{#if from}<ExpressionList names={from.formula(name.trim())} quiet />{/if}</span>
 		<span></span><span></span>
 		<Tool icon="add" name="Add" key="Enter" kind="bare" no={name.trim() ? '' : 'type a name'} onclick={() => void add()} />
 	</div>
@@ -97,6 +100,8 @@
 </div>
 
 <style>
+	.fx { display: flex; min-width: 0; }
+	.fx input { flex: 1; min-width: 0; }
 	.r { display: grid; grid-template-columns: minmax(48px, 0.8fr) minmax(70px, 1.2fr) 52px minmax(56px, 0.9fr) 20px; gap: 2px; align-items: center; min-height: 22px; }
 	.r.head { color: var(--ink-3); font-size: 11px; }
 	.r.head > span:not(:last-child) { padding-left: 5px; }

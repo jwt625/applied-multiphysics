@@ -67,7 +67,7 @@ export function meshFromSpec(model: Record<string, unknown>, o: SpecMeshOptions 
   }
   if (boxes) {
     const graded = !!mb.refine?.length;
-    return meshBoxes(G.solids.map((s) => (s.type === 'box' ? { id: s.id, x: s.x, y: s.y, z: s.z } : (null as never))), {
+    return meshBoxes(G.solids.map((s) => (s.type === 'box' ? { id: s.id, ...(s.also ? { also: s.also } : {}), x: s.x, y: s.y, z: s.z } : (null as never))), {
       h: hmax, ...(mb.size?.hmaxZ !== undefined ? { hz: R.q(mb.size.hmaxZ) } : {}),
       ...(graded ? { refine: mb.refine!.map((r) => ({ select: r.select, h: R.q(r.h) })), halvings: o.halvings ?? 0, ...(mb.size?.grading !== undefined ? { growth: R.q(mb.size.grading) } : {}), ...(mb.size?.hmin !== undefined ? { hmin: R.q(mb.size.hmin) } : {}), ...(mb.budget?.maxNodes ? { maxNodes: mb.budget.maxNodes } : {}) } : {}),
     });

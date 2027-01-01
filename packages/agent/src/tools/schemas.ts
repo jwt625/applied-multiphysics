@@ -28,14 +28,16 @@ export const TOOL_INPUTS = {
   }),
   redo: z.strictObject({ reason }),
   edit_tree: z.strictObject({
-    op: z.enum(['add', 'delete', 'duplicate', 'rename', 'up', 'down', 'toggle', 'select']),
+    op: z.enum(['add', 'delete', 'duplicate', 'rename', 'up', 'down', 'toggle', 'select', 'rows', 'set']),
     parent: z.string().optional().describe('add: a block (/params, /mesh, ...) or /physics/@<id>'),
-    type: z.string().optional().describe('add; param, material, size, refine or a registered type'),
+    type: z.string().optional().describe('param, material, size, refine or registered'),
     from: z.string().optional().describe('coupling'),
     to: z.string().optional(),
     pointer: z.string().optional().describe('the node (not add)'),
-    id: z.string().optional().describe('new id (rename; optional for add, duplicate)'),
+    id: z.string().optional().describe('new id'),
     ids: z.array(z.string()).optional(),
+    settings: z.looseObject({}).optional(),
+    rows: z.array(z.unknown()).optional(),
     reason,
   }),
   define_sweep: z.strictObject({
@@ -63,7 +65,7 @@ export const TOOL_INPUTS = {
     type: z.string().regex(/^[A-Za-z][A-Za-z0-9_-]{0,63}$/).optional().describe('registered type of a new element (e.g. a bc type) when the pointer ends in "-"'),
   }),
   list_entities: z.strictObject({
-    kind: z.enum(['params', 'features', 'materials', 'physics', 'studies', 'results', 'geometry', 'types', 'all']).optional().describe('default all; geometry = entity ids of the built model; types = registered types'),
+    kind: z.enum(['params', 'features', 'materials', 'physics', 'studies', 'results', 'geometry', 'types', 'all']).optional().describe('default all; geometry = entity ids of the built model'),
   }),
   list_ops: z.strictObject({
     log: z.enum(['spec', 'memory']).optional().describe('default spec'),
@@ -74,7 +76,7 @@ export const TOOL_INPUTS = {
   run_study: z.strictObject({ study: z.string().max(64).optional().describe('default: the chosen study'), reason }),
   cancel_run: z.strictObject({}),
   evaluate: z.strictObject({
-    node: z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/).optional().describe('results node id: an evaluation group, item or table (values), or a cutpoint / cutline / edge dataset (points, with expr: values there)'),
+    node: z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/).optional().describe('results node id: evaluation group, item or table (values), or cutpoint / cutline / edge dataset (points; with expr: values there)'),
     data: z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/).optional().describe('ad hoc: dataset id to evaluate on (e.g. the solution dataset)'),
     kind: z.enum(['point', 'global', 'integral', 'average', 'max', 'min', 'measure']).optional().describe('ad hoc evaluation kind'),
     expr: z.string().min(1).max(2000).optional().describe('result expression (<physics>.<field>[.x|.y|.z|.r], params, x y z r, d(f, v)); with node = a dataset: values at its points'),
@@ -86,7 +88,7 @@ export const TOOL_INPUTS = {
     n: z.number().int().min(2).max(2000).optional().describe('uniform points on the temporary cut line (absent: element crossings)'),
     at: z.array(z.array(z.union([z.number(), z.string().max(200)])).min(2).max(3)).min(1).max(50).optional().describe('ad hoc temporary cut points'),
     step: z.union([z.number().int().min(0), z.enum(['first', 'last'])]).optional().describe('one step (default: the item / group steps, or last)'),
-    max_points: z.number().int().min(1).max(500).optional().describe('dataset values: at most this many points listed (default 50; min / max / ends always given)'),
+    max_points: z.number().int().min(1).max(500).optional().describe('most points listed of a dataset (default 50; min / max / ends always given)'),
   }),
   get_table: z.strictObject({
     table: z.string().regex(/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/).describe('table or evaluation group id'),
@@ -117,7 +119,7 @@ export const TOOL_INPUTS = {
   }),
   quick_view: z.strictObject({
     field: z.string().optional(),
-    component: z.number().int().min(-1).max(15).optional().describe('-1 = magnitude, else 0 .. n-1 of the field (refused when out of range)'),
+    component: z.number().int().min(-1).max(15).optional().describe('-1 = magnitude, else 0 .. n-1 of the field'),
     colormap: z.string().optional(),
     range: z.enum(['full', 'p1-99']).optional(),
     log: z.boolean().optional(),
@@ -146,10 +148,10 @@ export const EDIT_TOOLS: ReadonlySet<ToolName> = new Set(['apply_ops', 'revert_o
 export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   apply_ops: 'Edit the model spec with a JSON Patch. Applied at once and logged with your reason; the result lists validation issues and invalidated artifacts. Call schema_at first for unfamiliar nodes.',
   revert_op: 'Revert one earlier operation (spec or memory log) by appending its inverse.',
-  undo: 'Undo the newest undoable operation of the spec (or memory) log when it is yours; for an older op of yours use revert_op.',
+  undo: 'Undo the newest undoable operation of the spec (or memory) log when it is yours; for an older one use revert_op.',
   redo: 'Redo the last undone spec operation.',
-  edit_tree: 'Edit one node (one logged op). toggle switches a feature, condition or result off or on; select sets its entity ids. Rename updates references; delete is refused while referenced; a new node is empty.',
-  define_sweep: 'Create, replace or remove a parametric study (one logged op); it becomes the chosen study.',
+  edit_tree: 'Edit one node (one op). toggle; select sets ids; rows replaces a list; set: settings of a source, assumption or open point (source id = path of its value). Rename updates references; no delete while referenced. After a solve: add plot-and-table to /results.',
+  define_sweep: 'Create, replace or remove a parametric study (one op); it becomes the chosen study.',
   get_spec: 'Read the spec: the YAML text (paged when large; the result says if it is complete), or the JSON value at a pointer.',
   schema_at: 'JSON Schema of the value at a pointer (resolves registered types); large schemas come as a summary, narrow the pointer for detail. Use before adding or changing nodes.',
   list_entities: 'List ids: params, geometry features, materials, physics with conditions, studies, results, built geometry entities, registered types.',

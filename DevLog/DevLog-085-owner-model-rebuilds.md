@@ -13,7 +13,7 @@ Delivery: one worktree, branch and pull request per change; merged when CI is gr
 - Every rebuilt model has the example type "Another solver" from the start, never "No reference"; until it is compared its text says "comparison not finished" (owner, 2026-12-28).
 
 ## Progress of the rebuilds
-State of 0.3.2, 2026-12-31. One row per target; this table is the one place for the state of a model, and is updated at every release.
+State of 0.3.3, 2026-12-31. One row per target; this table is the one place for the state of a model, and is updated at every release.
 Compared = checked against the stored result of the earlier simulation, on the owner's machine only. Accuracy = number of rated quantities in each level (within 0.1 %, 1 %, 10 %, or further off), all models of the row together; quantities shown for information are not counted. Each quantity by name: DevLog-091 and the tab "Compared" of the model.
 
 | | Targets |
@@ -326,6 +326,8 @@ The owner asked to carry the scoped work as far as possible, to merge when CI is
 - 2026-12-31 00:13 PST: release 0.3.2 prepared: start page for a new model, picking in the picture, heat capacity against temperature, saving of plots with several modes, horn with thinner cells, superconducting thermometer (a published simulation, not a target of this table). No new target; 26 and 27 stay in part.
 - 2026-12-31 00:24 PST: release 0.3.2 live; 281 cards show; tes-chip-steady, beam-with-blocks-bands, slow-strip-guided-waves and loop-gap-resonator solve on the site. Suite before it: 2081 tests, 0 failed. Paused afterwards (owner).
 - 2026-12-31 13:32 PST: resumed (owner). In work: the unfinished sensor pulse run, the small faults left over in DevLog-089, and its phase 3 (draw and repeat).
+- 2026-12-31 15:34 PST: release 0.3.3 prepared: drawing, tables, handles, repeated shapes and import of outlines (DevLog-097, DevLog-098), library permittivity for 2D band structures, small faults of 0.3.2. No new target; 26 and 27 stay in part.
+- 2026-12-31 17:36 PST: 0.3.3 is live (#200). Live check: 281 of 281 cards at 1440 and 390 px, four models solved, a rectangle drawn from the menu of Geometry.
 
 ## Time and token use
 Measured from the session records: the coordinating session and all its agents, each message counted once. Hours are wall-clock time since the start at 11:18 PST.
@@ -358,6 +360,7 @@ Measured from the session records: the coordinating session and all its agents, 
 | 23:35 PST, 2026-12-29 | 60.3, with a pause of 20.6 | 17.1M | 137.2M | 3049M |
 | 22:45 PST, 2026-12-30 | 83.5, pauses included | 18.7M | 149.9M | 3280M |
 | 00:13 PST, 2026-12-31 | 84.9, pauses included | 18.9M | 151.4M | 3321M |
+| 15:34 PST, 2026-12-31 | 100.3, pauses included | 19.5M | 154.9M | 3401M |
 
 ### Estimate for all 100 targets (2026-12-28 10:36 PST)
 An extrapolation from the measured use, not a measurement. Use so far for 26 targets (25 in full, two halves): 23.3 h, 11.2M output tokens, 90.8M cache writes, 1.9B cache reads.

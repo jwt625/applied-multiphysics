@@ -102,11 +102,12 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[], steps?: (
 			});
 			folders.push({ ...node('rfolder', `/results/${sec}`, label, items.length ? String(items.length) : '', kids), section: sec, addable: true });
 		}
-		out.push(node('results', '/results', 'Results', '', folders, ['datasets', 'evaluations', 'tables', 'plots']));
+		out.push({ ...node('results', '/results', 'Results', '', folders, ['datasets', 'evaluations', 'tables', 'plots']), addable: true });
 	}
-	if (isObj(data.provenance)) out.push(node('provenance', '/provenance', 'Provenance', String(Object.keys((data.provenance.values as O) ?? {}).length)));
-	if (Array.isArray(data.assumptions)) out.push(node('assumptions', '/assumptions', 'Assumptions', String(data.assumptions.length)));
-	if (Array.isArray(data.missing)) out.push(node('missing', '/missing', 'Missing', String(data.missing.length)));
+	// notes: their entries are rows of the form (workbench/NotesForm.svelte), not of the tree
+	const values = isObj(data.provenance) ? Object.keys((data.provenance.values as O) ?? {}) : null;
+	for (const [kind, label, list] of [['provenance', 'Sources', values], ['assumptions', 'Assumptions', data.assumptions], ['missing', 'Open points', data.missing]] as const)
+		out.push({ ...node(kind, `/${kind}`, label, Array.isArray(list) ? String(list.length) : ''), addable: true, ...(Array.isArray(list) ? {} : { empty: true }) });
 	return out;
 }
 

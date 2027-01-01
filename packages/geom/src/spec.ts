@@ -9,13 +9,14 @@
 //   polyline e0.. (+ v0..), box xmin/xmax/ymin/ymax/zmin/zmax, cylinder side/bottom/top (bottom at `base`).
 //   union / intersection / difference (single-domain target): result domain = feature id; fragment: origin ids
 //   joined with '&'; boundaries keep their creating feature's id; pieces `#k`; `parent` lists the origins.
+//   array (DevLog-097): copy n = 1.. is <id>.<n>, its boundaries <id>.<n>.<sub>; <id> and <id>.<sub> are all copies.
 // 3D layer stacks (DevLog-044): in a dim 3 geometry the 2D features are sketches for one `extrude` feature, whose
 //   layers each name a sketch (earlier 2D features); names in stack.ts. Boxes and z cylinders that are neither a box
 //   list nor one cylinder are converted to a stack (stackFromSolids).
 
 import * as z from 'zod';
 import { asWhole, quantity, vector, nodeId, resolveQuantity, POS, type Registration, type Registry, type ScopeValue, type CheckIssue } from '@amp/spec';
-import { buildGeometry2D, type Feature, type Geometry2D } from './model.ts';
+import { arrayProblem, buildGeometry2D, copyName, copyNames, MAX_COPIES, type Feature, type Geometry2D } from './model.ts';
 import { revolve } from './extrude.ts';
 import { buildStack, stackFromSolids, MIXED_STACK_ID, type LevelMap, type Stack } from './stack.ts';
 import type { Vec2 } from './curves.ts';
@@ -68,7 +69,7 @@ function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, un
   const out: CheckIssue[] = [];
   const feats = ((ctx.spec.geometry as { features?: Array<{ id: string; type: string }> } | undefined)?.features ?? []);
   const self = feats.findIndex((f) => f.id === n.id);
-  const before = new Map(feats.slice(0, self < 0 ? feats.length : self).map((f) => [f.id, f.type]));
+  const before = new Map(feats.slice(0, self < 0 ? feats.length : self).map((f) => [f.id, f]));
   const layers = ((n.settings as { layers?: Array<{ id?: string; sketch?: string[] }> } | undefined)?.layers ?? []);
   const seen = new Map<string, number>();
   layers.forEach((L, k) => {
@@ -79,11 +80,11 @@ function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, un
     (L.sketch ?? []).forEach((x, j) => {
       const t = before.get(x);
       if (t === undefined) out.push({ path: ['settings', 'layers', k, 'sketch', j], code: 'unknown_feature', message: `'${x}' is not an earlier geometry feature` });
-      else if (!SKETCH_TYPES.has(t)) out.push({ path: ['settings', 'layers', k, 'sketch', j], message: `'${x}' is a ${t}; a layer sketch takes 2D features` });
+      else if (!isSketch(feats, t)) out.push({ path: ['settings', 'layers', k, 'sketch', j], message: `'${x}' is ${t.type === 'array' ? 'an array of solids' : `a ${t.type}`}; a layer sketch takes 2D features` });
     });
     // a part that a later boolean of the same sketch uses up leaves no domain of its own (model.ts)
     const list = (L.sketch ?? []).filter((x) => before.has(x)), need = new Set<string>(), nodes = feats as unknown as FeatureNodeLike[], at = (id: string) => nodes.findIndex((f) => f.id === id);
-    const walk = (id: string): void => { const i = at(id); if (i < 0 || need.has(id) || !SKETCH_TYPES.has(nodes[i]!.type)) return; need.add(id); for (const x of inputsOf(nodes[i]!)) walk(x); };
+    const walk = (id: string): void => { const i = at(id); if (i < 0 || need.has(id) || !isSketch(nodes, nodes[i]!)) return; need.add(id); for (const x of inputsOf(nodes[i]!)) walk(x); };
     list.forEach(walk);
     for (const x of list) {
       const by = nodes.filter((f) => need.has(f.id) && inputsOf(f).includes(x)).at(-1), s = by?.settings as { base?: string; tools?: string[]; keepTools?: boolean } | undefined;
@@ -96,8 +97,69 @@ function checkExtrude(n: Record<string, unknown>, ctx: { spec: Record<string, un
 /** box / cylinder check: in a geometry of mixed boxes / cylinders (a stack) the stack id is reserved (DevLog-044 s.7) */
 function checkSolid(n: Record<string, unknown>, ctx: { spec: Record<string, unknown> }): CheckIssue[] {
   const geo = ctx.spec.geometry as { dim?: number; features?: Array<{ type: string }> } | undefined;
-  if (n.id !== MIXED_STACK_ID || !geo || typeof geo.dim !== 'number' || !Array.isArray(geo.features) || !isStack3D({ dim: geo.dim, features: geo.features })) return [];
+  if (n.id !== MIXED_STACK_ID || solidType(geo?.features ?? [], n as unknown as FeatureNodeLike) === null || !geo || typeof geo.dim !== 'number' || !Array.isArray(geo.features) || !isStack3D({ dim: geo.dim, features: geo.features })) return [];
   return [{ path: ['id'], message: `id '${MIXED_STACK_ID}' is reserved in a geometry of mixed boxes / cylinders: it names the whole stack (dom:${MIXED_STACK_ID}, bnd:${MIXED_STACK_ID}.top / .bottom); rename the solid` }];
+}
+
+/** The shape an array repeats, through arrays of arrays; null when it is not there. */
+export function repeated(features: ReadonlyArray<{ id?: string; type: string; settings?: Record<string, unknown> }>, n: { id?: string; type: string; settings?: Record<string, unknown> }): { id?: string; type: string } | null {
+  let f: { id?: string; type: string; settings?: Record<string, unknown> } | undefined = n;
+  for (let k = 0; f?.type === 'array'; k++) { const id: unknown = f.settings?.input; if (k > features.length) return null; f = features.find((x) => x.id === id); }
+  return f ?? null;
+}
+/** 'box' or 'cylinder' for such a solid and for an array of them; null for every other feature */
+export function solidType(features: Parameters<typeof repeated>[0], n: Parameters<typeof repeated>[1]): 'box' | 'cylinder' | null {
+  const t = repeated(features, n)?.type;
+  return t === 'box' || t === 'cylinder' ? t : null;
+}
+/** A 2D feature, or an array of one: what a sketch and a boolean take. */
+export const isSketch = (features: Parameters<typeof repeated>[0], n: Parameters<typeof repeated>[1]): boolean => SKETCH_TYPES.has(repeated(features, n)?.type ?? '');
+/** Components of the step of an array: 2 (x, y) for a 2D shape or a sketch, 3 (x, y, z) for boxes and cylinders; null while the input is not known. */
+export const stepLength = (features: Parameters<typeof repeated>[0], n: Parameters<typeof repeated>[1]): 2 | 3 | null => (isSketch(features, n) ? 2 : solidType(features, n) ? 3 : null);
+
+/** Copies of an array and of the arrays it repeats, outermost first; null for a count that is not known. */
+function countsOf(features: FeatureNodeLike[], n: FeatureNodeLike, resolve: (q: unknown) => { si: number } | null): Array<{ id: string; count: number | null }> {
+  const out: Array<{ id: string; count: number | null }> = [];
+  for (let f: FeatureNodeLike | undefined = n; f?.type === 'array' && out.length <= features.length;) {
+    let count: number | null = null;
+    try { const r = resolve(f.settings?.count); count = r ? asWhole(r.si) : null; } catch { /* said at the count */ }
+    out.push({ id: f.id, count });
+    const id: unknown = f.settings?.input;
+    f = features.find((x) => x.id === id);
+  }
+  return out;
+}
+type Ctx = Parameters<NonNullable<Registration['check']>>[1];
+const featuresOf = (ctx: Ctx): FeatureNodeLike[] => ((ctx.spec.geometry as { features?: FeatureNodeLike[] } | undefined)?.features ?? []);
+
+/** array check: what is repeated, the count and the step */
+function checkArray(n: Record<string, unknown>, ctx: Ctx): CheckIssue[] {
+  const out: CheckIssue[] = [], node = n as unknown as FeatureNodeLike, all = featuresOf(ctx), s = node.settings as { input: string; count: unknown; step: unknown };
+  const of = all.find((f) => f.id === s.input);
+  if (!of) return out;   // said by the check of the references
+  const len = stepLength(all, node);
+  if (len === null) return [{ path: ['settings', 'input'], message: `${of.type} '${s.input}' cannot be repeated: ${of.type === 'extrude' || of.type === 'revolve' ? 'repeat the sketch it is made from' : 'an array takes a 2D shape, a box, a cylinder or another array'}` }];
+  const R = makeResolver(ctx.params);
+  let step: number[] = [];
+  const got = Array.isArray(s.step) ? s.step.length : (s.step as { value: unknown[] }).value.length;
+  if (got !== len) out.push({ path: ['settings', 'step'], message: len === 2 ? `the step of a 2D shape has 2 values (x, y), here ${got}` : `the step of a ${solidType(all, node)} has 3 values (x, y, z), here ${got}` });
+  else step = R.vec(s.step, len);
+  const counts = countsOf(all, node, ctx.resolve), count = counts[0]!.count;
+  if (count === null) return out;
+  const p = arrayProblem(count, step.length ? step : [1], counts.slice(1).reduce((a, c) => a * (c.count ?? 1), 1));
+  if (p) out.push({ path: ['settings', p.at], message: p.text });
+  return [...out, ...checkSolid(n, ctx)];
+}
+
+/** Which copy a name means that the array does not have: `sub` = the parts of the name after the array (`['40', 'top']`). */
+function goneCopy(n: Record<string, unknown>, sub: readonly string[], ctx: Ctx): string | null {
+  const counts = countsOf(featuresOf(ctx), n as unknown as FeatureNodeLike, ctx.resolve);
+  for (let k = 0; k < counts.length && /^\d+$/.test(sub[k] ?? ''); k++) {
+    const c = counts[k]!, i = Number(sub[k]);
+    if (c.count === null || c.count < 1 || (i >= 1 && i <= c.count)) continue;   // a count of 0 is said at the count
+    return `not there: ${c.id} has ${c.count} ${c.count === 1 ? 'copy, number 1' : `copies, numbers 1 to ${c.count}`}`;
+  }
+  return null;
 }
 
 export const GEOM_FEATURES: Registration[] = [
@@ -118,7 +180,15 @@ export const GEOM_FEATURES: Registration[] = [
   { kind: 'feature', type: 'polyline', owner, dims: D2, description: 'Open polyline (embedded curve); boundaries e0.., points v0..',
     settings: z.strictObject({ points: z.array(vector('m', 2)).min(2) }) },
   { kind: 'feature', type: 'union', owner, dims: D2, refs: ['inputs'], description: 'Union of earlier features: one domain named after this feature',
-    settings: z.strictObject({ inputs: z.array(nodeId).min(2) }) },
+    settings: z.strictObject({ inputs: z.array(nodeId).min(1).meta({ description: 'Two or more earlier 2D shapes; or one array, whose touching or overlapping copies then become one body' }) }),
+    check: (n, ctx) => { const l = (n.settings as { inputs: string[] }).inputs; return l.length > 1 || featuresOf(ctx).find((f) => f.id === l[0])?.type === 'array' ? [] : [{ path: ['settings', 'inputs'], message: 'a union takes 2 or more shapes, or one array' }]; } },
+  { kind: 'feature', type: 'array', owner, dims: D2, refs: ['input'], check: checkArray, goneName: goneCopy,
+    description: 'A shape repeated in equal steps: copy 1 is the shape itself, copy n stands n - 1 steps further. Bodies <id>.<n>, boundaries <id>.<n>.<boundary of the shape>; <id> and <id>.<boundary> stand for all copies. Copies may touch; overlapping ones only inside a union, an intersection or as tools of a difference',
+    settings: z.strictObject({
+      input: nodeId.meta({ description: 'The shape to repeat: an earlier 2D shape, a box, a cylinder, or another array for a lattice. It is used up, as by a union' }),
+      count: quantity('1', { whole: true }).meta({ description: `Number of copies, the shape itself counted in: a whole number, a parameter or a formula with a whole result, 1 to ${MAX_COPIES}` }),
+      step: vector('m').meta({ description: 'From one copy to the next: x, y for a 2D shape or a sketch; x, y, z for boxes and cylinders' }),
+    }) },
   { kind: 'feature', type: 'intersection', owner, dims: D2, refs: ['inputs'], description: 'Intersection of earlier features: one domain named after this feature',
     settings: z.strictObject({ inputs: z.array(nodeId).min(2) }) },
   { kind: 'feature', type: 'difference', owner, dims: D2, refs: ['base', 'tools'], description: 'base minus tools, named after this feature; keepTools keeps the tools as separate domains',
@@ -168,8 +238,8 @@ export function makeResolver(scope: ReadonlyMap<string, ScopeValue>): Resolver {
 
 export interface FeatureNodeLike { id: string; type: string; settings?: Record<string, unknown> }
 export type Solid3D =
-  | { type: 'box'; id: string; x: [number, number]; y: [number, number]; z: [number, number] }
-  | { type: 'cylinder'; id: string; radius: number; height: number; base: [number, number, number]; axis: 'x' | 'y' | 'z' };
+  | { type: 'box'; id: string; also?: string[]; x: [number, number]; y: [number, number]; z: [number, number] }
+  | { type: 'cylinder'; id: string; also?: string[]; radius: number; height: number; base: [number, number, number]; axis: 'x' | 'y' | 'z' };
 
 /** One spec feature node -> @amp/geom 2D feature (lengths SI). */
 export function featureFromSpec(n: FeatureNodeLike, R: Resolver): Feature {
@@ -195,6 +265,7 @@ export function featureFromSpec(n: FeatureNodeLike, R: Resolver): Feature {
       if (s.keepTools) f.keepTools = true;
       return f;
     }
+    case 'array': return { id: n.id, type: 'array', input: s.input as string, count: asWhole(R.q(s.count)), step: v2(s.step) };
     default: throw new Error(`geom: feature type '${n.type}' is not a 2D feature`);
   }
 }
@@ -204,6 +275,7 @@ const inputsOf = (n: FeatureNodeLike): string[] => {
   const s = n.settings ?? {};
   if (n.type === 'difference') return [s.base as string, ...(s.tools as string[])];
   if (n.type === 'union' || n.type === 'intersection' || n.type === 'fragment') return s.inputs as string[];
+  if (n.type === 'array') return [s.input as string];
   return [];
 };
 
@@ -215,7 +287,7 @@ function sketchFeatures(features: FeatureNodeLike[], ids: readonly string[], who
     const i = pos.get(id);
     if (i === undefined) throw new Error(`geom: ${who}: sketch feature '${id}' not found`);
     const n = features[i]!;
-    if (!SKETCH_TYPES.has(n.type)) throw new Error(`geom: ${who}: '${id}' is a ${n.type}; a sketch takes 2D features`);
+    if (!isSketch(features, n)) throw new Error(`geom: ${who}: '${id}' is a ${n.type}; a sketch takes 2D features`);
     need.add(id);
     for (const x of inputsOf(n)) walk(x);
   };
@@ -264,10 +336,64 @@ export function stackFromSpec(features: FeatureNodeLike[], ext: FeatureNodeLike,
  * list nor a single cylinder. */
 export function isStack3D(geo: { dim: number; features: Array<{ type: string }> }): boolean {
   if (geo.dim !== 3) return false;
-  const f = geo.features;
+  const f = solidShapes(geo.features);
   if (f.some((x) => x.type === 'extrude')) return true;
   if (f.some((x) => x.type === 'revolve')) return false;
-  return f.length > 0 && !f.every((x) => x.type === 'box') && !(f.length === 1 && f[0]!.type === 'cylinder');
+  // an array of cylinders is a stack for every count, so that another count is not another kind of mesh
+  return f.length > 0 && !f.every((x) => x.type === 'box') && !(f.length === 1 && f[0]!.type === 'cylinder' && !f[0]!.many);
+}
+
+/** Shapes that make the solids of a 3D geometry: arrays by what they repeat (`many`), without the inputs these use up. */
+export function solidShapes(features: ReadonlyArray<{ id?: string; type: string; settings?: Record<string, unknown> }>): Array<{ type: string; many: boolean }> {
+  const used = new Set(features.filter((f) => f.type === 'array').map((f) => f.settings?.input));
+  return features.filter((f) => !used.has(f.id)).map((f) => ({ type: repeated(features, f)?.type ?? f.type, many: f.type === 'array' }));
+}
+
+/** Two copies that share volume, or null; copies of one solid, so all of one kind and size. */
+function overlapping(list: readonly Solid3D[]): [string, string] | null {
+  const range = (s: Solid3D): Array<[number, number]> => (s.type === 'box' ? [s.x, s.y, s.z] : (['x', 'y', 'z'] as const).map((a, k) => (a === s.axis ? [s.base[k]!, s.base[k]! + s.height] : [s.base[k]! - s.radius, s.base[k]! + s.radius])));
+  const R = list.map(range), tol = 1e-9 * Math.max(...R[0]!.map(([a, b]) => b - a), ...[0, 1, 2].map((k) => Math.abs(R.at(-1)![k]![0] - R[0]![k]![0])));
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    if (!R[i]!.every(([a, b], k) => Math.min(b, R[j]![k]![1]) - Math.max(a, R[j]![k]![0]) > tol)) continue;
+    const p = list[i]!, q = list[j]!;
+    if (p.type === 'cylinder' && q.type === 'cylinder') {
+      const d = (['x', 'y', 'z'] as const).reduce((a, x, k) => a + (x === p.axis ? 0 : (p.base[k]! - q.base[k]!) ** 2), 0);
+      if (Math.sqrt(d) >= p.radius + q.radius - tol) continue;
+    }
+    return [p.id, q.id];
+  }
+  return null;
+}
+
+/** Boxes and cylinders in feature order, arrays written out: copy n is `<array>.<n>`, in the place of the array. */
+function solidList(features: FeatureNodeLike[], R: Resolver): Solid3D[] {
+  const built = new Map<string, Solid3D[]>(), live = new Map<string, Solid3D[]>();
+  for (const n of features) {
+    const s = n.settings ?? {};
+    let list: Solid3D[];
+    if (n.type === 'box') {
+      const sz = R.vec(s.size, 3), c = R.vec(s.center, 3);
+      const r = (k: number): [number, number] => [c[k]! - sz[k]! / 2, c[k]! + sz[k]! / 2];
+      list = [{ type: 'box', id: n.id, x: r(0), y: r(1), z: r(2) }];
+    } else if (n.type === 'cylinder') list = [{ type: 'cylinder', id: n.id, radius: R.q(s.radius), height: R.q(s.height), base: R.vec(s.base, 3) as [number, number, number], axis: s.axis as 'x' | 'y' | 'z' }];
+    else if (n.type === 'array') {
+      const input = s.input as string, src = built.get(input), step = R.vec(s.step, 3) as [number, number, number], count = asWhole(R.q(s.count));
+      if (!src) throw new Error(`geom: ${n.id}: input '${input}' is not defined before this feature`);
+      const no = arrayProblem(count, step, src.length);
+      if (no) throw new Error(`geom: ${n.id}: ${no.text}`);
+      live.delete(input);
+      list = Array.from({ length: count }, (_, k) => src.map((o): Solid3D => {
+        const d = step.map((x) => k * x) as [number, number, number], id = copyName(n.id, input, k + 1, o.id);
+        const also = [...new Set(copyNames(n.id, input, k + 1, [o.id, ...(o.also ?? [])], o.also !== undefined))].filter((x) => x !== id);
+        const by = (r: [number, number], a: number): [number, number] => [r[0] + d[a]!, r[1] + d[a]!];
+        return o.type === 'box' ? { ...o, id, also, x: by(o.x, 0), y: by(o.y, 1), z: by(o.z, 2) } : { ...o, id, also, base: o.base.map((x, a) => x + d[a]!) as [number, number, number] };
+      })).flat();
+      const hit = overlapping(list);
+      if (hit) throw new Error(`geom: ${n.id}: copies ${hit.join(' and ')} overlap: make the step of ${n.id} larger; boxes and cylinders cannot be joined into one body`);
+    } else throw new Error(`geom: 3D feature '${n.type}' is not supported in tier 1 (box, cylinder, extrude)`);
+    built.set(n.id, list); live.set(n.id, list);
+  }
+  return [...live.values()].flat();
 }
 
 /**
@@ -280,7 +406,7 @@ export function geometryFromSpec(geo: { dim: number; axisym?: boolean; features:
   if (geo.dim !== 3) throw new Error(`geom: dim ${geo.dim} not supported`);
   const turned = geo.features.filter((f) => f.type === 'revolve');
   if (turned.length) {
-    const other = geo.features.filter((f) => !SKETCH_TYPES.has(f.type) && f !== turned[0]);
+    const other = geo.features.filter((f) => !isSketch(geo.features, f) && f !== turned[0]);
     if (other.length) throw new Error(`geom: ${other.map((f) => f.id).join(', ')}: a revolve feature is the only solid of its geometry; draw the other parts in its sketch`);
     const r = turned[0]!, s = (r.settings ?? {}) as { sketch: string[]; angle?: unknown; sectors?: unknown };
     const geometry = buildGeometry2D({ axisym: true, features: sketchFeatures(geo.features, s.sketch, `revolve ${r.id}`, R) }), angle = s.angle !== undefined ? R.q(s.angle) : 2 * Math.PI;
@@ -290,23 +416,13 @@ export function geometryFromSpec(geo: { dim: number; axisym?: boolean; features:
   const ext = geo.features.filter((f) => f.type === 'extrude');
   if (ext.length > 1) throw new Error(`geom: one extrude feature per geometry (found ${ext.map((f) => f.id).join(', ')}); put every layer in one stack`);
   if (ext.length === 1) {
-    const prim = geo.features.filter((f) => f.type === 'box' || f.type === 'cylinder');
+    const prim = geo.features.filter((f) => solidType(geo.features, f));
     if (prim.length) throw new Error(`geom: ${prim.map((f) => f.id).join(', ')}: box / cylinder cannot be combined with an extrude feature; draw them as rect / circle sketches in its layers`);
     return { dim: 3, solids: [], stack: stackFromSpec(geo.features, ext[0]!, R) };
   }
-  const sketch = geo.features.filter((f) => SKETCH_TYPES.has(f.type));
+  const sketch = geo.features.filter((f) => isSketch(geo.features, f));
   if (sketch.length) throw new Error(`geom: 2D features (${sketch.map((f) => f.id).join(', ')}) in a 3D geometry are sketches for an extrude feature, and there is none`);
-  const solids = geo.features.map((n): Solid3D => {
-    const s = n.settings ?? {};
-    if (n.type === 'box') {
-      const sz = R.vec(s.size, 3), c = R.vec(s.center, 3);
-      const r = (k: number): [number, number] => [c[k]! - sz[k]! / 2, c[k]! + sz[k]! / 2];
-      return { type: 'box', id: n.id, x: r(0), y: r(1), z: r(2) };
-    }
-    if (n.type === 'cylinder')
-      return { type: 'cylinder', id: n.id, radius: R.q(s.radius), height: R.q(s.height), base: R.vec(s.base, 3) as [number, number, number], axis: s.axis as 'x' | 'y' | 'z' };
-    throw new Error(`geom: 3D feature '${n.type}' is not supported in tier 1 (box, cylinder, extrude)`);
-  });
+  const solids = solidList(geo.features, R);
   if (isStack3D(geo)) return { dim: 3, solids, stack: stackFromSolids(solids) };
   return { dim: 3, solids };
 }

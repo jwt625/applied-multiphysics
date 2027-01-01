@@ -2,25 +2,33 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// One schema-generated settings field (widgets from schema/form.ts). Every commit calls onset(pointer, value) once;
 	// the caller turns it into one operation. Values keep their spec form ({value, unit}, "5 mm", expression, "N/A").
+	import type { ComponentProps } from 'svelte';
 	import { onlyOpen } from '../state/open-items';
 	import type { Field } from '../schema/form';
 	import { quantityLabel, unitLabel } from '../gfx/units';
 	import TextCommit from './TextCommit.svelte';
 	import NameBox from './NameBox.svelte';
 	import type { NameChoice } from './names';
+	import { nameSource, takesResults } from './name-source';
 	import SelectionField from './SelectionField.svelte';
+	import TableField from './TableField.svelte';
+	import { tableOf } from './table';
 	import type { Picking } from '../workbench/picking.svelte';
 	import { quantityFromText, setComponent, someFromText, someText, structureFromText, text as str, vectorBoxes } from './field-values';
 
-	let { f, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions }: { /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
+	let { f, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions, table }: { /** lists of points, layers or path points are edited as a table */ table?: Omit<ComponentProps<typeof TableField>, 'f' | 't' | 'resolve'> & { heads?: readonly string[] }; /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
 	const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+	const from = nameSource();
+	/** the names that the field takes: of results, or those of a parameter formula */
+	const results = $derived(from && takesResults(f) ? from.results(f.pointer) : undefined), formula = from?.formula();
 	const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
 
 	/** a vector without a fixed length has the components of the space */
 	const n = $derived(f.widget.kind === 'vector' ? (f.widget.n ?? dim) : 0);
 	const dimOf = $derived('dim' in f.widget ? f.widget.dim : undefined);
-	const list = $derived(f.widget.kind === 'snippet' && f.widget.items ? { ...f.widget.items, n: dim } : undefined);
+	const list = $derived(f.widget.kind === 'snippet' && f.widget.items ? { ...f.widget.items, n: f.widget.items.n ?? dim } : undefined);
+	const rows = $derived(table ? tableOf(f, { dim, ...(table.heads ? { names: table.heads } : {}) }) : null);
 	const KINDS: Record<string, string> = { dom: 'dom: a body', bnd: 'bnd: a side', edg: 'edg: an edge', pnt: 'pnt: a point' };
 	const isList = $derived(f.schema.type === 'array');
 	/** the words of the form in place of those of the file */
@@ -33,6 +41,9 @@
 	const look = () => { if (f.widget.kind === 'enum' && tryOptions) no = tryOptions(f, f.widget.options); };
 </script>
 
+{#if rows && table}
+	<TableField {f} t={rows} {resolve} {...table} />
+{:else}
 <div class="row" class:bad={!!issue} class:open={onlyOpen(issue)} data-key={f.key} data-pointer={f.pointer}>
 	<span class="k" data-tip={tipOf(f.value)}>{f.key}{f.required ? '' : '?'}</span>
 	<span class="v">
@@ -41,21 +52,21 @@
 		{:else if f.widget.kind === 'quantity'}
 			{#if isObj(f.value) && typeof f.value.value === 'number'}
 				{@const q = f.value as { value: number; unit: string }}
-				<TextCommit mono value={String(q.value)} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => onset(f.pointer, quantityFromText(s, q))} />
+				<TextCommit mono names={formula} quiet value={String(q.value)} tip={tipOf(q)} invalid={!!issue} oncommit={(s) => onset(f.pointer, quantityFromText(s, q))} />
 				<TextCommit mono width="64px" value={q.unit} show={unitLabel(q.unit) || q.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: q.value, unit: u })} />
 			{:else}
-				<TextCommit mono value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value, dimOf))} />
+				<TextCommit mono names={formula} quiet value={str(f.value)} show={quantityLabel(str(f.value))} tip={tipOf(f.value)} invalid={!!issue} placeholder={`quantity [${f.widget.dim}]`} oncommit={(s) => onset(f.pointer, quantityFromText(s, f.value, dimOf))} />
 				<span class="dim u">[{f.widget.dim === '*' ? 'any' : f.widget.dim}]</span>
 			{/if}
 		{:else if f.widget.kind === 'vector'}
 			{@const v = vectorBoxes(f.value, n)}
 			{#each v.parts as c, i (i)}
-				<TextCommit mono value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => onset(f.pointer, setComponent(f.value, i, s, n, dimOf))} />
+				<TextCommit mono names={formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => onset(f.pointer, setComponent(f.value, i, s, n, dimOf))} />
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
 		{:else if f.widget.kind === 'selection'}
 			{@const tip = `${f.widget.kinds.map((k) => KINDS[k] ?? k).join(', ')}${issue ? `\n${issue}` : ''}`}
-			{#if pick}<SelectionField pointer={f.pointer} value={f.value} kinds={f.widget.kinds} {parts} picking={pick.with} data={pick.data} label={pick.label} {tip} invalid={!!issue} required={f.required} onpick={(on) => pick!.start(f, on)} onset={(ids) => pick!.with.set(ids, f.pointer)} />
+			{#if pick}<span class="sel"><SelectionField pointer={f.pointer} value={f.value} kinds={f.widget.kinds} {parts} picking={pick.with} data={pick.data} label={pick.label} {tip} invalid={!!issue} required={f.required} onpick={(on) => pick!.start(f, on)} onset={(ids) => pick!.with.set(ids, f.pointer)} /></span>
 			{:else}<NameBox value={f.value} {parts} kinds={f.widget.kinds} {tip} invalid={!!issue} onset={(v) => onset(f.pointer, v)} />{/if}
 		{:else if f.widget.kind === 'idlist'}
 			<TextCommit mono value={Array.isArray(f.value) ? f.value.join(' ') : ''} tip={`${about}\nnames with spaces between them`} invalid={!!issue}
@@ -75,12 +86,13 @@
 		{:else if f.widget.kind === 'number'}
 			<TextCommit mono value={f.value === undefined ? '' : String(f.value)} tip={tipOf(f.value)} oncommit={(s) => onset(f.pointer, num(s))} />
 		{:else if f.widget.kind === 'string'}
-			<TextCommit value={str(f.value)} readonly={f.key === 'type'} tip={f.widget.untrusted ? `${about}\nfree text` : about} oncommit={(s) => onset(f.pointer, s === '' ? undefined : s)} />
+			<TextCommit names={results} mono={!!results} value={str(f.value)} readonly={f.key === 'type'} tip={f.widget.untrusted ? `${about}\nfree text` : about} oncommit={(s) => onset(f.pointer, s === '' ? undefined : s)} />
 		{:else}
-			<TextCommit mono value={str(f.value)} tip={`${f.description ?? f.key}\n${isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : isObj(f.schema.additionalProperties) && f.schema.additionalProperties.type === 'array' ? 'such as {name: [1, -1]}' : isObj(f.schema.additionalProperties) ? 'such as {name: value}' : 'a word, or a list such as [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
+			<TextCommit mono names={results ?? (list ? formula : undefined)} quiet={!results} value={str(f.value)} tip={`${f.description ?? f.key}\n${isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : isObj(f.schema.additionalProperties) && f.schema.additionalProperties.type === 'array' ? 'such as {name: [1, -1]}' : isObj(f.schema.additionalProperties) ? 'such as {name: value}' : 'a word, or a list such as [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
 		{/if}
 	</span>
 </div>
+{/if}
 
 <style>
 	.row { display: grid; grid-template-columns: var(--lab, 112px) minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
@@ -88,6 +100,8 @@
 	/* not filled in yet is no error */
 	.open { --crit: var(--warn); }
 	.bad .k { color: var(--crit); }
+	/* what is said about a name stands below the field */
+	.sel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 	.v { display: flex; gap: 3px; min-width: 0; align-items: center; }
 	.u { font-size: 10px; white-space: nowrap; }
 	select { flex: 1; }

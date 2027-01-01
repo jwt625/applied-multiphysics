@@ -6,9 +6,34 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - New model: heat pulses in the superconducting thermometer chip at 20 mK (Carlson et al. 2026). It starts from the chip at rest; 1 pJ of heat then appears in the gold absorber or in the silicon under the sensor. Compared with the simulation in the paper, it misses by far: a hit in the silicon gives about 40 times the signal of an event in the absorber, in the paper about 4 % of it. The cause is not known, and the paper does not state how long an event lasts. A run takes about 40 s.
+- New: fields for a result expression have a list of what they can read: the results of each physics with plain words and units, position and time, parameters, functions. The button in the field or Ctrl+Space opens it, and typing narrows it by name or by words such as "stress". It offers only names that have a value on the dataset of the field; before Compute those that the study is sure to give. A parameter with the name of a result is not offered there, because the result would be read or the expression refused.
+- New: fields that take a formula offer the parameters with their values, and the functions, in the same way: dimensions, conditions, material values, table cells, sweeps and the parameters themselves.
+- New: after the first solve of a study without plots, a row under the picture offers "Keep as plot and table". One click keeps the shown picture as a plot, adds a plot of each other solved physics, and a table of the main numbers with the largest and smallest value of the shown quantity. Over time, frequency or a sweep a line plot comes too where a number exists for each step. A curve that lies exactly on another one is left out of it and stays in the table. Of an eigenvalue study the table has the frequency or effective index of every solved mode and its other values, such as Q, TE share and group index, each under the number of its mode; the size of a mode's field is left out, since it is only normalised; of a band structure it has the lowest and highest frequency of the first six bands. One Undo takes all of it back. The entry also stands in the menus of Plots and Evaluations, and the agent can use it.
+- Evaluations that are added after a sweep get their values at its points without a new run. The largest and smallest values of points that are no longer in memory follow when the point is shown.
+- The table of an evaluation that stands on a sweep has a row for each point instead of the shown point only.
+- Fixed: "Save the quick view" in a 3D model made a 2D plot group; now it makes a 3D one.
+- New: sources, assumptions and open points of a model are forms instead of code. One row per entry, a click opens its fields; entries can be added, changed, copied and deleted, each with one Undo. A source leads to the value it belongs to, and web addresses and DOIs are links. "+" and the right-click menu of the three rows in the tree add an entry, also in a model that has none yet.
+- The agent can add and change sources, assumptions and open points in one operation each.
+
+## 0.3.3 - 2026-12-31
+
+Shapes are drawn with the mouse in 2D models and sketches, repeated with a count and a step, or imported from points, SVG and DXF. Points and layers are typed in tables, and selected shapes have handles to drag.
+
+- New: the points of an outline, the layers of an extrusion and the points of a band path are tables instead of code. Cells take numbers with units or formulas; Tab and Enter work as in a spreadsheet, and rows copied from a spreadsheet are pasted in one step. The row under the pointer lights up in the picture, and the other way round. Conditions stay on their edges when rows are added, moved or deleted.
+- New: outlines, rectangles and circles are drawn in the Geometry view of 2D models and of the sketches of 3D models. Clicks snap to points, edges, axes and a grid; length and angle can be typed at the pointer, also as formulas. Esc leaves without a trace, one Undo takes back one shape. The tools also stand first in the menu of Geometry, and whatever can be made in a model is now in the right-click menu of its row in the tree.
+- New: a selected shape has handles. They change a plain value or the parameter behind it; where a formula stands, they are grey and say why. One drag is one Undo, also with a pause in it, and Esc breaks it off.
+- New: a shape can be repeated. The shape "array" in the model file takes a shape, a number of copies and a step, each a number or a formula, so a grating with 60 periods in place of 30 is one changed value. It works for 2D shapes, sketches of layers, boxes, cylinders and rows of rows. Materials and conditions can name all copies at once or one of them; when the number shrinks, the check names each selection that points to a copy that is gone.
+- New: "Repeat" beside a selected shape makes a row of copies, with fields for count and step and a handle on the step. A selection takes one copy or all of them.
+- New: "Import outline" in the geometry takes points, SVG paths, or DXF polylines, circles and closed chains of lines and arcs, pasted or from a file. It asks for the unit, shows the outline before it is taken and lists what was left out. One import takes up to 500 outlines.
+- New: a sketch of a 3D model that no layer uses is named in the messages; a click leads to the layers.
 - New: 2D electromagnetic waves have the setting "permittivity: low-frequency", as 3D has. A band structure then takes the permittivity of a library material instead of asking for a typed one. Results of existing models are unchanged.
-- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
+- The agent can change the rows of a table and add a shape with its dimensions in one operation.
+- In windows narrower than about 1500 px the buttons for copies and the full body are folded into one button, to make room for drawing.
+- A 2D band structure from the start page uses the low-frequency permittivity of the library, so silicon needs no typed value.
 - Moving the pointer over the names of a long selection no longer holds up the page: 604 faces took up to 0.19 s for each name, now less than 0.05 s.
+- Fixed: in models with many cut faces, such as the transducer whose fingers grow wider, the field of a selection said that valid faces name no part of the geometry, and its names could not be read.
+- Fixed: the message about a count that is no whole number showed a stray 1 after the number.
+- Fixed: shapes that are not finished no longer empty the picture when many others follow, or when there are two of them. Only they, and shapes made from them, are left out and named.
 
 ## 0.3.2 - 2026-12-31
 

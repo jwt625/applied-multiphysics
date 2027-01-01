@@ -7,8 +7,8 @@ import type { Level } from '../post/entities';
 import { kernelNames } from '../post/kernel-names';
 import type { PickSink, ViewState } from '../gfx/view-state.svelte';
 import { bodiesOfFaces, entities2d, entityName, faceTopology } from '../post/entities';
-import { axisEdges, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, outsideFaces, siblings, track, type Track } from '../state/pick';
-import { getKeys, isObj, keysAt } from '../state/edit-base';
+import { allCopies, axisEdges, copyWords, carry, clearOf, covered, facesOfBody, follow, heldByOthers, lastingName, listAt, meaning, outsideFaces, siblings, track, type Track } from '../state/pick';
+import { arraysOf, getKeys, isObj, keysAt } from '../state/edit-base';
 import type { TreeOp } from '../state/edit-ops';
 import type { Session } from './session.svelte';
 
@@ -90,8 +90,14 @@ export class Picking implements PickSink {
 				: level === 'edg' ? (this.names.size ? '' : 'the edges of these shapes have no name the model could keep; stacks of layers have them') : '' }));
 	}
 	word(n: number, l: Level = this.kind): string { return this.flat && l === 'bnd' ? (n === 1 ? 'edge' : 'edges') : WORD[l][n === 1 ? 0 : 1]; }
+	private readonly arrays = $derived.by(() => arraysOf(this.s()?.model.data));
+	private readonly repeated = $derived.by(() => new Set([...this.arrays.values()].map((a) => a.of)));
+	/** lists with the name of all copies in place of single ones */
+	copies(list: readonly string[]) { return allCopies(this.arrays, list); }
 	/** short name of a part or a stored name */
 	name(id: string): string {
+		const w = this.arrays.size ? copyWords(this.arrays, this.repeated, id) : null;
+		if (w) return w;
 		const E = this.mesh?.entities, all = E && [E.domains, E.boundaries, E.edges ?? [], E.points ?? []].flat() as Array<{ id: string; label?: string }>;
 		const one = meaning(E, [id]).get(id)!, e = all?.find((x) => x.id === (one.length === 1 ? one[0] : id));
 		// the layer says nothing where the shape has only one part there

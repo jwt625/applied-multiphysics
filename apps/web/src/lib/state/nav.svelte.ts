@@ -5,6 +5,7 @@
 // the others answer with the view's "not available here" message; every call is recorded in the trail.
 import type { CameraPreset, CameraRequest, NavigationHost, NavResult, ProbeInfo, QuickViewInfo, QuickViewPatch, SweepInfo, ViewMode, NavEntry as AgentNavEntry } from '@amp/agent';
 import type { ProbeRow } from '../post/probe';
+import type { QuickView } from '../results/plot-ops';
 import { nowIso } from '../engine/protocol';
 import { captureGraphics } from '../gfx/capture';
 
@@ -72,6 +73,8 @@ export interface ViewHooks {
 	/** quick-view settings (null when no field is drawn) */
 	quickView(): QuickViewInfo | null;
 	setQuickView(patch: QuickViewPatch): NavResult;
+	/** the drawn field as "Save the quick view" would keep it (null: a saved plot or no field is shown) */
+	quick?(): QuickView | null;
 }
 const hookStack: ViewHooks[] = [];
 export function registerViewHooks(h: ViewHooks): () => void {

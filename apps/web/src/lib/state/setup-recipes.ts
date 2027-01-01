@@ -31,7 +31,7 @@ const CELL = 'band structures are solved in 2D and 3D only';
 /** frequency (GHz) at which the shape, taken as a guide with metal walls from one end to the other, carries one wave */
 const GUIDED = 10;
 
-/** the cell is some cm wide: its waves are far below light, and a band structure names no frequency that would tell. 2D has no such setting */
+/** the cell is some cm wide: its waves are far below light, and a band structure names no frequency that would tell */
 const LOW = { permittivity: 'low-frequency' };
 
 export const RECIPES: Readonly<Record<string, Make>> = {
@@ -110,7 +110,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 		};
 	},
 	'emw-2d': (c) => {
-		const settings = { polarization: 'TM' }, plots = [{ label: 'Electric field', ...last(c), items: [surf('$.Ez_re', 'V/m', swing)] }];
+		const settings = { polarization: 'TM', ...(c.study === 'bands' ? LOW : {}) }, plots = [{ label: 'Electric field', ...last(c), items: [surf('$.Ez_re', 'V/m', swing)] }];
 		if (c.study === 'bands') {
 			const two = pair(c);
 			return two ? { values: [], settings, bcs: [{ id: 'cell', type: 'periodic', select: two }, { id: 'metal', type: 'pec', select: outside(c).filter((f) => !two.includes(f)) }], plots } : CELL;
