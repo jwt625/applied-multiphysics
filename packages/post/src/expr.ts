@@ -191,7 +191,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         if (r.comp === 'norm') throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): the derivative of a norm is not supported; differentiate a component`);
         const ax = coordAxis(v);
         if (ax === null) throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): '${v}' is not a coordinate (${axisym ? 'r, z on an axisymmetric mesh' : dim === 3 ? 'x, y, z, r' : 'x, y, r'})`);
-        if (r.field.space === 'DG0') throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): '${r.field.name}' is DG0 (piecewise constant); its derivative is not defined`);
+        if (r.field.space === 'DG0') throw new ExpressionError(`expression "${src0}": d(${f}, ${v}): '${r.field.name}' is constant inside each element; its derivative is not defined`);
         fieldsRead.add(r.field.name); solvedIn(r.field);
         byElement(r.field);
         sources.set(name, { k: 'grad', field: r.field, comp: r.comp, v: ax, by: v });

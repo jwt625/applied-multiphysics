@@ -33,7 +33,7 @@ for (const order of [1, 2] as const) test(`refinement on the side of a cylinder 
 test('without a refinement the cylinder keeps its mesh, and a setting for layers is named', async () => {
   const p: Any = await prepareRun({ spec: rod(2, { size: { hmax: '0.5 mm', maxLayerAspect: 3 } }), library: null } as Any), q: Any = await prepareRun({ spec: rod(2, {}), library: null } as Any);
   assert.equal(p.mesh.hash, q.mesh.hash);
-  assert.ok(p.notes.some((x: string) => /mesh\.size\.maxLayerAspect have no effect/.test(x)));
+  assert.ok(p.notes.some((x: string) => /no effect on this 3D geometry: the limit for thin layers/.test(x)));
   // a cell size along z is for boxes: the run stops and names it, with a refinement and without
-  for (const more of [{}, fine]) await assert.rejects(async () => prepareRun({ spec: rod(2, { size: { hmax: '0.5 mm', hmaxZ: '0.1 mm' }, ...more }), library: null } as Any), /size\.hmaxZ sets the cell size along z of geometries made of boxes only/);
+  for (const more of [{}, fine]) await assert.rejects(async () => prepareRun({ spec: rod(2, { size: { hmax: '0.5 mm', hmaxZ: '0.1 mm' }, ...more }), library: null } as Any), /an element size along z works in geometries made of boxes only/);
 });

@@ -8,6 +8,7 @@
 // amplitude that is small against it. What would make the problem nonlinear or depend on time otherwise is
 // refused (harmonicReasons before a run, solveHarmonic for problems built in code).
 
+import { covered } from '../common/parts.ts';
 import { endDirect, freqSteps, tellDirect, tellStep } from '../common/step-results.ts';
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
@@ -48,7 +49,7 @@ export function harmonicReasons(spec: Spec, id: string, study: StudyNode): strin
   if (study.type === 'time') for (const b of sine) out.push(`condition '${b.id}' has an amplitude, which only a frequency study reads. For the time study '${study.id}' write the sine into the value itself, such as 300[K] + 10[K]*cos(2*pi*f*t)`);
   if (study.type === 'time' || study.type === 'frequency') {
     // materials whose domains all have an entry of heatCapacity need no cp of their own
-    const given = new Set(((physicsNode(spec, id) as { settings?: { heatCapacity?: Array<{ select: string[] }> } }).settings?.heatCapacity ?? []).flatMap((e) => e.select)), own = (m: { select: string[] }): boolean => m.select.every((d) => given.has(d));
+    const ph = physicsNode(spec, id) as { select?: string[]; settings?: { heatCapacity?: Array<{ select: string[] }> } }, given = (ph.settings?.heatCapacity ?? []).flatMap((e) => e.select), own = (m: { select: string[] }): boolean => covered(spec, m.select, given, ph.select ?? []);
     const need = (keep: boolean, props: string[]): string[] => specReadiness({ ...spec, materials: (spec.materials ?? []).filter((m) => own(m) === keep) } as Spec, id, { props }).filter((r) => r.startsWith('materials.'));
     out.push(...need(false, ['rho', 'cp']), ...need(true, ['rho']));
   }
@@ -165,7 +166,7 @@ export async function solveHarmonic(given: HeatProblem, freqs: readonly number[]
     tellStep(progress, grid, i, scalars);
   }
   endDirect();
-  if (coarse > MAX_CELL_PER_DEPTH) notes.push(`warning: the mesh does not resolve the decay of the amplitude: ${Number((1 / coarse).toPrecision(2))} cells per thermal depth sqrt(2 k / (rho cp w)) in ${coarseAt}. Refine there (mesh.refine) or lower the frequency`);
+  if (coarse > MAX_CELL_PER_DEPTH) notes.push(`warning: the mesh does not resolve the decay of the amplitude: ${Number((1 / coarse).toPrecision(2))} cells per thermal depth sqrt(2 k / (rho cp w)) in ${coarseAt}. Add a refinement there or lower the frequency`);
   if (below) notes.push('warning: mean minus amplitude falls below 0 K at some places; the stated amplitude is too large for the mean');
   const active = S.active.reduce((s, v) => s + v, 0);
   const sol = await makeSolution({

@@ -78,7 +78,7 @@ export function solidCells(s: SolidInput): SolidCells {
     const e = cell[i]!, o = GEO * i; for (let a = 0; a < 10; a++) conn[10 * i + a] = id[conn0[10 * e + a]!]!;
     gatherX(nodes, 3, conn0, e, 10, X);
     const det = corners(X, geo, o), l = law ? (law[i] = s.of![e]!) : -1;
-    if (!(det > 0)) throw new Error(`physGrad: non-positive Jacobian ${det}: a mesh cell is turned over`);
+    if (!(det > 0)) throw new Error(`mesh: an element is turned over or flat (volume factor ${det})`);
     if (l >= 0) { geo[o + 9] = det / 24; geo[o + 10] = -(1 + l); }
     else {
       const E = s.E[e]!, nu = s.nu[e]!, la = (E * nu) / ((1 + nu) * (1 - 2 * nu)), mu = E / (2 * (1 + nu));

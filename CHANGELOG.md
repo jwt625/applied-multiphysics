@@ -3,13 +3,27 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## Unreleased
+## 0.3.14 - 2027-01-01
+
+A first visit starts with a short guide through the site, and every page has a help menu and a settings menu.
 
 - New: a short guide on the first visit, in six steps. A welcome says what the site does, with three short silent films; then: open an example, Compute, look at the result, change a value, make a model of your own. A small speech bubble stands near the button or card it speaks of and scrolls away with it. Nothing is blocked: a click elsewhere does its work and moves the guide on, Skip ends it. While a step is in sight, hover texts stay away. Visitors who have settings or models stored here do not get it.
 - New: help in the header of every page, also with the key "?": first steps, mouse, touch and keys, links, and "Show the guide again".
 - New: settings of the whole app in the header of every page: conditions in the pictures of Play on or off, and a reset of panel sizes, hidden panels and folded sections.
 - New: on the examples page, the last row of a section fades into the page where "Expand" has more examples to show. The card under the mouse is clear.
 - Changed: on a phone the header shows the mark without the name, to make room for the two buttons.
+
+## 0.3.13 - 2027-01-01
+
+Building a model by hand: choices are greyed only for their own reasons, bodies can go by any of their names, and the solver says what it did in plain words.
+
+- Fixed: the last choice that a shape or a study still needs is no longer refused for what another entry lacks, such as the axis of a cylinder in a model without a study. A choice is refused only for what it breaks itself.
+- Fixed: the check before a solve compares the bodies themselves. A body picked under its own name in one list and under the name of its layer in another no longer counts as having no heat capacity or conductivity. For the modes of a waveguide, a name that stands for several bodies is checked body by body.
+- Fixed: a parameter with the value 0 takes a slider range. One end typed alone stays, and the line below says that the other is needed. Text that is no number is said too.
+- New: the bodies whose elements a view keeps can be chosen as soon as it has a condition, and go with it when the condition is emptied.
+- Changed: notes and messages of the solver say what was done in plain words, without names of source files, functions or options of the code. Warnings about the mesh name its settings as the form does.
+- Fixed: a very slender solid, such as a beam 400 times as long as thick, was now and then solved on the slower main processor by chance. Results were right either way. Repeated runs of any model could also differ in digits far behind those that count.
+- Changed: the same large 3D solid gives exactly the same result every time it is solved on the graphics processor.
 
 ## 0.3.12 - 2027-01-01
 

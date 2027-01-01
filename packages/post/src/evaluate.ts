@@ -173,9 +173,9 @@ export function evaluateField(mesh: Mesh, field: FieldData, points: ArrayLike<nu
   const p = new Float64Array(dim);
   const nNodes = mesh.nodes.length / dim;
   const isH1 = field.space === 'H1P1' || field.space === 'H1P2';
-  if (isH1 && field.data.length !== nNodes * nc) throw new Error(`evaluateField: '${field.name}' has ${field.data.length} values, mesh has ${nNodes} nodes x ${nc} components`);
-  if (field.space === 'DG0' && field.data.length !== nCells(mesh) * nc) throw new Error(`evaluateField: DG0 '${field.name}' length mismatch`);
-  if (!isH1 && field.space !== 'DG0') throw new Error(`evaluateField: space ${field.space} not supported (Nedelec coefficients: evaluate the module's H1 projection, e.g. emw 'E_nodal', or a DG0 field)`);
+  if (isH1 && field.data.length !== nNodes * nc) throw new Error(`field '${field.name}' has ${field.data.length} values, mesh has ${nNodes} nodes x ${nc} components`);
+  if (field.space === 'DG0' && field.data.length !== nCells(mesh) * nc) throw new Error(`field '${field.name}' length mismatch`);
+  if (!isH1 && field.space !== 'DG0') throw new Error(`field '${field.name}' has its values on edges of the mesh and cannot be read at points; use the one with values at the nodes, such as E_nodal`);
   const dv = isH1 ? derivedValues(mesh, field, o.derived) : null, src = dv ?? field.data;
   for (let i = 0; i < np; i++) {
     for (let d = 0; d < dim; d++) p[d] = points[dim * i + d]!;

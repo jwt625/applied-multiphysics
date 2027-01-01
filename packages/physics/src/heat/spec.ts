@@ -2,6 +2,7 @@
 // Model entries of the heat physics beyond plain conduction (DevLog-074): settings, conditions, and their binding to the
 // optional fields of HeatProblem.
 
+import { covered } from '../common/parts.ts';
 import { because } from '../common/missing.ts';
 import * as z from 'zod';
 import { classifyString, dimMatches, dimMismatchMessage, expressionRefs, field, quantity, resolveField, resolveParams, units, vector, type Registration, type Spec } from '@amp/spec';
@@ -244,8 +245,8 @@ export function heatExtras(ctx: HeatExtrasContext): { fields: Fields; props(tran
 
 /** Readiness: expressions that do not compile, and materials without k that no entry of `conductivity` covers. */
 export function heatReasons(spec: Spec, id: string): string[] {
-  const s = settingsOf(spec, id), out: string[] = [], given = new Set((s.conductivity ?? []).filter((e) => !e.axis).flatMap((e) => e.select));
-  const free = { ...spec, materials: (spec.materials ?? []).filter((m) => !m.select.every((d) => given.has(d))) } as Spec;
+  const s = settingsOf(spec, id), out: string[] = [], given = (s.conductivity ?? []).filter((e) => !e.axis).flatMap((e) => e.select), mine = physicsNode(spec, id).select ?? [];
+  const free = { ...spec, materials: (spec.materials ?? []).filter((m) => !covered(spec, m.select, given, mine)) } as Spec;
   out.push(...specReadiness(free, id, { props: ['k'] }).filter((r) => r.startsWith('materials.')));
   if (s.order === 1 && (spec.physics ?? []).length > 1) out.push(`${id}.order: linear elements are only available when heat is the one physics of the model; the mesh is shared`);
   (s.conductivity ?? []).forEach((e, i) => { for (const [k, v] of [['k', e.k], ...(e.along ?? []).map((q, j) => [`along[${j}]`, q])] as Array<[string, unknown]>) if (v !== undefined) { try { conductivityOf(spec, v, `${id}.conductivity[${i}].${k}`); } catch (x) { out.push((x as Error).message); } } });

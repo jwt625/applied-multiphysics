@@ -15,7 +15,7 @@ export interface HcurlTetMesh {
 }
 
 export function toHcurlMesh(m: Mesh): HcurlTetMesh {
-  if (m.dim !== 3 || m.cells.type !== 'tet4') throw new Error('mesh: toHcurlMesh needs a 3D tet4 mesh');
+  if (m.dim !== 3 || m.cells.type !== 'tet4') throw new Error('mesh: edge elements need a 3D mesh of straight tetrahedra');
   const nNodes = m.nodes.length / 3, nTets = m.cells.domain.length;
   const tets = new Int32Array(4 * nTets);
   const v = [0, 0, 0, 0];

@@ -255,11 +255,11 @@ export function lineCrossings(mesh: Mesh, p0: readonly number[], p1: readonly nu
  */
 export function cutLine(mesh: Mesh, p0: readonly number[], p1: readonly number[], o: { n?: number; mode?: 'uniform' | 'crossing'; snap?: number } = {}): LineDataset {
   const dim = mesh.dim;
-  if (p0.length !== dim || p1.length !== dim) throw new Error(`cutLine: points need ${dim} coordinates`);
+  if (p0.length !== dim || p1.length !== dim) throw new Error(`cut line: points need ${dim} coordinates`);
   const d = p0.map((v, i) => p1[i]! - v);
   let len2 = 0; for (const v of d) len2 += v * v;
   const length = Math.sqrt(len2);
-  if (!(length > 0)) throw new Error('cutLine: p0 and p1 coincide');
+  if (!(length > 0)) throw new Error('cut line: p0 and p1 coincide');
   const tan = d.map((v) => v / length);
   const L = locatorFor(mesh);
   const br = lineCrossings(mesh, p0, p1);
@@ -302,7 +302,7 @@ export function cutLine(mesh: Mesh, p0: readonly number[], p1: readonly number[]
   if (o.mode === 'crossing') { points = mk(px, pc, pr); s = Float64Array.from(pss); }
   else {
     const n = o.n ?? 200;
-    if (!(Number.isInteger(n) && n >= 2)) throw new Error('cutLine: n must be an integer >= 2');
+    if (!(Number.isInteger(n) && n >= 2)) throw new Error('cut line: n must be an integer >= 2');
     const x = new Float64Array(dim * n); s = new Float64Array(n);
     for (let i = 0; i < n; i++) { const t = i / (n - 1); for (let q = 0; q < dim; q++) x[dim * i + q] = p0[q]! + t * d[q]!; s[i] = t * length; }
     points = locatePoints(mesh, x, o.snap ? { snap: o.snap } : {});
@@ -455,7 +455,7 @@ export function domainQuad(mesh: Mesh, ids?: readonly string[], o: { degree?: nu
       }
       const det = dim === 2 ? J[0]! * J[4]! - J[1]! * J[3]!
         : J[0]! * (J[4]! * J[8]! - J[5]! * J[7]!) - J[1]! * (J[3]! * J[8]! - J[5]! * J[6]!) + J[2]! * (J[3]! * J[7]! - J[4]! * J[6]!);
-      if (!(det > 0)) throw new Error(`domainQuad: non-positive Jacobian ${det} in cell ${c}`);
+      if (!(det > 0)) throw new Error(`mesh: an element is turned over or flat: volume factor ${det} in cell ${c}`);
       w[i] = det * rule.wts[q]!;
       cell[i] = c;
       for (let a = 0; a < rd; a++) ref[3 * i + a] = pq[a]!;
@@ -492,10 +492,10 @@ export interface EdgeDataset {
  * Fields are evaluated in the facet's adjacent cell (the first one found on internal interfaces).
  */
 export function edgeDataset(mesh: Mesh, ids: readonly string[], o: { reverse?: boolean; degree?: number } = {}): EdgeDataset {
-  if (mesh.dim !== 2) throw new Error('edgeDataset: 2D meshes only (3D edges are not in the C2 mesh)');
+  if (mesh.dim !== 2) throw new Error('values along an edge: 2D models only');
   const ft = mesh.facets.type, kf = NPC[ft], X = mesh.nodes, FC = mesh.facets.conn;
   const fs = facetsOfBoundaries(mesh, ids);
-  if (!fs.length) throw new Error(`edgeDataset: no facets on ${ids.join(', ')}`);
+  if (!fs.length) throw new Error(`values along an edge: the mesh has no edge on ${ids.join(', ')}`);
   const ends = (f: number) => [FC[kf * f]!, FC[kf * f + 1]!] as const;
   const byNode = new Map<number, number[]>();
   for (const f of fs) for (const v of ends(f)) { const l = byNode.get(v) ?? []; l.push(f); byNode.set(v, l); }

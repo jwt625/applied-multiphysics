@@ -3,6 +3,7 @@
 // from ctx.materials through spec.materials[].select, BC selections by type, eigen study settings. Values come only
 // from the spec / materials; a missing property is an error naming the material and property (no defaults).
 
+import { share } from './parts.ts';
 import { because } from './missing.ts';
 import { resolveParams, resolveQuantity, type Spec } from '@amp/spec';
 import type { Mesh, RunContext } from '@amp/spec/types';
@@ -143,18 +144,17 @@ export interface ReadinessNeeds {
 export function specReadiness(spec: Spec, physicsId: string, needs: ReadinessNeeds): string[] {
   const out: string[] = [];
   const ph = physicsNode(spec, physicsId);
-  const physSel = new Set(ph.select ?? []);
-  const touches = (sel: readonly string[]) => sel.some((s) => [...physSel].some((p) => s === p || s.startsWith(`${p}#`) || p.startsWith(`${s}#`)));
-  const mats = (spec.materials ?? []).filter((m) => touches(m.select));
-  const props = [...needs.props, ...(mats.length > 1 ? needs.propsIfMulti ?? [] : [])];
-  for (const m of mats) {
-    const ov = (m.override ?? {}) as Record<string, unknown>;
-    const ref = (m as { ref?: string }).ref;
-    for (const p of props) {
-      if (p in ov) { if (isNA(ov[p])) out.push(`materials.${m.id}.override.${p} is N/A`); }
-      else if (!ref) out.push(`materials.${m.id} has no ${p} (no override and no materials/ ref)`);
-    }
-  }
+  // where a material lies is asked last: names that do not tell need the geometry, which takes time to build
+  const all = spec.materials ?? [], on = all.map(() => undefined as boolean | undefined), here = (i: number): boolean => (on[i] ??= share(spec, all[i]!.select, ph.select ?? []));
+  const lacks = (m: (typeof all)[number], props: readonly string[]): string[] => {
+    const ov = (m.override ?? {}) as Record<string, unknown>, ref = (m as { ref?: string }).ref;
+    return props.flatMap((p) => (p in ov ? (isNA(ov[p]) ? [`materials.${m.id}.override.${p} is N/A`] : []) : ref ? [] : [`materials.${m.id} has no ${p} (no override and no materials/ ref)`]));
+  };
+  all.forEach((m, i) => {
+    const own = lacks(m, needs.props), more = lacks(m, needs.propsIfMulti ?? []);
+    if (own.length && here(i)) out.push(...own);
+    if (more.length && here(i) && all.some((_, j) => j !== i && here(j))) out.push(...more);
+  });
   for (const b of (ph.bcs ?? []) as BcLike[]) for (const [k, v] of Object.entries(b.settings ?? {})) {
     if (isNA(v) || (Array.isArray(v) && v.some(isNA))) out.push(`physics.${physicsId}.bcs.${b.id}.settings.${k} is N/A`);
   }

@@ -10,6 +10,7 @@
 // electrostatics form) or settings.euler (ZXZ, every material; advanced); crystals of the solid win for the materials
 // they list. Solvers: coupled/piezo.ts, coupled/fsi.ts.
 
+import { share } from '../common/parts.ts';
 import { because } from '../common/missing.ts';
 import * as z from 'zod';
 import { resolveQuantity, vector, field, quantity, type Registration } from '@amp/spec';
@@ -185,7 +186,7 @@ function piezoStudyReasons(spec: Spec, node: CouplingNode, st: StudyNode, termin
     else if (values.some((v, i) => !(q(spec, v, `${st.id}.values[${i}]`) > 0))) out.push(`study '${st.id}': the piezoelectric response needs frequencies above zero; use a stationary study for the static response`);
     for (const c of (spec as { couplings?: CouplingNode[] }).couplings ?? []) if (c.to === node.from && (c.type === 'thermal-expansion' || c.type === 'moisture-swelling') && st.physics?.includes(c.from)) out.push(`coupling '${c.id}' (${c.type}): thermal and moisture strains are constant in time and have no part in ${what}; take '${c.from}' out of the study`);
     const es = physicsNode(spec, node.to).select ?? [];
-    for (const m of spec.materials ?? []) if (isDirectional((m as { override?: Record<string, unknown> }).override?.tan_delta) && m.select.some((a) => es.some((b) => a === b || a.startsWith(`${b}#`) || b.startsWith(`${a}#`)))) out.push(directionalLoss(m.id));
+    for (const m of spec.materials ?? []) if (isDirectional((m as { override?: Record<string, unknown> }).override?.tan_delta) && share(spec, m.select, es)) out.push(directionalLoss(m.id));
   }
   return out;
 }

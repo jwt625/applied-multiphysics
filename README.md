@@ -2,6 +2,24 @@
 
 Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simulation. Heat, solid mechanics, electromagnetics, wave optics, acoustics and real-time GPU fluids/waves run client-side, in Web Workers and on WebGPU. Results are visualized interactively. Every edit, by a human or an AI agent, is an inspectable, reversible operation on a typed model spec.
 
+## Demo
+
+[![Demo of the app: example library, mesh, solve, fields, and earlier simulations beside the same devices in the browser](https://files.outside5sigma.com/applied-multiphysics/demo-preview.webp?v=1)](https://files.outside5sigma.com/applied-multiphysics/applied-multiphysics-demo.mp4?v=1)
+
+[Watch the full demo](https://files.outside5sigma.com/applied-multiphysics/applied-multiphysics-demo.mp4?v=1) (2 min, no sound, recorded with version 0.2.23)
+
+## Try it
+
+Each picture opens the live page; nothing to install.
+
+| [Example library](https://outside5sigma.com/applied-multiphysics/) | [Workbench: silicon hot-arm actuator](https://outside5sigma.com/applied-multiphysics/workbench?sim=hot-arm-actuator) |
+|---|---|
+| [![Example library](https://files.outside5sigma.com/applied-multiphysics/readme-examples.webp)](https://outside5sigma.com/applied-multiphysics/) | [![Workbench with the solved hot-arm actuator](https://files.outside5sigma.com/applied-multiphysics/readme-workbench.webp)](https://outside5sigma.com/applied-multiphysics/workbench?sim=hot-arm-actuator) |
+| **[Play: plate with a hole](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate)** | **[Materials](https://outside5sigma.com/applied-multiphysics/materials)** |
+| [![Play view with sliders](https://files.outside5sigma.com/applied-multiphysics/readme-play.webp)](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | [![Table of materials](https://files.outside5sigma.com/applied-multiphysics/readme-materials.webp)](https://outside5sigma.com/applied-multiphysics/materials) |
+
+More to open: [horn antenna with curled ridges](https://outside5sigma.com/applied-multiphysics/workbench?sim=curled-horn-on-board), [2.5D interposer, heat](https://outside5sigma.com/applied-multiphysics/workbench?sim=interposer-thermal-3d), [lithium niobate block with two strips](https://outside5sigma.com/applied-multiphysics/workbench?sim=ln-block-two-strips), [fluid flow on the graphics processor](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9).
+
 ## Current state (2026-12-30)
 
 **Live:** https://outside5sigma.com/applied-multiphysics/ (static site; models are solved in your browser)

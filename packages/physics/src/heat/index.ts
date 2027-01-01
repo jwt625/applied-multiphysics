@@ -467,7 +467,7 @@ export async function solveHeat(p: HeatProblem): Promise<Solution & { detail: He
     fields.push({ name: 'T', unit: 'K', space, components: 1, data: T });
   } else {
     const tr = p.transient;
-    if (!S.M) throw new Error('heat: transient needs rhoCp');
+    if (!S.M) throw new Error('heat: a time study needs density and heat capacity');
     if (method === 'crank-nicolson' && S.rad.length) throw new Error('heat: crank-nicolson is implemented for linear problems (no radiation); use bdf1 / bdf2');
     if (method === 'crank-nicolson' && S.store) throw new Error('heat: crank-nicolson is implemented for linear problems, not for a heat capacity that depends on temperature; use bdf1 or bdf2');
     if (method === 'crank-nicolson' && solver) throw new Error('heat: crank-nicolson is implemented for problems without flow and with a conductivity that does not depend on temperature; use bdf1 or bdf2');

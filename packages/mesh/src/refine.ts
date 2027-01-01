@@ -98,7 +98,7 @@ const tagIds = (m: Mesh) => (m.dim === 3 ? [...m.entities.domains, ...m.entities
 export function refineUniform(m: Mesh, o: RefineOptions = {}): Mesh {
   const t0 = performance.now();
   const ci = INFO[m.cells.type];
-  if (!ci) throw new Error(`mesh: refineUniform supports tri3 / tri6 / tet4 / tet10, not ${m.cells.type}`);
+  if (!ci) throw new Error(`mesh: only triangles and tetrahedra can be divided, not ${m.cells.type}`);
   const D = m.dim, nv = ci.nv, npe = ci.p2 ? nv + ci.edges.length : nv;
   const nOld = m.nodes.length / D;
   const nCell = m.cells.domain.length;
@@ -191,14 +191,14 @@ export function refineUniform(m: Mesh, o: RefineOptions = {}): Mesh {
     const v = Array.from({ length: fnv }, (_, a) => m.facets.conn[fnpe * f + a]!);
     if (fnv === 2) {
       const mid = fp2 ? m.facets.conn[fnpe * f + 2]! : key.get(pairKey(v[0]!, v[1]!))!;
-      if (mid === undefined) throw new Error('mesh: refineUniform: facet is not an edge of a cell');
+      if (mid === undefined) throw new Error('mesh: an edge of the boundary belongs to no element');
       const curve = m.facetCurve?.[f] ?? -1, ta = m.facetParam?.[2 * f] ?? 0, tb = m.facetParam?.[2 * f + 1] ?? 1, tm = 0.5 * (ta + tb);
       const seg = [[v[0]!, mid, ta, tm], [mid, v[1]!, tm, tb]] as const;
       if (!fp2 && hasCurve && curve >= 0) exact.set(mid, Float64Array.from(point(o.geometry!.edges[curve]!.curve, tm)));
       for (const [a, c, s0, s1] of seg) {
         if (fp2) {
           const q = key.get(pairKey(a, c));
-          if (q === undefined) throw new Error('mesh: refineUniform: facet child edge not found in the cells');
+          if (q === undefined) throw new Error('mesh: a divided edge of the boundary belongs to no element');
           if (hasCurve && curve >= 0) exact.set(q, Float64Array.from(point(o.geometry!.edges[curve]!.curve, 0.5 * (s0 + s1))));
           onBoundary.set(q, b);
           fConn.push(a, c, q);
@@ -213,7 +213,7 @@ export function refineUniform(m: Mesh, o: RefineOptions = {}): Mesh {
         if (fp2) {
           const q = TRI_F_E.map(([i, j]) => {
             const id = key.get(pairKey(t[i]!, t[j]!));
-            if (id === undefined) throw new Error('mesh: refineUniform: facet child edge not found in the cells');
+            if (id === undefined) throw new Error('mesh: a divided edge of the boundary belongs to no element');
             onBoundary.set(id, b);
             return id;
           });
@@ -253,7 +253,7 @@ export function refineUniform(m: Mesh, o: RefineOptions = {}): Mesh {
  * exact curve (2D, geometry + facetCurve) or `project` for nodes on facets. */
 export function toP2(m: Mesh, o: RefineOptions = {}): Mesh {
   const ci = INFO[m.cells.type];
-  if (!ci || ci.p2) throw new Error(`mesh: toP2 needs tri3 or tet4, not ${m.cells.type}`);
+  if (!ci || ci.p2) throw new Error(`mesh: middle nodes can be added to straight triangles and tetrahedra only, not ${m.cells.type}`);
   const D = m.dim, nv = ci.nv, nCell = m.cells.domain.length;
   const coords: number[] = Array.from(m.nodes);
   const key = new Map<string, number>();
