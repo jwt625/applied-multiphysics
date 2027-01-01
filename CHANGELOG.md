@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: after the first solve of a study without plots, a row under the picture offers "Keep as plot and table". One click keeps the shown picture as a plot, adds a plot of each other solved physics, and a table of the main numbers with the largest and smallest value of the shown quantity. Over time, frequency or a sweep a line plot comes too where a number exists for each step. One Undo takes all of it back. The entry also stands in the menus of Plots and Evaluations, and the agent can use it.
+- Evaluations that are added after a sweep get their values at its points without a new run. The largest and smallest values of points that are no longer in memory follow when the point is shown.
+- The table of an evaluation that stands on a sweep has a row for each point instead of the shown point only.
+- Fixed: "Save the quick view" in a 3D model made a 2D plot group; now it makes a 3D one.
+
 ## 0.3.3 - 2026-12-31
 
 Shapes are drawn with the mouse in 2D models and sketches, repeated with a count and a step, or imported from points, SVG and DXF. Points and layers are typed in tables, and selected shapes have handles to drag.

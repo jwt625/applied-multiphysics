@@ -10,13 +10,13 @@ import { RESULT_FOLDERS, type TreeNode } from './tree.ts';
 /** tools that work in the picture or on what it shows */
 export const PICTURE_TOOLS = ['draw-line', 'draw-rect', 'draw-circle', 'cut-line', 'cut-point', 'array', 'revolve', 'mirror', 'save-plot'] as const;
 export type PictureTool = (typeof PICTURE_TOOLS)[number];
-export type ToolId = PictureTool | 'import-outline' | 'pin-probes' | 'sweep';
+export type ToolId = PictureTool | 'plot-and-table' | 'import-outline' | 'pin-probes' | 'sweep';
 export interface ToolEntry { tool: ToolId; label: string; tip: string; icon: IconName; head?: string; disabled?: string }
 export type NodeEntry = MenuEntry | ModelMenuEntry | ToolEntry;
 
 const DRAW = 'Draw in the picture', PICTURE = 'From the picture';
-/** `at`: the row where the result appears; `as`: the type it makes, whose reason not to work holds for the tool too */
-export const TOOLS: Readonly<Record<ToolId, { at: string; label: string; tip: string; icon: IconName; head: string; as?: string }>> = {
+/** `at`: the row where the result appears, `also`: a second one; `as`: the type it makes, whose reason not to work holds for the tool too */
+export const TOOLS: Readonly<Record<ToolId, { at: string; also?: string; label: string; tip: string; icon: IconName; head: string; as?: string }>> = {
 	'draw-line': { at: '/geometry', label: 'Outline', tip: 'corner by corner, an area or a line', icon: 'polyline', head: DRAW, as: 'polygon' },
 	'draw-rect': { at: '/geometry', label: 'Rectangle', tip: 'from corner to corner', icon: 'rect', head: DRAW, as: 'rect' },
 	'draw-circle': { at: '/geometry', label: 'Circle', tip: 'from the centre', icon: 'circle', head: DRAW, as: 'circle' },
@@ -27,6 +27,7 @@ export const TOOLS: Readonly<Record<ToolId, { at: string; label: string; tip: st
 	array: { at: '/results/datasets', label: 'Repeat cells', tip: 'copies of the periodic cell, and the shown plot on them', icon: 'copies', head: PICTURE },
 	revolve: { at: '/results/datasets', label: 'Revolve', tip: 'the section turned about the axis, and a plot of it', icon: 'dim-axisym', head: PICTURE },
 	mirror: { at: '/results/datasets', label: 'Mirror to the full body', tip: 'the other halves, and the shown plot on them', icon: 'mirror', head: PICTURE },
+	'plot-and-table': { at: '/results/plots', also: '/results/evaluations', label: 'Keep as plot and table', tip: 'the shown picture, a plot of each other physics, and the main numbers; one Undo takes all back', icon: 'save-plot', head: PICTURE },
 	'pin-probes': { at: '/results/evaluations', label: 'Pin the clicked points', tip: 'the probe points of the table, as evaluations', icon: 'evaluate', head: PICTURE },
 	'save-plot': { at: '/results/plots', label: 'Save the quick view', tip: 'what the picture shows now, as a plot group', icon: 'save-plot', head: PICTURE }
 };
@@ -36,7 +37,7 @@ const TYPES: Readonly<Record<string, string>> = { '/geometry': 'By numbers', '/r
 
 /** `no`: why a tool cannot work now, asked of the part that runs it */
 function withTools(at: string, types: ReadonlyArray<MenuEntry | ModelMenuEntry>, no: (t: ToolId) => string): NodeEntry[] {
-	const own = (first: boolean) => IDS.filter((t) => TOOLS[t].at === at && (t !== 'import-outline') === first).map((t, i, L): ToolEntry => {
+	const own = (first: boolean) => IDS.filter((t) => (TOOLS[t].at === at || TOOLS[t].also === at) && (t !== 'import-outline') === first).map((t, i, L): ToolEntry => {
 		const { label, tip, icon, head, as } = TOOLS[t], why = (as && types.find((e) => e.type === as)?.disabled) || no(t);
 		return { tool: t, label, tip, icon, ...(head && TOOLS[L[i - 1]!]?.head !== head ? { head } : {}), ...(why ? { disabled: why } : {}) };
 	});
@@ -50,7 +51,7 @@ export function nodeEntries(n: TreeNode, ctx: PlotCtx, reg: Parameters<typeof mo
 	if ((ADD_PARENTS as readonly string[]).includes(n.kind)) return withTools(n.pointer, modelAddMenu(ctx.data, reg, n.pointer), no);
 	if (n.kind === 'rfolder' && n.section) return withTools(n.pointer, addMenu(ctx, n.section), no);
 	// Results: all of its folders, each under its name
-	if (n.kind === 'results') return RESULT_FOLDERS.flatMap(([sec, label]) => withTools(`/results/${sec}`, addMenu(ctx, sec), no).map((e, i) => { const { head: _h, ...own } = e as ToolEntry; return (i ? own : { ...own, head: label }) as NodeEntry; }));
+	if (n.kind === 'results') return RESULT_FOLDERS.flatMap(([sec, label]) => withTools(`/results/${sec}`, addMenu(ctx, sec), no).filter((e) => !('tool' in e) || TOOLS[e.tool].at === `/results/${sec}`).map((e, i) => { const { head: _h, ...own } = e as ToolEntry; return (i ? own : { ...own, head: label }) as NodeEntry; }));
 	if (n.kind !== 'result' || !n.section) return [];
 	return n.section === 'datasets' ? addMenu(ctx, 'datasets', undefined, n.rid) : addMenu(ctx, n.section, n.rid);
 }

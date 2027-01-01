@@ -33,6 +33,8 @@
 	import { resultsOf } from '@amp/spec';
 	import { resultsClient, runOf, runStudies, type CellMeta, type ResultTable } from '../results/api.ts';
 	import { pinPatch, PIN_GROUP } from '../results/eval-pin.ts';
+	import { datasetStudy } from '../state/study-results.ts';
+	import { tableOverSweep } from './sweep-evals';
 
 	export type BottomTab = 'messages' | 'log' | 'progress' | 'timeline' | 'navigation' | 'memory' | 'table' | 'modes' | 'sweep' | 'measured' | 'compared';
 	let { open = null, onlead, s, tab = $bindable('messages'), shut = false, ontoggle, onjump, probes = null, step = 0, onstep, measured = undefined, onrow }: { /** what the chosen study still needs */ open?: OpenList | null; onlead?: (i: OpenItem) => void; /** hidden: the tab row stays, a tab opens the panel again */ shut?: boolean; ontoggle?: (shut: boolean) => void; /** a measured row was clicked */ onrow?: (t: MeasuredTarget) => void; s: Session; tab?: BottomTab; onjump?: (pointer: string) => void; probes?: ProbeTable | null; /** shown solution step (Modes table) */ step?: number; onstep?: (k: number) => void; /** result records of a model checked against measured data (null while loading; undefined = other models, no tab) */ measured?: Loaded[] | null } = $props();
@@ -65,7 +67,12 @@
 		];
 	});
 	$effect(() => { if (sub !== 'probes' && !tableList.some((t) => t.id === sub)) sub = 'probes'; });
-	let tbl = $state.raw<ResultTable | null>(null);
+	let tblRun = $state.raw<ResultTable | null>(null);
+	/** a group whose values stand on the sweep: a row per solved point */
+	const tbl = $derived.by(() => {
+		const t = tblRun, sw = s.sweep, g = t && sw ? resultsOf(s.model.data).evaluations.find((x) => x.id === t.group) : null;
+		return t && sw && g && datasetStudy(s.model.data, g.data) === sw.studyId ? tableOverSweep(t, sw, s.active) : t;
+	});
 	let tblErr = $state('');
 	let tblBusy = $state(false);
 	let tok = 0;
@@ -77,10 +84,10 @@
 		void (async () => {
 			try {
 				const run = await runOf({ solution: sol, mesh, activeParams: params, activeLabel: label, model: { data }, solvedStudy });
-				if (!run) { if (my === tok) { tbl = null; tblErr = 'No solution on the shown mesh: Compute first.'; } return; }
+				if (!run) { if (my === tok) { tblRun = null; tblErr = 'No solution on the shown mesh: Compute first.'; } return; }
 				const t = await resultsClient(s.post).table(data, id, [run]);
-				if (my === tok) { tbl = t; tblErr = ''; }
-			} catch (e) { if (my === tok) { tbl = null; tblErr = (e as Error).message; } }
+				if (my === tok) { tblRun = t; tblErr = ''; }
+			} catch (e) { if (my === tok) { tblRun = null; tblErr = (e as Error).message; } }
 			finally { if (my === tok) tblBusy = false; }
 		})();
 	});

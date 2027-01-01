@@ -260,6 +260,7 @@ export class AgentSession {
           else if (x.op === 'toggle') op = { op: 'toggle', pointer: x.pointer };
           else op = x.op === 'delete' ? { op: 'delete', pointer: x.pointer } : { op: 'duplicate', pointer: x.pointer, ...(x.id ? { id: x.id } : {}) };
         }
+        await this.editor.prepare?.(op);
         const r = this.editor.treeOp(this.log.data, op);
         if (!r.ok) {
           const choices = op.op === 'add' && this.editor.addChoices ? this.editor.addChoices(this.log.data, op.parent) : null;

@@ -23,6 +23,8 @@ export type EditPatch = { ok: true; patch: JsonPatchOp[]; id: string; pointer: s
 
 export interface ModelEditor {
   treeOp(data: unknown, op: TreeOp): EditPatch;
+  /** before `treeOp`: reads what the operation needs from the solution */
+  prepare?(op: TreeOp): Promise<void>;
   /** node types allowed under a parent pointer (a disabled one carries the reason) */
   addChoices?(data: unknown, parent: string): Array<{ type: string; from?: string; to?: string; disabled?: string }>;
   sweepSet(data: unknown, def: SweepDef): EditPatch;

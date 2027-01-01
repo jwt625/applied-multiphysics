@@ -307,9 +307,13 @@ function shapesPatch(data: unknown, reg: Registry | null, shapes: Extract<TreeOp
 
 // ---- one entry point (UI and agent tools) ------------------------------------------------------------------------
 
-export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck = {}): EditResult {
+/** the first plots and the table of the solved study (results/first-results.ts), known only where its solution is */
+export interface KeepResults { results?: (data: unknown) => EditResult }
+
+export function treeOpPatch(data: unknown, op: TreeOp, o: { reg?: Registry | null; validate?: Validator } & SelectCheck & KeepResults = {}): EditResult {
 	switch (op.op) {
 		case 'add':
+			if (op.parent === '/results') return op.type !== 'plot-and-table' ? { ok: false, reason: `under /results the type is 'plot-and-table' (got '${op.type}'); other entries go into its lists` } : o.results ? o.results(data) : { ok: false, reason: 'not computed' };
 			if (op.settings && op.parent !== '/geometry') return { ok: false, reason: 'only a shape can be added with its settings; fill in another entry after it was added' };
 			return (isObj(data) ? addBlock(data, o.reg ?? null, op) : null) ?? addNodePatch(data, o.reg ?? null, op.parent, op.type, op.id, op.settings);
 		case 'delete': return deleteNodePatch(data, op.pointer, o.reg ?? null);
@@ -333,12 +337,12 @@ export interface EditHost {
 }
 
 export const describeOp = (op: TreeOp, r: { id: string }): string =>
-	op.op === 'select' ? `select for ${r.id}` : op.op === 'rows' ? `rows of ${r.id}` : op.op === 'repeat' ? `repeat as ${r.id}` : op.op === 'shapes' ? `import ${op.shapes.filter((x) => x.type === 'polygon').length} outline(s)` : op.op === 'add' ? `add ${op.type} ${r.id}` : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
+	op.op === 'select' ? `select for ${r.id}` : op.op === 'rows' ? `rows of ${r.id}` : op.op === 'repeat' ? `repeat as ${r.id}` : op.op === 'shapes' ? `import ${op.shapes.filter((x) => x.type === 'polygon').length} outline(s)` : op.op === 'add' ? (op.parent === '/results' ? 'keep as plot and table' : `add ${op.type} ${r.id}`) : op.op === 'delete' ? `delete ${r.id}` : op.op === 'duplicate' ? `duplicate as ${r.id}` : op.op === 'rename' ? `rename to ${r.id}` : op.op === 'move' ? `move ${r.id} ${op.by < 0 ? 'up' : 'down'}` : `switch ${r.id} off or on`;
 
 /** `at`: the place of the node when it is the turn of this op (edits before it can move it); null = it is gone.
  *  `make`: the op itself from the model of that moment, or the reason why there is none.
  *  Build and apply one tree op; refusals (and a failed apply) come back with the reason, nothing is applied. */
-export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null; make?: (op: TreeOp, data: unknown) => TreeOp | string } = {}): Promise<EditResult> {
+export async function applyTreeOp(host: EditHost, op0: TreeOp, o: { reg?: Registry | null; validate?: Validator; reason?: string; at?: (data: unknown) => string | null; make?: (op: TreeOp, data: unknown) => TreeOp | string } & KeepResults = {}): Promise<EditResult> {
 	let op = op0;
 	const build = (data: unknown): EditResult => {
 		const to = o.at?.(data);

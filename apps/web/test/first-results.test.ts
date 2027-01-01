@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// "Keep as plot and table": one small model of the library for each type of study. Its plots and tables are taken away,
+// it is solved, and what the operation makes has to have values, to survive save and reopen, and to go with one Undo.
+// More models: scripts/first-results-check.ts.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createOpLog } from '@amp/spec';
+import { physicsRegistry } from '@amp/physics';
+import { AgentSession, MemoryStore, memoryBackend, RecordingNavHost } from '@amp/agent';
+import { keepAndCheck, readSim, stripped, type Kept } from '../scripts/first-results-check.ts';
+const { modelEditor } = await import('../src/lib/agent/editor.ts');
+const { changedGroups, evalsOfTable, NOT_HELD, tableOverSweep } = await import('../src/lib/workbench/sweep-evals.ts');
+const { treeOpPatch } = await import('../src/lib/state/edit-ops.ts');
+
+const quick = (physics: string, field: string, more: object = {}) => ({ physics, field, comp: -1, components: 1, axisym: false, step: 0, nSteps: 1, unit: '', rule: 'full', log: false, colormap: 'auto', contours: false, levels: 14, wire: false, ...more });
+const keep = async (id: string, study: string, q: object | null = null): Promise<Kept> => { const r = await keepAndCheck(readSim(id), study, { coarse: 3, quick: q as never }); assert.deepEqual(r.faults, [], id); return r; };
+
+test('static, two physics: a plot of each, the shown one first, and one table', async () => {
+	const r = await keep('molded-silicon-strip-heating', 'heating', quick('ht', 'T', { unit: 'degC' }));
+	assert.equal(r.plots.length, 2);
+	assert.match(r.plots[0]!, /ht\.T$/);
+	assert.match(r.plots[1]!, /solid\.u/);
+	assert.equal(r.numbers.length, 1);
+	assert.match(r.numbers[0]!, /mises_max [\d.]+ MPa.*T_max [\d.]+ degC, T_min/);
+});
+test('time: the table has a row per step, and a line plot over time', async () => {
+	const r = await keep('sic-ring-heater-step', 'step');
+	assert.ok(r.plots.some((p) => /^plot1d "Main numbers over time"/.test(p)), r.plots.join());
+	assert.match(r.numbers[0]!, /over time" \d\d row\(s\): T_max/);
+});
+test('frequency: rows and a line plot over the frequency', async () => {
+	const r = await keep('acoustic-duct', 's3');
+	assert.ok(r.plots.some((p) => /^plot1d "Main numbers over frequency"/.test(p)), r.plots.join());
+	assert.match(r.numbers[0]!, / 3 row\(s\)/);
+});
+test('eigen and mode: the first mode and the values of each mode', async () => {
+	assert.match((await keep('phc-square-rods-lower', 'eig')).numbers[0]!, /f_0 [\d.]+ Hz, f_1/);
+	assert.match((await keep('hadley-square-core', 'modes')).numbers[0]!, /neff_0 1\.\d+, neff_1/);
+});
+test('a sweep: its values stand on the sweep, with a line plot over it', async () => {
+	const r = await keep('niobium-line-slotted-planes', 'sweep');
+	assert.ok(r.plots.some((p) => /^plot1d "Main numbers over the sweep": L_signal/.test(p)), r.plots.join());
+});
+
+test('the agent keeps them with the same tree operation, as one entry of the log', async () => {
+	const reg = physicsRegistry(), text = await stripped(readSim('hadley-square-core'));
+	const log = await createOpLog(text, { registry: reg }), asked: string[] = [];
+	const patch = [{ op: 'add' as const, path: '/results', value: { datasets: [{ id: 'sol1', type: 'solution', data: 'modes' }] } }];
+	const session = (first?: Parameters<typeof modelEditor>[3]) => MemoryStore.open(memoryBackend({})).then((memory) => new AgentSession({ log, registry: reg, memory, nav: new RecordingNavHost(), editor: modelEditor(reg, undefined, undefined, first), sessionId: 'w1' }));
+	const call = { op: 'add', parent: '/results', type: 'plot-and-table', reason: 'keep the result' };
+	const head = (o: { content: Array<{ type: string }> }) => (o.content[0] as { text?: string }).text ?? '';
+	assert.match(head(await (await session()).execute('edit_tree', call)), /not computed/);
+	const s = await session({ prepare: async () => { asked.push('prepare'); }, patch: () => { asked.push('patch'); return { ok: true, patch, id: 'sol1', pointer: '/results/datasets/0' }; } });
+	assert.match(head(await s.execute('edit_tree', call)), /"ok":true/);
+	assert.deepEqual(asked, ['prepare', 'patch']);
+	assert.equal(log.ops.length, 1);
+	await log.undo({ actor: 'user' });
+	assert.equal(log.text, text);
+	const wrong = treeOpPatch(log.data, { op: 'add', parent: '/results', type: 'plot2d' }, { reg });
+	assert.ok(!wrong.ok && /plot-and-table/.test(wrong.reason));
+});
+
+test('a group added after a sweep: only it is read again, and its table has a row per point', () => {
+	const spec = (items: string[], more: object[] = []) => ({ results: { datasets: [{ id: 'd', type: 'solution', data: 'sw' }, { id: 'c', type: 'cutpoint', data: 'd' }], evaluations: [{ id: 'a', data: 'c', items: items.map((id) => ({ id })) }, ...more] } });
+	const b = { id: 'b', data: 'd', items: [{ id: 'P' }] };
+	const two = (b0: unknown, a0: unknown) => { const { changed, same } = changedGroups(b0, a0); return { changed, same }; }, was = (name: string) => ({ name, group: 'a' }) as never;
+	assert.deepEqual(two(spec(['x']), spec(['x'], [b])), { changed: ['b'], same: ['a'] });
+	assert.deepEqual(two(spec(['x']), spec(['x', 'y'])), { changed: ['a'], same: [] });
+	const more = changedGroups(spec(['x', 'z']), spec(['x', 'y']));
+	assert.deepEqual([more.holds(was('x[2]')), more.holds(was('z'))], [true, false], 'a value read before stays when another item is added');
+	const moved = spec(['x']); (moved.results.datasets[0] as { data: string }).data = 'other';
+	assert.deepEqual(changedGroups(spec(['x']), moved).changed, ['a'], 'a dataset it stands on');
+	const table = (v: number) => ({ id: 't', group: 'b', label: '', orient: 'rows', errors: [], hash: '', runs: ['r'], ms: 0, cached: false, columns: [{ key: '#', name: '#', unit: '', kind: 'index', tip: '' }, { key: 'dataset', name: 'dataset', unit: '', kind: 'dataset', tip: '' }, { key: 'P', name: 'P', unit: 'W', kind: 'item', item: 'P', tip: '' }], rows: [{ cells: [1, 'w = 2', v], meta: [null, null, null], errors: [null, null, null], run: 'r', step: 0 }] }) as never;
+	const g = { id: 'b', label: 'b' }, pt = (label: string, status: string, v: number | null) => ({ label, status, scalars: null, evals: v === null ? { 'eval:b/P': { name: 'P', group: 'b', groupLabel: 'b', unit: 'W', value: null, why: NOT_HELD, tip: '' } } : evalsOfTable(table(v), g) });
+	const t = tableOverSweep(table(5), { points: [pt('w = 1', 'solved', 3), pt('w = 2', 'solved', 5), pt('w = 3', 'solved', null), pt('w = 4', 'error', null)] }, 1);
+	assert.deepEqual(t.rows.map((r) => r.cells), [[1, 'w = 1', 3], [2, 'w = 2', 5], [3, 'w = 3', null]]);
+	assert.equal(t.rows[2]!.errors[2], NOT_HELD);
+});

@@ -150,7 +150,7 @@ export const TOOL_DESCRIPTIONS: Record<ToolName, string> = {
   revert_op: 'Revert one earlier operation (spec or memory log) by appending its inverse.',
   undo: 'Undo the newest undoable operation of the spec (or memory) log when it is yours; for an older op of yours use revert_op.',
   redo: 'Redo the last undone spec operation.',
-  edit_tree: 'Edit one node (one logged op). toggle: off or on; select sets its ids; rows replaces a list (points, layers). Rename updates references; delete is refused while referenced.',
+  edit_tree: 'Edit one node (one op). toggle; select sets ids; rows replaces a list. Rename updates references; no delete while referenced. After a solve: add plot-and-table to /results.',
   define_sweep: 'Create, replace or remove a parametric study (one logged op); it becomes the chosen study.',
   get_spec: 'Read the spec: the YAML text (paged when large; the result says if it is complete), or the JSON value at a pointer.',
   schema_at: 'JSON Schema of the value at a pointer (resolves registered types); large schemas come as a summary, narrow the pointer for detail. Use before adding or changing nodes.',
