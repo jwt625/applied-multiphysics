@@ -51,3 +51,29 @@ test('every entry of every model: a Delete in one step leaves at most places to 
 	}
 	assert.ok(gone > 20 && kept > 20, `${gone} ${kept}`);
 });
+
+test('a material is deleted together with its directions, and Undo brings both back', async () => {
+	let n = 0;
+	for (const f of readdirSync(new URL('../../../sims/', import.meta.url)).filter((x) => x.endsWith('.yaml'))) {
+		const id = f.slice(0, -5), d = open(id);
+		for (const [i, m] of (d.materials ?? []).entries()) {
+			const rows = (x: any): any[] => [...(x.physics ?? []), ...(x.couplings ?? [])].flatMap((p) => p.settings?.crystals ?? []);
+			if (!rows(d).some((c) => c.material === m.id)) continue;
+			n++;
+			const r = deleteNodePatch(d, `/materials/${i}`, reg, true);
+			if (!r.ok) { assert.ok(!/crystals/.test(r.reason), `${id} ${r.reason}`); continue; }
+			const x = applyPatch(d, r.patch).doc as any;
+			assert.deepEqual(rows(x), rows(d).filter((c) => c.material !== m.id), id);
+			assert.deepEqual(validateSpec(x, reg).issues.filter((q) => /crystals|provenance|assumption|missing path/.test(`${q.pointer} ${q.message}`)), [], id);
+		}
+	}
+	assert.ok(n > 30, String(n));
+	const log = await createOpLog(text('die-warpage-3d'), { registry: reg }), i = (log.data as any).materials.findIndex((m: any) => m.id === 'silicon'), p = (log.data as any).physics.findIndex((q: any) => q.type === 'elastic');
+	await log.apply([{ op: 'add', path: `/physics/${p}/settings/crystals`, value: [{ material: 'silicon', x: [1, 1, 0], z: [0, 0, 1] }] }], { actor: 'user', reason: 'direction' });
+	const before = log.text, r = deleteNodePatch(log.data, `/materials/${i}`, reg);
+	assert.ok(r.ok, r.ok ? '' : r.reason);
+	await log.apply(r.patch, { actor: 'user', reason: 'delete' });
+	assert.ok(!/crystals/.test(log.text));
+	await log.undo({ actor: 'user' });
+	assert.equal(log.text, before);
+});

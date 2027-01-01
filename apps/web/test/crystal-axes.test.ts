@@ -154,3 +154,11 @@ test('a solid added by hand has the usual direction of its material before a stu
 		}
 	}
 });
+
+test('a direction that nothing reads does not pass to another kind of crystal', () => {
+	const d: M = { amp: 'amp-spec/0', geometry: { dim: 3, features: [{ id: 'a', type: 'box', settings: { size: ['1 mm', '1 mm', '1 mm'] } }] }, materials: [{ id: 'm', ref: 'materials/linbo3-congruent', select: ['dom:a'] }],
+		physics: [{ id: 'h', type: 'heat', select: ['dom:a'], settings: { crystals: [{ material: 'm', cut: 'z', propagation: 'x' }] } }], studies: [{ id: 's', type: 'stationary', physics: ['h'] }] };
+	const x: M = applyPatch(d, setLibrary(d, '/materials/0', 'silicon')).doc, r = treeOpPatch(x, { op: 'add', parent: '/physics', type: 'elastic' } as TreeOp, { reg });
+	assert.ok(r.ok);
+	assert.equal(say(applyPatch(x, r.patch).doc), '(100) wafer, <110> along x');
+});

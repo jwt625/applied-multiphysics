@@ -269,6 +269,8 @@ export function fitAxes(doc: O, m: O, before: string, joins: Joins = byName): vo
 	// a material of the library without a direction takes the entry away: the solver would stop at it
 	if (!lib) { if (was && !tensorsOf(doc, m)) dropAxes(doc, str(m.id)); settleAxes(null, doc, m, joins); return; }
 	const now = axesOf(doc, m, joins);
+	// of another kind of crystal, and nothing reads it: no direction that was chosen for this one
+	if (!now && entry && was && was.kind !== lib.kind) dropAxes(doc, str(m.id));
 	if (!now || now.unsure || axesReads(doc, m, joins).some((r) => r.euler) || (now.id === AVERAGE && own.E !== undefined)) return;
 	// the direction that was chosen stays, also where the new values are read for the first time
 	if (entry && (was ? was.kind === lib.kind : lib.kind !== 'cubic')) { settleAxes(null, doc, m, joins); return; }
