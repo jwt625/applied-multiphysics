@@ -11,7 +11,7 @@ export interface State { jobs: Job[]; free: number; disk: number; now: number; b
 const TOTAL_GB = 10, MAX_JOBS = 6, DISK_GB = 6, START_FREE = 40, LONG_MS = Number(process.env.AMP_SLOTS_LONG_MS ?? 300_000);
 /** Timing runs need the empty machine, so they come in blocks: one after the other for up to BLOCK_MS, then the others
  *  have the machine for at least REST_MS. */
-const BLOCK_MS = 2 * LONG_MS, REST_MS = 2 * LONG_MS, GAP_MS = 10_000;
+const BLOCK_MS = LONG_MS, REST_MS = 2 * LONG_MS, GAP_MS = 10_000;
 
 /** why the job cannot start now, or '' */
 export function refusal(me: Job, s: State): string {
