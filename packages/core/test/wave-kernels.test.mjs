@@ -72,6 +72,16 @@ test('GMRES with a preconditioner that is a little different in every step: the 
   assert.ok(plain.iterations > whole.iterations, `${plain.iterations} steps when the sum is preconditioned anew, ${whole.iterations} with the answers of the steps`);
 });
 
+test('GMRES with its basis in 32 bit: the same number of steps to 1e-6, and the true residual is that', () => {
+  const M = matrix(60, 5), { n } = M, br = Float64Array.from({ length: n }, rnd), bi = Float64Array.from({ length: n }, rnd);
+  const product = (xr, xi, yr, yi) => { const x = new Float64Array(2 * n); for (let i = 0; i < n; i++) { x[2 * i] = xr[i]; x[2 * i + 1] = xi[i]; } const y = dense(M, x, () => true); for (let i = 0; i < n; i++) { yr[i] = y[2 * i]; yi[i] = y[2 * i + 1]; } };
+  const precondition = (r, s, zr, zi) => { for (let i = 0; i < n; i++) { zr[i] = r[i] / 5; zi[i] = s[i] / 5; } }, step = (r, s, wr, wi) => { const a = new Float64Array(n), b = new Float64Array(n); precondition(r, s, a, b); product(a, b, wr, wi); };
+  const o = { rtol: 1e-6, maxIter: 300, restart: 60 }, work = { Vr: [], Vi: [] }, wide = gmresComplex({ product, precondition, step }, br, bi, o), half = gmresComplex({ product, precondition, step }, br, bi, { ...o, single: true, work });
+  assert.ok(work.Vr[0] instanceof Float32Array); assert.ok(half.converged && half.iterations <= wide.iterations + 1, `${half.iterations} ${wide.iterations}`);
+  const a = new Float64Array(n), b = new Float64Array(n); product(half.re, half.im, a, b); let r = 0, t = 0; for (let i = 0; i < n; i++) { r += (a[i] - br[i]) ** 2 + (b[i] - bi[i]) ** 2; t += br[i] ** 2 + bi[i] ** 2; }
+  assert.ok(Math.sqrt(r / t) <= 1.03e-6);
+});
+
 test('parts along orthonormal vectors are taken out, for every number of vectors', () => {
   const n = 50, Vr = [], Vi = [];
   for (let m = 0; m < 9; m++) {

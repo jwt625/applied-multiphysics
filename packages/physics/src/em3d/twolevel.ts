@@ -12,6 +12,7 @@
 import { analyze } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { arenaBytes, complexArena, type ComplexArena } from '@amp/core/la/wasm/csr-complex';
+import type { Basis } from '@amp/core/la/gmres-complex';
 import type { Csr } from '../common/scalar.ts';
 import type { Base } from './iterate.ts';
 
@@ -124,11 +125,11 @@ export class TwoLevel implements Base {
   /** memory of the matrices and work vectors, bytes */
   get bytes(): number { return this.re.buffer.byteLength; }
   /** vectors of the last solve; from `own` on they are not lent, and serve the next solve too: new ones every time fill the page until garbage is collected */
-  private vectors: { Vr: Float64Array[]; Vi: Float64Array[]; own: number } | null = null;
-  /** `count` pairs of vectors (re, im) in the arrays that only the factorisation uses, as many as fit, then those the last solve had to make; valid until the next `renew`. */
-  spare(count: number): { Vr: Float64Array[]; Vi: Float64Array[] } {
-    const n = this.o.pat.n, v: Float64Array[] = [];
-    for (const a of this.fac!.idle()) for (let p = 0; p + n <= a.length && v.length < 2 * count; p += n) v.push(a.subarray(p, p + n));
+  private vectors: { Vr: Float32Array[]; Vi: Float32Array[]; own: number } | null = null;
+  /** `count` pairs of vectors (re, im) in 32 bit in the arrays that only the factorisation uses, as many as fit, then those the last solve had to make; valid until the next `renew`. */
+  spare(count: number): { Vr: Float32Array[]; Vi: Float32Array[] } {
+    const n = this.o.pat.n, v: Float32Array[] = [];
+    for (const a of this.fac!.idle()) for (let p = 0; p + n <= 2 * a.length && v.length < 2 * count; p += n) v.push(new Float32Array(a.buffer, a.byteOffset + 4 * p, n));
     const m = v.length >> 1;
     const w = { Vr: v.slice(0, m), Vi: v.slice(m, 2 * m), own: m }, o = this.vectors;
     if (o) { w.Vr.push(...o.Vr.slice(o.own, o.own + count - m)); w.Vi.push(...o.Vi.slice(o.own, o.own + count - m)); }
@@ -148,7 +149,7 @@ export class TwoLevel implements Base {
     for (let j = 0; j < m; j++) { const a = this.answers[j]!, p = y[2 * j]!, q = y[2 * j + 1]!; for (let i = 0; i < re.length; i++) { const u = a[2 * i]!, v = a[2 * i + 1]!; re[i]! += p * u - q * v; im[i]! += p * v + q * u; } }
   }
   /** this.z = M^-1 b, and the last sweep in this.d; `order1` leaves the answer of the order-1 block in `out` */
-  private run(br: Float64Array, bi: Float64Array, order1: () => void): void {
+  private run(br: Basis, bi: Basis, order1: () => void): void {
     const { A, b, z, r, d, x, coarse, cr, ci, out, ex } = this, n = br.length, nc = coarse.length, M = [at(A.ptr), at(A.col), at(A.diag), at(A.re), at(A.im)] as const;
     for (let i = 0; i < n; i++) { b[2 * i] = br[i]!; b[2 * i + 1] = bi[i]!; }
     ex.fwd(...M, at(A.inv), at(b), at(z), n); ex.upper(...M, at(z), at(r), n);
@@ -171,7 +172,7 @@ export class TwoLevel implements Base {
     this.run(ur, ui, () => { if ((this.fac as { single?: unknown }).single) this.sum(y, m); else this.answer(-1); }); this.give(zr, zi);
   }
   /** w = A M^-1 b in step j of a round; M^-1 b itself stays in `last` (re, im in turn) until the next call */
-  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array, j = -1): void {
+  step(br: Basis, bi: Basis, wr: Float64Array, wi: Float64Array, j = -1): void {
     this.run(br, bi, () => this.answer(j)); const { A, b, d } = this;
     this.ex.lower(at(A.ptr), at(A.col), at(A.diag), at(A.re), at(A.im), at(d), at(b), br.length);
     for (let i = 0; i < br.length; i++) { wr[i] = b[2 * i]!; wi[i] = b[2 * i + 1]!; }

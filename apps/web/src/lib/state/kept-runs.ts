@@ -4,15 +4,17 @@
 // those of the study not used for longest go first; its single numbers and the tables that were read stay.
 import type { Mesh, Solution } from '@amp/spec/types';
 import type { ParamMap, ResultTable } from '../results/api.ts';
+import { memoryLimit } from './memory-limit.ts';
 import { tableSource } from './read-from.ts';
 
 const GB = 2 ** 30;
 type Device = { deviceMemory?: number; maxTouchPoints?: number } | undefined;
 /** Memory for fields and meshes of the studies that are not shown, bytes: a sixteenth of the memory the browser names, at
  *  most 512 MB. Where it names none (Firefox, Safari): 256 MB, on a touch device 128 MB, since a page on a phone is ended
- *  by the system at about 1.5 GB, solver included. The shown study comes on top. These shares are choices, not measured. */
-export const keptLimit = (d: Device = globalThis.navigator as Device): number =>
-	(typeof d?.deviceMemory === 'number' && d.deviceMemory > 0 ? (Math.min(d.deviceMemory, 8) * GB) / 16 : (d?.maxTouchPoints ?? 0) > 1 ? GB / 8 : GB / 4);
+ *  by the system at about 1.5 GB, solver included. Never more than a quarter of the limit of the page (memory-limit.ts), into
+ *  which it counts: a run has less room beside it. The shown study comes on top. These shares are choices, not measured. */
+export const keptLimit = (d: Device = globalThis.navigator as Device, page = memoryLimit()): number =>
+	Math.min(page / 4, typeof d?.deviceMemory === 'number' && d.deviceMemory > 0 ? (Math.min(d.deviceMemory, 8) * GB) / 16 : (d?.maxTouchPoints ?? 0) > 1 ? GB / 8 : GB / 4);
 
 /** Bytes of all number arrays in `x`; an array that stands in several places counts once (`seen`). */
 export function arrayBytes(x: unknown, seen: Set<unknown> = new Set()): number {

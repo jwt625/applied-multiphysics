@@ -76,6 +76,14 @@ test('two runs in one worker: each keeps its solver record and its iterations', 
     await assert.rejects(runStudy({ ...prep }, { studyId: study.id, signal: stop.signal }), /replaced/);
     const s = (await second!) as Solution & { run?: { solver?: { kind: string; iterations: number | null } }; convergence?: unknown[]; notes?: string[] };
     assert.match(said(s), /solved on the graphics processor/); assert.equal(s.run?.solver?.kind, 'amg-pcg'); assert.ok(s.run!.solver!.iterations! > 0); assert.equal(s.convergence?.length, 1);
+    // the bits of the solve stand in the record; a study in 64 bit only stays on the processor, and so says one the device gives up
+    type Bits = Solution & { run?: { precision?: { bits: unknown; iterated?: number; rounds: number | null }; solver?: { kind: string } }; notes?: string[] };
+    const bits = (s as Bits).run!.precision!; assert.equal(bits.bits, 32); assert.equal(bits.iterated, 1); assert.ok(bits.rounds! >= 1, JSON.stringify(bits));
+    const wide = { ...spec, studies: spec.studies.map((x) => (x === study ? { ...x, settings: { ...(x as { settings?: object }).settings, precision: 'double' } } : x)) };
+    const c = (await runStudy(await prepareRun({ spec: wide, hFactor: 1, physicsId: study.physics[0], studyId: study.id } as never), { studyId: study.id })) as Bits;
+    assert.equal(said(c), ''); assert.ok([undefined, 64].includes(c.run!.precision?.bits as never), JSON.stringify(c.run!.precision));
+    setGpuSource(async () => ({ why: 'test' })); const f = (await runStudy({ ...prep }, { studyId: study.id })) as Bits;
+    assert.match(said(f), /on the processor, not on the graphics processor/); assert.equal(f.run!.precision?.iterated, undefined); setGpuSource(async () => ({ device: d }));
     // two at once, none stopped; the record of the one in front must not hold the solve of the other
     const two = await Promise.all([runStudy({ ...prep }, { studyId: study.id }), runStudy({ ...prep }, { studyId: study.id })]) as Array<typeof s>;
     for (const x of two) { assert.equal(x.run?.solver?.kind, 'amg-pcg'); assert.equal(x.convergence?.length, 1); assert.equal(x.run!.solver!.iterations, x.stats.iterations); assert.equal((x.convergence![0] as { x: number[] }).x.length, x.stats.iterations); }

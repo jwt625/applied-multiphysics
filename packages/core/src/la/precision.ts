@@ -26,25 +26,32 @@ export interface PrecisionRecord {
   rounds: number | null; correction: number | null;
   /** factors made in 32 bit, in 64 bit, and in 64 bit because 32 was not enough */
   single: number; double: number; fallback: number;
+  /** solves in 32 bit without a factor; absent: none */
+  iterated?: number;
 }
 let record: PrecisionRecord | null = null;
+/** Runs at work. One that was replaced ends after the next has begun, and must not end the record of that one. */
+const open: PrecisionRecord[] = [];
 /** The record being filled, if any. */
 export const precisionRecord = (): PrecisionRecord | null => record;
 /** Collects while `run` works and returns the record with its result. */
 export async function withPrecisionRecord<T>(run: () => Promise<T> | T): Promise<{ value: T; precision: PrecisionRecord | null }> {
   const before = record, own: PrecisionRecord = { bits: 64, rounds: null, correction: null, single: 0, double: 0, fallback: 0 };
-  record = own;
+  record = own; open.push(own);
   let value: T;
   try { value = await run(); } finally {
-    record = before;
-    if (before) { before.single += own.single; before.double += own.double; before.fallback += own.fallback; if (own.rounds !== null) { before.rounds = Math.max(before.rounds ?? 0, own.rounds); before.correction = Math.max(before.correction ?? 0, own.correction!); } }
+    open.splice(open.indexOf(own), 1); record = open.at(-1) ?? null;
+    if (before) { before.single += own.single; before.double += own.double; before.fallback += own.fallback; if (own.iterated) before.iterated = (before.iterated ?? 0) + own.iterated; if (own.rounds !== null) { before.rounds = Math.max(before.rounds ?? 0, own.rounds); before.correction = Math.max(before.correction ?? 0, own.correction!); } }
   }
-  if (!own.single && !own.double) return { value, precision: null };
-  own.bits = own.single && own.double ? 'mixed' : own.single ? 32 : 64;
+  const single = own.single || own.iterated;
+  if (!single && !own.double) return { value, precision: null };
+  own.bits = single && own.double ? 'mixed' : single ? 32 : 64;
   return { value, precision: own };
 }
 export function noteFactor(bits: 32 | 64, fallback = false): void { if (!record) return; if (bits === 32) record.single++; else record.double++; if (fallback) record.fallback++; }
-export function noteSolve(rounds: number, correction: number): void { if (record) { record.rounds = Math.max(record.rounds ?? 0, rounds); record.correction = Math.max(record.correction ?? 0, correction); } }
+/** A solve in 32 bit without a factor, corrected by a 64 bit residual (solids on the graphics processor), in the record `to` of its run. */
+export function noteSingle(rounds: number, correction: number, to: PrecisionRecord | null): void { if (to) { to.iterated = (to.iterated ?? 0) + 1; noteSolve(rounds, correction, to); } }
+export function noteSolve(rounds: number, correction: number, to = record): void { if (to) { to.rounds = Math.max(to.rounds ?? 0, rounds); to.correction = Math.max(to.correction ?? 0, correction); } }
 
 /**
  * 'auto' takes 32 bit when the factor costs enough operations (symbolic.flops; a complex one counts four times), and

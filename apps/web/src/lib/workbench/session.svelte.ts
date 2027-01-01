@@ -25,7 +25,7 @@ import { scopeOf } from '../engine/spec-adapter';
 import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
 import { paramsOf, resultsClient, runKey, runStudies, setParams, type ResultsRun, type RunSource, type Solved } from '../results/api.ts';
-import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
+import { aboveLimit, costOf, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
 import type { ResultTable } from '../results/api.ts';
 import { evalGroups, evalKey, evalsOfTable, itemOf, presentEvals, singleValues, unread, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
 import { onlyFrequency, topFrequency } from '@amp/spec/frequency-only';
@@ -284,8 +284,12 @@ export class Session {
 	private pending: { scale: number; solve: boolean } | null = null;
 	private dragT0 = 0;
 
+	private keptBytes = (): number => [...this.kept.values()].reduce((n, k) => n + k.bytes, 0);
+	private moreEngine(): EngineClient { const e = new EngineClient(); e.held = this.keptBytes; return e; }
 	private constructor(model: ModelState) {
 		this.model = model;
+		// a run has less room beside the results of other studies
+		this.engine.held = this.keptBytes;
 		this.prevSpec = model.specHash;
 		this.texts = studyTexts(model.data);
 		this.unsub = model.onEdit((op) => this.onEdit(op));
@@ -1219,7 +1223,7 @@ export class Session {
 		this.solution = null;
 		const text = await this.runText(par, p.values, base);
 		if (tok !== this.reToken) return;
-		this.reEngine ??= new EngineClient();
+		this.reEngine ??= this.moreEngine();
 		let lm: { m: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null = null;
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		const o = await this.reEngine.run(text, { meshScale: 1, ...kase }, { mesh: (m, q, ms, src) => { lm = { m, q, ms, src }; } });
@@ -1317,8 +1321,8 @@ export class Session {
 					if (!live()) return;
 					if (stage === 'prepare' && msg && /not nested|slices through layer|gives the same mesh/.test(msg)) nested = false;
 					// the solver knows the size of its matrix before it is computed
-					const b = stage === 'memory' ? toldBytes(msg ?? '') : 0;
-					if (b > MEMORY_LIMIT) this.endMeshStudy(`${sizeText(h)} needs about ${(b / 1e9).toFixed(1)} GB of memory, more than the ${MEMORY_LIMIT / 1e9} GB set for this page`);
+					const much = stage === 'memory' ? aboveLimit(toldBytes(msg ?? '')) : '';
+					if (much) this.endMeshStudy(`${sizeText(h)} ${much}`);
 				},
 				got: async (h, L, ms) => {
 					levels.push({ h, dof: L.solution.stats.dof, cells: L.mesh.cells.domain.length, ms, nested, factor: L.solution.stats.factorBytes ?? 0, ...(await this.meshValues(L.solution, L.mesh, data, params, study, false)) });
@@ -1414,7 +1418,7 @@ export class Session {
 		for (const h of o.hs) {
 			const no = o.start(h);
 			if (no) return `level h ${h}: ${no}`;
-			this.accEngine ??= new EngineClient();
+			this.accEngine ??= this.moreEngine();
 			let lm: { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null = null;
 			const t0 = performance.now();
 			const r = await this.accEngine.run(o.text, { meshScale: h, ...kase, ...(o.studyId !== undefined ? { studyId: o.studyId } : {}) }, {

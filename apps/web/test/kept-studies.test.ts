@@ -191,7 +191,8 @@ test('a sweep whose fields went has its curve, and its shown point is solved aga
 });
 
 test('the limit follows the device, and the study not used for longest goes first', () => {
-	assert.deepEqual([keptLimit({ deviceMemory: 8 }), keptLimit({ deviceMemory: 2 }), keptLimit({ deviceMemory: 64 }), keptLimit({}), keptLimit({ maxTouchPoints: 5 })].map((x) => x / 2 ** 20), [512, 128, 512, 256, 128]);
+	assert.deepEqual([{ deviceMemory: 8 }, { deviceMemory: 2 }, { deviceMemory: 64 }, {}, { maxTouchPoints: 5 }].map((d) => keptLimit(d, 16e9) / 2 ** 20), [512, 128, 512, 256, 128]);
+	assert.equal(keptLimit({ deviceMemory: 8 }, 2e9), 5e8, 'a quarter of the limit of the page at most');
 	const k = [{ study: 'a', bytes: 10, used: 3 }, { study: 'b', bytes: 10, used: 1 }, { study: 'c', bytes: 0, used: 0 }, { study: 'd', bytes: 10, used: 2 }];
 	assert.deepEqual([toLetGo(k, 30), toLetGo(k, 20), toLetGo(k, 5)], [[], ['b'], ['b', 'd', 'a']]);
 	const x = new Float64Array(4);

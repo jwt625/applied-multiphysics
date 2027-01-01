@@ -6,7 +6,7 @@
 // through the small system (I + K V^T A0^-1 V) y = K V^T A0^-1 b, x = A0^-1 b - A0^-1 V y (Woodbury identity). A0 holds an
 // absorbing sheet on every port, so it is regular at every real frequency.
 
-import type { Mesh } from '@amp/spec/types';
+import type { Mesh, RunMemory } from '@amp/spec/types';
 import { bytes32 } from '@amp/core/la/factor32';
 import { use32 } from '@amp/core/la/precision';
 import { buildElementPattern, elementSlots, analyze, onSymbolic } from '@amp/core/la/sparse';
@@ -15,6 +15,7 @@ import { makeFactor } from '@amp/core/la/ldlt-select';
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
 import { tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
+import { mayTake } from '../common/memory.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
 import { FLAT, flatness, tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
@@ -56,15 +57,21 @@ export interface Sheet { facets: readonly number[]; gamma: (facet: number) => Cx
 /** Per matched-layer cell: tensors Lambda of the medium factor eps -> eps Lambda, nu -> nu Lambda^-1. */
 export interface Layer { cell: Uint8Array; mass: (t: number) => Tensor; curl: (t: number) => Tensor }
 
-/** What is known of the memory of a solver, bytes. `work`: written by the factorisation besides the factor; `idle`: what it lends to GMRES in between. */
-export interface SolverSize { iterative: boolean; unknowns: number; stored: number; work: number; idle: number; matrix: number; slots: number; before: number }
+/** How much an iterative solver keeps to save time: fields solved before, steps of a round of GMRES, and the places of the elements in the matrix. */
+export interface Way { fields: number; restart: number; places: boolean }
+export const FAST: Way = { fields: 20, restart: RESTART, places: true };
+/** The way for a page whose limit the fast one passes: the start from the last fields is nearly as good as from many. */
+export const LEAN: Way = { fields: 3, restart: 25, places: false };
+/** What is known of the memory of a solver, bytes. `answers`: those of the coarse factor, per step of a round. `work`: written by the factorisation besides the factor; `idle`: what it lends to GMRES in between. */
+export interface SolverSize { iterative: boolean; unknowns: number; stored: number; answers: number; work: number; idle: number; matrix: number; slots: number; before: number }
+const gb = (b: number): string => `${Number((b / 1e9).toFixed(1))} GB`;
 const heldBytes = (o: SolverSize): number => o.stored + o.work + o.matrix;
 /** Memory of a worker with a sweep of some ten points at its peak, bytes. Counted: the solver, the kept fields with their products, and the
- *  vectors of GMRES that do not fit into the idle work arrays. The last two terms are measured: what the program, mesh and results take, and
- *  garbage, of which large models leave less per unknown, as it is collected more often. See em3d-footprint.test.ts. */
-export function runBytes(o: SolverSize): number {
-  const lent = o.iterative ? Math.min(RESTART + 1, Math.floor(o.idle / (16 * o.unknowns))) : 0;
-  return heldBytes(o) + o.slots + Math.min(KEPT_FIELDS.bytes, 20 * 24 * o.unknowns) + 16 * o.unknowns * (RESTART + 1 - lent) + o.before + 2.5e8 + Math.min(5000 * o.unknowns, 3e8 + 2100 * o.unknowns);
+ *  vectors of GMRES that do not fit into the idle work arrays. The last terms are measured in the page: what the program, the mesh, the
+ *  results and garbage take, which for the direct factor is more, as its points follow each other faster. See em3d-footprint.test.ts. */
+export function runBytes(o: SolverSize, way: Way = FAST): number {
+  const each = (o.iterative ? 8 : 16) * o.unknowns, lent = o.iterative ? Math.min(way.restart + 1, Math.floor(o.idle / each)) : 0;
+  return heldBytes(o) + o.answers * way.restart + (way.places ? o.slots : 0) + Math.min(KEPT_FIELDS.bytes, way.fields * 24 * o.unknowns) + each * (way.restart + 1 - lent) + o.before + (o.iterative ? 2.2e8 + 1100 * o.unknowns : 1e8 + 7500 * o.unknowns);
 }
 
 type Space = { nDof: number; ndt: number; tetDofs: Int32Array; faceDofs: (v: ArrayLike<number>) => Int32Array };
@@ -78,7 +85,7 @@ export class DrivenSolver {
   readonly sym!: ReturnType<typeof analyze>;
   re: Float64Array; im: Float64Array;
   /** entry of the free pattern per element and pair of its functions, -1: held at zero */
-  private slots: Int32Array;
+  private slots: Int32Array; private slotBytes = 0;
   private fac!: ReturnType<typeof makeFactor>;
   private cells = new Map<number, CellEval>();
   nPerturbed = 0; residual = 0;
@@ -91,7 +98,7 @@ export class DrivenSolver {
   /** direct path: the factor is that of the matrix */
   exact = true;
   readonly iterative: boolean;
-  constructor(mesh: Mesh, order: 1 | 2, mask: Uint8Array, pecFacets: readonly number[], solver: 'auto' | 'direct' | 'iterative' = 'auto', layer: Uint8Array | null = null, /** wavenumber in each cell, 1/m */ wave: Float64Array | null = null) {
+  constructor(mesh: Mesh, order: 1 | 2, mask: Uint8Array, pecFacets: readonly number[], solver: 'auto' | 'direct' | 'iterative' = 'auto', layer: Uint8Array | null = null, /** wavenumber in each cell, 1/m */ wave: Float64Array | null = null, memory?: RunMemory) {
     this.mesh = mesh; this.order = order; this.mask = mask;
     const hm = this.hm = toHcurlMesh(mesh);
     this.useCurved = !!hm.geo10;
@@ -115,6 +122,7 @@ export class DrivenSolver {
     const to = new Int32Array(full.nnz).fill(-1), slots = this.slots;
     for (let q = 0; q < R.src.length; q++) to[R.src[q]!] = q;
     for (let i = 0; i < slots.length; i++) slots[i] = to[slots[i]!]!;
+    this.slotBytes = slots.byteLength;
     // as large as the matrix each, and not needed again: the factor comes next
     for (const a of [to, R.src, full.colidx as Int32Array]) giveBack(a);
     const n = R.pat.n, dofs = new Int32Array(ndt * hm.nTets), cells: number[] = [];
@@ -131,6 +139,7 @@ export class DrivenSolver {
       this.sym = analyze(R.pat, { ordering: 'graph' });
       bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
       if (solver === 'auto' && order === 2 && bytes > DIRECT_MAX_BYTES) iterative = true;
+      else if (solver === 'auto' && order === 2 && memory) { const b = runBytes(this.sizeOf(false)); if (b + memory.used > memory.limit) { iterative = true; this.passed = b; } }
     }
     if (iterative) {
       if (order !== 2) throw new Error('emw: the iterative solver needs elements of order 2');
@@ -203,13 +212,14 @@ export class DrivenSolver {
 
   assemble(k0: number, md: CellMedia, sheets: readonly Sheet[], layer: Layer | null, /** no other matrix follows: the places of the elements are given back */ last = false): void {
     const { ndt, tetDofs } = this.space, n2 = ndt * ndt, B = [0, 1, 2, 3].map(() => new Float64Array(n2)), work = {};
-    const { re, im, slots, hm, mask } = this, k2 = k0 * k0;
+    const { re, im, slots, hm, mask, map } = this, k2 = k0 * k0;
     re.fill(0); im.fill(0);
     for (let t = 0; t < hm.nTets; t++) {
       if (!mask[t]) continue;
       this.element(t, md, layer, B, work);
       const [Sr, Si, Mr, Mi] = B as [Float64Array, Float64Array, Float64Array, Float64Array], base = n2 * t;
-      for (let i = 0; i < n2; i++) { const s = slots[base + i]!; if (s >= 0) { re[s]! += Sr[i]! - k2 * Mr[i]!; im[s]! += Si[i]! - k2 * Mi[i]!; } }
+      if (slots.length) for (let i = 0; i < n2; i++) { const s = slots[base + i]!; if (s >= 0) { re[s]! += Sr[i]! - k2 * Mr[i]!; im[s]! += Si[i]! - k2 * Mi[i]!; } }
+      else for (let a = 0, i = 0; a < ndt; a++) { const row = map[tetDofs[ndt * t + a]!]!; for (let b = 0; b < ndt; b++, i++) { const col = map[tetDofs[ndt * t + b]!]!; if (row < 0 || col < 0) continue; const s = this.find(row, col); re[s]! += Sr[i]! - k2 * Mr[i]!; im[s]! += Si[i]! - k2 * Mi[i]!; } }
     }
     for (const sh of sheets) for (const f of sh.facets) {
       const [gr, gi] = sh.gamma(f), { T, dofs } = this.faceMass(f), nb = dofs.length;
@@ -219,9 +229,10 @@ export class DrivenSolver {
         for (let j = 0; j < nb; j++) { const b = this.map[dofs[j]!]!; if (b < 0) continue; const s = this.find(a, b); re[s]! += gr * T[nb * i + j]!; im[s]! += gi * T[nb * i + j]!; }
       }
     }
-    void tetDofs;
-    if (last) { giveBack(this.slots); this.slots = new Int32Array(0); }
+    if (last) this.dropPlaces();
   }
+  /** From now on the places are searched: about a second per matrix of a large model. */
+  private dropPlaces(): void { giveBack(this.slots); this.slots = new Int32Array(0); }
   private find(i: number, j: number): number {
     const { rowptr, colidx } = this.pat;
     let lo = rowptr[i]!, hi = rowptr[i + 1]! - 1;
@@ -233,7 +244,7 @@ export class DrivenSolver {
   sweep(): void {
     const passes = this.two ? 3.7 : 1;
     this.solves ??= new Iteration(new WholeFactor(this.pat, this.re, this.im, this.fac, () => this.factorWhole()), 1e-12, true);
-    this.solves.kept ??= new KeptFields(); this.solves.rule ??= new FactorRule(this.sym.flops, this.sym.nnzLStored, this.pat.nnz, passes);
+    this.solves.kept ??= new KeptFields(); this.solves.restart = this.way.restart; if (this.way !== FAST) this.solves.kept.most = this.way.fields; this.solves.rule ??= new FactorRule(this.sym.flops, this.sym.nnzLStored, this.pat.nnz, passes);
   }
   /** The matrix is assembled, for wavenumber k and so many sources: factor it, or in a sweep perhaps later or not at all. */
   factor(k = 0, sources = 1): void {
@@ -273,16 +284,30 @@ export class DrivenSolver {
 
   /** Memory of the solver before this one in the same sweep, bytes (keep.ts): it stays until garbage is collected. */
   before = 0;
-  get size(): SolverSize {
+  get size(): SolverSize { return this.sizeOf(this.iterative); }
+  private sizeOf(iterative: boolean): SolverSize {
     const { sym, two, pat } = this;
     // in 64 bit only the lower triangles of the fronts and updates are ever written, half of re and im; 32 bit packs the updates, and keeps its answers in a round of GMRES
     const c = two && use32(sym, true) ? bytes32(sym, true) : null, full = 16 * (sym.maxFront ** 2 + updateStackSize(sym));
-    return { iterative: this.iterative, unknowns: pat.n, stored: c ? c.factor + 8 * RESTART * sym.n : (two ? 8 : 16) * sym.nnzLStored, work: c ? c.work : full / 2, idle: !two ? 0 : c ? c.work : full, matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slots.byteLength, before: this.before };
+    return { iterative, unknowns: pat.n, stored: c ? c.factor : (two ? 8 : 16) * sym.nnzLStored, answers: c ? 8 * sym.n : 0, work: c ? c.work : full / 2, idle: !two ? 0 : c ? c.work : full, matrix: two ? two.bytes : 28 * pat.nnz, slots: this.slotBytes, before: this.before };
   }
   /** Bytes of the factor and the matrix: what stays of this solver when another takes its place. */
   get held(): number { return heldBytes(this.size); }
   /** Memory of a run with this solver at its peak, bytes, with the fields kept for a sweep of some ten points: an estimate for how many runs fit at once. */
-  footprint(): number { return runBytes(this.size); }
+  footprint(way = this.way): number { return runBytes(this.size, way); }
+  way: Way = FAST;
+  /** Takes the leaner way where the fast one passes the limit, and says what the fast one needs; stops where that is not enough either. */
+  fit(m: RunMemory | undefined, sweep: boolean): string {
+    if (!m) return '';
+    const of = (w: Way): number => this.footprint(sweep ? w : { ...w, fields: 0 }), fast = Math.max(of(FAST), this.passed);
+    if (fast + m.used <= m.limit) return '';
+    if (this.iterative && of(FAST) + m.used > m.limit) { this.way = LEAN; this.dropPlaces(); if (this.solves) this.solves.restart = LEAN.restart; }
+    const now = of(this.way);
+    mayTake(now, m);
+    return now < fast ? `memory: the fastest way needs about ${gb(fast + m.used)}, more than the limit of ${gb(m.limit)} in Settings; solved in a way that needs about ${gb(now + m.used)} and takes longer` : '';
+  }
+  /** what the direct factor would have taken that was left for the iterative solver because of the limit, bytes */
+  private passed = 0;
   /** Cells of `wave` that the direct block should hold are in it. */
   covers(wave: Float64Array): boolean {
     if (!this.two) return true;

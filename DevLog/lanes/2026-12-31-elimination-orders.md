@@ -189,6 +189,43 @@ Estimates that other limits use: the memory note (`common/memory.ts`) follows 32
 `apps/web/test/results-eval.test.ts` compares with a log of 64 bit factors to 1e-12; that comparison now solves in 64 bit.
 Tests: core 27 files, physics 116, web 112, spec 8, all pass; `pnpm check` ends with exit code 0. Measured in Node, not yet in a browser.
 
+## Joined with release 0.3.12, and the memory limit of the visitor (branch `solver-next`, 2027-01-01 10:56 PST)
+**What the two sides meant differently**
+- `precision: double` was not followed on the graphics processor, and the record did not say how its solve was made. Now the processor solves, and the record of a device solve says 32 bit, corrected (`iterated`). On the device there is no memory note and no size of a factor, so the mesh study estimates finer levels without one.
+- The pool did not count the results kept of other studies. It does now (`held`), and each run is told the limit and what is taken.
+- "Compute anyway" reaches every point, also those one worker solves; test added.
+- Not from the join: the test "the device keeps its answer when the residual is at round-off" (`gpu-solid.test.ts`) fails in 6 of 20 runs here and in 6 of 20 on the released code. Not repaired.
+
+**Where the memory of the curled horn went** (329,198 unknowns, 9 frequencies, one worker; MB). Counted in the solver: coarse factor 542, its work memory 122 (lent to GMRES), matrices 353, places of the elements 82, answers of the coarse factor 68, kept fields 8 each. The peak came at the change of a point, when copies met: the values at the nodes of each cell were copied to the page and not handed over, the mesh was sent again for every point, and vectors of finished solves waited for garbage collection.
+
+**Saved everywhere**: basis of GMRES in 32 bit (second pass of the orthogonalisation from 1e-2 on), finished vectors given back at once (`letGo`), element values handed over, mesh sent once per worker (`mesh-again`).
+**The leaner way** (`LEAN`): 3 kept fields, rounds of 25 steps, places searched instead of kept. `fit()` takes it where the estimate of the fast way passes the limit, with one note; where that is too much as well the page asks, and "Compute anyway" goes on. A direct solve that passes the limit becomes an iterative one (order 2, solver not chosen by hand).
+
+**Measured in the built page** (Chrome 159 without a window, other jobs on the machine). Page: largest memory of its process as macOS counts it, MB, every 3 s, one run each. S: largest difference from the released results.
+
+| Model | Limit | Workers | Time, s | Page, MB | S |
+|---|---|---|---|---|---|
+| curled-horn-on-board, leaner way | 2 GB | 1 | 188 | 1,911 | 4.6e-7 |
+| bow-tie-antenna | 2 GB | 1 | 125 | 1,378 | 3.8e-7 |
+| coax-to-wr10-launcher | 2 GB | 2 | 38 | 1,756 | 3.1e-7 |
+| coax-to-round-flat-guide | 2 GB | 2 | 17 | 1,542 | 1.5e-7 |
+| half-wave-dipole | 2 GB | 2 | 14 | 1,235 | N/A |
+| flat-guide-round-tube (before the last change of the estimate) | 2 GB | 1 | 47 | 1,812 | N/A |
+| slot-antenna-board (the same) | 2 GB | 1 | 99 | 1,201 | 2.9e-7 |
+| curled-horn-on-board | auto, 4 GB | 1 | 192 | 2,019 | 3.8e-7 |
+| bow-tie-antenna | auto, 4 GB | 2 | 62 | 2,391 | 3.8e-7 |
+| slot-antenna-board | auto, 4 GB | 4 | 35 | 3,502 | 2.7e-7 |
+| coax-to-wr10-launcher | auto, 4 GB | 4 | 30 | 2,946 | 1.5e-7 |
+| coax-to-round-flat-guide | auto, 4 GB | 4 | 12 | 2,536 | 1.5e-7 |
+
+The released page, resident memory, MiB, which also counts about 480 of program code shared between processes: horn 361 s and 1,987 (now 1,872 with 2 GB, 2,209 with 4 GB), bow tie 303 s and 1,702, slot antenna 192 s and 1,192, coax to rectangular 157 s and 982, coax to round 61 s and 1,064. So the smaller models now take more memory where the limit allows more workers.
+
+**Times, alone on the machine, released code and this one in turn** (2027-01-01 12:11 PST), whole sweep with the pool of the page in Node and a limit of 2 GB, one run each, s (workers at once): coax to round flat guide 64.8 (1) and 15.5 (2); half-wave dipole 47.2 (2) and 10.8 (2); flat guide with round tube 77.6 and 37.6; coax to rectangular 144.7 (1) and 28.7 (2); slot antenna 189.4 and 74.8; bow tie 284.4 and 88.6; curled horn 352.9 and 136.9, in the fast way (the Node pool passes no limit to the run). Single solves, medians of three: dipole 7.14 and 3.00; slanted guide end 3.1 and 1.7; ring 0.99 and 0.72; coil 0.51 and 0.35; piezoelectric cube 7.8 and 4.4; interposer 1.0 and 0.82; coplanar filter 2.3 and 2.6 (all but the dipole before the memory work, which their solvers do not use). Tapered slot antenna, 19 frequencies in one study, one run: 362 and 121.
+
+`runBytes` is fitted to these page runs, no longer to Node: `em3d-footprint.test.ts`.
+
+**What the limit is.** `state/memory-limit.ts`: auto is half of the memory the browser names, at most 4 GB (Chrome 159 names 16 GB here, not 8 at most), 2 GB where it names none, at most 2 GB on a phone or tablet. Above 4 GB a choice gives more workers for a sweep (at most four) and lets larger models run without a question. One solve does not get more: each WebAssembly memory ends at 4 GB and the factor of a driven wave at 2 GB (`DRIVEN_LIMITS`). Limits above 4 GB were not run.
+
 ## Orders counted
 Released engine against AMD and dissection on the graph, first version of the module (4 searches, parts of 600); operations as `sym.flops`, times 4 for complex matrices.
 

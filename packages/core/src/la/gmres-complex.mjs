@@ -5,12 +5,18 @@
 //   four vectors of the basis at a time in the orthogonalisation, and a second pass only when the first took away so much
 //   that rounding would show: that pass keeps the basis orthogonal to round-off, which a tolerance of 1e-6 does not need;
 //   the solve ends only when the true residual ||b - A x|| / ||b|| is at the tolerance.
-// Vectors: split re / im Float64Arrays.
+// Vectors: split re / im Float64Arrays. The basis may be kept in 32 bit: half the memory of a solve; the sums run in 64 bit and
+// the true residual decides, so that the answer is as good.
 
 /** Share of a vector that may be left after the first pass before a second one is made. */
 const AGAIN = 1e-5;
+/** The same where the basis is kept in 32 bit, whose rounding shows earlier. */
+const AGAIN32 = 1e-2;
 /** The true residual may lie above the tolerance by this factor (the recurrence and the sum round differently). */
 const SLACK = 1.02;
+
+/** Gives the memory of arrays back at once that nobody reads again: a page otherwise fills with them until garbage is collected. */
+export function letGo(...arrays) { for (const a of arrays) try { a.buffer.transfer?.(0); } catch { /* memory of WebAssembly */ } }
 
 const norm2 = (r, i) => { let s = 0; for (let k = 0; k < r.length; k++) s += r[k] * r[k] + i[k] * i[k]; return Math.sqrt(s); };
 
@@ -72,23 +78,25 @@ export function combination(Vr, Vi, m, c, wr, wi) { for (let a = 0; a < m; a += 
  * An M that is not the same linear operation in every step (a solve rounded to 32 bit) is allowed when sys.combine(y, m, ur, ui, zr, zi)
  * gives the sum of y_j M^-1 v_j over the m steps of the round as they were (flexible GMRES); u is the sum of y_j v_j.
  * Options: rtol against ||b||; maxIter; restart; x0 {re, im}; work {Vr, Vi}: arrays for the basis, more are made when they
- * run out; onIter(iteration, relative residual). Returns {re, im, iterations, relres, converged}.
+ * run out; single: the basis in 32 bit, for tolerances down to about 1e-7; onIter(iteration, relative residual). Returns {re, im, iterations, relres, converged}.
  */
-export function gmresComplex(sys, br, bi, { rtol = 1e-6, maxIter = 400, restart = 50, x0 = null, work = null, onIter = null } = {}) {
+export function gmresComplex(sys, br, bi, { rtol = 1e-6, maxIter = 400, restart = 50, x0 = null, work = null, single = false, onIter = null } = {}) {
   const n = br.length, xr = x0 ? Float64Array.from(x0.re) : new Float64Array(n), xi = x0 ? Float64Array.from(x0.im) : new Float64Array(n), bn = norm2(br, bi);
   if (bn === 0) return { re: xr.fill(0), im: xi.fill(0), iterations: 0, relres: 0, converged: true };
   const Vr = work?.Vr ?? [], Vi = work?.Vi ?? [], wr = new Float64Array(n), wi = new Float64Array(n);
-  const vector = (k) => { Vr[k] ??= new Float64Array(n); Vi[k] ??= new Float64Array(n); };
+  const Kind = single ? Float32Array : Float64Array, again = single ? AGAIN32 : AGAIN;
+  const vector = (k) => { Vr[k] ??= new Kind(n); Vi[k] ??= new Kind(n); };
   // the upper triangle R of H = Q R, by columns (re, im in turn); rotations c (real), s (complex); g: right side
   const R = [], c = new Float64Array(restart), s = new Float64Array(2 * restart), g = new Float64Array(2 * restart + 2);
-  let it = 0, relres = 1, fresh = !x0, before = Infinity;
+  let it = 0, relres = 1, fresh = !x0, before = Infinity, ur = null, ui = null;
+  const end = (converged) => { letGo(wr, wi, ...(ur ? [ur, ui] : []), ...(work ? [] : [...Vr, ...Vi])); return { re: xr, im: xi, iterations: it, relres, converged }; };
   for (;;) {
     if (fresh) { wr.set(br); wi.set(bi); } else { sys.product(xr, xi, wr, wi); for (let k = 0; k < n; k++) { wr[k] = br[k] - wr[k]; wi[k] = bi[k] - wi[k]; } }
     fresh = false;
     const beta = norm2(wr, wi); relres = beta / bn;
-    if (relres <= rtol * SLACK) return { re: xr, im: xi, iterations: it, relres, converged: true };
+    if (relres <= rtol * SLACK) return end(true);
     // a round that brought nothing will not do so next time
-    if (it >= maxIter || !(relres < before)) return { re: xr, im: xi, iterations: it, relres, converged: false };
+    if (it >= maxIter || !(relres < before)) return end(false);
     before = relres;
     vector(0); for (let k = 0; k < n; k++) { Vr[0][k] = wr[k] / beta; Vi[0][k] = wi[k] / beta; }
     g.fill(0); g[0] = beta;
@@ -98,7 +106,7 @@ export function gmresComplex(sys, br, bi, { rtol = 1e-6, maxIter = 400, restart 
       const h = R[j] ??= new Float64Array(2 * restart + 2), size = norm2(wr, wi); h.fill(0);
       orthogonalise(Vr, Vi, j + 1, wr, wi, h);
       let left = norm2(wr, wi);
-      if (left < AGAIN * size) { orthogonalise(Vr, Vi, j + 1, wr, wi, h); left = norm2(wr, wi); }
+      if (left < again * size) { orthogonalise(Vr, Vi, j + 1, wr, wi, h); left = norm2(wr, wi); }
       for (let i = 0; i < j; i++) {
         const ar = h[2 * i], ai = h[2 * i + 1], dr = h[2 * i + 2], di = h[2 * i + 3], sr = s[2 * i], si = s[2 * i + 1];
         h[2 * i] = c[i] * ar + (sr * dr - si * di); h[2 * i + 1] = c[i] * ai + (sr * di + si * dr);
@@ -124,7 +132,7 @@ export function gmresComplex(sys, br, bi, { rtol = 1e-6, maxIter = 400, restart 
       const a = R[i][2 * i], b = R[i][2 * i + 1], d = a * a + b * b;
       y[2 * i] = (p * a + q * b) / d; y[2 * i + 1] = (q * a - p * b) / d;
     }
-    const ur = new Float64Array(n), ui = new Float64Array(n);
+    if (ur) { ur.fill(0); ui.fill(0); } else { ur = new Float64Array(n); ui = new Float64Array(n); }
     combination(Vr, Vi, j, y, ur, ui);
     if (sys.combine) sys.combine(y, j, ur, ui, wr, wi); else sys.precondition(ur, ui, wr, wi);
     for (let k = 0; k < n; k++) { xr[k] += wr[k]; xi[k] += wi[k]; }

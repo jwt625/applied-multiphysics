@@ -2,7 +2,7 @@
 // Iterative solution of (A0 + V K V^T) x = b of the driven 3D waves: GMRES with the two-level preconditioner, or in a sweep
 // of a small model with the direct factor of a neighbouring frequency. In a sweep it starts from the fields solved before
 // (start.ts) and keeps a factor as long as that is cheaper (reuse.ts). Every solve ends at the true residual of its matrix.
-import { gmresComplex } from '@amp/core/la/gmres-complex';
+import { gmresComplex, letGo, type Basis } from '@amp/core/la/gmres-complex';
 import type { makeFactor } from '@amp/core/la/ldlt-select';
 import type { Csr } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
@@ -20,12 +20,13 @@ export interface Base {
   renew(): void;
   multiply(xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void;
   /** w = A0 M^-1 b in step j of a round, and M^-1 b in `last` (re, im in turn) */
-  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array, j: number): void;
+  step(br: Basis, bi: Basis, wr: Float64Array, wi: Float64Array, j: number): void;
   /** sum of y_j M^-1 v_j over the steps of a round as they were, where M is not the same linear operation in all of them */
   combine?(y: Float64Array, m: number, ur: Float64Array, ui: Float64Array, zr: Float64Array, zi: Float64Array): void;
   readonly last: Float64Array;
   apply(br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void;
-  spare(count: number): { Vr: Float64Array[]; Vi: Float64Array[] };
+  /** arrays for the basis of GMRES; absent: it makes its own, in 64 bit */
+  spare?(count: number): { Vr: Float32Array[]; Vi: Float32Array[] };
 }
 
 /** The direct factor of all unknowns as preconditioner. */
@@ -40,12 +41,11 @@ export class WholeFactor implements Base {
   take(): void { /* nothing but the factor */ }
   multiply(xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void { multiply(this.pat, this.re, this.im, xr, xi, yr, yi); }
   apply(br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void { this.fac.solve(br, bi, { re: zr, im: zi }); }
-  step(br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array): void {
+  step(br: Basis, bi: Basis, wr: Float64Array, wi: Float64Array): void {
     const { z, last } = this;
-    this.fac.solve(br, bi, z); for (let i = 0; i < z.re.length; i++) { last[2 * i] = z.re[i]!; last[2 * i + 1] = z.im[i]!; }
+    this.fac.solve(br as Float64Array, bi as Float64Array, z); for (let i = 0; i < z.re.length; i++) { last[2 * i] = z.re[i]!; last[2 * i + 1] = z.im[i]!; }
     this.multiply(z.re, z.im, wr, wi);
   }
-  spare(): { Vr: Float64Array[]; Vi: Float64Array[] } { return { Vr: [], Vi: [] }; }
 }
 
 const LIMIT = 400;
@@ -59,6 +59,8 @@ export class Iteration {
   /** steps of every solve of the run, and time spent in factors after `matrix`, ms */
   readonly steps: number[] = []; late = 0;
   private base: Base; private k = 0; private sources = 1; private old = true;
+  /** steps of a round of GMRES: as many vectors and answers of the factor are kept */
+  restart = RESTART;
   readonly rtol: number; private whole: boolean;
   /** whole: the factor is that of all unknowns, so that one of the matrix itself needs no iteration */
   constructor(base: Base, rtol: number, whole = false) { this.base = base; this.rtol = rtol; this.whole = whole; }
@@ -78,7 +80,7 @@ export class Iteration {
       V.forEach((v, m) => { let r = 0, i = 0; for (let l = 0; l < V.length; l++) { const z = cmul(K[m]![l]!, p[l]!); r += z[0]; i += z[1]; } if (r === 0 && i === 0) return; for (const q of at[m]!) { yr[q]! += r * v.re[q]! - i * v.im[q]!; yi[q]! += r * v.im[q]! + i * v.re[q]!; } });
     };
     const product = (xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void => { base.multiply(xr, xi, yr, yi); ports(xr, xi, 0, 1, yr, yi); };
-    const sys = { product, combine: base.combine?.bind(base), step: (br: Float64Array, bi: Float64Array, wr: Float64Array, wi: Float64Array, j: number): void => { base.step(br, bi, wr, wi, j); ports(base.last, base.last, 1, 2, wr, wi); }, precondition: (br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void => base.apply(br, bi, zr, zi) };
+    const sys = { product, combine: base.combine?.bind(base), step: (br: Basis, bi: Basis, wr: Float64Array, wi: Float64Array, j: number): void => { base.step(br, bi, wr, wi, j); ports(base.last, base.last, 1, 2, wr, wi); }, precondition: (br: Float64Array, bi: Float64Array, zr: Float64Array, zi: Float64Array): void => base.apply(br, bi, zr, zi) };
     const digits = (rest: number): number => Math.max(0, Math.log10(rest / rtol));
     // with a direct factor of its own the matrix needs no start: none is made when even a good one would not save the factor
     if (this.whole && this.old && rule?.renew(this.k, digits(GOOD) * this.sources)) { this.renew(); return null; }
@@ -87,12 +89,13 @@ export class Iteration {
     if (this.old && rule?.renew(this.k, digits(rest) * this.sources)) this.renew();
     for (let old = 0;;) {
       if (this.whole && !this.old) return null;
-      const tr = track('linear', 'GMRES', RESIDUAL)?.begin(rtol), most = this.old && rule ? RESTART : LIMIT;
+      const tr = track('linear', 'GMRES', RESIDUAL)?.begin(rtol), most = this.old && rule ? this.restart : LIMIT;
       // its vectors take the place of the fronts, which lie idle between two factorisations
-      const r = gmresComplex(sys, b.re, b.im, { rtol, maxIter: most, restart: RESTART, x0: x, work: base.spare(RESTART + 1), onIter: tr ? (_, e) => tr.push(e) : null });
+      const r = gmresComplex(sys, b.re, b.im, { rtol, maxIter: most, restart: this.restart, x0: x, ...(base.spare ? { work: base.spare(this.restart + 1), single: true } : {}), onIter: tr ? (_, e) => tr.push(e) : null });
       tr?.end(r.converged); done += r.iterations;
       const won = digits(rest) - digits(r.relres), left = digits(r.relres);
       rule?.learn(this.k, won, r.iterations);
+      if (x) letGo(x.re, x.im);
       x = { re: r.re, im: r.im }; rest = r.relres;
       if (r.converged || !this.old) { this.steps.push(done); if (r.converged) this.kept?.add(x); return { x, steps: done, residual: r.relres, converged: r.converged }; }
       // after every cycle with an old factor: go on with it, or is a new one the shorter way?

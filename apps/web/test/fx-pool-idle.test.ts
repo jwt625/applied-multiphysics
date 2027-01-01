@@ -75,7 +75,24 @@ test('large meshes that were allowed stay allowed for each point of the sweep, a
 	assert.deepEqual(await allowed(() => c.runSweep(jobs(2), undefined, 1)), [false, false]);
 	c.allowLarge();
 	assert.deepEqual(await allowed(() => c.runSweep(jobs(2), undefined, 1)), [true, true]);
+	// a sweep of a frequency, whose points one worker solves: the permission stands beside what they hand on
+	const handOn = jobs(3).map((j) => ({ ...j, options: { sweep: '1', top: 2e9 } })), from = sent.length;
+	c.allowLarge();
+	assert.deepEqual(await allowed(() => c.runSweep(handOn, undefined, 1, null, false)), [true, true, true]);
+	assert.ok(sent.slice(from).every((m) => (m.options as { top?: number }).top === 2e9));
 	assert.deepEqual(await allowed(() => again.run('1', {} as never)), [true]);
 	assert.deepEqual(await allowed(() => again.run('other', {} as never)), [false]);
 	c.dispose(); again.dispose();
+});
+
+test('every run is told the limit of the page and what it takes already; a mesh alone is not', async () => {
+	const { setMemoryChoice } = await import('../src/lib/state/memory-limit.ts'), { PAGE_OWN } = await import('../src/lib/engine/pool.ts');
+	const c = new EngineClient(), last = () => (sent.at(-1)!.options as { memory?: unknown }).memory;
+	c.held = () => 1e8;
+	try {
+		setMemoryChoice(8);
+		await c.run('a', {} as never); assert.deepEqual(last(), { limit: 8e9, used: PAGE_OWN + 1e8 });
+		await c.runSweep(jobs(2), undefined, 1); assert.deepEqual(last(), { limit: 8e9, used: PAGE_OWN + 1e8 });
+		await c.run('a', { meshOnly: true } as never); assert.equal(last(), undefined);
+	} finally { setMemoryChoice('auto'); c.dispose(); }
 });

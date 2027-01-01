@@ -171,7 +171,8 @@ test('pool: large meshes: fewer points at once, each on a worker of its own; sma
 });
 
 test('pool: a sweep in parts starts alone, then takes as many workers as its memory allows, each with neighbours; every point once', async () => {
-	for (const [bytes, most] of [[4e8, 4], [6e8, 2], [1.5e9, 1]] as const) {
+	// with the results of other studies in the page (third number) there is less room
+	for (const [bytes, most, held] of [[4e8, 4, 0], [6e8, 2, 0], [1.5e9, 1, 0], [4e8, 3, 5e8], [8e8, 1, 2e8], [8e8, 2, 0], [8e8, 1, 5e9]] as const) {
 		const mk: Array<{ ran: number[] }> = [], now = { n: 0, max: 0 }, n = 13;
 		const factory = () => {
 			const ran: number[] = []; mk.push({ ran });
@@ -183,7 +184,7 @@ test('pool: a sweep in parts starts alone, then takes as many workers as its mem
 			} };
 			return w;
 		};
-		const pool = new WorkerPool(factory, 4); pool.measured = true;
+		const pool = new WorkerPool(factory, 4); pool.measured = true; pool.held = () => held;
 		const seen: number[] = [], out = await pool.run(Array.from({ length: n }, (_, i) => ({ specText: String(i), options: { sweep: 's' } })), (i, o) => { seen.push(i); assert.equal(o.kind === 'result' && o.solution.scalars.y!.value, i); }, false);
 		assert.deepEqual([...seen].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
 		assert.equal(out.filter((o) => o.kind === 'result').length, n);
@@ -198,4 +199,20 @@ test('pool: a cancelled sweep in parts ends every point once', async () => {
 	const p = pool.run([10, 10, 10, 10].map((x) => ({ specText: String(x), options: { sweep: 's' } })), (i, o) => seen.push(`${i}:${o.kind}`));
 	setTimeout(() => pool.cancel(), 1);
 	assert.deepEqual((await p).map((o) => o.kind), Array(4).fill('cancelled')); assert.deepEqual(seen, [0, 1, 2, 3].map((i) => `${i}:cancelled`));
+});
+
+test('pool: a point of a sweep that shares the mesh of the point before gets that mesh', async () => {
+	const meshes: unknown[] = [], mesh = { dim: 3, nodes: new Float64Array(3) }, quality = new Float64Array(1), ms = { parse: 0, geometry: 0, mesh: 0 };
+	const make = (): WorkerLike => {
+		let n = 0;
+		const w: WorkerLike = { onmessage: null, onerror: null, terminate() {}, postMessage(m) {
+			const { type, id } = m as Msg; if (type !== 'run') return;
+			queueMicrotask(() => { for (const d of [n++ ? { type: 'mesh-again', id, ms, source: 's' } : { type: 'mesh', id, mesh, quality, ms, source: 's' }, { type: 'result', id, solution: { scalars: { y: { value: 1, unit: '1' } } } }]) w.onmessage?.({ data: d } as MessageEvent); });
+		} };
+		return w;
+	};
+	const jobs = [1, 2, 3].map((x) => ({ specText: String(x), options: { sweep: '1' }, handlers: { mesh: (m: unknown, q: unknown) => void meshes.push(m, q) } }));
+	const out = await new WorkerPool(make, 1).run(jobs as never);
+	assert.deepEqual(out.map((o) => o.kind), ['result', 'result', 'result']);
+	assert.equal(meshes.length, 6); assert.ok(meshes.every((m, i) => m === (i % 2 ? quality : mesh)));
 });

@@ -7,7 +7,8 @@ import type { Mesh, ProgressMore, Solution } from '@amp/spec/types';
 import type { Picture } from './picture.ts';
 import { nowIso, type FromRunner, type RunOptions } from './protocol.ts';
 import { watchCode } from '../shell/code-gone.ts';
-import { freshPerPoint, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob } from './pool.ts';
+import { memoryLimit } from '../state/memory-limit.ts';
+import { freshPerPoint, PAGE_OWN, POOL_MAX, WorkerPool, poolSize, type Ended, type PoolJob } from './pool.ts';
 
 /**
  * Idle time after a sweep before the pool's workers are terminated (each holds its own engine, mesh and factor). A
@@ -58,7 +59,7 @@ export class EngineClient {
 			c.meshed = true;
 			c.h.mesh?.(m.mesh, m.quality, m.ms, m.source, m.picture);
 			if (c.meshOnly) { this.current = null; c.done({ kind: 'meshed', ms }); }
-		} else {
+		} else if (m.type !== 'mesh-again') { // that one comes in sweeps only, which the pool runs
 			this.current = null;
 			if (m.type === 'result') c.done({ kind: 'result', solution: m.solution, ms });
 			else if (m.type === 'unavailable') c.done({ kind: 'unavailable', reasons: m.reasons, ms });
@@ -73,9 +74,12 @@ export class EngineClient {
 	/** the next Compute builds its mesh however large it is, and so does every later one of the same model */
 	allowLarge(): void { this.next = true; }
 
+	/** what a run may take beside the page and the results it keeps */
+	private memory(o: RunOptions): RunOptions { return o.meshOnly ? o : { ...o, memory: { limit: memoryLimit(), used: PAGE_OWN + this.held() } }; }
+
 	run(specText: string, options0: RunOptions, h: RunHandlers = {}): Promise<RunOutcome> {
 		if (this.next && !options0.meshOnly) { EngineClient.large = new Set([specText]); this.next = false; }
-		const options = !options0.meshOnly && EngineClient.large.has(specText) ? { ...options0, anyway: true } : options0;
+		const options = !options0.meshOnly && EngineClient.large.has(specText) ? { ...this.memory(options0), anyway: true } : this.memory(options0);
 		this.cancel();
 		const w = this.ensure();
 		const id = `r${++seq}`;
@@ -104,6 +108,8 @@ export class EngineClient {
 	}
 
 	private pool: WorkerPool | null = null;
+	/** bytes of results kept of other studies: a sweep takes fewer workers beside them */
+	held: () => number = () => 0;
 	private poolIdle: ReturnType<typeof setTimeout> | null = null;
 
 	/**
@@ -129,9 +135,10 @@ export class EngineClient {
 		}
 		const pool = this.pool;
 		pool.room = room;
+		pool.held = () => this.held();
 		pool.measured = workers === undefined;   // a number set by hand is kept
 		if (this.next) EngineClient.large = new Set(jobs.map((j) => j.specText));
-		const all = jobs.map((j) => (EngineClient.large.has(j.specText) ? { ...j, options: { ...j.options, anyway: true } } : j));
+		const all = jobs.map((j) => ({ ...j, options: { ...this.memory(j.options), ...(EngineClient.large.has(j.specText) ? { anyway: true } : {}) } }));
 		this.next = false;
 		return pool.run(all, onPoint, false).then((out) => {
 			// after a sweep with a new worker per point the last one goes at once, with its matrices

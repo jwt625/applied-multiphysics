@@ -4,6 +4,7 @@
 import { bytes32 } from '@amp/core/la/factor32';
 import { use32 } from '@amp/core/la/precision';
 import { onSymbolic } from '@amp/core/la/sparse';
+import type { RunMemory } from '@amp/spec/types';
 
 /** A run is told its memory from this much on, bytes (numerical choice). */
 export const MEMORY_NOTE_BYTES = 2 ** 30;
@@ -30,15 +31,23 @@ export function iterativeChoice(physics: readonly string[], studyType: string, c
   return physics.includes('emw') ? 'ams' : null;
 }
 
+/** A run was not started because of its estimated memory; the page offers to go on. Its message begins with the words that `isLarge` of the page looks for. */
+export class MemoryNeeded extends Error {
+  readonly memory = true;
+  constructor(bytes: number, m: RunMemory) { super(`this run needs about ${text(bytes + m.used)} of memory, more than the limit of ${text(m.limit).replace('.0', '')} in Settings`); }
+}
+/** Stops a run that needs `bytes` where the visitor gave it less, unless it is to go on all the same. */
+export function mayTake(bytes: number, m: RunMemory | undefined): void { if (m && !m.anyway && bytes + m.used > m.limit) throw new MemoryNeeded(bytes, m); }
+
 let told: ((n: number, bytes: number) => void) | null = null;
 /** For solvers without the symbolic analysis of @amp/core: size of a factor (bytes), known before it is computed. */
 export const tellFactor = (n: number, bytes: number): void => told?.(n, bytes);
 
 /** Run `solve` (`complex`: factors of two doubles per entry, all frequency studies); `tell` hears of every larger estimate above MEMORY_NOTE_BYTES before that factor is computed. */
-export async function withMemoryEstimate<T extends { notes?: string[]; stats?: { factorBytes?: number } }>(o: { hint: string | null; complex?: boolean; tell?: (text: string) => void; from?: number }, solve: () => Promise<T>): Promise<T> {
+export async function withMemoryEstimate<T extends { notes?: string[]; stats?: { factorBytes?: number } }>(o: { hint: string | null; complex?: boolean; tell?: (text: string) => void; from?: number; memory?: RunMemory | undefined }, solve: () => Promise<T>): Promise<T> {
   let worst = 0, note = '', factor = 0;
   const hear = (n: number, own: number, solver?: string): void => {
-    factor = Math.max(factor, own);
+    factor = Math.max(factor, own); mayTake(own, o.memory);
     const base = resident(), total = own + (base ?? 0);
     if (total <= worst || (o.from === undefined && own < total / 4) || total < (o.from ?? MEMORY_NOTE_BYTES)) return;
     worst = total;

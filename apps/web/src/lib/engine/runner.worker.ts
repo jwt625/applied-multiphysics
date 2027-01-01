@@ -31,7 +31,7 @@ interface StudyDriver {
 }
 const runs = new Map<string, AbortController>();
 /** what the points of the sweep at hand hand on (RunOptions.sweep); any other run lets it go */
-let kept: { id: string; store: SweepStore } | null = null;
+let kept: { id: string; store: SweepStore; /** the mesh that the page has */ sent?: Mesh } | null = null;
 function storeOf(phys: PhysicsExports | null, { sweep, top }: RunOptions): SweepStore | null {
 	if (kept && kept.id !== sweep) { kept.store.clear(); kept = null; }
 	const make = (phys as { SweepStore?: new (top?: number) => SweepStore } | null)?.SweepStore;
@@ -42,7 +42,8 @@ function storeOf(phys: PhysicsExports | null, { sweep, top }: RunOptions): Sweep
 const post = (m: FromRunner, transfer: Transferable[] = []) => ctx.postMessage(m, transfer);
 
 function solutionBuffers(s: Solution): ArrayBuffer[] {
-	const b = s.fields.map((f) => f.data.buffer as ArrayBuffer);
+	// the values at the nodes of each cell are most of a result: a copy left here would lie beside the next solve
+	const b = s.fields.flatMap((f) => (f.elementNodal ? [f.data, f.elementNodal] : [f.data]).map((x) => x.buffer as ArrayBuffer));
 	if (s.steps) b.push(s.steps.values.buffer as ArrayBuffer);
 	return [...new Set(b)];
 }
@@ -151,10 +152,15 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		}
 		ms = { parse: tParse, geometry: 0, mesh: performance.now() - tm };
 		progress('mesh', 1, `${mesh.cells.domain.length} ${mesh.cells.type} cells, ${meshSource}`);
-		// structured clone (no transfer): the worker still needs the mesh for the solve
-		// element quality computed here, off the main thread (audit S6)
-		const quality = mesh.dim === 2 ? triShapeQuality(toMesh2D(mesh)) : cellQuality(mesh);
-		post({ type: 'mesh', id, mesh, quality, ms, source: meshSource, ...(picture ? { picture } : {}), ts: nowIso() }, [quality.buffer]);
+		// the mesh of the point before: the page has it, and another copy for every point is much beside a large solve
+		if (kept && kept.sent === mesh && !opts.meshOnly) post({ type: 'mesh-again', id, ms, source: meshSource, ts: nowIso() });
+		else {
+			// structured clone (no transfer): the worker still needs the mesh for the solve
+			// element quality computed here, off the main thread (audit S6)
+			const quality = mesh.dim === 2 ? triShapeQuality(toMesh2D(mesh)) : cellQuality(mesh);
+			post({ type: 'mesh', id, mesh, quality, ms, source: meshSource, ...(picture ? { picture } : {}), ts: nowIso() }, [quality.buffer]);
+			if (kept) kept.sent = mesh;
+		}
 		if (opts.meshOnly || ac.signal.aborted) return;
 		if (!solve || !prep) {
 			post({ type: 'unavailable', id, reasons: reasons.length ? reasons : ['nothing to run'], ts: nowIso() });
@@ -165,17 +171,20 @@ async function run(id: string, specText: string, opts: RunOptions) {
 		const { mod, pid } = ready[0]!;
 		const steps = drv?.solveSteps?.(parsed.spec, study!.id) ?? [];
 		progress('order', 0, steps.length ? orderMsg(steps.map((x) => x.id.split('+')), steps.map((x) => x.label)) : orderMsg(ready.map((r) => [r.pid])));
+		const memory = opts.memory ? { memory: { ...opts.memory, ...(opts.anyway ? { anyway: true } : {}) } } : {};
 		let sol;
 		try {
 			// all physics of the study in coupling order (one physics without couplings = the plain module run)
 			sol = drv?.runStudy
-				? await drv.runStudy({ ...prep, physicsId: pid, progress, signal: ac.signal }, { progress, signal: ac.signal })
-				: await mod.run({ ...prep, physicsId: pid, progress, signal: ac.signal });
+				? await drv.runStudy({ ...prep, ...memory, physicsId: pid, progress, signal: ac.signal }, { progress, signal: ac.signal })
+				: await mod.run({ ...prep, ...memory, physicsId: pid, progress, signal: ac.signal });
 		} catch (e) {
 			// a module that cannot run with the inputs it was given (e.g. a material value that is N/A) has no result
 			// its matrix or factor may be half made
 			kept?.store.clear();
 			if (ac.signal.aborted) return;
+			// its message is a question to the visitor (picture-says.ts)
+			if ((e as { memory?: boolean }).memory) { post({ type: 'unavailable', id, reasons: [(e as Error).message], ts: nowIso() }); return; }
 			post({ type: 'unavailable', id, reasons: [`${ready.length > 1 ? 'study' : pid}: ${(e as Error).message}`, ...(prep.notes ?? [])], ts: nowIso() });
 			return;
 		}

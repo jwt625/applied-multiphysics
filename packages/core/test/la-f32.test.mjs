@@ -9,7 +9,7 @@ import { SupernodalLDLT } from '../src/la/ldlt.mjs';
 import { makeFactor } from '../src/la/ldlt-select.mjs';
 import { Factor32, ScaledMatrix, releaseWork32 } from '../src/la/factor32.ts';
 import { Solver32 } from '../src/la/solver32.ts';
-import { getPrecision, setMinFlops32, setPrecision, use32, withPrecisionRecord } from '../src/la/precision.ts';
+import { getPrecision, noteFactor, precisionRecord, setMinFlops32, setPrecision, use32, withPrecisionRecord } from '../src/la/precision.ts';
 import { setScalar32, simd32 } from '../src/la/wasm/front32.ts';
 
 /** Laplace-like matrix of bs coupled unknowns on N^3 points: diagonal raised by `lift`, unknowns scaled by 10^(scale (c - 1)). */
@@ -172,4 +172,10 @@ test('setting: double gives the 64 bit path, auto follows the size, a named kern
     setMinFlops32(Infinity); assert.equal(use32(sym, false), false);
     assert.throws(() => setPrecision('half'), /expected auto or double/);
   } finally { setPrecision(before); setMinFlops32(limit); }
+});
+
+test('a run that ends after the next one has begun leaves the record of that one', async () => {
+  let go, end; const a = withPrecisionRecord(() => new Promise((r) => { go = r; })), b = withPrecisionRecord(() => new Promise((r) => { end = () => { noteFactor(32); r(); }; }));
+  go(); assert.equal((await a).precision, null); end();
+  const { precision } = await b; assert.equal(precision.single, 1); assert.equal(precision.bits, 32); assert.equal(precisionRecord(), null);
 });

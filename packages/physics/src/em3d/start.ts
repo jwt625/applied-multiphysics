@@ -3,7 +3,7 @@
 // other sources: of all their sums the one with the smallest residual in the matrix at hand (compare P. F. Fischer, Comput.
 // Methods Appl. Mech. Engrg. 163, 193 (1998)). The iteration goes on from there to the same tolerance as without, so that
 // the start changes the number of steps and not the answer.
-import { orthogonalise, type SplitMap } from '@amp/core/la/gmres-complex';
+import { letGo, orthogonalise, type SplitMap } from '@amp/core/la/gmres-complex';
 import type { CVec } from './solver.ts';
 
 /** Memory for the fields that are kept and their products with the matrix, bytes, and the largest number of fields: more hardly improve the start. */
@@ -24,11 +24,13 @@ export class KeptFields {
   private idle: CVec[] = [];
   /** largest number of fields held at once, and how many were let go for the limit of memory */
   held = 0; dropped = 0;
+  /** largest number of fields here */
+  most = KEPT_FIELDS.most;
   add(x: CVec): void {
-    const room = Math.min(KEPT_FIELDS.most, Math.floor(KEPT_FIELDS.bytes / (PER_UNKNOWN * x.re.length)));
+    const room = Math.min(this.most, Math.floor(KEPT_FIELDS.bytes / (PER_UNKNOWN * x.re.length)));
     if (room < 2) { this.dropped++; return; }
     // the third goes: the first two of a sweep are its ends
-    while (this.fields.length >= room) { this.fields.splice(Math.min(2, this.fields.length - 1), 1); if (room < KEPT_FIELDS.most) this.dropped++; }
+    while (this.fields.length >= room) { this.fields.splice(Math.min(2, this.fields.length - 1), 1); if (room < this.most) this.dropped++; }
     this.fields.push({ re: Float32Array.from(x.re), im: Float32Array.from(x.im) });
     this.held = Math.max(this.held, this.fields.length);
   }
@@ -47,7 +49,7 @@ export class KeptFields {
       for (let k = 0; k < n; k++) { u.re[k]! /= left; u.im[k]! /= left; }
       h[2 * m] = left; I.Ur.push(u.re); I.Ui.push(u.im); I.R.push(h); I.used.push(f);
     }
-    return I;
+    letGo(xr, xi); return I;
   }
   /** The sum of the kept fields with the smallest residual in `product` x = b, and that residual over b; null without fields. */
   start(product: SplitMap, b: CVec): { x: CVec; rest: number } | null {
@@ -63,6 +65,7 @@ export class KeptFields {
     }
     const x = { re: new Float64Array(n), im: new Float64Array(n) };
     used.forEach((f, k) => { const p = g[2 * k]!, q = g[2 * k + 1]!; for (let j = 0; j < n; j++) { const a = f.re[j]!, c = f.im[j]!; x.re[j]! += p * a - q * c; x.im[j]! += p * c + q * a; } });
-    return { x, rest: norm2(r) / norm2(b) };
+    const rest = norm2(r) / norm2(b); letGo(r.re, r.im);
+    return { x, rest };
   }
 }

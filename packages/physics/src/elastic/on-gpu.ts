@@ -3,6 +3,7 @@
 // processor path of solveElastic stays the reference; every reason against the device leads there.
 
 import type { Mesh } from '@amp/spec/types';
+import { getPrecision, noteSingle, precisionRecord } from '@amp/core/la/precision';
 import { askedSolver, recordSolve } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
 import { freeStrainAt } from './strain.ts';
@@ -30,7 +31,8 @@ export interface NotOnGpu { u: null; note?: string }
 /** Shape of the problem: null when the device can solve it, '' when it is no case for it, else why not. */
 function against(p: ElasticProblem, mask: Uint8Array, frames: number, N: number): string | null {
   if (off || p.model !== '3d' || p.mesh.cells.type !== 'tet10' || N < from || !gpuPossible()) return '';
-  if (p.solver || askedSolver().setting === 'direct') return '';
+  // the device computes in 32 bit: not for a study that asks for 64 bit only
+  if (p.solver || askedSolver().setting === 'direct' || getPrecision() === 'double') return '';
   if (frames) return 'a roller holds a slanted side';
   for (let e = 0; e < mask.length; e++) if (mask[e] && !(p.crystal && p.crystal.of[e]! >= 0) && !(p.nu[e]! <= GPU_NU && p.nu[e]! > -0.9)) return `a material is nearly incompressible (Poisson ratio above ${GPU_NU})`;
   return null;
@@ -41,6 +43,7 @@ export async function solveOnGpu(p: ElasticProblem, mask: Uint8Array, held: Uint
   const m: Mesh = p.mesh; let N = 0; for (const h of held) if (!h) N++;
   const no = against(p, mask, frames, N);
   if (no !== null) return no ? { u: null, note: plain(no) } : { u: null };
+  const bits = precisionRecord(); // taken before the first wait: another run may begin meanwhile
   const kit = await gpuKit(p.signal); if (typeof kit === 'string') return { u: null, note: plain(kit) };
   const tr = track('linear', 'Conjugate gradients', RESIDUAL);
   try {
@@ -60,6 +63,7 @@ export async function solveOnGpu(p: ElasticProblem, mask: Uint8Array, held: Uint
     a.ms.residual += ready; tr?.end(true);
     const back = (x: Float64Array): Float64Array => { const y = new Float64Array(held.length); for (let v = 0; v < M.nn; v++) for (let d = 0; d < 3; d++) y[3 * M.node[v]! + d] = x[3 * v + d]!; return y; };
     const its = a.iterations.reduce((x, y) => x + y, 0), k = a.sizes.length - 1, e1 = (x: number): string => x.toExponential(1);
+    if (k >= 0) noteSingle(k, a.sizes[k]![0], bits);
     recordSolve({ dof: N, iterations: its, residual: a.residual, ...(rtol !== undefined ? { rtol } : {}) });
     return { u: back(a.u), r: back(a.rest), F: back(load), dof: N, answer: a, note: k < 0 ? 'elastic: no load and no moved support acts on the free part of the solid, so there was nothing to solve' : `elastic: solved on the graphics processor: ${its} steps of conjugate gradients, ${k} correction${k === 1 ? '' : 's'} in 64 bit; expected relative error ${e1(a.error[0])} of the displacement, ${e1(a.error[1])} of the largest stress; residual ${e1(a.residual)}` };
   } catch (e) {

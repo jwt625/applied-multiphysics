@@ -248,7 +248,7 @@ async function runOne(prep: RunContext, opts: RunStudyOptions): Promise<Solution
   // the counted steps of a study say where its solves are
   const tell: RunContext['progress'] = (stage, frac, msg, more) => { if (more?.of && msg) rec.at = msg.replace(/^[^:\s]+: |, \d+ unknowns/g, '').replace(/\d\.\d+e[+-]\d+/g, (v) => Number(v).toExponential().replace('+', '')); progress(stage, frac, msg, more); };
   const arithmetic = ((plan.study ?? prep.study) as { settings?: { precision?: Precision } }).settings?.precision, before = arithmetic ? setPrecision(arithmetic) : null;
-  const { value: sol, precision } = await withPrecisionRecord(() => recording(rec, () => withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, { ...opts, progress: tell }, plan, (ids) => { at = ids.join(', '); rec.physics = ids[0] ?? ''; rec.at = ''; })), () => signal?.aborted ?? false)).finally(() => { if (before) setPrecision(before); });
+  const { value: sol, precision } = await withPrecisionRecord(() => recording(rec, () => withMemoryEstimate({ hint, memory: prep.memory, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, { ...opts, progress: tell }, plan, (ids) => { at = ids.join(', '); rec.physics = ids[0] ?? ''; rec.at = ''; })), () => signal?.aborted ?? false)).finally(() => { if (before) setPrecision(before); });
   if (precision) Object.assign(sol.run, { precision });
   const loss = unusedLoss(prep, plan);
   if (loss) sol.notes = [...(sol.notes ?? []), loss];

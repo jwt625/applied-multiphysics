@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { besideFrequency, onlyFrequency, topFrequency } from '@amp/spec/frequency-only';
 import { FactorRule, solveOrder } from '../src/em3d/reuse.ts';
+import { LEAN } from '../src/em3d/solver.ts';
 import { KEPT_FIELDS } from '../src/em3d/start.ts';
+import type { RunMemory } from '@amp/spec/types';
 import { SweepStore, prepareRun, runStudy } from '../src/index.ts';
 import { rect, runSpec, stackSpec } from './em3d-common.ts';
 
@@ -64,6 +66,32 @@ test('with little memory for fields the sweep lets some go, says so and gives th
     const few = await runSpec(line('iterative', GHz));
     same(full.scalars, few.scalars, 'little memory'); assert.match((few.notes ?? []).join(' '), /fields of earlier frequencies/); assert.doesNotMatch((full.notes ?? []).join(' '), /fields of earlier frequencies/);
   } finally { KEPT_FIELDS.bytes = most; }
+});
+
+test('a run above the memory limit takes the leaner way, says so and gives the same numbers; where that is not enough it asks first', async () => {
+  type Solver = { way: { fields: number }; iterative: boolean; footprint(way?: unknown): number };
+  const at = (store: SweepStore): Solver => (store as unknown as { solver: Solver }).solver;
+  const sweep = async (solver: string, memory?: RunMemory): Promise<{ sols: Any[]; s: Solver }> => {
+    const store = new SweepStore(GHz[3]), sols: Any[] = [];
+    for (const f of GHz.slice(0, 4)) sols.push(await runStudy({ ...(await prepareRun({ spec: withParam(solver, f), store })), ...(memory ? { memory } : {}) } as never));
+    assert.equal(store.reused, 3); return { sols, s: at(store) };
+  };
+  const notes = (x: Any): string => (x.notes ?? []).join(' ');
+  const fast = await sweep('iterative'), much = fast.s.footprint(), little = fast.s.footprint(LEAN), used = 3e8;
+  assert.ok(little < much);
+  const roomy = await sweep('iterative', { limit: much + used + 1, used });
+  assert.equal(roomy.s.way, fast.s.way); assert.doesNotMatch(notes(roomy.sols[0]), /limit/);
+  const lean = await sweep('iterative', { limit: (much + little) / 2 + used, used });
+  assert.equal(lean.s.way, LEAN);
+  lean.sols.forEach((x, i) => { same(fast.sols[i].scalars, x.scalars, 'leaner way'); assert.match(notes(x), /^(?=.*fastest way needs about [\d.]+ GB, more than the limit of [\d.]+ GB in Settings)/); });
+  const none = { limit: little / 2, used };
+  await assert.rejects(sweep('iterative', none), (e: Any) => e.memory === true && /^this run needs about [\d.]+ GB of memory, more than the limit of [\d.]+ GB in Settings$/.test(e.message));
+  const anyway = await sweep('iterative', { ...none, anyway: true });
+  anyway.sols.forEach((x, i) => same(fast.sols[i].scalars, x.scalars, 'allowed'));
+  // the direct solver passes the limit: the iterative one is taken where nothing else was asked for
+  assert.equal((await sweep('auto', { limit: 1e12, used })).s.iterative, false);
+  const other = await sweep('auto', { ...none, anyway: true });
+  assert.equal(other.s.iterative, true); other.sols.forEach((x, i) => same(fast.sols[i].scalars, x.scalars, 'other solver'));
 });
 
 test('order of a sweep: ends, middle, halves, every index once', () => {
