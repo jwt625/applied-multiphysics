@@ -4,6 +4,7 @@
 	// (250 ms) and on keyboard focus; `anchor` shows it for an element that is not focused (picker rows moved to with the
 	// arrow keys). data-card="side" puts it beside the element (list rows), else it goes under it. A touch never opens it, and it takes no pointer events, so it cannot block opening the model.
 	import { onMount } from 'svelte';
+	import { hover } from '../ui/hover.svelte';
 	import Icon from '../icons/Icon.svelte';
 	import PhysicsChain from '../icons/PhysicsChain.svelte';
 	import { DIMENSIONS } from '../icons/map';
@@ -35,6 +36,7 @@
 		const useSide = beside !== null && (host.dataset.card === 'side' || under === null);
 		pos = useSide ? `left: ${beside}px; top: ${clamp(r.top, H - h)}px` : `left: ${clamp(r.left, W - w)}px; top: ${under ?? clamp(r.bottom + 4, H - h)}px`;
 	});
+	$effect(() => { if (hover.quiet) host = null; });
 	onMount(() => {
 		let timer = 0;
 		const at = (ev: Event) => (ev.target as Element | null)?.closest?.<HTMLElement>('[data-model]') ?? null;
@@ -42,6 +44,7 @@
 		let last: HTMLElement | null = null;
 		let mx = -1, my = -1;
 		const over = (ev: PointerEvent) => {
+			if (hover.quiet) { clearTimeout(timer); last = null; return; }
 			// the page scrolled under a resting mouse (keyboard focus does that): not a hover
 			if (ev.clientX === mx && ev.clientY === my) return;
 			mx = ev.clientX; my = ev.clientY;

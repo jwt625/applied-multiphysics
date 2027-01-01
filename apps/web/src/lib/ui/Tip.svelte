@@ -6,7 +6,8 @@
 	// hides it; after a click it stays away until the pointer has left the control. On plain text, where a press does nothing else, a tap or click pins it (popover.ts): a finger has no
 	// hover. On a control a long press shows it and does not press the control. A greyed control does nothing on a press, so it
 	// is treated as plain text: its reason comes at once, and a tap or click pins it.
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { hover } from './hover.svelte.ts';
 	import { follow, keepOpen, onTap } from './popover.ts';
 	/** a press on these does something of its own, so it opens no tip; data-acts marks what the page makes clickable without a role */
 	const ACTS = 'button, a, input, select, textarea, label, summary, tr[tabindex], [data-acts], [role=button], [role=option], [role=treeitem], [role=tab], [role=slider], [role=separator], [role^=menuitem]';
@@ -25,6 +26,7 @@
 	const close = () => hide();
 	$effect(() => { if (text && anchor && el) return follow(anchor, el, (p) => (pos = p), 336); });
 	$effect(() => { if (pinned) return keepOpen(() => [anchor, el], close); });
+	$effect(() => { if (hover.quiet) untrack(() => { if (!pinned) hide(); }); });
 	onMount(() => {
 		let timer = 0;
 		let cur: Element | null = null;
@@ -53,7 +55,7 @@
 			shown++;
 		};
 		const over = (e: PointerEvent) => {
-			if (e.pointerType === 'touch') return;
+			if (e.pointerType === 'touch' || hover.quiet) return;
 			const a = (e.target as Element | null)?.closest?.('[data-tip]') ?? null;
 			if (a && a === pressed) return;
 			pressed = null;

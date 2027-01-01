@@ -194,13 +194,14 @@
 				{#each groups as g, gi (g.id)}
 					{@const one = oneRow(g.id)}
 					{@const { hero, place, cards, first } = parts(g)}
+					{@const more = !narrowed && cards.length > (cols ? first : 6)}
 					<section id={sectionAnchor(g.id)} data-section={g.id} tabindex="-1" aria-label={g.label}>
 						<FoldTitle name={g.label} n={g.items.length} tip={g.tip} line open={!folded(g.id)} controls="cards-{g.id}" onfold={(t) => fold(g.id, t)}>{#snippet lead()}<SectionIcon section={g.id} />{/snippet}</FoldTitle>
-						<div class="grid" class:one={one && (!hero || !cols)} id="cards-{g.id}" hidden={folded(g.id)}>
-							{#if hero && place}<Hero item={HEROES.get(hero.id)!} entry={hero.entry!} text={banner[hero.id] ?? ''} span={place.span} rows={place.rows} shape={place.shape} marked={marked === hero.id} />{/if}
-							{#each cards as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= first} />{/each}
+						<div class="grid" class:one={one && (!hero || !cols)} class:fade={one && more} id="cards-{g.id}" hidden={folded(g.id)}>
+							{#if hero && place}<Hero item={HEROES.get(hero.id)!} entry={hero.entry!} text={banner[hero.id] ?? ''} span={place.span} rows={place.rows} shape={place.shape} marked={marked === hero.id} end={place.shape !== 'top'} />{/if}
+							{#each cards as e, i (e.id)}<Card id={e.id} entry={e.entry} preview={previewOf(e.id)} eager={gi === 0 && i < 8} marked={marked === e.id} off={one && cols > 0 && i >= first} end={place?.shape !== 'tall' || i >= first / 2} />{/each}
 						</div>
-						{#if !narrowed && !folded(g.id) && cards.length > (cols ? first : 6)}<button class="more" aria-expanded={!one} aria-controls="cards-{g.id}" onclick={(ev) => expand(g.id, ev.currentTarget.closest('section')!)}>{one ? `Expand${cols ? ` (${cards.length - first} more)` : ''}` : 'Collapse'}</button>{/if}
+						{#if more && !folded(g.id)}<button class="more" aria-expanded={!one} aria-controls="cards-{g.id}" onclick={(ev) => expand(g.id, ev.currentTarget.closest('section')!)}>{one ? `Expand${cols ? ` (${cards.length - first} more)` : ''}` : 'Collapse'}</button>{/if}
 					</section>
 				{/each}
 				{#if !shown}<div class="none dim">No example matches. <button onclick={clear}>Clear</button></div>{/if}
@@ -212,7 +213,8 @@
 <style>
 	.land { height: 100%; display: flex; flex-direction: column; background: var(--bg); }
 	.cols { position: relative; flex: 1; min-height: 0; display: flex; }
-	.view { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; }
+	/* positioned: the guide of a first visit lies in it (guide/Guide.svelte) */
+	.view { position: relative; flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; }
 	.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 	.q { position: relative; flex: 0 1 280px; min-width: 160px; display: flex; }
 	.q input { width: 100%; padding: 0 22px 0 6px; }
@@ -224,6 +226,10 @@
 	.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 8px; }
 	.grid[hidden] { display: none; }
 	.grid.one { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; }
+	/* more cards than shown: the foot of the last row melts into the page, names and tags with it. The layers take no clicks; the card under the mouse or with the keyboard focus is clear */
+	.fade :global(.card.end::after) { content: ''; position: absolute; inset: auto -1px -1px; height: 84px; z-index: 1; pointer-events: none; transition: opacity 0.18s; background: linear-gradient(to top, var(--bg) 0, var(--bg) 3px, color-mix(in srgb, var(--bg) 78%, transparent) 14px, color-mix(in srgb, var(--bg) 62%, transparent) 30px, color-mix(in srgb, var(--bg) 46%, transparent) 48px, color-mix(in srgb, var(--bg) 20%, transparent) 66px, color-mix(in srgb, var(--bg) 5%, transparent) 78px, transparent 84px); }
+	.fade :global(.card.end:hover::after), .fade :global(.card.end:has(:focus-visible)::after) { opacity: 0; }
+	@media (prefers-reduced-motion: reduce) { .fade :global(.card.end::after) { transition: none; } }
 	.more { display: block; width: 100%; margin-top: 8px; color: var(--ink-2); }
 	.none { padding: 16px 0; display: flex; gap: 8px; align-items: center; }
 	@media (max-width: 760px) {

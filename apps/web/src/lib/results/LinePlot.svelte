@@ -74,6 +74,7 @@
 	import { FRESH } from '@amp/spec/fresh';
 	import { untrack } from 'svelte';
 	import { axisTicks, traceLine, ZOOM_TIP } from './plot-zoom.ts';
+	import { hover as tips } from '../ui/hover.svelte';
 	import { PlotZoom } from './zoom.svelte.ts';
 
 	interface Props {
@@ -437,7 +438,7 @@
 		<canvas bind:this={canvas} style:width="{width}px" style:height="{height}px" style:cursor={zoom.cursor} {@attach zoom.on}></canvas>
 		<!-- over the plot: it moves nothing when it comes -->
 		{#if zoom.zoomed}<button class="reset" style:right="{(hasY2 ? 58 : 10) + 4}px" onclick={() => zoom.reset()} data-tip={ZOOM_TIP}>Reset</button>{/if}
-		{#if hover}
+		{#if hover && !tips.quiet}
 			<div class="tip" bind:offsetWidth={tipW} style:left="{Math.max(0, Math.min(hover.px + 12, width - Math.max(190, tipW)))}px" style:top="{Math.max(0, Math.min(hover.py - 10, height - 16 * hover.lines.length - 10))}px">
 				{#each hover.lines as l}<div>{l}</div>{/each}
 			</div>

@@ -3,6 +3,7 @@
 // is kept per type of node and between visits. A group that opened by itself stays open while the node is selected,
 // so clearing its last value does not close it, and a jump to a field opens the groups around it.
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { onReset } from '../ui/reset.ts';
 
 const KEY = 'amp-web-settings-groups';
 export class SettingFolds {
@@ -23,6 +24,7 @@ export class SettingFolds {
 	get allOpen(): boolean { return this.any && [...this.drawn.values()].every((x) => x); }
 	/** after mount: the built pages have no storage */
 	restore(): void {
+		onReset(this, () => { this.chosen = {}; this.stay.clear(); this.led.clear(); });
 		try {
 			const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>;
 			if (v && typeof v === 'object') this.chosen = Object.fromEntries(Object.entries(v).filter((x): x is [string, boolean] => typeof x[1] === 'boolean'));

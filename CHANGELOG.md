@@ -3,6 +3,14 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- New: a short guide on the first visit, in six steps. A welcome says what the site does, with three short silent films; then: open an example, Compute, look at the result, change a value, make a model of your own. A small speech bubble stands near the button or card it speaks of and scrolls away with it. Nothing is blocked: a click elsewhere does its work and moves the guide on, Skip ends it. While a step is in sight, hover texts stay away. Visitors who have settings or models stored here do not get it.
+- New: help in the header of every page, also with the key "?": first steps, mouse, touch and keys, links, and "Show the guide again".
+- New: settings of the whole app in the header of every page: conditions in the pictures of Play on or off, and a reset of panel sizes, hidden panels and folded sections.
+- New: on the examples page, the last row of a section fades into the page where "Expand" has more examples to show. The card under the mouse is clear.
+- Changed: on a phone the header shows the mark without the name, to make room for the two buttons.
+
 ## 0.3.12 - 2027-01-01
 
 Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
