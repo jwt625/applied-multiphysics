@@ -150,6 +150,7 @@ export { solveElectrostatics, EPS0, MU0, type ElectrostaticsProblem } from './el
 export { solveMagnetostatics, type MagnetostaticsProblem } from './magnetostatics/index.ts';
 export { solveModes } from './modes/index.ts';
 export { solveCavity } from './em3d/index.ts';
+export { SweepStore } from './em3d/keep.ts';
 export { solveAcousticModes } from './acoustics/index.ts';
 export { solveAxisymModes, reconstruct3D } from './em-axisym/index.ts';
 export { stiffnessInUse } from './couplings/twoway.ts';

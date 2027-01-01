@@ -169,3 +169,33 @@ test('pool: large meshes: fewer points at once, each on a worker of its own; sma
 	}
 	assert.equal(pointsAtOnce(1e10), 1);
 });
+
+test('pool: a sweep in parts starts alone, then takes as many workers as its memory allows, each with neighbours; every point once', async () => {
+	for (const [bytes, most] of [[4e8, 4], [6e8, 2], [1.5e9, 1]] as const) {
+		const mk: Array<{ ran: number[] }> = [], now = { n: 0, max: 0 }, n = 13;
+		const factory = () => {
+			const ran: number[] = []; mk.push({ ran });
+			const w = { onmessage: null as ((e: MessageEvent) => void) | null, onerror: null, terminate() {}, postMessage(m: unknown) {
+				const msg = m as Msg; if (msg.type !== 'run') return;
+				const i = Number(msg.specText), say = (d: object) => w.onmessage?.({ data: { id: msg.id, ts: 't', ...d } } as MessageEvent);
+				ran.push(i); now.max = Math.max(now.max, ++now.n);
+				setTimeout(() => { say({ type: 'progress', stage: 'memory', frac: 0, more: { bytes } }); setTimeout(() => { now.n--; say({ type: 'result', solution: { scalars: { y: { value: i, unit: '1' } } } }); }, 2); }, 1);
+			} };
+			return w;
+		};
+		const pool = new WorkerPool(factory, 4); pool.measured = true;
+		const seen: number[] = [], out = await pool.run(Array.from({ length: n }, (_, i) => ({ specText: String(i), options: { sweep: 's' } })), (i, o) => { seen.push(i); assert.equal(o.kind === 'result' && o.solution.scalars.y!.value, i); }, false);
+		assert.deepEqual([...seen].sort((a, b) => a - b), Array.from({ length: n }, (_, i) => i));
+		assert.equal(out.filter((o) => o.kind === 'result').length, n);
+		assert.equal(now.max, most); assert.equal(mk.length, most);
+		const jumps = mk.flatMap(({ ran }) => ran.slice(1).map((v, k) => v - ran[k]!)).filter((d) => d !== 1).length;
+		assert.ok(jumps <= 2 * (most - 1), `${jumps} jumps: ${mk.map((m) => m.ran.join()).join(' | ')}`);
+	}
+});
+
+test('pool: a cancelled sweep in parts ends every point once', async () => {
+	const pool = new WorkerPool(() => new MockWorker(), 2), seen: string[] = [];
+	const p = pool.run([10, 10, 10, 10].map((x) => ({ specText: String(x), options: { sweep: 's' } })), (i, o) => seen.push(`${i}:${o.kind}`));
+	setTimeout(() => pool.cancel(), 1);
+	assert.deepEqual((await p).map((o) => o.kind), Array(4).fill('cancelled')); assert.deepEqual(seen, [0, 1, 2, 3].map((i) => `${i}:cancelled`));
+});

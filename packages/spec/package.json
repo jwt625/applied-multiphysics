@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./types": "./src/types/index.ts",
     "./fresh": "./src/fresh.ts",
+    "./frequency-only": "./src/frequency-only.ts",
     "./view-elements": "./src/view-elements.ts",
     "./yaml-edit": "./src/yaml-edit.mjs",
     "./provisional": "./src/provisional/wave1.ts"

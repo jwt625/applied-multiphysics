@@ -14,6 +14,8 @@ export interface ProgressMore {
   curves?: ConvergencePart[];
   /** a finished step of the study with its single values (stage 'step', no text) */
   step?: StepResult;
+  /** memory that this run takes at its peak, bytes (stage 'memory', no text): how many such runs fit at once */
+  bytes?: number;
 }
 
 /** Values of one finished step of a study, sent while the others are solved. */

@@ -27,6 +27,7 @@ import { unitLabel } from '../gfx/units.ts';
 import { resultsClient, runKey, runStudies, type ResultsRun } from '../results/api.ts';
 import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
 import { changedGroups, evalGroups, evalsOfTable, singleValues, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
+import { onlyFrequency } from '@amp/spec/frequency-only';
 import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 
 /** largest nested level the full-accuracy sequence solves in the browser (DOF) */
@@ -648,6 +649,8 @@ export class Session {
 		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label), axes.at(-1)?.values.length);
 		appLog.info(`sweep ${par.id}: ${total} points over ${axes.map((a) => `${a.param} (${a.values.length})`).join(' x ')}`);
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
+		// only the frequency changes: as many workers as fit, each with a part of the range, whose points hand on mesh and solver
+		const large = onePointAtATime(base.data, par.inner), handOn = large && onlyFrequency(base.data, par.inner, axes.map((a) => a.param)), workers = this.sweepWorkers ?? (large && !handOn ? 1 : undefined);
 		let solved = 0, last = { kind: 'cancelled', ms: 0 } as RunOutcome;
 		const put = () => { if (tok === this.sweepToken) this.publish(); };
 		// 1. every point's spec text (a point whose text cannot be built is an error and is not run)
@@ -666,7 +669,7 @@ export class Session {
 		const jobs = idx.map((i) => {
 			const p = points[i]!;
 			return {
-				specText: texts[i]!, options: { meshScale: 1, ...kase },
+				specText: texts[i]!, options: { meshScale: 1, ...kase, ...(handOn ? { sweep: `${tok}` } : {}) },
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
 					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
@@ -699,13 +702,12 @@ export class Session {
 			put();
 			if (o.kind === 'result') appLog.info(`${tag} ${p.label}: solved in ${fmtMs(o.ms)}, ${o.solution.stats.dof} DOF`);
 			else appLog.warn(`${tag} ${p.label}: ${p.status}: ${p.message}`);
-			if (o.kind === 'result' && !this.pinned) this.showPoint(p.index);
+			if (o.kind === 'result' && !this.pinned && !(handOn && p.index < this.active)) this.showPoint(p.index);
 			if (o.kind === 'result' && solved === 1) this.solvedSeq++;
 			if (this.active < 0 && L) this.showPoint(p.index);
 			last = o;
 		};
-		const large = onePointAtATime(base.data, par.inner), workers = this.sweepWorkers ?? (large ? 1 : undefined);
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), large || undefined) : [];
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), handOn ? false : large || undefined) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (tok === this.sweepToken) this.feed?.close();

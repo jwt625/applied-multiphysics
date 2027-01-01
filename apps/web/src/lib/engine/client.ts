@@ -102,12 +102,15 @@ export class EngineClient {
 	 * runs in parallel; resolves with the outcomes in job order and calls onPoint(i, outcome) in job order (the same
 	 * sequence as a serial loop over `run`, identical solutions). A running single run or sweep is cancelled first;
 	 * `cancel` stops the sweep (unfinished points end 'cancelled'). `workers` overrides the pool size (1 = serial);
+	 * Points with the option `sweep` are handed out in parts of the range and delivered as they end (see WorkerPool).
 	 * `fresh` gives every point a new worker, which returns the memory of the last one, and ends the worker of the single runs.
 	 */
 	runSweep(jobs: PoolJob[], onPoint?: (i: number, o: RunOutcome) => void, workers?: number, room: ((ahead: number) => boolean) | null = null, fresh = freshPerPoint()): Promise<Ended[]> {
 		this.cancel();
 		this.clearPoolIdle();
-		if (fresh) { this.worker?.terminate(); this.worker = null; }
+		// workers whose points hand on their solver end with the sweep as well
+		const heavy = fresh || jobs.some((j) => j.options.sweep);
+		if (heavy) { this.worker?.terminate(); this.worker = null; }
 		// the pool size follows the device rule (or the workers toggle), not the job count: WorkerPool.run starts at most
 		// min(size, jobs) workers, so a sweep with fewer points reuses the pool instead of recreating it
 		const n = workers ?? poolSize(POOL_MAX);
@@ -120,7 +123,7 @@ export class EngineClient {
 		pool.measured = workers === undefined;   // a number set by hand is kept
 		return pool.run(jobs, onPoint, false).then((out) => {
 			// after a sweep with a new worker per point the last one goes at once, with its matrices
-			if (fresh && this.pool === pool && !pool.busy) { pool.dispose(); this.pool = null; return out; }
+			if (heavy && this.pool === pool && !pool.busy) { pool.dispose(); this.pool = null; return out; }
 			// idle workers are released POOL_IDLE_MS after the sweep (unless another sweep started meanwhile)
 			if (this.pool === pool && !pool.busy) {
 				this.clearPoolIdle();

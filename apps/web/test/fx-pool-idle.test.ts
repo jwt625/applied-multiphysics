@@ -56,3 +56,15 @@ test('sweep pool: reused for a smaller sweep, idle workers terminated after POOL
 		mock.timers.reset();
 	}
 });
+
+test('sweep of a frequency alone: one worker for all points, ended with the sweep; other large sweeps: one worker per point', async () => {
+	const c = new EngineClient(), before = made.length, n = 4;
+	const handOn = jobs(n).map((j) => ({ ...j, options: { sweep: '1' } }));
+	const a = await c.runSweep(handOn, undefined, 1, null, false);
+	assert.deepEqual(a.map((o) => o.kind), Array(n).fill('result'));
+	assert.equal(made.length, before + 1);
+	assert.ok(made.at(-1)!.terminated, 'its matrices go at once');
+	await c.runSweep(jobs(n), undefined, 1, null, true);
+	assert.equal(made.length, before + 1 + n);
+	c.dispose();
+});
