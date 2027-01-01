@@ -780,11 +780,13 @@ export class Session {
 	 *  let go has only the single values of its solver; the rest follows when it is shown. The solved model stays as it was. */
 	async followSweep(): Promise<void> {
 		const base = this.sweepBase, par = this.sweepPar, tok = this.sweepToken, shown = this.solution, mesh = this.mesh;
-		if (!this.sweep || !base || !par || !shown || !mesh || this.status === 'solving') return;
+		if (!this.sweep || !base || !par || this.status === 'solving') return;
 		const now = this.model.data as Record<string, unknown> | null, old = base.read as Record<string, unknown>;
 		if (!now || JSON.stringify(now.results) === JSON.stringify(old.results)) return;
 		const data = { ...old, results: now.results };
 		this.sweepBase = { ...base, read: data };
+		// the sweep can be shown without a point (model as written): any point with fields does as well
+		const other = this.pts.find((p) => p.solution && p.mesh), form = shown && mesh ? { solution: shown, mesh } : other ? { solution: other.solution!, mesh: other.mesh! } : null;
 		for (const [i, p] of this.pts.entries()) {
 			// a point that waits for its first reading takes the groups of that moment
 			if (p.status !== 'solved' || !p.params || p.evals === null) continue;
@@ -792,9 +794,10 @@ export class Session {
 			let r: Awaited<ReturnType<Session['evaluate']>> = { out: {}, failed: {} };
 			if (changed.length && !part) r = await this.evaluate(data, { ...over, key: await runKey(p.solution!), solution: p.solution!, mesh: p.mesh! }, changed);
 			else if (changed.length) {
-				// single values need no fields: those of the shown point only give the run its form, and no item that reads one is asked for
+				// single values need no fields: those of another point only give the run its form, and no item that reads one is asked for;
+				// without any such point there is no value until the point is shown
 				const key = `values-${tok}-${i}`;
-				r = await this.evaluate(singleValues(data), { ...over, key, solution: { ...shown, scalars: p.scalars ?? {} }, mesh }, changed);
+				if (form) r = await this.evaluate(singleValues(data), { ...over, key, solution: { ...form.solution, scalars: p.scalars ?? {} }, mesh: form.mesh }, changed);
 				resultsClient(this.post).release(key);
 				this.partly.add(i);
 			}
