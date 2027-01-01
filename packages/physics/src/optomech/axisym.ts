@@ -50,7 +50,7 @@ function basis(order: 1 | 2) {
 /** tri6 -> tri3 on the corner nodes (node indices kept), as em-axisym does. */
 export function toTri3(m: Mesh): Mesh {
   if (m.cells.type === 'tri3') return m;
-  if (m.cells.type !== 'tri6') throw new Error(`optomechanical: meridional mesh must be tri3 or tri6, got ${m.cells.type}`);
+  if (m.cells.type !== 'tri6') throw new Error(`optomechanical: a mesh of triangles is needed (got ${m.cells.type})`);
   const nT = nCells(m), conn = new Int32Array(3 * nT);
   for (let t = 0; t < nT; t++) for (let i = 0; i < 3; i++) conn[3 * t + i] = m.cells.conn[6 * t + i]!;
   const nF = m.facets.conn.length / 3, fc = new Int32Array(2 * nF);

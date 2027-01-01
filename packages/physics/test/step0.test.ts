@@ -51,7 +51,7 @@ test('mesh levels: slices through extruded layers follow the element size at eve
   assert.deepEqual((await planes(1)).n, [4, 2, 1]);
   const c = await planes(2);
   assert.deepEqual(c.n, [2, 1, 1]);
-  assert.ok(c.notes.some((x) => /unchanged \(whole numbers\)/.test(x) && /d \(1\)/.test(x)), c.notes.join('\n'));
+  assert.ok(c.notes.some((x) => /stays the same \(whole numbers\)/.test(x) && /d \(1\)/.test(x)), c.notes.join('\n'));
   assert.deepEqual((await planes(0.7)).n, [6, 3, 2]);
   assert.deepEqual((await planes(0.5)).n, [8, 4, 2]);   // nested level, as before
   assert.deepEqual((await planes(2, { scaleSlices: false })).n, [4, 2, 1]);

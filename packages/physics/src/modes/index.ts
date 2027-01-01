@@ -26,6 +26,7 @@
 //   and H_t use the transformed eps' and nu weights (physical outside the PML for the metric bend); E_z is reported in
 //   bend coordinates (h E_z, metric model); TE fraction, effective area and all values in PML cells are computational-coordinate values.
 
+import { share } from '../common/parts.ts';
 import { because, materialAt } from '../common/missing.ts';
 import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Mesh, PhysicsModule, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
@@ -111,7 +112,7 @@ export function kernelMesh(mesh: Mesh, pecIds: readonly string[] = [], more: Rea
   if (mesh.dim !== 2) throw new Error('em-modes: 2D mesh required');
   if (mesh.axisym) throw new Error('em-modes: axisymmetric meshes are not supported');
   const type = mesh.cells.type;
-  if (type !== 'tri3' && type !== 'tri6') throw new Error(`em-modes: tri3 or tri6 cells required, got ${type}`);
+  if (type !== 'tri3' && type !== 'tri6') throw new Error(`em-modes: a mesh of triangles is needed (got ${type})`);
   const k = NPC[type];
   const nc = nCells(mesh), nn = nNodes(mesh);
   const tri = new Int32Array(3 * nc);
@@ -304,7 +305,7 @@ function readiness(spec: Spec, physicsId: string, study?: StudyNode): { ready: b
   const mats = spec.materials ?? [];
   for (const d of sel) {
     // fragment pieces 'dom:a&b' belong to the materials selecting 'dom:a' or 'dom:b' (origin-set naming, @amp/geom)
-    const m = mats.find((mm) => mm.select.some((s) => s === d || d.startsWith(`${s}#`) || s.startsWith(`${d}#`) || (!s.includes('#') && pieceOf(d).includes(baseName(s)))));
+    const m = mats.find((mm) => mm.select.some((s) => s === d || d.startsWith(`${s}#`) || s.startsWith(`${d}#`) || (!s.includes('#') && pieceOf(d).includes(baseName(s))))) ?? mats.find((mm) => share(spec, mm.select, [d]));
     if (!m) { reasons.push(`domain ${d}: no material`); continue; }
     const ov = (m.override ?? {}) as AnyRec;
     const v = ov.n ?? ov.eps_r;

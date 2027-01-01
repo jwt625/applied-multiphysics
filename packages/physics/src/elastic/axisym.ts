@@ -53,7 +53,7 @@ export async function solveElasticAxisym(p: ElasticProblem): Promise<Solution & 
   const timer = new StageTimer();
   const m = p.mesh, nn = nNodes(m), nc = nCells(m), k = NPC[m.cells.type];
   if (m.dim !== 2 || !m.axisym) throw new Error('elastic axisym: needs a 2D axisymmetric (r, z) mesh');
-  if (m.cells.type !== 'tri3' && m.cells.type !== 'tri6') throw new Error(`elastic axisym: cell type ${m.cells.type} not supported (tri3 / tri6)`);
+  if (m.cells.type !== 'tri3' && m.cells.type !== 'tri6') throw new Error(`elastic: an axisymmetric model needs a mesh of triangles (got ${m.cells.type})`);
   const mask = solidMask(p);
   const { dm, active } = timer.time('assemble', () => solidDofMap(m, mask));
   const pat = timer.time('assemble', () => dofPattern(m, dm));

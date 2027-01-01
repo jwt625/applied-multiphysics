@@ -16,6 +16,7 @@
 // `T` when given, else at the run temperature `T` of the caller (CaseCtx.T), else without a temperature (T-dependent
 // leaves then fail with a note, as before). The thermo-optic coupling Tref still sets the dndT temperature.
 
+import { share } from './common/parts.ts';
 import { libraryReason, type MissingValues } from './common/missing.ts';
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
@@ -121,7 +122,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const spec = structuredClone(v.spec) as Spec;
   const phys = spec.physics ?? [];
   const ph = args.physicsId ? phys.find((p) => p.id === args.physicsId) : phys[0];
-  if (!ph) throw new Error(`no physics ${args.physicsId ?? ''} in spec`);
+  if (!ph) throw new Error(args.physicsId ? `the model has no physics '${args.physicsId}'` : 'the model has no physics');
   const f = args.hFactor ?? 1;
   const picked = pickStudy(spec, ph.id, args.case, args.studyId);
   let study = solvedStudy(spec, picked);
@@ -237,7 +238,7 @@ export function scaleSpecMesh(raw: Record<string, unknown>, f: number, o: { slic
       if (l.dz !== undefined) l.dz = { value: si(l.dz) * f, unit: 'm' };
     }
   }
-  if (kept.length) o.notes?.push(`mesh: hFactor ${f} leaves the number of slices through layer(s) ${kept.join(', ')} unchanged (whole numbers); the thickness is not resolved differently there`);
+  if (kept.length) o.notes?.push(`mesh: at ${f} times the element size the number of slices through layer(s) ${kept.join(', ')} stays the same (whole numbers); the thickness is not resolved differently there`);
   return out;
 }
 
@@ -277,7 +278,7 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     const plain = () => boxMesh({ x: s.x, y: s.y, z: s.z, nx: nn[0]!, ny: nn[1]!, nz: nn[2]!, cell: 'tet10', id: s.id });
     const mk = () => { const b = plain(); addSolidNames(b.entities, [s]); return b; };
     const m = mk();
-    notes.push('mesh: tet10 Kuhn box (packages/physics common/mesh.ts boxMesh), nested levels by doubling the grid');
+    notes.push('mesh: one box cut into equal blocks of six tetrahedra; a finer level doubles the blocks along each side');
     return { m, refine: () => { nn = nn.map((v) => 2 * v); return mk(); } };
   }
   if (G.dim === 3 && !G.stack && G.solids.length === 1 && G.solids[0]!.type === 'cylinder') {
@@ -295,16 +296,16 @@ function baseMesh(raw: Record<string, unknown>, spec: Spec, type: string, notes:
     // refinement with new wall nodes on the exact 2D curves
     const m = meshFromSpec(raw, { order });
     const project = stackProjector(m);
-    notes.push(`mesh: layer stack '${G.stack.id}' (${G.stack.layers.filter((l) => !l.gap).length} layers), ${m.cells.type} from prisms split by the minimum-index rule${order === 2 ? ' (P2 lift of the 2D tri6 mesh)' : ''}`);
+    notes.push(`mesh: layer stack '${G.stack.id}' (${G.stack.layers.filter((l) => !l.gap).length} layers), tetrahedra over one mesh of the sketches${order === 2 ? ', with nodes in the middle of the edges' : ''}`);
     return { m, refine: (x) => refineUniform(x, project ? { project, quality: stackQuality } : { quality: stackQuality }) };
   }
   const m0 = meshFromSpec(raw, { order });
   // elasticity on box-union grids: hex8 split into conforming tet10 (trilinear hexes lock in bending; lane MT R7, DevLog-033)
   const toTets = G.dim === 3 && m0.cells.type === 'hex8' && elastic;
   const m = toTets ? hexToTet10(m0) : m0;
-  if (toTets) notes.push(type === 'emw' ? 'mesh: hex8 box grid split into tet10 for edge elements' : 'mesh: hex8 box grid split into tet10 for elasticity (elastic/hex2tet.ts; trilinear hexes lock in bending)');
+  if (toTets) notes.push(type === 'emw' ? 'mesh: the blocks of the grid are cut into tetrahedra, which the wave solver needs' : 'mesh: the blocks of the grid are cut into tetrahedra, because plain blocks are too stiff in bending');
   if (G.dim === 2) return { m, refine: (x) => refineUniform(x, { geometry: G.geometry }) };
-  notes.push(`mesh: ${m.cells.type} levels are re-meshed (refineUniform supports simplices only)`);
+  notes.push(`mesh: a finer level is meshed anew, because ${m.cells.type === 'hex8' ? 'blocks' : 'these elements'} are not divided`);
   return { m, refine: () => { throw new Error('no nested refinement for this cell type'); } };
 }
 
@@ -327,15 +328,15 @@ function levelMesh(raw: Record<string, unknown>, spec: Spec, type: string, f: nu
     }
     const chain = entry.meshes;
     while (chain.length <= k) chain.push(entry.refine(chain[chain.length - 1]!));
-    if (k > 0) notes.push(`mesh: level ${k} = ${k} nested uniform refinement(s) of the hFactor = 1 mesh`);
+    if (k > 0) notes.push(`mesh: level ${k}: every element of the mesh of the model is divided ${k === 1 ? 'once' : `${k} times`}`);
     return chain[k]!;
   }
-  if (f !== 1) notes.push(`mesh: hFactor ${f} is not a power of 1/2 (or no nested refinement for this cell type): re-meshed with scaled sizes, levels are not nested`);
+  if (f !== 1) notes.push(`mesh: made anew at ${f} times the element size; its elements are not parts of those of the mesh of the model`);
   const m = baseMesh(scaleSpecMesh(raw, f, { notes, ...(slices === false ? { slices } : {}) }), spec, type, notes, elastic).m;
   // a level identical to the previous one is reported (L8 'no_change'; I1 bug report)
   const key = JSON.stringify({ g: raw.geometry, m: raw.mesh, p: raw.params, type, ord, elastic, per: periodicSelections(raw) });
   const prev = lastHash.get(key);
-  if (prev && prev.hash === m.hash && prev.f !== f) notes.push(`mesh warning: hFactor ${f} gives the same mesh as hFactor ${prev.f} (hash ${m.hash.slice(0, 12)})`);
+  if (prev && prev.hash === m.hash && prev.f !== f) notes.push(`mesh warning: ${f} times the element size gives the same mesh as ${prev.f} times`);
   lastHash.set(key, { ...FRESH, hash: m.hash, f });
   return m;
 }
@@ -632,7 +633,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
       notes.push(`materials.${m.id} (${ref}).dndT: library dndT at the thermo-optic reference temperature ${mc.Tref} K, not at the ${m.T !== undefined ? 'material' : 'run'} temperature ${Tm} K`);
     if (ref) {
       const id = ref.replace(/^materials\//, '');
-      if (!lib) notes.push(`materials.${m.id}: no material library available for ${ref} (inject one with prepareRun({library}))`);
+      if (!lib) notes.push(`materials.${m.id}: no material library available for ${ref}`);
       const optT = lawUsed || byTref ? mc.Tref : Tm;
       if (byTref && !lawUsed && !has(rec, 'n') && !has(rec, 'eps_r') && dependsOnT(lib!, id, 'n', { lambda: mc.lambda! }))
         notes.push(`materials.${m.id} (${ref}): no material temperature given; library index at the thermo-optic reference temperature ${mc.Tref} K`);
@@ -705,7 +706,7 @@ function resolveMaterials(spec: Spec, types: string[], cs: Record<string, unknow
   if (types.includes('emw-2d') && refs.length && libAll) {
     if (mc.lambdaFrom === 'frequency') notes.push(`materials: library n / kappa of ${refs.join(', ')} at lambda = c0 / f = ${mc.lambda} m (single-frequency study)`);
     else if (mc.lambdaFrom === 'shift') notes.push(`materials: library n / kappa of ${refs.join(', ')} at lambda = c0 / shift = ${mc.lambda} m (search frequency of the eigen study)`);
-    else if (mc.multiFreq) notes.push(`materials: frequency study with ${mc.multiFreq} frequencies: library values of ${refs.join(', ')} are resolved here once, without a wavelength; the driven 2D wave solver re-evaluates them at lambda = c0 / f per frequency (materialsAt), other callers use this single evaluation`);
+    else if (mc.multiFreq) notes.push(`materials: frequency study with ${mc.multiFreq} frequencies: library values of ${refs.join(', ')} are read once without a wavelength; the 2D wave solver reads them again at the wavelength of each frequency`);
   }
   return out;
 }
@@ -721,7 +722,7 @@ export function waveMaterialReasons(spec: Spec, physicsId: string, study: StudyN
   let fs: number[] = []; try { fs = studyFrequenciesOf(spec, study); } catch { /* reported by the solver */ }
   for (const m of spec.materials ?? []) {
     const ref = (m as { ref?: string }).ref, ov = (m as { override?: Record<string, unknown> }).override ?? {};
-    if (!ref || 'eps_r' in ov || 'n' in ov || (!all && !m.select.some(used))) continue;
+    if (!ref || 'eps_r' in ov || 'n' in ov ) continue;
     const L = libraryOf(lib, m as { id: string }), id = ref.replace(/^materials\//, ''), Tm = materialT(m as { id: string }, scopeOf(spec), T, ref, false, []), t = Tm !== undefined ? { T: Tm } : {};
     if (!L) continue;
     const says = (p: string, o: { T?: number; lambda?: number; f?: number }): string | null => { try { L.getProperty(id, p, o); return null; } catch (e) { return (e as Error).message.replace(/ \(have [^)]*\)/, '').replace(/; pass \{extrapolate: true\} to use it anyway/, '').replace(/: pass \{T\} in SI \(K\)/, ': state a temperature T of the material')
@@ -732,6 +733,7 @@ export function waveMaterialReasons(spec: Spec, physicsId: string, study: StudyN
     for (const f of low.length ? [Math.min(...low), Math.max(...low)] : []) {
       const eps = NEEDS_F.test(eps0) ? says('eps_r', { ...t, f }) : eps0; if (eps === null) continue;
       const n = says('n', { ...t, lambda: C0 / f }); if (n === null) continue;
+      if (!all && !m.select.some(used) && !share(spec, m.select, mine)) break;
       out.push(`material '${m.id}' (${ref}) has no permittivity at ${Number((f / 1e9).toPrecision(6))} GHz: ${eps}; ${n}. Override eps_r (or n) with its source`); break;
     }
   }
@@ -1132,7 +1134,7 @@ function scaleDt(spec: Spec, st: StudyNode, f: number, notes: string[]): StudyNo
   const t0 = si(set.start), t1 = si(set.stop), dt = si(set.dt) * f;
   const n = Math.max(1, Math.round((t1 - t0) / dt));
   const dtR = (t1 - t0) / n;
-  notes.push(`time: dt scaled by dtFactor ${f}: ${si(set.dt)} s -> ${dtR} s (${n} steps${Math.abs(dtR - dt) > 1e-12 * dt ? `, rounded from ${dt} s` : ''})`);
+  notes.push(`time: steps ${f} times as long: ${si(set.dt)} s -> ${dtR} s (${n} steps${Math.abs(dtR - dt) > 1e-12 * dt ? `, rounded from ${dt} s` : ''})`);
   // growing steps: the same times are passed with 1 / f times as many steps
   const g = (st.settings as { growth?: number; dtMax?: unknown }), more = g.growth !== undefined ? { growth: g.growth ** f, ...(g.dtMax !== undefined ? { dtMax: { value: si(g.dtMax) * f, unit: 's' } } : {}) } : {};
   return { ...st, settings: { ...(st.settings as Record<string, unknown>), dt: { value: dtR, unit: 's' }, ...more } } as StudyNode;

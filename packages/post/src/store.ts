@@ -22,7 +22,7 @@ export function attachMesh(sol: Solution, mesh: Mesh): Solution {
 
 export function meshOf(sol: Solution, mesh?: Mesh): Mesh {
   const m = mesh ?? (sol as Solution & { mesh?: Mesh }).mesh ?? meshes.get(sol.meshHash);
-  if (!m) throw new Error(`no mesh for solution (meshHash ${sol.meshHash.slice(0, 12)}): pass it or attach it`);
+  if (!m) throw new Error('the mesh of this solution is no longer in memory');
   if (m.hash !== sol.meshHash) throw new Error('mesh hash does not match the solution');
   return m;
 }

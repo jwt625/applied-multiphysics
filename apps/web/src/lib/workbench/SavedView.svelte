@@ -21,10 +21,8 @@
 	const idle = (k: string) => (dim < 3 && ['from', 'projection', 'grid'].includes(k)) || (k === 'highlightColor' && !view?.highlight?.length) || (k === 'undeformed' && !at.startsWith('/results')) || (k === 'color' && at.startsWith('/results'));
 	const fields = $derived(w.walker.fields(w.data, at, view ?? undefined).filter((f) => !LISTS.some(([k]) => k === f.key)));
 	const camera = $derived.by((): Field[] => { const c = fields.find((f) => f.key === 'camera'); return c ? w.walker.fieldsOf(c.schema, c.pointer, view?.camera) : []; });
-	const rest = $derived(fields.filter((f) => f.key !== 'camera').flatMap((f) => (f.widget.kind === 'object' ? w.walker.fieldsOf(f.schema, f.pointer, f.value).filter((x) => x.key !== 'of' || x.value !== undefined).map((x) => ({ ...x, required: false })) : [f])).filter((f) => f.value !== undefined || !idle(f.key)));
+	const rest = $derived(fields.filter((f) => f.key !== 'camera').flatMap((f) => (f.widget.kind === 'object' ? w.walker.fieldsOf(f.schema, f.pointer, f.value).filter((x) => x.key !== 'of' || x.value !== undefined || !!view?.elements?.where).map((x) => ({ ...x, required: false })) : [f])).filter((f) => f.value !== undefined || !idle(f.key)));
 	const LABEL: Readonly<Record<string, string>> = { base: 'at first', rest: 'hidden parts', highlightColor: 'mark colour', where: 'keep elements', of: 'cut bodies', color: 'colour', from: 'direction', at: 'aimed at' };
-	const names = (k: (typeof LISTS)[number][0]) => view?.[k] ?? [];
-	const free = (k: (typeof LISTS)[number][0]) => (w.parts ?? []).filter((x) => !names(k).includes(x));
 </script>
 
 <div class="acts">
@@ -33,17 +31,19 @@
 	<button disabled={!view} data-tip={view ? 'Camera, hidden parts and the rest; Undo brings them back' : 'nothing is saved'} onclick={() => onput(null, 'remove the saved view')}>Remove all</button>
 </div>
 {#each camera.filter((f) => f.value !== undefined || !idle(f.key)) as f (f.pointer)}<FieldTree {f} label={LABEL[f.key] ?? f.key} with={mine} />{/each}
-{#each LISTS as [k, word] (k)}
-	{@const bad = w.issueAt(`${at}/${k}`)}
-	<div class="l" class:bad={!!bad} role="group" aria-label={`Parts ${word}`} data-key={k} data-pointer={`${at}/${k}`}>
-		<span class="k" data-tip={`Parts that are ${word} in this picture${bad ? `\n${bad}` : ''}`}>{word}?</span>
+{#snippet parts(rel: string, word: string, tip: string, said: string, have: readonly string[], all: readonly string[])}
+	{@const bad = w.issueAt(at + rel)}
+	{@const free = all.filter((x) => !have.includes(x))}
+	<div class="l" class:bad={!!bad} role="group" aria-label={`Parts ${said}`} data-key={rel.split('/').at(-1)} data-pointer={at + rel}>
+		<span class="k" data-tip={`${tip}${bad ? `\n${bad}` : ''}`}>{word}?</span>
 		<span class="ids">
-			{#each names(k) as x (x)}<span class="tag mono"><span data-tip={x}>{x}</span><Tool icon="close" name={`${x}: no longer ${word}`} kind="bare" onclick={() => put(`/${k}`, names(k).length > 1 ? names(k).filter((y) => y !== x) : undefined)} /></span>{/each}
-			<select value="" disabled={!free(k).length} aria-label={`Add a part that is ${word}`} data-tip={w.parts?.length ? 'The select tools of the picture do the same by click' : 'the names come with the picture'} onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) put(`/${k}`, [...names(k), v]); }}><option value="">add...</option>{#each free(k) as x (x)}<option value={x}>{x}</option>{/each}</select>
+			{#each have as x (x)}<span class="tag mono"><span data-tip={x}>{x}</span><Tool icon="close" name={`${x}: no longer ${said}`} kind="bare" onclick={() => put(rel, have.length > 1 ? have.filter((y) => y !== x) : undefined)} /></span>{/each}
+			<select value="" disabled={!free.length} aria-label={`Add a part that is ${said}`} data-tip={w.parts?.length ? (rel.includes('elements') ? 'bodies of the model' : 'The select tools of the picture do the same by click') : 'the names come with the picture'} onchange={(e) => { const v = e.currentTarget.value; e.currentTarget.value = ''; if (v) put(rel, [...have, v]); }}><option value="">add...</option>{#each free as x (x)}<option value={x}>{x}</option>{/each}</select>
 		</span>
 	</div>
-{/each}
-{#each rest as f (f.pointer)}<FieldTree {f} label={f.key === 'color' && mesh ? 'element colour' : (LABEL[f.key] ?? f.key)} with={mine} />{/each}
+{/snippet}
+{#each LISTS as [k, word] (k)}{@render parts(`/${k}`, word, `Parts that are ${word} in this picture`, word, view?.[k] ?? [], w.parts ?? [])}{/each}
+{#each rest as f (f.pointer)}{#if f.key === 'of'}{@render parts('/elements/of', LABEL.of!, 'The condition leaves out elements of these bodies only; without a name here it holds for all', 'cut by the condition', view?.elements?.of ?? [], (w.parts ?? []).filter((x) => x.startsWith('dom:')))}{:else}<FieldTree {f} label={f.key === 'color' && mesh ? 'element colour' : (LABEL[f.key] ?? f.key)} with={mine} />{/if}{/each}
 
 <style>
 	.acts { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0; }

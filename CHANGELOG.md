@@ -3,6 +3,14 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Fixed: the last choice that a shape or a study still needs is no longer refused for what another entry lacks, such as the axis of a cylinder in a model without a study. A choice is refused only for what it breaks itself.
+- Fixed: the check before a solve compares the bodies themselves. A body picked under its own name in one list and under the name of its layer in another no longer counts as having no heat capacity or conductivity.
+- Fixed: a parameter with the value 0 takes a slider range. One end typed alone stays, and the line below says that the other is needed. Text that is no number is said too.
+- New: the bodies whose elements a view keeps can be chosen as soon as it has a condition.
+- Changed: notes and messages of the solver say what was done in plain words, without names of source files, functions or options of the code.
+
 ## 0.3.12 - 2027-01-01
 
 Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.

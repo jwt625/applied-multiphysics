@@ -82,7 +82,7 @@ export function symEig(A0: Float64Array, n: number): { d: Float64Array; V: Float
     if (m > l) {
       let iter = 0;
       do {
-        if (++iter > 200) throw new Error('symEig: QL iteration did not converge');
+        if (++iter > 200) throw new Error('the eigenvalues of a dense matrix did not converge');
         let g = d[l]!;
         let p = (d[l + 1]! - g) / (2 * e[l]!);
         let r = Math.hypot(p, 1);
@@ -133,7 +133,7 @@ export function symGenEig(A: Float64Array, B: Float64Array, n: number): { d: Flo
   for (let j = 0; j < n; j++) {
     let s = B[j * n + j]!;
     for (let k = 0; k < j; k++) s -= L[j * n + k]! * L[j * n + k]!;
-    if (!(s > 0)) throw new Error('symGenEig: B is not positive definite');
+    if (!(s > 0)) throw new Error('the eigenvalue problem has a mass matrix that is not positive');
     const ljj = Math.sqrt(s);
     L[j * n + j] = ljj;
     for (let i = j + 1; i < n; i++) {
@@ -212,7 +212,7 @@ export function cplxGenEig(Ar: Float64Array, Ai: Float64Array, Br: Float64Array,
     const [nr, ni] = bil(k, k);
     // 1 / sqrt(nr + j ni)
     const mod = Math.hypot(nr, ni);
-    if (!(mod > 0)) throw new Error('cplxGenEig: a mode has zero bilinear norm (x^T B x = 0)');
+    if (!(mod > 0)) throw new Error('a mode cannot be normalised (x^T B x = 0)');
     const sm = Math.sqrt(mod), ph = Math.atan2(ni, nr) / 2;
     const cr = Math.cos(-ph) / sm, ci = Math.sin(-ph) / sm;
     for (let i = 0; i < n; i++) {
