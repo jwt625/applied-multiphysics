@@ -8,6 +8,8 @@
 // larger than it, a cell at a refined face is not larger than h, and neighbours between two box planes differ by at most
 // the ratio. Across a box plane the ratio is reached by lowering the size at the plane.
 
+import { FRESH } from '@amp/spec/fresh';
+
 export interface SizeSource { a: number; b: number; h: number }
 
 export interface AxisSizing {
@@ -44,10 +46,23 @@ function sizeField(lo: number, hi: number, limits: Limit[], s: number): { x: num
   return { x, h };
 }
 
-/** Planes between lo and hi (both left out) at equal parts of integral dx / h. */
-function equalParts(f: { x: number[]; h: number[] }): number[] {
+/** integral dx / h up to each knot */
+function integral(f: { x: number[]; h: number[] }): number[] {
   const I = [0];
   for (let j = 1; j < f.x.length; j++) { const a = f.h[j - 1]!, r = f.h[j]! / a - 1; I.push(I[j - 1]! + ((f.x[j]! - f.x[j - 1]!) / a) * (Math.abs(r) < 1e-9 ? 1 - r / 2 : Math.log1p(r) / r)); }
+  return I;
+}
+
+/** About how many cells an axis gets between lo and hi, from its size field with cells of at most h: nothing is listed. */
+export function cellsAlong(lo: number, hi: number, h: number, o: AxisSizing): number {
+  const s = Math.min(o.grading, Math.log(o.ratio)), of = new Map(o.sources.map((q) => [`${q.a} ${q.b} ${q.h}`, q]));
+  const limits = [...of.values()].map((q) => ({ ...FRESH, ...q, h: Math.max(q.h, o.hmin ?? 0) })).filter((q) => q.h < h).map((q) => (q.a === q.b ? { ...FRESH, a: q.a - q.h, b: q.b + q.h, h: q.h } : q));
+  return Math.max(1, Math.ceil(integral(sizeField(lo, hi, [{ ...FRESH, a: lo, b: hi, h }, ...limits], s)).at(-1)! - 1e-9));
+}
+
+/** Planes between lo and hi (both left out) at equal parts of integral dx / h. */
+function equalParts(f: { x: number[]; h: number[] }): number[] {
+  const I = integral(f);
   const total = I[I.length - 1]!, n = Math.max(1, Math.ceil(total - 1e-9)), out: number[] = [];
   for (let c = 1, j = 1; c < n; c++) {
     const t = (total * c) / n;

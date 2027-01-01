@@ -49,6 +49,6 @@ test('a single cylinder takes a refinement on its faces, the growth and the budg
   for (const axis of ['z', 'x']) for (const s of ['bnd:rod.side', 'bnd:rod.top', 'dom:rod']) assert.ok(rod(at(s), axis).cells.domain.length > 2 * plain.cells.domain.length, `${s} ${axis}`);
   assert.ok(rod(at('bnd:rod.side')).cells.domain.length < rod(at('bnd:rod.top')).cells.domain.length);
   assert.ok(rod({ size: { hmax: '0.5 mm', grading: 0.1 }, ...at('bnd:rod.side') }).cells.domain.length > rod({ size: { hmax: '0.5 mm', grading: 1 }, ...at('bnd:rod.side') }).cells.domain.length);
-  assert.throws(() => rod({ ...at('bnd:rod.side'), budget: { maxNodes: 50 } }), /budget/);
+  assert.throws(() => rod({ ...at('bnd:rod.side'), budget: { maxNodes: 50 } }), /can be built in a sketch/);
   assert.throws(() => rod(at('bnd:rod.lid')), /rod\.lid/);
 });

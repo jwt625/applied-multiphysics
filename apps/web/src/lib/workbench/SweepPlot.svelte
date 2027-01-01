@@ -60,7 +60,7 @@
 			{#if m && typeof m !== 'string'}<label class="n0" data-tip="Colour map over both swept parameters instead of one curve per value of the second"><input type="checkbox" bind:checked={asMap} /> map</label>{/if}
 			{#if s.lastSweepStale}<span class="tag warn" data-tip="This sweep was computed for an earlier version of the model; recompute for the current one">stale</span>{/if}
 			{#if gaps.length}<span class="warn n0" data-tip={`Points without a value: ${gaps.join('; ')}`}>gaps</span>{/if}
-			<span class="dim n" data-tip={`parametric study ${study}; points row-major over ${sw.axes.map((a) => a.param).join(' x ')}${evalNote ? `; ${evalNote}` : ''}`}>{study}: {d?.solved ?? 0} of {sw.points.length} points with a value</span>
+			<span class="dim n" data-tip={`parametric sweep ${study}; points row-major over ${sw.axes.map((a) => a.param).join(' x ')}${evalNote ? `; ${evalNote}` : ''}`}>{study}: {d?.solved ?? 0} of {sw.points.length} points with a value</span>
 		</div>
 		<div class="pl" class:stale={s.lastSweepStale}>
 			{#if asMap && m && typeof m !== 'string' && m.solved && q}

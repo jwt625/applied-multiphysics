@@ -3,6 +3,24 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.12 - 2027-01-01
+
+Building a model by hand: the page warns before a mesh that is too large, and lists, names and messages read as in the model tree.
+
+- New: before the mesh of a 3D model is built, its number of elements is estimated, with every refinement and without what is cut out. Above 3 million the picture takes a size of its own, and Compute asks first: "Compute anyway" goes on. A sweep solves its other points and offers the same for those that are too large. What was allowed stays allowed until the model is changed. A mesh that cannot be built at all is said with its number and the limit. Before, changing a length from mm to um could fill the memory of the page.
+- New: a name typed into a selection that fits nothing is in the list of what is missing, and "drop it" takes it away.
+- New: settings such as azimuthal orders, angles and the copies of an array say on hover what to type, and the columns of a table can be chosen.
+- Changed: physics, studies and couplings have one name everywhere, in menus, forms, the model tree and messages. The name used in a file is shown on hover.
+- Changed: messages name the entry and its field, not a place in a file.
+- Changed: a surface added to a plot that has one already is the one that is drawn; the other is switched off. One Undo takes both back.
+- Changed: a new cut point starts without a place. Before, it had one that was not chosen.
+- Changed: a list is shown as it is typed, such as "16 s, 32 s", and a formula with a unit as two fields.
+- Changed: a parameter name that exists already is refused while it is typed.
+- Fixed: in the list of bodies, faces and edges Enter takes a row for a finer mesh, and Enter again drops it. Before, the new mesh took the keys away from the list, and the second Enter ended the choice.
+- Fixed: one number typed for the direction of the camera made the model invalid. The others are now 0.
+- Fixed: deleting an extrusion or a turned body also takes the names of its layers and parts out of selections.
+- Fixed: the line below the picture about flat bodies that lie in each other names the bodies as the model tree does.
+
 ## 0.3.11 - 2027-01-01
 
 The results of all studies of a model stay side by side: compute one after the other, then compare them in plots and tables.

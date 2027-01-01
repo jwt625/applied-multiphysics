@@ -27,6 +27,8 @@ export interface ModelMenuEntry {
 	kind: EditKind;
 	type: string;
 	label: string;
+	/** the entry by the words of the model file, where the label says it in plain ones */
+	raw?: string;
 	tip: string;
 	disabled?: string;
 	/** heading above this and the next entries */

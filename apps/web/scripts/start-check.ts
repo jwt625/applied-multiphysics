@@ -86,11 +86,13 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
 	await material('unobtainium'); say(/No material found/.test(await pane.innerText()) && !(await pane.locator('.row').count()), at('nothing found is said'));
 	const list = p.locator('.ot button').first(), lines = p.locator('.ol .stops, .ol .rows > .r');
 	/** a model of these choices; the study step is pictured */
-	const make = async (physics: string, mat: string, study: string) => {
+	const make = async (physics: string, mat: string, study: string, whole = false) => {
 		await open(); await step('Physics'); await press(tile(physics)); await material(mat); await press(pane.locator('.row').first()); await step('Study');
 		const all = await pane.locator('.tile').allInnerTexts(); await press(tile(study)); await shot(`study-${physics}`.toLowerCase().replaceAll(' ', '-'));
 		say((await on(study)) && !(await pane.locator('[aria-disabled=true]').count()), at(`${physics} with ${mat}: ${study} is chosen`), `${all.map((x) => x.trim()).join(', ')}; ${await said2()}`);
-		await press(go); await made(); await p.waitForFunction(() => /still missing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 30000 }).catch(() => {});
+		await press(go); await made();
+		if (whole) { await p.waitForFunction(() => /^Nothing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 30000 }).catch(() => {}); return []; }
+		await p.waitForFunction(() => /still missing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 30000 }).catch(() => {});
 		await press(list); await lines.first().waitFor({ timeout: 10000 }); await shot(`missing-${physics}`.toLowerCase().replaceAll(' ', '-'));
 		return lines.allInnerTexts();
 	};
@@ -105,13 +107,14 @@ for (const [w, h] of [[1440, 900], [390, 844]] as const) {
 	} };
 	const hot = await make('Heat', 'titanium', 'Transient'); say(/density missing \(rho, in/.test(hot[0] ?? '') && hot.length === 2, at('before Compute the list has what titanium lacks'), hot);
 	await settle(['4500', '520']); const b1 = await solve(); say(b1.finite && !b1.error, at('with the two values typed it solves'), b1);
-	const solid = await make('Solid', 'niobate', 'Steady state'); say(/Young's modulus.*stiffness matrix/.test(solid[0] ?? ''), at('a stiffness matrix instead of E is said'), solid);
-	await settle(['200 GPa', '0.25']); const b2 = await solve(); say(b2.finite && !b2.error, at('and solves with E and nu'), b2);
+	await make('Solid', 'niobate', 'Steady state', true); say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('a crystal is solved with its stiffness'), await list.getAttribute('aria-label')); const b2 = await solve(); say(b2.finite && !b2.error, at('and the crystal solves'), b2);
 	const waves = await make('EM waves 3D', 'gold', 'Eigenmodes'); say(waves.length === 2 && /permeability/.test(waves[1]!), at('EM waves: permittivity and permeability'), waves);
 	await settle(['4', '1']); say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('nothing is missing any more'), await list.getAttribute('aria-label'));
-	const axes = await make('Electrostatics', 'niobate', 'Steady state'); await press(lines.first()); await p.waitForTimeout(400); say(/crystals/.test(await focused()) && /crystal axes/.test(axes[0] ?? ''), at('the crystal axes lead to the setting of the physics'), `${axes}; ${await focused()}`); await shot('axes');
-	await p.keyboard.type('[{material: mat1, x: [1, 0, 0], z: [0, 0, 1]}]'); await p.keyboard.press('Enter'); await p.waitForFunction(() => /^Nothing/.test(document.querySelector('.ot button')?.getAttribute('aria-label') ?? ''), null, { timeout: 10000 }).catch(() => {});
-	say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('with the axes typed nothing is missing'), await list.getAttribute('aria-label')); const b3 = await solve(); say(b3.finite && !b3.error, at('and it solves'), b3);
+	// a direction comes with the material: nothing is missing, and the form of the material says it
+	await make('Electrostatics', 'niobate', 'Steady state', true); say(/^Nothing/.test((await list.getAttribute('aria-label')) ?? ''), at('the crystal axes are set'), await list.getAttribute('aria-label'));
+	await p.evaluate(() => document.querySelector<HTMLElement>('[role=tree] [data-row="/materials/0"] .lab')?.click()); if (touch) await press(p.locator('.mob').getByRole('button', { name: 'Settings' }));
+	const lies = p.locator('[data-prop="axes"] select'); await lies.waitFor({ timeout: 10000 }).catch(() => {}); say(/c axis along z/i.test(await lies.evaluate((e) => (e as HTMLSelectElement).selectedOptions[0]?.textContent ?? '').catch(() => '')), at('the form says the direction')); await shot('axes');
+	const b3 = await solve(); say(b3.finite && !b3.error, at('and it solves'), b3);
 
 	// ---- a 2D band structure of a library material: its low-frequency permittivity, shown in the form, nothing to type
 	await open(); await press(tile('2D')); await step('Physics'); await press(tile('Driven EM')); await material('silicon'); await press(pane.locator('.row', { hasText: /^\s*Silicon, single crystal/ }).first()); const note = await pane.locator('.row.on').innerText();

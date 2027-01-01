@@ -95,11 +95,6 @@
    "seconds": 8.4
   },
   {
-   "file": "apps/web/test/delete-uses.test.ts",
-   "name": "every entry of every model: a Delete in one step leaves at most places to fill in, and no refusal shows an address",
-   "seconds": 1
-  },
-  {
    "file": "apps/web/test/unsolved-study.test.ts",
    "name": "silicon-strip-titania-coating: after solving each study alone the plots of the other one say that it is not solved",
    "seconds": 8.1
@@ -318,6 +313,11 @@
    "file": "packages/physics/test/wave2d-resonance.test.ts",
    "name": "absorption in the disc lowers Q as in the exact root with a complex index",
    "seconds": 3.4
+  },
+  {
+   "file": "packages/physics/test/cylinder-refine.test.ts",
+   "name": "refinement on the side of a cylinder reaches the solve, order 2",
+   "seconds": 3.3
   },
   {
    "file": "packages/physics/test/wave2d-ports.test.ts",
@@ -580,6 +580,11 @@
    "seconds": 1.7
   },
   {
+   "file": "packages/physics/test/half-turn.test.ts",
+   "name": "light: the two classes of half a beam are the modes of the whole beam",
+   "seconds": 1.6
+  },
+  {
    "file": "apps/web/test/dataset-picture.test.ts",
    "name": "bend of a body made of copies: 10 % of the solved body, less where a wave turns between the copies",
    "seconds": 1.6
@@ -658,6 +663,11 @@
    "file": "packages/physics/test/em3d-ports.test.ts",
    "name": "coaxial line with a bead: coaxial, numeric and lumped ports, reference planes, two driven ports",
    "seconds": 1.4
+  },
+  {
+   "file": "packages/physics/test/gpu-answers.test.ts",
+   "name": "a wrong displacement from the graphics processor is never accepted",
+   "seconds": 1.3
   },
   {
    "file": "packages/physics/test/piezo-periodic.test.ts",
@@ -775,6 +785,11 @@
    "seconds": 1.1
   },
   {
+   "file": "apps/web/test/delete-uses.test.ts",
+   "name": "every entry of every model: a Delete in one step leaves at most places to fill in, and no refusal shows an address",
+   "seconds": 1
+  },
+  {
    "file": "packages/physics/test/heat-start.test.ts",
    "name": "2D: starts at the steady state and stays at rest",
    "seconds": 1
@@ -868,6 +883,21 @@
    "file": "packages/physics/test/em3d-open.test.ts",
    "name": "a dielectric that runs into the matched layer: no reflection, far field refused in a sentence",
    "seconds": 0.9
+  },
+  {
+   "file": "packages/physics/test/gpu-solid.test.ts",
+   "name": "whole solves: loads, heat, a given displacement, reactions, a crystal, curved cells",
+   "seconds": 0.8
+  },
+  {
+   "file": "apps/web/test/sweep-reread.test.ts",
+   "name": "a sweep shown without a point: no value of an old evaluation stays after a change",
+   "seconds": 0.8
+  },
+  {
+   "file": "packages/physics/test/half-turn.test.ts",
+   "name": "without an electrode: the potential is held only where a constant is free, with the signs of the cut",
+   "seconds": 0.8
   },
   {
    "file": "packages/physics/test/piezo-layer-faults.test.ts",
@@ -1168,6 +1198,16 @@
    "file": "packages/physics/test/eigen-complete.test.ts",
    "name": "equal posts on a plate: every one of many equal modes is there, in both solvers, over the wavevector",
    "seconds": 0.6
+  },
+  {
+   "file": "apps/web/test/sweep-reread.test.ts",
+   "name": "a sweep shown at a point: no value of an old evaluation stays after a change",
+   "seconds": 0.5
+  },
+  {
+   "file": "packages/physics/test/half-turn.test.ts",
+   "name": "vibrations: the same with the potential, whose sign follows the crystal, and the motions without strain",
+   "seconds": 0.5
   },
   {
    "file": "packages/physics/test/studies.test.ts",
@@ -1526,7 +1566,6 @@
   "packages/physics/test/es-crystal-periodic.test.ts": 2.9,
   "packages/physics/test/es-potentials.test.ts": 0.5,
   "packages/physics/test/fluid-periodic.test.ts": 1.3,
-  "packages/physics/test/half-turn.test.ts": 4.1,
   "packages/physics/test/lean-walls.test.ts": 0.5,
   "packages/physics/test/library-frequency.test.ts": 7.7,
   "packages/physics/test/missing-values.test.ts": 0.6,
@@ -1545,7 +1584,6 @@
   "packages/physics/test/wave2d-graded.test.ts": 5.2,
   "packages/physics/test/wave2d-stored.test.ts": 1.4,
   "packages/post/test/force.test.ts": 2.6,
-  "packages/post/test/half-turn.test.ts": 1,
   "packages/post/test/magnet.test.ts": 3.1,
   "packages/post/test/spacings.test.ts": 0.3,
   "apps/web/test/array-ops.test.ts": 0.6,
@@ -1571,12 +1609,23 @@
   "apps/web/test/tool-entries.test.ts": 0.4,
   "apps/web/test/study-results.test.ts": 1.8,
   "apps/web/test/kept-studies.test.ts": 1.6,
-  "apps/web/test/changed-evaluations.test.ts": 6.0,
+  "apps/web/test/changed-evaluations.test.ts": 6,
   "apps/web/test/delete-uses.test.ts": 1.7,
   "apps/web/test/overlap.test.ts": 0.5,
   "packages/mesh/test/refine-faces.test.ts": 1.1,
   "apps/web/test/hand-built.test.ts": 0.8,
   "apps/web/test/crystal-axes.test.ts": 1.4,
-  "apps/web/test/crystal-axes-solver.test.ts": 10
+  "apps/web/test/rebuild-by-hand.test.ts": 5,
+  "apps/web/test/mesh-count.test.ts": 16.5,
+  "apps/web/test/crystal-axes-solver.test.ts": 10,
+  "packages/core/test/turn.test.mjs": 0.1,
+  "packages/physics/test/gpu-answers.test.ts": 0.3,
+  "packages/physics/test/cylinder-refine.test.ts": 0.7,
+  "packages/physics/test/gpu-solid.test.ts": 1.8,
+  "packages/physics/test/nodal-stress.test.ts": 0.2,
+  "apps/web/test/sweep-reread.test.ts": 0.6,
+  "packages/physics/test/gpu-waits.test.ts": 5.5,
+  "packages/physics/test/half-turn.test.ts": 0.7,
+  "packages/post/test/half-turn.test.ts": 0.9
  }
 }

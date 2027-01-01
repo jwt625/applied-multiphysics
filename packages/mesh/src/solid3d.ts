@@ -10,6 +10,7 @@ import { subdivideInterval, splitPrism, splitQuad } from './layered.mjs';
 import { meshHash, tagHash } from './sha256.ts';
 import { tetQuality, solidQuality } from './quality.ts';
 import { refineInSketch, stackQuality } from './stack.ts';
+import { counted, MeshCount, stepsUp } from './count.ts';
 import { toP2, cylinderProjector, type Projector } from './refine.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -56,6 +57,7 @@ function finish(
 export function meshExtruded(g: Geometry2D, layers: LayerMesh[], o: ExtrudeOptions = {}): Mesh {
   const t0 = performance.now();
   const E = extrudeLayered(g, layers);
+  if (o.mesh2d?.count) { const flat = counted(() => mesh2d(g, o.mesh2d)); throw new MeshCount((o.cell === 'prism6' ? 1 : 3) * flat.cells * layers.reduce((a, L) => a + stepsUp(L.z[0], L.z[1], L.dz ?? o.dz ?? o.mesh2d!.hmax!), 0), null, flat.over); }
   const m2 = mesh2d(g, { ...o.mesh2d, order: 1 });
   const t2d = performance.now();
   const cell = o.cell ?? 'tet4';
@@ -151,6 +153,7 @@ export function meshRevolved(g: Geometry2D, o: RevolveOptions): Mesh {
     const d = kind === 'domains' ? R.domainIndex.indexOf(i) : Math.max(R.startIndex.indexOf(i), R.endIndex.indexOf(i));
     return d >= 0 ? [g.entities.domains[d]!.id] : [];
   })!;
+  if (opt2.count) { const flat = counted(() => mesh2d(g, opt2)); throw new MeshCount(3 * o.sectors * flat.cells, null, flat.over); }
   const m2 = mesh2d(g, opt2);
   const t2d = performance.now();
   const nS = o.sectors;

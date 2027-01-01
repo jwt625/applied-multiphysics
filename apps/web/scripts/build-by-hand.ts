@@ -82,7 +82,7 @@ async function show(ptr: string): Promise<Locator> {
 }
 const node = async (ptr: string) => { const r = await show(ptr); await click(r.locator('.lab'), `node ${ptr}`); await pane('Settings'); };
 async function pick(entry: string) {
-	const it = p.locator('[role=menuitem]').filter({ hasText: new RegExp(`^\\s*${entry}\\s*$`) }).first();
+	const it = p.locator('[role=menuitem]').filter({ hasText: new RegExp(`^\\s*${entry}\\s*$`) }).or(p.locator(`[role=menuitem][data-raw="${entry}"]`)).first();
 	await it.waitFor({ timeout: 4000 }).catch(async () => { throw new Error(`no entry "${entry}" among ${(await p.locator('[role=menuitem]').allInnerTexts()).join(', ')}`); });
 	await click(it, `menu ${entry}`);
 	// a new or copied entry with a selection starts with it, in the picture
@@ -92,7 +92,7 @@ async function pick(entry: string) {
 async function add(parent: string, entry: string) { const r = await show(parent); await click(r.locator('button.add'), `+ of ${parent}`); await pick(entry); }
 /** the entry just filled in has its Duplicate button in Settings; another one is reached through its menu in the tree */
 async function duplicate(ptr: string) {
-	if ((await p.locator('.set .hdr .ptr').innerText()) === ptr) { await pane('Settings'); await click(p.locator('.set .acts').getByRole('button', { name: /^Duplicate/ }), `duplicate ${ptr}`); await p.waitForTimeout(150); return; }
+	if ((await p.locator('.set .hdr').getAttribute('data-at')) === ptr) { await pane('Settings'); await click(p.locator('.set .acts').getByRole('button', { name: /^Duplicate/ }), `duplicate ${ptr}`); await p.waitForTimeout(150); return; }
 	const r = await show(ptr); await act('click', `menu of ${ptr}`, () => (width < 600 ? r.locator('button.dots').click() : r.locator('.lab').click({ button: 'right' }))); await pick('Duplicate');
 }
 
@@ -155,7 +155,7 @@ const get = async (ptr: string): Promise<O> => { let d: any = await data(); for 
 /** one more entry of a list: a duplicate of the last one of its type, or a new one */
 async function entry(list: string, want: O, prev: O | undefined, label = want.type as string): Promise<string> {
 	const now = ((await get(list)) ?? []) as unknown as O[];
-	if (list.startsWith('/geometry/') && want.type === 'array' && prev && prev.id === want.settings.input && (await p.locator('.set .hdr .ptr').innerText()) === `${list}/${now.length - 1}`) { await click(p.locator('.set .acts').getByRole('button', { name: 'Repeat', exact: true }), `repeat ${prev.id}`); await p.waitForTimeout(150); await pane('Settings'); }
+	if (list.startsWith('/geometry/') && want.type === 'array' && prev && prev.id === want.settings.input && (await p.locator('.set .hdr').getAttribute('data-at')) === `${list}/${now.length - 1}`) { await click(p.locator('.set .acts').getByRole('button', { name: 'Repeat', exact: true }), `repeat ${prev.id}`); await p.waitForTimeout(150); await pane('Settings'); }
 	else if (prev && now.length && now.at(-1)!.type === want.type && prev.id === now.at(-1)!.id) await duplicate(`${list}/${now.length - 1}`); else await add(list.replace(/\/(features|bcs|items)$/, ''), label);
 	const after = (await get(list)) as unknown as O[], i = after.findIndex((x) => !now.some((y) => y.id === x.id));
 	const ptr = `${list}/${i}`;

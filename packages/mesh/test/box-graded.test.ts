@@ -84,6 +84,6 @@ test('box model: hmaxZ, refinement of a box, messages', () => {
   assert.deepEqual([0, 1, 2].map((d) => coords(meshFromSpec(spec({ size: { hmax: '0.5 m', hmaxZ: '0.1 m' } })), d).length), [5, 3, 11]);
   assert.deepEqual([0, 1, 2].map((d) => coords(meshFromSpec(spec({ size: { hmax: '0.5 m' }, refine: [{ select: ['dom:a'], h: '0.25 m' }] })), d).length), [9, 5, 5]);
   assert.throws(() => meshFromSpec(spec({ size: { hmax: '0.5 m' }, refine: [{ select: ['bnd:a.left'], h: '0.1 m' }] })), /names no box or box face/);
-  assert.throws(() => meshFromSpec(spec({ size: { hmax: '0.5 m' }, refine: [{ select: ['dom:a'], h: '1 mm' }] })), /more than .* nodes/);
+  assert.throws(() => meshFromSpec(spec({ size: { hmax: '0.5 m' }, refine: [{ select: ['dom:a'], h: '1 mm' }] })), /at most 2,000,000 can be built in a grid of boxes/);
   assert.throws(() => meshFromSpec(spec({ size: { hmax: '0.5 m', hmaxZ: '0.1 m' } }, [{ id: 'c', type: 'cylinder', settings: { radius: '0.2 m', height: '1 m', axis: 'z', base: ['1 m', '0.5 m', '1 m'] } }])), /made of boxes only/);
 });

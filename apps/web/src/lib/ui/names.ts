@@ -2,6 +2,7 @@
 // Names of parts of the model for the fields that take them (NameBox.svelte).
 import type { Registry } from '@amp/spec';
 import { stepLength } from '@amp/geom/spec';
+import { plainType } from '../icons/map.ts';
 
 export interface NameChoice { id: string; label: string }
 type O = Record<string, unknown>;
@@ -29,9 +30,30 @@ export function nameChoices(data: unknown, reg: Registry, pointer: string): Name
 		return layers.length ? [{ id: `${id(0)}.bottom`, label: `below ${id(0)}` }, ...layers.map((_, k) => ({ id: `${id(k)}.top`, label: k < layers.length - 1 ? `between ${id(k)} and ${id(k + 1)}` : `above ${id(k)}` })), ...layers.slice(1).map((_, k) => ({ id: `${id(k + 1)}.bottom`, label: `between ${id(k)} and ${id(k + 1)}` })).filter((x) => said?.includes(x.id))] : [];
 	}
 	if (/^\/(physics|couplings)\/\d+\/settings\/\w+\/\d+\/material$/.test(pointer)) return list(data.materials).map((m) => ({ id: String(m.id), label: String(m.id) }));
-	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${String(p.type)}` }));
+	// the values that the table of a drawn table holds
+	const cols = /^\/results\/plots\/(\d+)\/items\/(\d+)\/columns$/.exec(pointer);
+	if (cols && isObj(data.results)) {
+		const R = data.results, item = list(list(R.plots)[Number(cols[1])]?.items)[Number(cols[2])], t = list(R.tables).find((x) => x.id === item?.table), ev = list(R.evaluations).find((x) => x.id === t?.from);
+		return ev ? list(ev.items).map((x) => ({ id: String(x.id), label: typeof x.label === 'string' ? `${String(x.id)}, ${x.label}` : String(x.id) })) : null;
+	}
+	if (/^\/studies\/\d+\/physics$|^\/couplings\/\d+\/(from|to)$/.test(pointer)) return list(data.physics).map((p) => ({ id: String(p.id), label: `${String(p.id)}, ${plainType('phys', String(p.type))}` }));
 	return null;
 }
+
+/** What is typed in a box whose name alone does not say it. */
+const HINTS: ReadonlyArray<[RegExp, string]> = [
+	[/\/settings\/azimuthal$/, 'number of waves around the axis: 0 is the same all around, 1 turns once; several such as 0, 1, 2 are solved one after another'],
+	[/\/slopes\/\d+\/walls$/, 'edges of the sketch such as bnd:strip.left bnd:strip.right; empty = all of them'],
+	[/\/datasets\/\d+\/copies$/, 'how many cells are drawn in each direction of repetition, such as 5 or 3, 3'],
+	[/\/kPath\/\d+\/k$/, 'in units of 2 pi over the period, one number for each direction: 0.5 is the edge of the zone'],
+	[/\/steps\/values$/, 'times, frequencies or swept values, such as 1, 2, 5; the nearest stored ones are taken'],
+	[/\/path\/values$/, 'the values that are loaded one after another, each from the state before, such as 0, 0.5, 1'],
+	[/\/fractions$/, 'parts of the whole change, such as 0.1, 0.5, 0.9'],
+	[/\/camera\/from$/, 'from the body to the eye: 0, 0, 1 looks from above, 1, -1, 1 from a corner; its length does not count'],
+	[/\/camera\/at$/, 'the place in the middle of the picture'],
+	[/angles?$|\/rotation$|\/phase$|\/directions$|\/phi$|\/theta$/, 'an angle such as 15 deg or 0.26 rad; a bare number is in rad'],
+];
+export const hintOf = (pointer: string): string => HINTS.find(([r]) => r.test(pointer))?.[1] ?? '';
 
 /** what the names of a map stand for, at this place of the model; null = free names */
 export interface LibraryFile { properties?: Record<string, { alternatives?: ReadonlyArray<{ id: string; use?: string }> }> }

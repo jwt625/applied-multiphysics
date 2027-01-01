@@ -39,9 +39,11 @@
 
 	let name = $state(''), value = $state('');
 	let first = $state<HTMLInputElement>(), second = $state<HTMLInputElement>();
+	/** said while the name is typed; nothing typed is lost */
+	const taken = $derived(Object.hasOwn(defs, name.trim()) ? `${name.trim()} exists already: change it in its row, or type another name` : '');
 	async function add() {
 		const n = name.trim(), v = value.trim();
-		if (!n || !onop) return;
+		if (!n || !onop || taken) return;
 		if (await onop({ op: 'add', parent: '/params', type: 'param', id: n, ...(v ? { value: paramFromText(undefined, v) as number | string } : {}) }, `add ${n}`)) {
 			name = value = '';
 			await tick();
@@ -82,11 +84,12 @@
 		</div>
 	{/each}
 	<div class="r new" role="group" aria-label="New parameter" onfocusout={leave}>
-		<input class="mono" bind:this={first} bind:value={name} placeholder="new name" aria-label="Name of a new parameter" spellcheck="false" onkeydown={keys} />
+		<input class="mono" bind:this={first} bind:value={name} placeholder="new name" aria-label="Name of a new parameter" class:taken={!!taken} aria-invalid={!!taken} data-tip={taken || undefined} spellcheck="false" onkeydown={keys} />
 		<span class="fx"><input class="mono" bind:this={second} bind:value={value} placeholder="5 mm or 2*a" aria-label="Value of the new parameter" spellcheck="false" onkeydown={keys} />{#if from}<ExpressionList names={from.formula(name.trim())} quiet />{/if}</span>
 		<span></span><span></span>
-		<Tool icon="add" name="Add" key="Enter" kind="bare" no={name.trim() ? '' : 'type a name'} onclick={() => void add()} />
+		<Tool icon="add" name="Add" key="Enter" kind="bare" no={taken || (name.trim() ? '' : 'type a name')} onclick={() => void add()} />
 	</div>
+	{#if taken}<div class="no" role="status">{taken}</div>{/if}
 	{#if sel}
 		{@const n = sel.name}
 		<div class="more">
@@ -116,6 +119,8 @@
 	.si:has(.show) .t { visibility: hidden; }
 	@media (hover: none) { .sl { display: block; } .slide .t { visibility: hidden; } }
 	.new { margin-top: 2px; }
+	.taken { border-color: var(--crit); }
+	.no { padding: 2px 5px; color: var(--crit); font-size: 11px; }
 	.more { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 2px 6px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--ink-2); }
 	.more > :global(input) { width: 100%; }
 	.og { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 3px; }

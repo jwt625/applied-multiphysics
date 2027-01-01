@@ -11,7 +11,7 @@
 	import { appLog, tsShort } from '../state/log.svelte';
 	import Timeline from './Timeline.svelte';
 	import type { OpenList } from './open-list.svelte';
-	import { leadOf, type OpenItem } from '../state/open-items';
+	import { leadOf, placeSaid, plainWhy, type OpenItem } from '../state/open-items';
 	import ModesTab from './ModesTab.svelte';
 	import SweepPlot from './SweepPlot.svelte';
 	import { navTrail } from '../state/nav.svelte';
@@ -203,7 +203,7 @@
 					<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(i)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(i); }}><span class="warn">missing</span> {i.text}</div>
 				{/each}
 				{#each open?.items ? issues.filter((i) => i.severity === 'notice') : issues as i}
-					<div class="m" role="button" tabindex="0" data-tip={`${i.pointer} (${i.code})`} onclick={() => onjump?.(i.pointer)} onkeydown={(e) => { if (e.key === 'Enter') onjump?.(i.pointer); }}><span class={i.severity === 'notice' ? 'dim' : 'crit'}>{i.severity === 'notice' ? 'note' : 'error'}</span> <span class="mono dim">{i.line ? `${i.line}:${i.col}` : ''}</span> {i.dotted || '(root)'}: {i.message}</div>
+					<div class="m" role="button" tabindex="0" data-tip={`${i.pointer} (${i.code})${i.line ? `, line ${i.line}` : ''}`} onclick={() => onjump?.(i.pointer)} onkeydown={(e) => { if (e.key === 'Enter') onjump?.(i.pointer); }}><span class={i.severity === 'notice' ? 'dim' : 'crit'}>{i.severity === 'notice' ? 'note' : 'error'}</span> {placeSaid(s.model.data, i.pointer)}: {plainWhy(i.message)}</div>
 				{/each}
 				{#each open?.notes ?? [] as i (i.text)}
 					<div class="m" role="button" tabindex="0" data-tip="Go to the field" onclick={() => onlead?.(i)} onkeydown={(e) => { if (e.key === 'Enter') onlead?.(i); }}><span class="dim">note</span> {i.text}</div>

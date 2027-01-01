@@ -2,9 +2,10 @@
 // Text typed in the settings form (ui/field-values.ts) and what follows a change of dataset (results/follow-dataset.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { quantityFromText, setComponent, structureFromText, vectorBoxes, vectorFromText } from '../src/lib/ui/field-values.ts';
+import { formulaFromText, quantityFromText, setComponent, structureFromText, vectorBoxes, vectorFromText } from '../src/lib/ui/field-values.ts';
 import { fitting, nameChoices, wordsOf } from '../src/lib/ui/names.ts';
-import { applyPatch } from '@amp/spec';
+import { applyPatch, resolveParams, resolveQuantity, units } from '@amp/spec';
+import { movedWords, track } from '../src/lib/state/pick.ts';
 import { followDataset } from '../src/lib/results/follow-dataset.ts';
 import { addMenu, addPatch } from '../src/lib/results/plot-ops.ts';
 
@@ -135,4 +136,37 @@ test('a plot or an evaluation takes the solution by itself', () => {
 	const sol = addPatch({ data, names }, addMenu({ data, names }, 'datasets').find((x) => x.type === 'solution')!)!;
 	assert.equal((applyPatch(data, sol.patch).doc as typeof got).results.datasets.length, 1);
 	assert.match(addMenu({ data: { ...data, studies: [] }, names }, 'plots').find((x) => x.type === 'plot2d')!.disabled!, /study/);
+});
+
+test('what is typed over a formula with a unit means what it says', () => {
+	const scope = resolveParams({ w: { value: 2, unit: 'um' }, n: 3 } as never).scope as never, prev = { expr: 'n*4', unit: 'um' };
+	const si = (v: unknown) => { const r = resolveQuantity(v, scope) as { si: number; dim: number[] }; return [Number(r.si.toPrecision(12)), units.formatUnit(r.dim as never)]; };
+	// as in the form: whether the formula has a dimension of its own
+	const own = (t: string) => { try { return !['', '1'].includes(String(si(t)[1])); } catch { return false; } }, put = (t: string, was = prev) => formulaFromText(t, was, own);
+	for (const [t, m] of [['5 um', 5e-6], ['5 mm', 5e-3], ['0.3 nm', 3e-10], ['-2 cm', -0.02], ['1e-3 m', 1e-3], ['7', 7e-6], ['n*2', 6e-6], ['2*w', 4e-6], ['w + 1 um', 3e-6], ['w', 2e-6]] as const) assert.deepEqual(si(put(t)), [m, 'm'], t);
+	assert.deepEqual(put('7'), { value: 7, unit: 'um' });
+	assert.deepEqual(put('n*2'), { expr: 'n*2', unit: 'um' });
+	assert.deepEqual(si(put('300 K', { expr: 'n*100', unit: 'degC' })), [300, 'K']);
+	assert.deepEqual(si(put('25 degC', { expr: 'n*100', unit: 'K' })), [298.15, 'K']);
+	assert.equal(put(' '), undefined);
+});
+
+test('a typed word stays with its entry when the list changes, and goes away with it for good', () => {
+	type L = Array<{ id: string; select: string[] }>;
+	const of = (bcs: L) => ({ physics: [{ id: 's', bcs }] }), e = (id: string) => ({ id, select: ['bnd:a.left'] }), at = (i: number) => `/physics/0/bcs/${i}/select`;
+	const all = of([e('sym_x'), e('sym_y'), e('load')]), typed = new Map([[at(1), ['nonsense']]]), tracks = new Map([[at(1), track(all, at(1))]]);
+	const above = movedWords(of([e('sym_y'), e('load')]), typed, tracks);
+	assert.deepEqual([...above.typed], [[at(0), ['nonsense']]]);
+	assert.deepEqual([...movedWords(all, above.typed, above.tracks).typed], [[at(1), ['nonsense']]], 'Undo');
+	const gone = movedWords(of([e('sym_x'), e('load')]), typed, tracks);
+	assert.equal(gone.typed.size, 0);
+	assert.equal(movedWords(all, gone.typed, gone.tracks).typed.size, 0, 'Undo brings the entry without the word');
+	assert.deepEqual([...movedWords(of([e('sym_x'), e('renamed'), e('load')]), typed, tracks).typed], [[at(1), ['nonsense']]]);
+	assert.equal(movedWords(all, typed, tracks).changed, false);
+});
+
+test('a physics is called in a field as in the tree', () => {
+	const data = { physics: [{ id: 'ht', type: 'heat' }, { id: 'solid', type: 'elastic' }] }, L = nameChoices(data, { get: () => undefined } as never, '/couplings/0/from')!;
+	assert.deepEqual(L.map((x) => x.id), ['ht', 'solid']);
+	assert.ok(L.every((x) => !/heat|elastic/.test(x.label)), JSON.stringify(L));
 });
