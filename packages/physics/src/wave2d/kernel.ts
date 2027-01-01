@@ -4,7 +4,7 @@
 // with per-cell complex a, m (frequency dependent, supplied by the module), facet conditions (Dirichlet, Robin,
 // Neumann source), the scattered-field plane-wave source, and modal ports (exact discrete DtN over all port modes).
 // Time convention exp(+j omega t). Unconjugated bilinear form: the matrix is complex symmetric and is factored once
-// per frequency by the complex supernodal LDL^T of @amp/core (nested-dissection ordering on node coordinates, symbolic
+// per frequency by the complex supernodal LDL^T of @amp/core (order of @amp/core analyze, symbolic
 // analysis reused across frequencies), with iterative refinement; several right-hand sides (port excitations) share
 // the factor.
 
@@ -209,10 +209,8 @@ export class Wave2DSolver {
     const base = buildElementPattern(this.nn, mesh.cells.conn, k) as Csr;
     this.pat = mergePattern(base, blocks);
     this.cellSlots = elementSlots(this.pat, mesh.cells.conn, k) as Int32Array;
-    const x = new Float64Array(this.nn), y = new Float64Array(this.nn);
-    for (let i = 0; i < this.nn; i++) { x[i] = mesh.nodes[2 * i]!; y[i] = mesh.nodes[2 * i + 1]!; }
     // periodic cells solve the reduced (non-symmetric) system with the envelope LU instead (DevLog-050)
-    if (!this.periodic) this.sym = analyze(this.pat, { ordering: 'nd', x, y });
+    if (!this.periodic) this.sym = analyze(this.pat);
   }
 
   /** Adjacent active cell of a facet and the sign that makes the node-order normal point out of that cell. */
@@ -477,7 +475,7 @@ export class Wave2DSolver {
     } else {
       const old = this.kept, same = !!old && Are.every((v, i) => v === old.Are[i]) && Aim.every((v, i) => v === old.Aim[i]);
       if (!same) this.kept = null;
-      const fac = same ? old.fac : makeFactor(this.factorKind, this.sym);
+      const fac = same ? old.fac : makeFactor(this.factorKind, this.sym, { solves: ports.reduce((s, p, i) => s + p.modes.slice(0, fi.ports[i]!.nModes).filter((m) => m.propagating).length, 0) });
       nPerturbed = same ? old.nPerturbed : fac.factor(Are, Aim).nPerturbed;
       this.kept = fi.keepFactor ? { Are, Aim, fac, nPerturbed } : null;
       solveOne = (br, bi) => {

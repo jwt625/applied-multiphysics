@@ -8,6 +8,10 @@ import { buildElementPattern, analyze, factorNumeric, solveNumeric, SparseCholes
 import { SupernodalLDLT } from '../src/la/ldlt.mjs';
 import { wasmRealSupported, WASM_MIN_FRONT, realFrontKernel, releaseRealFrontKernel } from '../src/la/wasm/front-real.mjs';
 import { DEFAULT_REAL_FACTOR, setDefaultRealFactor, realFactorFallbackWarning } from '../src/la/ldlt-select.mjs';
+import { setPrecision } from '../src/la/precision.ts';
+
+// these tests look at the 64 bit factor itself
+setPrecision('double');
 
 const skip = !wasmRealSupported() && 'no WebAssembly SIMD';
 

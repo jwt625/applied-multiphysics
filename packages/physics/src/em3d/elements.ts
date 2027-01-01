@@ -3,6 +3,7 @@
 // and curved (tet10) cells, fields N = J^-T N_ref, curls C = J curl_ref N / det J, gradients of the four vertex
 // functions; on a face the tangential trace N = J (J^T J)^-1 N_ref of the same basis (vertices sorted ascending).
 
+import { tensorForm } from '@amp/core/la/wasm/tensor-form';
 import type { Mesh } from '@amp/spec/types';
 import { ndBasis, evalVector } from '@amp/core/fem/hcurl';
 import { NPC, nCells } from '../common/mesh.ts';
@@ -84,33 +85,33 @@ export class CellEval {
 /** Complex symmetric 3 x 3 tensor field: writes the 9 real and 9 imaginary entries at a point. */
 export type Tensor = (x: number, y: number, z: number, re: Float64Array, im: Float64Array) => void;
 
+const forms = new Map<string, ReturnType<typeof tensorForm>>();
 /** Curl matrix with the tensor nu and mass matrix with the tensor eps (nb x nb, full, complex symmetric) by quadrature. */
 export function tensorMatrices(E: CellEval, nu: Tensor, eps: Tensor, Sr: Float64Array, Si: Float64Array, Mr: Float64Array, Mi: Float64Array): void {
-  const { nq, nb, w, x, N, C } = E;
-  Sr.fill(0); Si.fill(0); Mr.fill(0); Mi.fill(0);
-  const re = new Float64Array(9), im = new Float64Array(9), Vr = new Float64Array(3), Vi = new Float64Array(3);
-  const add = (B: Float64Array, q: number, Ar: Float64Array, Ai: Float64Array): void => {
-    const base = 3 * q * nb;
-    for (let i = 0; i < nb; i++) {
-      const oi = base + 3 * i;
-      for (let r = 0; r < 3; r++) {
-        let a = 0, b = 0;
-        for (let c = 0; c < 3; c++) { a += re[3 * r + c]! * B[oi + c]!; b += im[3 * r + c]! * B[oi + c]!; }
-        Vr[r] = w[q]! * a; Vi[r] = w[q]! * b;
-      }
-      for (let j = i; j < nb; j++) {
-        const oj = base + 3 * j, b0 = B[oj]!, b1 = B[oj + 1]!, b2 = B[oj + 2]!;
-        Ar[nb * i + j]! += Vr[0]! * b0 + Vr[1]! * b1 + Vr[2]! * b2;
-        Ai[nb * i + j]! += Vi[0]! * b0 + Vi[1]! * b1 + Vi[2]! * b2;
-      }
-    }
+  const { nq, nb, w, x, N, C } = E, key = `${nq} ${nb}`, re = new Float64Array(9), im = new Float64Array(9);
+  let F = forms.get(key); if (!F) forms.set(key, F = tensorForm(nq, nb));
+  const one = (B: Float64Array, tensor: Tensor, Ar: Float64Array, Ai: Float64Array): void => {
+    const { T } = F; F.B.set(B);
+    for (let q = 0; q < nq; q++) { tensor(x[3 * q]!, x[3 * q + 1]!, x[3 * q + 2]!, re, im); for (let d = 0; d < 9; d++) { T[18 * q + 2 * d] = w[q]! * re[d]!; T[18 * q + 2 * d + 1] = w[q]! * im[d]!; } }
+    const A = F.run();
+    for (let i = 0; i < nb; i++) for (let j = i; j < nb; j++) { const o = nb * i + j, u = nb * j + i; Ar[o] = Ar[u] = A[2 * o]!; Ai[o] = Ai[u] = A[2 * o + 1]!; }
   };
-  for (let q = 0; q < nq; q++) {
-    const a = x[3 * q]!, b = x[3 * q + 1]!, c = x[3 * q + 2]!;
-    nu(a, b, c, re, im); add(C, q, Sr, Si);
-    eps(a, b, c, re, im); add(N, q, Mr, Mi);
+  one(C, nu, Sr, Si); one(N, eps, Mr, Mi);
+}
+/**
+ * The same two matrices between the coefficients of one cell, for the power they take up: x^H S x and x^H M x, imaginary parts
+ * (the tensors are symmetric). At the points, without the matrices.
+ */
+export function tensorPower(E: CellEval, nu: Tensor, eps: Tensor, xr: ArrayLike<number>, xi: ArrayLike<number>): [number, number] {
+  const { nq, nb, w, x, N, C } = E, re = new Float64Array(9), im = new Float64Array(9), v = new Float64Array(6), out: [number, number] = [0, 0];
+  for (let q = 0; q < nq; q++) for (let k = 0; k < 2; k++) {
+    const B = k ? N : C; v.fill(0);
+    for (let i = 0; i < nb; i++) { const o = 3 * (q * nb + i), a = xr[i]!, b = xi[i]!; for (let d = 0; d < 3; d++) { v[d]! += a * B[o + d]!; v[3 + d]! += b * B[o + d]!; } }
+    (k ? eps : nu)(x[3 * q]!, x[3 * q + 1]!, x[3 * q + 2]!, re, im);
+    let s = 0; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += im[3 * r + c]! * (v[r]! * v[c]! + v[3 + r]! * v[3 + c]!);
+    out[k]! += w[q]! * s;
   }
-  for (const A of [Sr, Si, Mr, Mi]) for (let i = 0; i < nb; i++) for (let j = 0; j < i; j++) A[nb * i + j] = A[nb * j + i]!;
+  return out;
 }
 
 /** Faces of the mesh facets: sorted vertices, geometry nodes, adjacent cells. */

@@ -108,8 +108,7 @@ export async function solveHarmonic(given: HeatProblem, freqs: readonly number[]
   const M = S.M, Fr = S.F(0), Fi = I.F(0), Dr = new Float64Array(n), Di = new Float64Array(n);
   applyDirichlet(m, S, Dr, 0); applyDirichlet(m, I, Di, 0);
   const R = restrict(pat, S.K, Uint8Array.from(S.fixed, (f) => (f ? 0 : 1))), nf = R.pat.n;
-  const at = (d: number): Float64Array => Float64Array.from(R.inv, (v) => m.nodes[m.dim * v + d]!);
-  const sym = timer.time('analyze', () => analyze(R.pat, m.dim === 2 ? { ordering: 'nd', x: at(0), y: at(1) } : {}));
+  const sym = timer.time('analyze', () => analyze(R.pat));
 
   // the mean state; without anything that holds the temperature there is none (all of the mean heat stays inside)
   const space: 'H1P1' | 'H1P2' = cellOrder(m) === 2 ? 'H1P2' : 'H1P1', fields: Solution['fields'] = [], scalars: Solution['scalars'] = {};

@@ -20,6 +20,7 @@ import { markOpen } from './common/eigen.ts';
 import { attachMesh, checkAbort } from './common/solution.ts';
 import { Recorder, recording } from './common/convergence.ts';
 import { iterativeChoice, withMemoryEstimate } from './common/memory.ts';
+import { setPrecision, withPrecisionRecord, type Precision } from '@amp/core/la/precision';
 import { inTurn } from '@amp/core/turn';
 import { mergeSolverRecords, withStudySolver } from './common/scalar.ts';
 
@@ -246,7 +247,9 @@ async function runOne(prep: RunContext, opts: RunStudyOptions): Promise<Solution
   const signal = opts.signal ?? prep.signal, rec = new Recorder((curves) => progress('convergence', 0, undefined, { curves }));
   // the counted steps of a study say where its solves are
   const tell: RunContext['progress'] = (stage, frac, msg, more) => { if (more?.of && msg) rec.at = msg.replace(/^[^:\s]+: |, \d+ unknowns/g, '').replace(/\d\.\d+e[+-]\d+/g, (v) => Number(v).toExponential().replace('+', '')); progress(stage, frac, msg, more); };
-  const sol = await recording(rec, () => withMemoryEstimate({ hint, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, { ...opts, progress: tell }, plan, (ids) => { at = ids.join(', '); rec.physics = ids[0] ?? ''; rec.at = ''; })), () => signal?.aborted ?? false);
+  const arithmetic = ((plan.study ?? prep.study) as { settings?: { precision?: Precision } }).settings?.precision, before = arithmetic ? setPrecision(arithmetic) : null;
+  const { value: sol, precision } = await withPrecisionRecord(() => recording(rec, () => withMemoryEstimate({ hint, memory: prep.memory, complex: type === 'frequency', tell: (text) => progress('memory', 0, `${at}: ${text}`) }, () => runPlan(prep, { ...opts, progress: tell }, plan, (ids) => { at = ids.join(', '); rec.physics = ids[0] ?? ''; rec.at = ''; })), () => signal?.aborted ?? false)).finally(() => { if (before) setPrecision(before); });
+  if (precision) Object.assign(sol.run, { precision });
   const loss = unusedLoss(prep, plan);
   if (loss) sol.notes = [...(sol.notes ?? []), loss];
   return sol;

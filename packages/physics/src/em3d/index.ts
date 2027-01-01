@@ -18,6 +18,7 @@ import { csrMatMat, csrTranspose } from '@amp/core/la/amg';
 import { ndBasis, evalVector, tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
 import { NPC, facetsOn } from '../common/mesh.ts';
+import { hear, tellIterative, unheard, withinLimit } from '../common/memory.ts';
 import { restrict, type Csr } from '../common/scalar.ts';
 import { RESIDUAL, track } from '../common/convergence.ts';
 import { eigenCheckNote, markOpen, shiftInvertEigen, csrMatVec, dotVec } from '../common/eigen.ts';
@@ -27,7 +28,6 @@ import { FRESH } from '@amp/spec/fresh';
 import { solveDriven, drivenReadiness } from './driven.ts';
 import { emCellReadiness, permittivities, runEmCell, symEigen3 } from './bloch.ts';
 import { CellEval, tensorMatrices } from './elements.ts';
-import { cellDissection } from './order.ts';
 import { solvedStudy } from '../studies.ts';
 import { C0, inCellOrder, refTables, toHcurlMesh, type HcurlMesh } from './base.ts';
 import { cellForm, energyFields, energyOf, magnetic, magneticFields, permittivityFields, volumes } from './fields.ts';
@@ -136,6 +136,12 @@ export interface CavityProblem {
 
 /** 'auto': direct factor storage (8 nnzL bytes) above which em3d uses the AMS path. Measured (DevLog-054 s.3.4): factor 119 MiB -> run RSS 0.74-0.82 GB, 237 MiB -> 1.18-1.44 GB; 300 MiB keeps the direct path below the 2 GB budget. */
 export const EM3D_DIRECT_MAX_BYTES = 300 * 2 ** 20;
+/**
+ * Memory of a run with the AMS path, bytes, for the entries of its matrix, and that of a run with the direct factor besides the factor, bytes
+ * per entry: assembly, projection and vectors of the search included. Measured 2027-01-01 on five cavities with 1.5 to 7.5 million entries
+ * (peak of the process over that with the prepared model): 137 to 235 bytes per entry; direct 0.38 to 1.85 GB in all.
+ */
+const amsBytes = (nnz: number): number => 210 * nnz, MODES_REST = 150;
 /** Default inner PCG relative residual of the AMS path. */
 export const EM3D_AMS_RTOL = 1e-10;
 
@@ -415,7 +421,7 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   p.progress?.('factor', 0.3, `ND${order}: ${nf} free DOFs, H1 null space ${nH}`);
   timer.start('factor');
   const hPat = { n: nH, rowptr: Ah.rowptr, colidx: Ah.colidx, nnz: Ah.colidx.length };
-  const hChol = nH ? new SparseCholesky(hPat) : null;
+  const hChol = nH ? new SparseCholesky(hPat, null, { precision: 'double' }) : null;   // solved for every vector of the search: in 64 bit one pass is enough
   if (hChol && !hChol.factor(Ah.val)) throw new Error('em3d: G^T M G not positive definite');
   timer.stop('factor');
   const Mx = new Float64Array(nf), gr = new Float64Array(nH), gz = new Float64Array(nf);
@@ -450,23 +456,15 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
   let useAms = want === 'ams';
   let solverReason = '';
   if (want === 'auto') {
-    sym = analyze(R.pat);
-    const bytes = 8 * Number(sym.nnzL);
+    const first = sym = unheard(() => analyze(R.pat)), bytes = 8 * Number(first.nnzL);
     useAms = bytes > EM3D_DIRECT_MAX_BYTES;
     solverReason = `auto: direct factor ${(bytes / 2 ** 20).toFixed(0)} MiB ${useAms ? '>' : '<='} ${EM3D_DIRECT_MAX_BYTES / 2 ** 20} MiB`;
+    // the limit of the page counts too; near a stated frequency only the direct solver can search
+    const by = withinLimit(first, amsBytes(R.pat.nnz), !useAms, MODES_REST);
+    if (by.why && !(useAms === false && p.shiftHz)) { useAms = !by.direct; solverReason = `auto: ${by.why}`; }
   }
-  if (p.tensors && !useAms) {
-    // cut through the cells: far less fill than minimum degree on a long body
-    const cells: number[] = [], centre = new Float64Array(3 * nT), dofs = new Int32Array(ndt * nT).fill(-1), at = new Int32Array(nDof).fill(-1);
-    for (let i = 0; i < nf; i++) at[R.inv[i]!] = i;
-    for (let t = 0; t < nT; t++) {
-      if (p.mask && !p.mask[t]) continue;
-      cells.push(t);
-      for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) centre[3 * t + d]! += hm.nodes[3 * hm.tets[4 * t + i]! + d]! / 4;
-      for (let i = 0; i < ndt; i++) dofs[ndt * t + i] = at[space.tetDofs[ndt * t + i]!]!;
-    }
-    sym = analyze(R.pat, { perm: cellDissection(R.pat, cells, dofs, ndt, centre) });
-  }
+  if (useAms) { sym = undefined; tellIterative(nf, amsBytes(R.pat.nnz), R.pat.nnz, MODES_REST); }
+  if (!useAms) { if (p.tensors) sym = unheard(() => analyze(R.pat, { ordering: 'graph' })); hear(sym ??= unheard(() => analyze(R.pat)), MODES_REST); }
   const sigma = useAms ? sigmaBelow : sigmaShift;
   const amsRtol = p.solverRtol ?? EM3D_AMS_RTOL;
   if (!(amsRtol > 0 && amsRtol < 1)) throw new Error(`the tolerance of the linear solver is ${amsRtol}; it must lie between 0 and 1`);
@@ -489,8 +487,10 @@ export async function solveCavity(p: CavityProblem): Promise<Solution & { detail
       R.inv.forEach((d, i) => { free[d] = i; });
       for (let t = 0; t < nT; t++) if (flatness(hm.nodes, hm.tets, t) < FLAT) { amsStats.nFlat++; for (let i = 0; i < ndt; i++) { const k = free[space.tetDofs[ndt * t + i]!]!; if (k >= 0) direct[k] = 1; } }
       if (amsStats.nFlat) {
-        const at = Int32Array.from(direct.keys()).filter((i) => direct[i]), B = principalBlock(R.pat, A, at), bs = analyze(B.pat);
+        const at = Int32Array.from(direct.keys()).filter((i) => direct[i]), B = principalBlock(R.pat, A, at), bs = unheard(() => analyze(B.pat));
         if (8 * bs.nnzLStored <= EM3D_DIRECT_MAX_BYTES) {
+          // this factor comes on top of what the iterative solver needs
+          tellIterative(nf, amsBytes(R.pat.nnz) + 8 * bs.nnzLStored + 8 * bs.maxFront ** 2, R.pat.nnz, MODES_REST);
           const block = new SparseCholesky(B.pat, null, { sym: bs });
           if (block.factor(B.val)) { pre = buildPMGReal({ pat: R.pat, val: A, nc: at.length, at, Gf: G, coarse: { apply: (b, x) => { block.solve(b, x); } } }); amsStats.nCoarse = at.length; }
         }

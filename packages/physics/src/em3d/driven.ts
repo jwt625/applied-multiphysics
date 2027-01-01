@@ -15,7 +15,10 @@ import { mediaGroups, nodalFields } from './index.ts';
 import { C0, inCellOrder } from './base.ts';
 import { cellForm, energyFields, energyOf, magnetic, magneticFields, norm3, permittivityFields, volumes } from './fields.ts';
 import { cabs, cadd, cdiv, cmul, cscale, csqrtOut, type Cx } from './elements.ts';
-import { ReducedSweep, type SweepFrame } from './reduced.ts';
+import { COMBINED_RESIDUAL, ReducedSweep, type SweepFrame } from './reduced.ts';
+import type { SweepStore } from './keep.ts';
+import { solveOrder } from './reuse.ts';
+import { KEPT_FIELDS } from './start.ts';
 import { evenSteps, FIELD_MEMORY, neededSteps } from './kept-steps.ts';
 import { DIRECT_REFUSE, DIRECT_WARN, DrivenSolver, LowRank, axpy, cvec, dotT, type CVec, type Layer, type Sheet } from './solver.ts';
 import { coaxialPort, lumpedPort, numericPort, portFrame, portMedium, propagating, rectangularPort, toReference, type LinePath, type PortModel } from './ports.ts';
@@ -107,7 +110,17 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   const layerCell = new Uint8Array(nc), pmls = of('pml');
   if (pmls.length > 1) throw new Error('emw: put all domains of the matched layer in one pml condition');
   if (pmls[0]) { const doms = new Set(selectEntities(mesh.entities, 'domains', pmls[0].select)); for (let t = 0; t < nc; t++) if (mask[t] && doms.has(mesh.cells.domain[t]!)) layerCell[t] = 1; }
-  const s = new DrivenSolver(mesh, order, mask, of('pec').flatMap(facetsOf), set.solver ?? 'auto', layerCell, Float64Array.from(md0.epsRe, (e, t) => ((2 * Math.PI * Math.max(...freqs)) / C0) * Math.sqrt(cabs([e, md0.epsIm[t]!]) * md0.mu[t]!)));
+  const store = (ctx as RunContext & { store?: SweepStore }).store, top = Math.max(store?.top ?? 0, ...freqs);
+  const waves = Float64Array.from(md0.epsRe, (e, t) => ((2 * Math.PI * top) / C0) * Math.sqrt(cabs([e, md0.epsIm[t]!]) * md0.mu[t]!));
+  const conductors = of('pec').flatMap(facetsOf), newSolver = (): DrivenSolver => new DrivenSolver(mesh, order, mask, conductors, set.solver ?? 'auto', layerCell, waves, ctx.memory);
+  const s = store?.solverOf(mesh, { physics: phys, order, solver: set.solver ?? 'auto', mask, conductors, layer: layerCell }, waves, newSolver, ctx.memory) ?? newSolver(), held = !!store?.holds(s);
+  const leaner = s.fit(ctx.memory, multi || held);
+  if (leaner) note(leaner);
+  if (held) {
+    // the other waves of this study come to stand beside it: known now, so that not too many points are started at once
+    const waiting = Math.max(0, ctx.study.physics.filter((id) => spec.physics?.some((p) => p.id === id && p.type === 'emw')).length - store!.size);
+    ctx.progress?.('memory', 0, undefined, { ...FRESH, bytes: Math.min(s.footprint() + waiting * s.held, Math.max(s.footprint(), (ctx.memory?.limit ?? Infinity) - (ctx.memory?.used ?? 0))) });
+  }
   timer.stop('assemble');
   const { hm } = s;
   // condition of every facet, for what is left without one
@@ -149,10 +162,11 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     if (!doms.has(mesh.cells.domain[region.cell]!)) throw new Error(`plane wave '${waveBc.id}': its selection must be the background domains around the scatterer; the medium at the open boundary is in '${mesh.entities.domains[mesh.cells.domain[region.cell]!]!.id}'`);
   }
 
-  const fields: FieldData[] = [], scalars: Solution['scalars'] = {}, extra: Array<Record<string, unknown>> = [];
+  const scalars: Solution['scalars'] = {}, extra: Array<Record<string, unknown>> = [], fieldsAt: FieldData[][] = freqs.map(() => []), scalarsAt: Array<Solution['scalars']> = freqs.map(() => ({ ...FRESH }));
+  if (multi || held) s.sweep();
   const ports = of('port');
   const steps = freqSteps(freqs);
-  let residual = 0, iterations = 0;
+  let residual = 0, iterations = 0, goneBefore = 0;
   /** media, ports, sheets and layer at frequency fi */
   const frameAt = (fi: number) => {
     const f = freqs[fi]!, omega = 2 * Math.PI * f, k0 = omega / C0, wmu = omega * MU0;
@@ -182,13 +196,17 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
   };
   type Frame = ReturnType<typeof frameAt>;
   /** assemble and factor at one frequency; the solver of its sources */
-  const full1 = (fr: Frame, last = false): LowRank => {
-    timer.time('assemble', () => s.assemble(fr.k0, fr.md, fr.sheets.map((x) => x.sheet), fr.layer, last));
+  const full1 = (fr: Frame, last = false): LowRank => { matrix(fr, last); return solverOf(fr); };
+  const matrix = (fr: Frame, last = false): void => timer.time('assemble', () => s.assemble(fr.k0, fr.md, fr.sheets.map((x) => x.sheet), fr.layer, last));
+  const solverOf = (fr: Frame): LowRank => {
     checkAbort(ctx.signal);
-    timer.time('factor', () => s.factor());
-    if (s.nPerturbed) note(`f = ${fr.f} Hz: ${s.nPerturbed} pivots were changed in the factor; the solution was refined against the unchanged matrix`);
+    timer.time('factor', () => s.factor(fr.k0, fr.chans.length)); if (s.solves) s.solves.late = 0;
+    pivots(fr);
     return new LowRank(s, fr.V, fr.K);
   };
+  const pivots = (fr: Frame): void => { if (s.direct && s.nPerturbed) note(`f = ${fr.f} Hz: ${s.nPerturbed} pivots were changed in the factor; the solution was refined against the unchanged matrix`); };
+  /** a factor made while the solves ran counts as one */
+  const factorTime = (): void => { const ms = s.solves?.late ?? 0; if (!ms) return; s.solves!.late = 0; timer.add('factor', ms); timer.add('solve', -ms); };
   /** S at the reference planes and what follows from it, as values of one frequency; `S`: at the ports */
   const putS = (chans: Frame['chans'], models: PortModel[], S: Cx[][], put: (name: string, value: number, unit: string) => void): Cx[][] => {
     // reference planes: shift > 0 moves the plane of a port into the model
@@ -214,13 +232,13 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       frames.push({ ...FRESH, fr, k0: fr.k0, md: fr.md, sheets: fr.sheets.map((x) => x.sheet), V: fr.V, read: fr.chans.map((c) => c.c.read), src: fr.chans.map((c) => c.c.src) });
     });
     let done = 0; const tol = set.sweepTolerance ?? 1e-4;
-    sweep = ReducedSweep.build(s, frames, tol, (i) => {
+    const inFull = (i: number, low: () => LowRank): Array<{ x: CVec; p: Cx[] }> => {
       checkAbort(ctx.signal);
       const { fr } = frames[i]!;
       // the number of full solutions is not known before: about ten
       const of = Math.max(10, done + 2);
       ctx.progress?.('solve', done / of, `f = ${fr.f.toPrecision(6)} Hz, ${s.pat.n} unknowns, full solution ${++done} for a sweep of ${freqs.length} frequencies`, { of });
-      const low = full1(fr), cols = timer.time('solve', () => fr.chans.map((c) => low.column(c.at)));
+      const with1 = low(), cols = timer.time('solve', () => fr.chans.map((c) => with1.column(c.at))); factorTime();
       residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
       if (!s.iterative) tellDirect(steps, i, s.residual, DIRECT_REFUSE);
       if (!s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${fr.f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
@@ -230,17 +248,31 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       putS(fr.chans, fr.models, fr.chans.map((a, ci) => fr.chans.map((j, cj): Cx => { const b = cmul(cmul(a.c.read, cols[cj]!.p[a.at]!), j.c.src); return ci === cj ? [b[0] - 1, b[1]] : b; })), put);
       tellStep(ctx.progress, steps, i, one);
       return cols;
-    });
-    const last = sweep.errors.slice(-2), all = sweep.solved.length === freqs.length;
-    note(`sweep: ${sweep.solved.length} of ${freqs.length} frequencies solved in full (${[...sweep.solved].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz)${all ? '' : `; the others are combined from these fields. At the last two of them S differed by ${last.map((e) => e.toExponential(1)).join(' and ')} from what the ones before gave`}`);
+    };
+    const r = sweep = ReducedSweep.build(s, frames, tol, (i) => inFull(i, () => full1(frames[i]!.fr)));
+    // the search looks at S, whose error is the product of two field errors; powers and gain follow the field itself. So every
+    // field that is combined is put into the equations of its frequency, and solved when it does not meet them
+    let rough = 0;
+    for (const i of solveOrder(freqs.length)) {
+      if (r.solved.includes(i)) continue;
+      checkAbort(ctx.signal);
+      const { fr } = frames[i]!; matrix(fr);
+      const rest = timer.time('solve', () => Math.max(...fr.chans.map((c, j) => s.residualOf(r.column(frames[i]!, j).x, fr.V[c.at]!, fr.V, fr.K))));
+      if (rest <= COMBINED_RESIDUAL) { rough = Math.max(rough, rest); r.hold(frames[i]!); continue; }
+      const xs = inFull(i, () => solverOf(fr)).map((z) => z.x); r.add(xs, fr.V); r.hold(frames[i]!, xs); r.solved.push(i);
+    }
+    const all = sweep.solved.length === freqs.length;
+    note(`sweep: ${sweep.solved.length} of ${freqs.length} frequencies solved in full (${[...sweep.solved].sort((a, b) => a - b).map((i) => Number((freqs[i]! / 1e9).toPrecision(6))).join(', ')} GHz)${all ? '' : `; the others are combined from these fields and meet the equations of their own frequency to a relative residual of ${rough.toExponential(1)} or better`}`);
   }
   /** frequencies whose fields are kept; null: not limited */
   let kept: Set<number> | null = null;
-  for (let fi = 0; fi < freqs.length; fi++) {
+  // solved in an order that puts every point between solved ones; told and returned by the place in the list
+  const turns = sweep ? freqs.map((_, i) => i) : solveOrder(freqs.length), lastOne = turns.at(-1);
+  for (const [done, fi] of turns.entries()) {
     checkAbort(ctx.signal);
-    const sfx = multi ? `_${fi}` : '', put = (name: string, value: number, unit: string): void => { scalars[`${name}${sfx}`] = { value, unit }; };
-    if (!sweep) ctx.progress?.('solve', fi / freqs.length, `f = ${freqs[fi]!.toPrecision(6)} Hz, ${s.pat.n} unknowns${multi ? `, frequency ${fi + 1} of ${freqs.length}` : ''}`, { of: freqs.length });
-    const fr = sweep ? frames[fi]!.fr : frameAt(fi), { f, k0, wmu, md, models, sheets, layer, chans } = fr, low = sweep ? null : full1(fr, fi === freqs.length - 1);
+    const sfx = multi ? `_${fi}` : '', own: Solution['scalars'] = scalarsAt[fi]!, put = (name: string, value: number, unit: string): void => { own[`${name}${sfx}`] = { value, unit }; };
+    if (!sweep) ctx.progress?.('solve', done / freqs.length, `f = ${freqs[fi]!.toPrecision(6)} Hz, ${s.pat.n} unknowns${multi ? `, frequency ${done + 1} of ${freqs.length}` : ''}`, { of: freqs.length });
+    const fr = sweep ? frames[fi]!.fr : frameAt(fi), { f, k0, wmu, md, models, sheets, layer, chans } = fr, low = sweep ? null : full1(fr, fi === lastOne && !held);
     timer.start('solve');
     const rec: Record<string, unknown> = { f };
     const x = cvec(s.pat.n), waves: Cx[] = chans.map(() => [0, 0]);
@@ -264,10 +296,10 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
       wave = readWave(spec, waveBc, md, region, k0);
       const b = planeWaveSource(s, region.band!, wave, 1 / md.mu[region.cell]!); axpy(x, [1, 0], s.solve(b)); if (!s.iterative) s.check(x, b, [], []);
     }
-    timer.stop('solve');
+    timer.stop('solve'); factorTime(); pivots(fr);
     if (!sweep && !s.iterative && s.residual > DIRECT_WARN) note(`warning: the direct solver left a relative residual of ${s.residual.toExponential(1)} at ${f.toPrecision(6)} Hz; S and fields may be off by as much or more`);
     residual = Math.max(residual, s.residual); iterations = Math.max(iterations, s.iterations);
-    if (fi === freqs.length - 1) s.release();
+    if (fi === lastOne && !held) { goneBefore = s.solves?.kept?.dropped ?? 0; s.release(); }
 
     timer.start('post');
     put('freq', f, 'Hz');
@@ -303,10 +335,10 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
     if (region.band && set.farField !== false) radiation(s, region, md, k0, full, wave, { pIn, pBack, absorbed: loss + walls, open }, note, put, rec);
     else if (region.why && set.farField !== false) note(`far field: not computed: ${region.why}`);
     // fields for drawing and probes
-    if (kept ? kept.has(fi) : !multi || set.sweepFields !== false) writeFields(s, full, mask, md, fr.omega, wave, region, fi, fields);
+    if (kept ? kept.has(fi) : !multi || set.sweepFields !== false) writeFields(s, full, mask, md, fr.omega, wave, region, fi, fieldsAt[fi]!);
     // a reduced sweep makes long lists cheap; their fields are kept as far as memory goes
-    if (sweep && fi === 0 && set.sweepFields === undefined && fields.length && ctx.study.physics.length === 1) {
-      const each = fields.reduce((n, f) => n + f.data.byteLength + (f.elementNodal?.byteLength ?? 0), 0), room = Math.floor(FIELD_MEMORY.bytes / each), GB = (n: number): string => `${Number(((n * each) / 1e9).toPrecision(2))} GB`;
+    if (sweep && fi === 0 && set.sweepFields === undefined && fieldsAt[0]!.length && ctx.study.physics.length === 1) {
+      const fields = fieldsAt[0]!, each = fields.reduce((n, f) => n + f.data.byteLength + (f.elementNodal?.byteLength ?? 0), 0), room = Math.floor(FIELD_MEMORY.bytes / each), GB = (n: number): string => `${Number(((n * each) / 1e9).toPrecision(2))} GB`;
       if (room < freqs.length) {
         const need = neededSteps(spec, ctx.study.id, freqs, [...new Set(fields.map((f) => f.name))]);
         if (need === 'all') note(`fields: an evaluation or a curve reads the field at every frequency, so all ${freqs.length} are kept, ${GB(freqs.length)}. State steps there to save memory`);
@@ -316,12 +348,15 @@ export async function solveDriven(ctx: RunContext): Promise<Solution & { notes?:
         }
       }
     }
-    extra.push(rec);
+    extra[fi] = rec;
     timer.stop('post');
     if (!sweep && !s.iterative) tellDirect(steps, fi, s.residual, DIRECT_REFUSE);
-    tellStep(ctx.progress, steps, fi, scalars);
+    tellStep(ctx.progress, steps, fi, own);
   }
   endDirect();
+  const gone = s.solves?.kept?.dropped ?? goneBefore;
+  if (gone) note(`the fields of earlier frequencies, from which the next ones start, filled the memory set aside for them (${(KEPT_FIELDS.bytes / 1e6).toFixed(0)} MB); some were let go. The results are the same, later frequencies take longer`);
+  const fields = fieldsAt.flat(); Object.assign(scalars, ...scalarsAt);
   if (multi && set.sweepFields === false) note('sweepFields: false: the fields at these frequencies are not kept; S, powers and other single values are');
   const bare = bareBoundaries(s, owner, layerCell);
   if (bare.length) note(`no condition on ${bare.slice(0, 6).map((b) => `'${b}'`).join(', ')}${bare.length > 6 ? ` and ${bare.length - 6} more` : ''}: these faces act as perfect magnetic conductors`);

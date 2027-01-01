@@ -35,9 +35,9 @@ test('unequal gaps: a line much shorter than the wavelength joins the two impeda
 });
 
 test('two gaps in a sweep from a few full solutions', async () => {
-  const f = Array.from({ length: 7 }, (_, i) => (4 + 4 * i) * 1e9), all = await runSpec(line({ f, h: 0.4 })), few = await runSpec(line({ f, h: 0.4, settings: { sweep: 'reduced' } }));
-  assert.ok(few.stats.solvedFrequencies! < 7);
-  for (let i = 0; i < 7; i++) for (const n of ['S11', 'S21']) assert.ok(c.abs(c.sub([all.v(`${n}_re_${i}`), all.v(`${n}_im_${i}`)], [few.v(`${n}_re_${i}`), few.v(`${n}_im_${i}`)])) < 1e-5);
+  const f = Array.from({ length: 13 }, (_, i) => (4 + 2 * i) * 1e9), all = await runSpec(line({ f, h: 0.4 })), few = await runSpec(line({ f, h: 0.4, settings: { sweep: 'reduced' } }));
+  assert.ok(few.stats.solvedFrequencies! < f.length, `${few.stats.solvedFrequencies} full solutions`);
+  for (let i = 0; i < f.length; i++) for (const n of ['S11', 'S21']) assert.ok(c.abs(c.sub([all.v(`${n}_re_${i}`), all.v(`${n}_im_${i}`)], [few.v(`${n}_re_${i}`), few.v(`${n}_im_${i}`)])) < 1e-5);
 });
 
 test('wrong settings of a port with two gaps are refused', async () => {

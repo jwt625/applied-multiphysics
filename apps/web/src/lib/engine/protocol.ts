@@ -3,7 +3,7 @@
 // `mesh` (the mesh, sent before the solve so the Geometry and Mesh views update at once) and `unavailable` (no physics
 // module registered or not ready: results are shown as unavailable, never faked).
 import type { Picture } from './picture';
-import type { FromWorker, Mesh, ToWorker } from '@amp/spec/types';
+import type { FromWorker, Mesh, RunMemory, ToWorker } from '@amp/spec/types';
 
 export interface RunOptions {
 	/** multiplies the mesh sizes (coarse re-solve during drags) */
@@ -12,16 +12,24 @@ export interface RunOptions {
 	meshOnly?: boolean;
 	/** eval case data passed to @amp/physics prepareRun (sourced material values for N/A properties) */
 	case?: Record<string, unknown>;
-	/** build the mesh also when it is estimated to be very large (mesh-estimate.ts) */
+	/** run also when the mesh is estimated to be very large (mesh-estimate.ts) or the memory above the limit */
 	anyway?: boolean;
+	/** what the run may take */
+	memory?: RunMemory;
 	/** study to solve (amp-spec `studies[].id`); absent = the first study */
 	studyId?: string;
+	/** id of a sweep that changes only the frequency of a 3D wave: its points hand on mesh and solver within a worker */
+	sweep?: string;
+	/** highest frequency of that sweep, Hz: the solver of the first point then serves all */
+	top?: number;
 }
 
 export type ToRunner = ToWorker;
 export type FromRunner =
 	| FromWorker
 	| { type: 'mesh'; id: string; mesh: Mesh; quality: Float64Array; ms: { parse: number; geometry: number; mesh: number }; source: string; /** mesh-only runs: what the picture shows */ picture?: Picture; ts: string }
+	/** in a sweep: the mesh that this worker sent for its point before */
+	| { type: 'mesh-again'; id: string; ms: { parse: number; geometry: number; mesh: number }; source: string; ts: string }
 	| { type: 'unavailable'; id: string; reasons: string[]; ts: string };
 
 export const nowIso = (): string => {

@@ -13,7 +13,7 @@
 
 import { FRESH } from '@amp/spec/fresh';
 import type { FieldData, Mesh, RunContext, Solution, Spec, StudyNode } from '@amp/spec/types';
-import { SparseCholesky, analyze, buildElementPattern, elementSlots, type SymbolicAnalysis } from '@amp/core/la/sparse';
+import { SparseCholesky, analyze, eliminationOrder, buildElementPattern, elementSlots, type SymbolicAnalysis } from '@amp/core/la/sparse';
 import { csrMatMat, csrTranspose } from '@amp/core/la/amg';
 import { tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
@@ -27,7 +27,6 @@ import type { Csr } from '../common/scalar.ts';
 import { StageTimer, attachMesh, checkAbort, makeSolution, scalar } from '../common/solution.ts';
 import { CellEval, tensorMatrices, type Tensor } from './elements.ts';
 import { C0, inCellOrder, toHcurlMesh, type HcurlMesh } from './base.ts';
-import { cellDissection } from './order.ts';
 import { cellForm, energyFields, energyOf, magnetic, magneticFields, permittivityFields, volumes } from './fields.ts';
 import { curvedTetMatrices, mediaGroups, nodalFields, tetGrads } from './index.ts';
 
@@ -253,8 +252,8 @@ function gradients(c: Cell, k: readonly number[], M: CVec, keep: { emb: Embeddin
   if (loose.length) for (let i = 0; i < nH; i++) for (let q = hRed.pat.rowptr[i]!; q < hRed.pat.rowptr[i + 1]!; q++) { const j = hRed.pat.colidx[q]!; if (hold[i] || hold[j]) { A.im[q] = 0; if (i !== j) A.re[q] = 0; } }
   const real = isRealMatrix(A);
   let solve: (x: Float64Array) => Float64Array;
-  if (real) { const f = new SparseCholesky(hRed.pat, null, { sym: (keep.real ??= analyze(hRed.pat)) }); if (!f.factor(A.re)) throw new Error('emw: internal: the matrix of the potentials is not positive definite'); solve = (x) => { const a = f.solve(x.slice(0, nH), new Float64Array(nH)) as Float64Array, b = f.solve(x.slice(nH), new Float64Array(nH)) as Float64Array, y = new Float64Array(2 * nH); y.set(a); y.set(b, nH); return y; }; }
-  else { const e = (keep.emb ??= embedding(hRed.pat)), f = new SparseCholesky(e.pat, null, { sym: (keep.sym ??= analyze(e.pat)) }); if (!f.factor(embedValues(e, A))) throw new Error('emw: internal: the matrix of the potentials is not positive definite'); solve = (x) => f.solve(x, new Float64Array(2 * nH)) as Float64Array; }
+  if (real) { const f = new SparseCholesky(hRed.pat, null, { sym: (keep.real ??= analyze(hRed.pat)), precision: 'double' }); if (!f.factor(A.re)) throw new Error('emw: internal: the matrix of the potentials is not positive definite'); solve = (x) => { const a = f.solve(x.slice(0, nH), new Float64Array(nH)) as Float64Array, b = f.solve(x.slice(nH), new Float64Array(nH)) as Float64Array, y = new Float64Array(2 * nH); y.set(a); y.set(b, nH); return y; }; }
+  else { const e = (keep.emb ??= embedding(hRed.pat)), f = new SparseCholesky(e.pat, null, { sym: (keep.sym ??= analyze(e.pat)), precision: 'double' }); if (!f.factor(embedValues(e, A))) throw new Error('emw: internal: the matrix of the potentials is not positive definite'); solve = (x) => f.solve(x, new Float64Array(2 * nH)) as Float64Array; }
   // the gradient on the originals: (G phi)_d = p_b phi_b - p_a phi_a on edge (a, b), phi_e on the second function of an edge
   const ends = (i: number): Array<[number, number]> => { const d = red.at[i]!; return d < nE ? [[hm.edges[2 * d]!, -1], [hm.edges[2 * d + 1]!, 1]] : d < 2 * nE && c.space.ndt === 20 ? [[nN + d - nE, 1]] : []; };
   const ptr = new Int32Array(n + 1), col: number[] = [], gr: number[] = [], gi: number[] = [];
@@ -302,7 +301,7 @@ export async function solveEmCell(p: EmCellProblem): Promise<EmCellSolution> {
   const path = p.path ? bandPath(p.path.kPath, p.path.interpolate) : { k: [turn ? [] : pm.kSetting.map((v) => v ?? 0)], label: ['k'] as Array<string | null> }, b = pm.lattice.length && !turn ? pm.reciprocal() : [], kVec = path.k.map((k) => (b.length ? pm.kFromReduced(k) : [0, 0, 0])), nk = kVec.length;
   const near = !!p.shiftHz && p.shiftHz > 0, sigma = near ? (2 * Math.PI * p.shiftHz! / C0) ** 2 : -c.scale, small = STATIC * c.scale;
   const open: string[] = [], notes: string[] = [], say = (s: string | null): void => { if (s && !open.includes(s)) open.push(s); };
-  const emb: { current: Embedding | null } = { current: null }, order = { perm: eliminationOrder(c, p) }, keep = { ...FRESH, emb: null, sym: null, real: null };
+  const emb: { current: Embedding | null } = { current: null }, order = { perm: eliminationOrder(red.pat, { tryAbove: 0 }) }, keep = { ...FRESH, emb: null, sym: null, real: null };
   const labelled = new Map<string, number>(); path.label.forEach((l, i) => { const key = path.k[i]!.map((v) => v.toFixed(12)).join(','); if (l !== null && !labelled.has(key)) labelled.set(key, i); });
   const shown = new Set(labelled.values()), all: Array<{ lambda: number[]; vecs: CVec[] }> = [], residual: number[][] = [], grads: number[] = [], statics: number[] = [], check: EmCellDetail['check'] = [];
   let applications = 0, factor = '', divergence = 0;
@@ -370,13 +369,6 @@ export async function solveEmCell(p: EmCellProblem): Promise<EmCellSolution> {
   const data: EmBands = { labels: path.label.flatMap((l, index) => (l === null ? [] : [{ index, label: l }])), k: kVec, kReduced: path.k, distance, f, lattice: { a: pm.lattice, b }, fieldSteps, ...(turn ? { turn: { ...FRESH, centre: turn.centre, sectors: 2, m: turn.m } } : {}) };
   Object.assign(sol, { wave2d: { kind: 'emw', field: 'E', study: bands ? 'bands' : 'eigen', bands: data } });
   return Object.assign(sol, { detail: { ...FRESH, residual, gradients: grads, statics, check, divergence } });
-}
-
-/** Nested dissection of the cells (order.ts); the unknowns of two images are one, so a cut through the cell closes around it. */
-function eliminationOrder(c: Cell, p: EmCellProblem): Int32Array {
-  const { ndt, tetDofs } = c.space, { nTets, tets } = c.hm, cells: number[] = [], centre = new Float64Array(3 * nTets);
-  for (let t = 0; t < nTets; t++) { if (p.mask && !p.mask[t]) continue; cells.push(t); for (let i = 0; i < 4; i++) for (let d = 0; d < 3; d++) centre[3 * t + d]! += c.mesh.nodes[3 * tets[4 * t + i]! + d]! / 4; }
-  return cellDissection(c.red.pat, cells, tetDofs.slice(0, ndt * nTets).map((d) => c.red.red[d]!), ndt, centre);
 }
 
 /** Number of gradients at a wavevector. */

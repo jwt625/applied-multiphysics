@@ -8,6 +8,7 @@
 import type { Mesh, SolverRecord } from '@amp/spec/types';
 import { analyze, blockElementSlots, blockPattern, buildElementPattern, elementSlots, entryIndex, SparseCholesky } from '@amp/core/la/sparse';
 import { buildAMG } from '@amp/core/la/amg';
+import { hear, tellIterative, unheard, withinLimit } from './memory.ts';
 import { NPC, nCells, nNodes } from './mesh.ts';
 import { RESIDUAL, track } from './convergence.ts';
 import { defaultRule, facetJac, gatherX, physGrad, shapeTable, type ShapeTable } from './lagrange.ts';
@@ -272,6 +273,13 @@ export const AUTO_FLOPS_PER_DOF = 3e5;
 /** 'auto': AMG-PCG when the direct factor L would need more bytes than this (browser memory budget). */
 export const AUTO_MAX_FACTOR_BYTES = 2 ** 30;
 
+/**
+ * Memory of a run with AMG-PCG, bytes, the assembly of the matrix included. Measured 2027-01-01 (peak of the process over that with the
+ * prepared model): scalar problems 120 to 224 bytes per entry for 9 to 1 million entries, which the formula gives to -7 and +9 %;
+ * elasticity with quadratic elements, whose coarse levels are small, 65 to 82.
+ */
+export const amgBytes = (nnz: number, elastic: boolean): number => (elastic ? 80 * nnz : 120 * nnz + 1e8);
+
 /** The 'auto' choice for a pattern with n rows and a symbolic analysis giving flops and nnzL. */
 export function autoSolverChoice(n: number, flops: number, nnzL: number): { kind: 'cholesky' | 'amg-pcg'; reason: string } {
   const fpd = flops / Math.max(n, 1), bytes = 8 * nnzL;
@@ -395,10 +403,10 @@ export class SpdSolver {
     if (ambient && ambient.setting && kind === 'cholesky') {
       let useAmg = ambient.setting === 'amg-pcg', reason: string | undefined;
       if (ambient.setting === 'auto') {
-        const sym = analyze(pat);
-        const c = autoSolverChoice(pat.n, Number(sym.flops), Number(sym.nnzL));
-        useAmg = c.kind === 'amg-pcg'; reason = `auto: ${c.reason}`;
-        if (!useAmg) this.sym = sym;   // reused by the direct factor (same AMD analysis SparseCholesky would compute)
+        const sym = unheard(() => analyze(pat));
+        const c = autoSolverChoice(pat.n, Number(sym.flops), Number(sym.nnzL)), by = withinLimit(sym, amgBytes(pat.nnz, !!o.amg), c.kind === 'cholesky');
+        useAmg = !by.direct; reason = `auto: ${by.why || c.reason}`;
+        if (!useAmg) { this.sym = sym; hear(sym); }   // reused by the direct factor (same AMD analysis SparseCholesky would compute)
       }
       if (useAmg) { this.kind = 'amg-pcg'; this.rtol = ambient.rtol; }
       this.rec = { kind: this.kind, dof: pat.n, ...(useAmg ? { rtol: this.rtol } : {}), ...(reason ? { reason } : {}) };
@@ -408,6 +416,7 @@ export class SpdSolver {
       this.rec = { kind: this.kind, dof: pat.n, ...(this.kind === 'amg-pcg' ? { rtol: this.rtol } : {}), silent: true };
       ambient.records.push(this.rec);
     }
+    if (this.kind === 'amg-pcg') tellIterative(pat.n, amgBytes(pat.nnz, !!o.amg), pat.nnz);
   }
   private sym: ReturnType<typeof analyze> | null = null;
   factor(val: Float64Array): void {

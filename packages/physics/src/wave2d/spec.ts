@@ -55,6 +55,7 @@ export const WAVE2D_REGISTRATIONS: Registration[] = [
       kPath: z.array(z.strictObject({ label: z.string().min(1).max(16), k: z.array(z.number()).min(1).max(3) })).min(1).meta({ description: 'Path points, k in units of the reciprocal lattice vectors of the periodic conditions in their listed order (b1, b2, in 3D also b3, with a_i . b_j = 2 pi delta_ij); e.g. Gamma [0, 0], X [0.5, 0], M [0.5, 0.5]' }),
       interpolate: z.number().int().min(0).max(64).optional().meta({ description: 'Points inserted between consecutive path points (default 4)' }),
       nBands: z.number().int().min(1).max(32).optional().meta({ description: 'Bands per k point (default 8)' }),
+      precision: z.enum(['auto', 'double']).optional().meta({ description: 'arithmetic of the direct solver, as in the other studies' }),
     }) },
 ];
 

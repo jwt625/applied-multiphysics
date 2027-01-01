@@ -18,7 +18,7 @@ export interface SymbolicAnalysis {
   Sp: Int32Array; Si: Int32Array; Lxp: Float64Array; nnzLStored: number; maxFront: number; patternKey: string;
   timing: { ordering_ms: number; symbolic_ms: number };
 }
-export interface AnalyzeOptions { perm?: Int32Array; ordering?: 'amd' | 'nd'; x?: Float64Array; y?: Float64Array; relax?: boolean }
+export interface AnalyzeOptions { perm?: Int32Array; ordering?: 'amd' | 'graph' | 'nd'; x?: Float64Array; y?: Float64Array; relax?: boolean }
 /** Numeric supernodal Cholesky factor (sparse.factorNumeric). */
 export interface NumericFactor { sym: SymbolicAnalysis; Lx: Float64Array; ok: boolean; work: unknown; /** front kernel used ('blocked' | 'wasm', DevLog-016) */ kernel?: 'blocked' | 'wasm'; /** WASM solve state when Lx lives in WebAssembly memory (DevLog-045), else null */ ws?: unknown }
 

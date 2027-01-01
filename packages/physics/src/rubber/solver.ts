@@ -141,7 +141,7 @@ export class RubberSolver {
     for (let i = 0; i < n; i++) b[i] = -R[sub.inv[i]!]! - out[sub.inv[i]!]!;
     const val = new Float64Array(sub.pat.nnz);
     for (let z = 0; z < val.length; z++) val[z] = K[sub.src[z]!]!;
-    const f = this.ldl.factor(val);
+    const f = this.ldl.factor(val, { ...FRESH, inertia: false });
     if (!f.ok) throw new NotConverged('the matrix is singular');
     let x: Float64Array;
     if (!this.skew.length) x = this.ldl.solve(b, new Float64Array(n));

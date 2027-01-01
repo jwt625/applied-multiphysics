@@ -552,6 +552,7 @@
    "ndt | modeFields | integers"
   ],
   "packages/physics/src/em3d/driven.ts": [
+   "order | solveDriven | integers",
    "solvedFrequencies | solveDriven | integers",
    "cell, grounds, symmetric | openRegion | integers",
    "length | writeFields | integers",

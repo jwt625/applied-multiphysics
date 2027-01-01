@@ -4,7 +4,7 @@
 // Freshness (audit B1): every solution is tagged with the spec hash it was computed from; it is fresh only while that
 // hash equals the model's current spec hash and it came from a full-resolution run. A run that ends unavailable or in
 // an error drops the solution (audit S1). Eval-case values are credited only when prepareRun reports using them (S2).
-import { createOpLog, parseSpecText, resolveParams, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
+import { createOpLog, parseSpecText, parseYaml, resolveParams, resolveQuantity, resultsOf, runnable, units, type ParamInfo, type Registry, type SpecIssue } from '@amp/spec';
 import type { JsonPatchOp } from '@amp/spec/types';
 import type { ConvergenceCurve, Mesh, Operation, ProgressMore, Solution } from '@amp/spec/types';
 import { EngineClient, type RunOutcome } from '../engine/client';
@@ -25,9 +25,10 @@ import { scopeOf } from '../engine/spec-adapter';
 import { fmt } from '../gfx/ticks';
 import { unitLabel } from '../gfx/units.ts';
 import { paramsOf, resultsClient, runKey, runStudies, setParams, type ResultsRun, type RunSource, type Solved } from '../results/api.ts';
-import { costOf, MEMORY_LIMIT, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
+import { aboveLimit, costOf, sizeText, STUDY_SIZES, toldBytes, tooLarge, type LevelValue, type MeshLevel, type MeshStudy } from '../post/mesh-study.ts';
 import type { ResultTable } from '../results/api.ts';
 import { evalGroups, evalKey, evalsOfTable, itemOf, presentEvals, singleValues, unread, SweepEvalQueue, evalRoom, tableFailure, type EvalState, type SweepEval } from './sweep-evals.ts';
+import { onlyFrequency, topFrequency } from '@amp/spec/frequency-only';
 import { onePointAtATime, sweptParam } from '../state/sweep.ts';
 import { tableStudies } from '../state/study-results.ts';
 import { arrayBytes, isLetGo, keptLimit, keptTables, numbersOnly, studyTexts, toLetGo, touchedStudies, withoutFields, type Kept, type KeptTables, type TablesRead } from '../state/kept-runs.ts';
@@ -283,8 +284,12 @@ export class Session {
 	private pending: { scale: number; solve: boolean } | null = null;
 	private dragT0 = 0;
 
+	private keptBytes = (): number => [...this.kept.values()].reduce((n, k) => n + k.bytes, 0);
+	private moreEngine(): EngineClient { const e = new EngineClient(); e.held = this.keptBytes; return e; }
 	private constructor(model: ModelState) {
 		this.model = model;
+		// a run has less room beside the results of other studies
+		this.engine.held = this.keptBytes;
 		this.prevSpec = model.specHash;
 		this.texts = studyTexts(model.data);
 		this.unsub = model.onEdit((op) => this.onEdit(op));
@@ -769,6 +774,8 @@ export class Session {
 		const steps = new SweepSteps(appLog.show, this.physName, points.map((p) => p.label), axes.at(-1)?.values.length);
 		appLog.info(`sweep ${par.id}: ${total} points over ${axes.map((a) => `${a.param} (${a.values.length})`).join(' x ')}`);
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
+		// only the frequency changes: as many workers as fit, each with a part of the range, whose points hand on mesh and solver
+		const large = onePointAtATime(base.data, par.inner), handOn = large && onlyFrequency(base.data, par.inner, axes.map((a) => a.param)), workers = this.sweepWorkers ?? (large && !handOn ? 1 : undefined);
 		let solved = 0, last = { kind: 'cancelled', ms: 0 } as RunOutcome;
 		const put = () => { if (tok === this.sweepToken) this.publish(); };
 		// 1. every point's spec text (a point whose text cannot be built is an error and is not run)
@@ -784,10 +791,11 @@ export class Session {
 		const idx = points.filter((_, i) => texts[i] !== null).map((p) => p.index);
 		const lms: Array<{ m: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null> = points.map(() => null);
 		const start = (p: SweepPoint) => { if (p.status === 'pending') { p.status = 'solving'; put(); } };
+		const top = handOn ? topFrequency(idx.map((i) => parseYaml(texts[i]!).data), par.inner) : 0;
 		const jobs = idx.map((i) => {
 			const p = points[i]!;
 			return {
-				specText: texts[i]!, options: { meshScale: 1, ...kase },
+				specText: texts[i]!, options: { meshScale: 1, ...kase, ...(handOn ? { sweep: `${tok}`, top } : {}) },
 				handlers: {
 					mesh: (m: Mesh, q: Float64Array, ms: MeshInfo['ms'], src: string) => { lms[i] = { m, q, ms, src }; },
 					progress: (st: string, f: number, msg: string | undefined, ts: string, more?: ProgressMore) => {
@@ -820,13 +828,12 @@ export class Session {
 			put();
 			if (o.kind === 'result') appLog.info(`${tag} ${p.label}: solved in ${fmtMs(o.ms)}, ${o.solution.stats.dof} DOF`);
 			else appLog.warn(`${tag} ${p.label}: ${p.status}: ${p.message}`);
-			if (o.kind === 'result' && !this.pinned) this.showPoint(p.index);
+			if (o.kind === 'result' && !this.pinned && !(handOn && p.index < this.active)) this.showPoint(p.index);
 			if (o.kind === 'result' && solved === 1) this.solvedSeq++;
 			if (this.active < 0 && L) this.showPoint(p.index);
 			last = o;
 		};
-		const large = onePointAtATime(base.data, par.inner), workers = this.sweepWorkers ?? (large ? 1 : undefined);
-		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), large || undefined) : [];
+		const outs = idx.length ? await this.engine.runSweep(jobs, onPoint, workers, evalRoom(this.evalQueue, SWEEP_EVAL_PENDING, this.post), handOn ? false : large || undefined) : [];
 		const stopped = tok !== this.sweepToken || outs.some((o) => o.kind === 'cancelled');
 		steps.finish(stopped);
 		if (tok === this.sweepToken) this.feed?.close();
@@ -1216,7 +1223,7 @@ export class Session {
 		this.solution = null;
 		const text = await this.runText(par, p.values, base);
 		if (tok !== this.reToken) return;
-		this.reEngine ??= new EngineClient();
+		this.reEngine ??= this.moreEngine();
 		let lm: { m: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null = null;
 		const kase = this.useCase && this.caseInfo ? { case: this.caseInfo.data } : {};
 		const o = await this.reEngine.run(text, { meshScale: 1, ...kase }, { mesh: (m, q, ms, src) => { lm = { m, q, ms, src }; } });
@@ -1314,8 +1321,8 @@ export class Session {
 					if (!live()) return;
 					if (stage === 'prepare' && msg && /not nested|slices through layer|gives the same mesh/.test(msg)) nested = false;
 					// the solver knows the size of its matrix before it is computed
-					const b = stage === 'memory' ? toldBytes(msg ?? '') : 0;
-					if (b > MEMORY_LIMIT) this.endMeshStudy(`${sizeText(h)} needs about ${(b / 1e9).toFixed(1)} GB of memory, more than the ${MEMORY_LIMIT / 1e9} GB set for this page`);
+					const much = stage === 'memory' ? aboveLimit(toldBytes(msg ?? '')) : '';
+					if (much) this.endMeshStudy(`${sizeText(h)} ${much}`);
 				},
 				got: async (h, L, ms) => {
 					levels.push({ h, dof: L.solution.stats.dof, cells: L.mesh.cells.domain.length, ms, nested, factor: L.solution.stats.factorBytes ?? 0, ...(await this.meshValues(L.solution, L.mesh, data, params, study, false)) });
@@ -1411,7 +1418,7 @@ export class Session {
 		for (const h of o.hs) {
 			const no = o.start(h);
 			if (no) return `level h ${h}: ${no}`;
-			this.accEngine ??= new EngineClient();
+			this.accEngine ??= this.moreEngine();
 			let lm: { mesh: Mesh; q: Float64Array; ms: MeshInfo['ms']; src: string } | null = null;
 			const t0 = performance.now();
 			const r = await this.accEngine.run(o.text, { meshScale: h, ...kase, ...(o.studyId !== undefined ? { studyId: o.studyId } : {}) }, {

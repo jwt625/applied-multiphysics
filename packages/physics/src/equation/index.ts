@@ -64,8 +64,7 @@ export function assembleEquation(m: Mesh, mask: Uint8Array, parts: readonly Part
   if (bare.size) throw new Error(`equation: no part gives the coefficients of ${[...bare].map((d) => m.entities.domains[d]!.id).join(', ')}`);
   // held and unused nodes: unit diagonal in K, none in M
   for (let i = 0; i < pat.n; i++) if (fixed[i] || !used[i]) { fixed[i] = 1; for (let s = pat.rowptr[i]!; s < pat.rowptr[i + 1]!; s++) if (pat.colidx[s] === i) K.re[s] = 1; }
-  const x = new Float64Array(pat.n), y = x.slice(); for (let i = 0; i < pat.n; i++) { x[i] = m.nodes[2 * i]!; y[i] = m.nodes[2 * i + 1]!; }
-  return { pat, sym: analyze(pat, { ordering: 'nd', x, y }), K, M };
+  return { pat, sym: analyze(pat), K, M };
 }
 
 export const equationModule: PhysicsModule = {

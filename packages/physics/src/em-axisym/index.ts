@@ -222,7 +222,7 @@ export async function solveAxisymModes(p: AxisymProblem): Promise<Solution & { d
   timer.stop('assemble');
   checkAbort(p.signal);
   timer.start('factor');
-  const hChol = nH ? new SparseCholesky({ n: nH, rowptr: Ah.rowptr, colidx: Ah.colidx, nnz: Ah.colidx.length }) : null;
+  const hChol = nH ? new SparseCholesky({ n: nH, rowptr: Ah.rowptr, colidx: Ah.colidx, nnz: Ah.colidx.length }, null, { precision: 'double' }) : null;
   if (hChol && !hChol.factor(Ah.val)) throw new Error('emw-axisym: G^T M G not positive definite');
   timer.stop('factor');
   const Mx = new Float64Array(nf), gr = new Float64Array(nH), gz = new Float64Array(nf);

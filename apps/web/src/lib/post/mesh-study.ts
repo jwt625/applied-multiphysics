@@ -5,6 +5,7 @@
 // a level will cost is estimated from the solved ones.
 import { NO_ORDER, observedOrder, richardsonRule } from '../../../../../packages/eval/src/metrics.ts';
 import type { Mesh, Solution } from '@amp/spec/types';
+import { gbText, memoryLimit } from '../state/memory-limit.ts';
 import type { CaseRef, LevelRecord } from './accuracy.ts';
 
 /** One value of the study on one mesh. */
@@ -145,8 +146,6 @@ export function orderOf(f: ReadonlyArray<number | null>, h: readonly number[], o
 
 // ---- cost ------------------------------------------------------------------------------------------------------
 
-/** largest memory a level may take on this page, bytes */
-export const MEMORY_LIMIT = 2e9;
 /** as in the Play views: larger levels are not tried in a browser */
 export const DOF_LIMIT = 1_000_000;
 
@@ -184,9 +183,11 @@ export function costOf(levels: readonly MeshLevel[], h: number, dim: number): Co
 /** Size that the solver states before it computes its matrix (physics common/memory.ts), bytes; 0 without one. */
 export const toldBytes = (msg: string): number => 1e9 * Number(/memory: about ([\d.]+) GB/.exec(msg)?.[1] ?? 0);
 
+/** A level of so many bytes is above the limit of this page: why, else ''. */
+export const aboveLimit = (bytes: number): string => (bytes > memoryLimit() ? `needs about ${(bytes / 1e9).toFixed(1)} GB of memory, more than the limit of ${gbText(memoryLimit())} in Settings` : '');
 /** Why a level is left out, '' when it fits. */
 export function tooLarge(c: Cost): string {
-	if (c.bytes > MEMORY_LIMIT) return `needs about ${(c.bytes / 1e9).toFixed(1)} GB of memory, more than the ${MEMORY_LIMIT / 1e9} GB set for this page`;
+	const much = aboveLimit(c.bytes); if (much) return much;
 	if (c.dof > DOF_LIMIT) return `has about ${(c.dof / 1e6).toFixed(1)} million unknowns, more than the ${DOF_LIMIT / 1e6} million set for a browser`;
 	return '';
 }

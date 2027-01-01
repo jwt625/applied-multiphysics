@@ -11,8 +11,9 @@ import type { Mesh, Solution } from '@amp/spec/types';
 import { evalTable } from '../src/lib/results/adapter.ts';
 import { runStudies, type ResultTable } from '../src/lib/results/api.ts';
 import { evalGroups, evalsOfTable } from '../src/lib/workbench/sweep-evals.ts';
+import { memoryLimit } from '../src/lib/state/memory-limit.ts';
 import { caseConvergence } from '../src/lib/post/accuracy.ts';
-import { choices, costOf, DOF_LIMIT, MEMORY_LIMIT, orderOf, planLevels, referenceFor, resultOf, studyCsv, timeLeft, toldBytes, valuesOf, type MeshLevel, type MeshStudy } from '../src/lib/post/mesh-study.ts';
+import { choices, costOf, DOF_LIMIT, orderOf, planLevels, referenceFor, resultOf, studyCsv, timeLeft, toldBytes, valuesOf, type MeshLevel, type MeshStudy } from '../src/lib/post/mesh-study.ts';
 
 type Spec = Record<string, unknown> & { studies: Array<{ id: string; type: string; physics: string[] }>; params: Record<string, unknown> };
 const yaml = (path: string) => parseYaml(readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8')).data;
@@ -130,7 +131,7 @@ test('cost of the coming levels, and the first one that does not fit', () => {
 	const solid = planLevels([l(1, 40_000, 5000, 100e6)], [1, 0.5, 0.25], 3);
 	assert.deepEqual([solid.fit.length, solid.outH], [0, 0.5]);
 	assert.match(solid.out, /GB of memory/);
-	assert.ok(costOf([l(1, 40_000, 5000, 100e6)], 0.5, 3).bytes > MEMORY_LIMIT);
+	assert.ok(costOf([l(1, 40_000, 5000, 100e6)], 0.5, 3).bytes > memoryLimit());
 	assert.match(planLevels([l(1, 300_000, 5000, 0)], [1, 0.5], 2).out, /unknowns|memory/);
 	assert.equal(DOF_LIMIT, 1e6);
 	const two = [l(1, 1e4, 1000, 0), l(0.5, 4e4, 4000, 0)], [a, b] = timeLeft(two, [1, 0.5, 0.25], 0, 2);

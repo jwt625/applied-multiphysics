@@ -39,7 +39,8 @@
 	const pick = (step: number) => (wanted = { at, step });
 	const back = () => { wanted = null; asked = null; };
 	$effect(() => { const w = wanted; if (w && !busy) untrack(() => { wanted = null; asked = w.at === at && w.step !== own ? w : null; }); });
-	$effect(() => { line = can && st ? { word, have: can.have, now, value: (i) => stepValue(st, i), named: can.named, ...(own === null ? { back: `${can.named.length} saved in the plot` } : {}), onpick: pick, onback: back } : null; });
+	// the list may read its entries once more after the result was replaced: they are those of the steps it was made for
+	$effect(() => { const steps = st; line = can && steps ? { word, have: can.have, now, value: (i) => stepValue(steps, i), named: can.named, ...(own === null ? { back: `${can.named.length} saved in the plot` } : {}), onpick: pick, onback: back } : null; });
 	function save() {
 		const k = shown;
 		if (k !== null && can) void s.model.edit((d) => saveStep(d, group, k, st, can.ids), `save ${word.toLowerCase()} ${k + 1} in ${group}`).then(back);

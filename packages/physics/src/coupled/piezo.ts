@@ -526,7 +526,7 @@ export async function solvePiezo(p: PiezoProblem): Promise<Solution & { detail: 
     }
     const t0 = performance.now();
     const f = new SupernodalLDLT(analyze(R.pat));
-    const fr = f.factor(Ks);
+    const fr = f.factor(Ks, { ...FRESH, inertia: false });
     if (!fr.ok) throw new Error('piezo: LDL^T failed');
     timer.add('factor', performance.now() - t0);
     const t1 = performance.now();

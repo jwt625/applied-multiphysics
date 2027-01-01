@@ -8,6 +8,10 @@ import assert from 'node:assert/strict';
 import { buildElementPattern, analyze, SparseCholesky, solveNumericMulti } from '../src/la/sparse.mjs';
 import { SupernodalLDLT } from '../src/la/ldlt.mjs';
 import { DEFAULT_REAL_SOLVE, setDefaultRealSolve, wasmSolveSupported, SOLVE_MIN_NNZL, QCAP } from '../src/la/wasm/solve-real.mjs';
+import { setPrecision } from '../src/la/precision.ts';
+
+// these tests look at the 64 bit factor itself
+setPrecision('double');
 
 const skip = !wasmSolveSupported() && 'no WebAssembly SIMD';
 

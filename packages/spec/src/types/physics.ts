@@ -14,6 +14,8 @@ export interface ProgressMore {
   curves?: ConvergencePart[];
   /** a finished step of the study with its single values (stage 'step', no text) */
   step?: StepResult;
+  /** memory that this run takes at its peak, bytes (stage 'memory', no text): how many such runs fit at once */
+  bytes?: number;
 }
 
 /** Values of one finished step of a study, sent while the others are solved. */
@@ -24,6 +26,9 @@ export interface StepResult extends Pick<NonNullable<Solution['steps']>, 'kind' 
   /** named `<name>_<k>`, as in the solution */
   scalars: Solution['scalars'];
 }
+
+/** What a run may take, bytes: the limit of the visitor, and the part of it that is used without the run. */
+export interface RunMemory { limit: number; used: number; /** the visitor wants the run though it is estimated to need more */ anyway?: boolean }
 
 export interface RunContext {
   spec: Spec;
@@ -36,6 +41,8 @@ export interface RunContext {
   study: StudyNode;
   progress(stage: string, frac: number, msg?: string, more?: ProgressMore): void;
   signal: AbortSignal;
+  /** absent: no limit but those of the solvers */
+  memory?: RunMemory;
   /** Coupled inputs from upstream physics, filled by the study driver for downstream physics (C11). */
   inputs?: CoupledInput[];
 }

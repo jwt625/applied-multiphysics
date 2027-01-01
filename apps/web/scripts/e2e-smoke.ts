@@ -185,6 +185,8 @@ async function newPage(b: Browser): Promise<{ page: Page; errs: Errors }> {
 	// the memory rule (2 GB) applies to the page process here: report 2 GB device memory so the sweep worker pool
 	// (engine/pool.ts, floor(deviceMemory / 2) workers) runs one worker; the pool itself is checked outside this smoke
 	await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => 2, configurable: true }); });
+	// a device that reports 2 GB gets half of it as its limit; the limit checked here is the 2 GB of the rule, as a visitor sets it
+	await ctx.addInitScript(() => { try { localStorage.setItem('amp.memory-limit', '2'); } catch { /* blank page */ } });
 	await ctx.addInitScript(() => {
 		const w = window as unknown as { __ends?: number };
 		addEventListener('scrollend', (e) => { if (e.target instanceof Element && e.target.matches('.view')) w.__ends = (w.__ends ?? 0) + 1; }, true);
@@ -1488,15 +1490,26 @@ async function checkSim(b: Browser, id: string, mods: AppMods, sampler: Sampler)
 			const seq = await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.solvedSeq as number);
 			const t1 = Date.now();
 			await page.locator('header .tools button').filter({ hasText: /^\s*Compute\s*$/ }).click({ timeout: 10000 });
-			await page.waitForFunction((q) => {
+			const settled = (left: string[]) => page.waitForFunction(({ q, left }) => {
 				const s = (window as unknown as W).__ampWorkbench.session;
-				return ['unavailable', 'error'].includes(s.status) || (s.status === 'solved' && s.fresh && s.solvedSeq > q);
-			}, seq, { timeout: T.compute, polling: 250 });
-			const c = await statusOf(page, '__ampWorkbench');
+				return left.includes(s.status) || (s.status === 'solved' && s.fresh && s.solvedSeq > q);
+			}, { q: seq, left }, { timeout: T.compute, polling: 250 });
+			await settled(['unavailable', 'error']);
+			let c = await statusOf(page, '__ampWorkbench');
+			// asked because of its estimated memory: go on as a visitor can; the memory it really takes is sampled all the same
+			if (c?.status === 'unavailable' && c.reasons.some((x) => /more than the limit of .* in Settings/.test(x))) {
+				warns.push(`asked first: ${c.reasons[0]}`);
+				await page.getByRole('button', { name: 'Compute anyway' }).first().click({ timeout: 10000 });
+				await page.waitForFunction(() => (window as unknown as W).__ampWorkbench.session.status !== 'unavailable', null, { timeout: 30000 * TS });
+				await settled(['unavailable', 'error']);
+				c = await statusOf(page, '__ampWorkbench');
+			}
 			info.compute = { ms: Date.now() - t1, engineMs: c?.ms, solvedStudy: await page.evaluate(() => (window as unknown as W).__ampWorkbench.session.solvedStudy ?? null), status: c?.status, stats: c?.stats, sweep: c?.sweep, ...(c?.status !== 'solved' ? { error: c?.error, reasons: c?.reasons } : {}) };
 			if (c?.status !== 'solved') throw new Error(`compute: status ${c?.status}: ${c?.error || c?.reasons.join('; ')}`);
 			// results view drawn: give the post worker time for the field, then the canvas check (one retry after 3 s)
 			await page.waitForTimeout(1500);
+			// a mirrored dataset of a large 3D model takes some seconds to read, and the page says so meanwhile
+			await page.getByText('Reading the dataset').waitFor({ state: 'hidden', timeout: 30000 * TS });
 			let cv = await canvasStats(page);
 			if ('error' in cv || (cv.fracNonBg < NOT_BLANK && !('curvePixels' in cv))) { await page.waitForTimeout(3000); cv = await canvasStats(page); }
 			info.canvas = { ...cv, mode: await page.evaluate(() => (window as unknown as W).__ampWorkbench.mode as string) };
