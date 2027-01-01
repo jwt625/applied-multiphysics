@@ -16,6 +16,7 @@ import { toMesh2D, triShapeQuality } from '../post/field2d';
 import { cellQuality } from '../post/solid3d';
 import { findModule, loadPhysics, type PhysicsExports } from './physics';
 import { appRegistry } from './registry';
+import type { SweepStore } from '@amp/physics';
 import { orderMsg } from '../state/steps.ts';
 import { nowIso, type FromRunner, type RunOptions, type ToRunner } from './protocol';
 
@@ -28,6 +29,14 @@ interface StudyDriver {
 	solveSteps?: (spec: Spec, studyId?: string) => Array<{ id: string; label?: string }>;
 }
 const runs = new Map<string, AbortController>();
+/** what the points of the sweep at hand hand on (RunOptions.sweep); any other run lets it go */
+let kept: { id: string; store: SweepStore } | null = null;
+function storeOf(phys: PhysicsExports | null, sweep: RunOptions['sweep']): SweepStore | null {
+	if (kept && kept.id !== sweep) { kept.store.clear(); kept = null; }
+	const make = (phys as { SweepStore?: new () => SweepStore } | null)?.SweepStore;
+	if (sweep && make) kept ??= { id: sweep, store: new make() };
+	return kept?.store ?? null;
+}
 
 const post = (m: FromRunner, transfer: Transferable[] = []) => ctx.postMessage(m, transfer);
 
@@ -49,7 +58,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 	const progress: RunContext['progress'] = (st, frac, msg, more) => post({ type: 'progress', id, stage: st, frac, ...(msg ? { msg } : {}), ...(more ? { more } : {}), ts: nowIso() });
 	try {
 		const t0 = performance.now();
-		const phys = await loadPhysics();
+		const phys = await loadPhysics(), store = storeOf(phys, opts.sweep);
 		const { reg, source } = appRegistry(phys);
 		let parsed = parseSpecText(specText, reg);
 		// unfinished entries (DevLog-089 s.8): left out and named when this run does not read them, else it stops with the list
@@ -110,7 +119,7 @@ async function run(id: string, specText: string, opts: RunOptions) {
 			await preloadMaterials();
 			// prepareRun's own default library is Node-only (null in a worker): pass the preloaded browser library so
 			// `ref: materials/<id>` properties resolve (found 2026-11-07, DevLog-030 / DevLog-029)
-			prep = await phys!.prepareRun!({ spec: parsed.data as Record<string, unknown>, physicsId: ready[0]!.pid, studyId: study!.id, hFactor: opts.meshScale ?? 1, signal: ac.signal, library: defaultLibrary(), ...(opts.case ? { case: opts.case } : {}) });
+			prep = await phys!.prepareRun!({ spec: parsed.data as Record<string, unknown>, physicsId: ready[0]!.pid, studyId: study!.id, hFactor: opts.meshScale ?? 1, signal: ac.signal, library: defaultLibrary(), ...(store ? { store } : {}), ...(opts.case ? { case: opts.case } : {}) });
 			mesh = prep.mesh;
 			meshSource = '@amp/physics prepareRun (solve order)';
 		} else {
@@ -153,6 +162,8 @@ async function run(id: string, specText: string, opts: RunOptions) {
 				: await mod.run({ ...prep, physicsId: pid, progress, signal: ac.signal });
 		} catch (e) {
 			// a module that cannot run with the inputs it was given (e.g. a material value that is N/A) has no result
+			// its matrix or factor may be half made
+			kept?.store.clear();
 			if (ac.signal.aborted) return;
 			post({ type: 'unavailable', id, reasons: [`${ready.length > 1 ? 'study' : pid}: ${(e as Error).message}`, ...(prep.notes ?? [])], ts: nowIso() });
 			return;

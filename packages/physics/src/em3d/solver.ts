@@ -10,15 +10,16 @@ import type { Mesh } from '@amp/spec/types';
 import { buildElementPattern, elementSlots, analyze, onSymbolic } from '@amp/core/la/sparse';
 import { makeFactor } from '@amp/core/la/ldlt-select';
 import { CMat, cluFactor, cluSolve } from '@amp/core/la/dense';
-import { gmres } from '@amp/core/la/krylov';
 import { tetMatricesP } from '@amp/core/fem/hcurl';
 import { buildSpace } from '@amp/core/fem/space';
 import { restrict, type Csr } from '../common/scalar.ts';
-import { RESIDUAL, track } from '../common/convergence.ts';
 import { FLAT, flatness, tetGrads } from './index.ts';
 import { toHcurlMesh, type HcurlMesh } from './base.ts';
+import { Iteration, WholeFactor } from './iterate.ts';
+import { FactorRule } from './reuse.ts';
+import { KEPT_FIELDS, KeptFields } from './start.ts';
 import { TwoLevel, multiply } from './twolevel.ts';
-import { CellEval, Faces, cmul, tensorMatrices, type Cx, type Tensor } from './elements.ts';
+import { CellEval, Faces, cmul, tensorMatrices, tensorPower, type Cx, type Tensor } from './elements.ts';
 
 /** Above this many unknowns the size of the direct factor is not even computed. */
 const DIRECT_MAX_UNKNOWNS = 150000;
@@ -33,8 +34,8 @@ export const DIRECT_REFUSE = 1e-3;
 /** Largest factor the solver starts with, bytes (complex entries of 16 bytes); a run above it stops with its size. A script in Node with more memory at hand can raise it. */
 export const DRIVEN_LIMITS = { factorBytes: 2 * 2 ** 30 };
 
-/** Frees an array at once, where the engine can (`transfer`); else it goes with the next garbage collection. */
-const giveBack = (a: Float64Array | Int32Array): void => { (a.buffer as { transfer?: (n: number) => unknown }).transfer?.(0); };
+/** Frees an array at once, where the engine can (`transfer`); else, as all memory of WebAssembly, it goes with the next garbage collection. */
+const giveBack = (a: Float64Array | Int32Array): void => { try { (a.buffer as { transfer?: (n: number) => unknown }).transfer?.(0); } catch { /* memory of WebAssembly */ } };
 export interface CVec { re: Float64Array; im: Float64Array }
 export const cvec = (n: number): CVec => ({ re: new Float64Array(n), im: new Float64Array(n) });
 export const dotT = (a: CVec, b: CVec): Cx => {
@@ -69,8 +70,12 @@ export class DrivenSolver {
   nPerturbed = 0; residual = 0;
 
   /** iterative path: preconditioner, iterations of the last solve */
-  private two: TwoLevel | null = null;
+  private two: TwoLevel | null = null; private slow: Set<number> | null = null;
   iterations = 0;
+  /** the iterative solves; on the direct path only in a sweep (`sweep`) */
+  solves: Iteration | null = null;
+  /** direct path: the factor is that of the matrix */
+  exact = true;
   readonly iterative: boolean;
   constructor(mesh: Mesh, order: 1 | 2, mask: Uint8Array, pecFacets: readonly number[], solver: 'auto' | 'direct' | 'iterative' = 'auto', layer: Uint8Array | null = null, /** wavenumber in each cell, 1/m */ wave: Float64Array | null = null) {
     this.mesh = mesh; this.order = order; this.mask = mask;
@@ -115,7 +120,7 @@ export class DrivenSolver {
       if (order !== 2) throw new Error('emw: the iterative solver needs elements of order 2');
       const nE = hm.nEdges, nV = hm.nNodes, direct = new Uint8Array(n);
       for (let e = 0; e < nE; e++) if (R.map[e]! >= 0) direct[R.map[e]!] = 1;
-      const slow = wave ? this.underResolved(cells, wave) : null;
+      const slow = this.slow = wave ? this.underResolved(cells, wave) : null;
       for (const t of cells) if (layer?.[t] || slow?.has(t) || flatness(mesh.nodes, hm.tets, t) < FLAT) for (let i = 0; i < ndt; i++) if (dofs[ndt * t + i]! >= 0) direct[dofs[ndt * t + i]!] = 1;
       const coarse: number[] = []; direct.forEach((v, i) => { if (v) coarse.push(i); });
       // scalar functions: vertices off the conductors, one bubble per free edge; edge function a-b = grad with -1 at a, +1 at b
@@ -125,6 +130,7 @@ export class DrivenSolver {
       for (let e = 0; e < nE; e++) if (R.map[nE + e]! >= 0) fn[nV + e] = na++;
       const ptr = new Int32Array(n + 1), col: number[] = [], val: number[] = [];
       for (let i = 0; i < n; i++) { const d = R.inv[i]!; const put = (f: number, v: number): void => { if (f >= 0) { col.push(f); val.push(v); } }; if (d < nE) { put(fn[hm.edges[2 * d]!]!, -1); put(fn[hm.edges[2 * d + 1]!]!, 1); } else if (d < 2 * nE) put(fn[nV + d - nE]!, 1); ptr[i + 1] = col.length; }
+      giveBack(R.val);
       this.two = new TwoLevel({ pat: R.pat, coarse: Int32Array.from(coarse), grad: { ptr, col: Int32Array.from(col), val: Float64Array.from(val) }, nGrad: na });
       this.sym = this.two.sym; bytes = 16 * (this.sym.nnzLStored + this.sym.maxFront ** 2);
     }
@@ -132,8 +138,8 @@ export class DrivenSolver {
     tell?.(iterative ? Object.assign(Object.create(this.sym) as typeof this.sym, { solver: `the iterative solver with ${n} unknowns (direct factor of its coarse part with ${this.sym.n})` }) : this.sym);
     this.iterative = iterative;
     if (bytes > DRIVEN_LIMITS.factorBytes) throw new Error(`emw: this mesh has ${n} unknowns and its direct factor needs ${(bytes / 1e9).toFixed(1)} GB, above the limit of ${(DRIVEN_LIMITS.factorBytes / 1e9).toFixed(1)} GB. Use larger cells (order 2 needs about 3 to 4 per wavelength), a smaller domain or symmetry planes`);
-    this.re = R.val; this.im = new Float64Array(R.pat.nnz);
-    if (!iterative) this.fac = makeFactor('wasm', this.sym);
+    this.re = this.two?.re ?? R.val; this.im = this.two?.im ?? new Float64Array(R.pat.nnz);
+    if (!iterative) this.fac = makeFactor('wasm', this.sym); else this.solves = new Iteration(this.two!, 1e-6);
   }
 
   cell(nGauss: number): CellEval {
@@ -142,21 +148,25 @@ export class DrivenSolver {
     return c;
   }
 
+  /** Tensors nu and eps of a cell that needs quadrature: in the matched layer, or curved. */
+  private tensors(t: number, md: CellMedia, layer: Layer | null): [Tensor, Tensor] | null {
+    const nu = 1 / md.mu[t]!, er = md.epsRe[t]!, ei = md.epsIm[t]!;
+    if (layer?.cell[t]) {
+      const a = layer.curl(t), b = layer.mass(t);
+      return [(x, y, z, re, im) => { a(x, y, z, re, im); for (let i = 0; i < 9; i++) { re[i]! *= nu; im[i]! *= nu; } },
+        (x, y, z, re, im) => { b(x, y, z, re, im); for (let i = 0; i < 9; i++) { const p = re[i]!, q = im[i]!; re[i] = p * er - q * ei; im[i] = p * ei + q * er; } }];
+    }
+    if (!this.useCurved || !this.hm.curved[t]) return null;
+    const iso = (a: number, b: number): Tensor => (_x, _y, _z, re, im) => { re.fill(0); im.fill(0); for (const i of [0, 4, 8]) { re[i] = a; im[i] = b; } };
+    return [iso(nu, 0), iso(er, ei)];
+  }
+
   /** Element matrices nu-curl and eps-mass of cell t (complex), into the four arrays. */
   element(t: number, md: CellMedia, layer: Layer | null, B: Float64Array[], work: Record<string, Float64Array>): void {
     const { hm, mesh } = this, [Sr, Si, Mr, Mi] = B as [Float64Array, Float64Array, Float64Array, Float64Array];
     const nu = 1 / md.mu[t]!, er = md.epsRe[t]!, ei = md.epsIm[t]!;
-    if (layer?.cell[t]) {
-      const a = layer.curl(t), b = layer.mass(t);
-      tensorMatrices(this.cell(4).at(t), (x, y, z, re, im) => { a(x, y, z, re, im); for (let i = 0; i < 9; i++) { re[i]! *= nu; im[i]! *= nu; } },
-        (x, y, z, re, im) => { b(x, y, z, re, im); for (let i = 0; i < 9; i++) { const p = re[i]!, q = im[i]!; re[i] = p * er - q * ei; im[i] = p * ei + q * er; } }, Sr, Si, Mr, Mi);
-      return;
-    }
-    if (this.useCurved && hm.curved[t]) {
-      const iso = (a: number, b: number): Tensor => (_x, _y, _z, re, im) => { re.fill(0); im.fill(0); for (const i of [0, 4, 8]) { re[i] = a; im[i] = b; } };
-      tensorMatrices(this.cell(4).at(t), iso(nu, 0), iso(er, ei), Sr, Si, Mr, Mi);
-      return;
-    }
+    const T = this.tensors(t, md, layer);
+    if (T) { tensorMatrices(this.cell(4).at(t), T[0], T[1], Sr, Si, Mr, Mi); return; }
     const P = work.P ??= new Float64Array(12), g = work.g ??= new Float64Array(12);
     for (let a = 0; a < 4; a++) for (let d = 0; d < 3; d++) P[3 * a + d] = mesh.nodes[3 * hm.tets[4 * t + a]! + d]!;
     const V = tetGrads(P, g);
@@ -201,17 +211,29 @@ export class DrivenSolver {
     throw new Error('emw: entry outside the sparsity pattern');
   }
 
-  factor(): void {
-    if (this.two) { this.residual = 0; this.iterations = 0; this.two.factor(this.re, this.im); return; }
+  /** Several matrices on this mesh follow each other: their solves start from the fields before, and a factor may serve several. */
+  sweep(): void {
+    const passes = this.two ? 3.7 : 1;
+    this.solves ??= new Iteration(new WholeFactor(this.pat, this.re, this.im, this.fac, () => this.factorWhole()), 1e-12, true);
+    this.solves.kept ??= new KeptFields(); this.solves.rule ??= new FactorRule(this.sym.flops, this.sym.nnzLStored, this.pat.nnz, passes);
+  }
+  /** The matrix is assembled, for wavenumber k and so many sources: factor it, or in a sweep perhaps later or not at all. */
+  factor(k = 0, sources = 1): void {
+    this.residual = 0; this.iterations = 0;
+    if (!this.solves) { this.factorWhole(); return; }
+    if (!this.two) this.exact = false;
+    this.solves.matrix(k, sources);
+  }
+  private factorWhole(): void {
     const r = this.fac.factor(this.re, this.im);
     if (!r.ok) throw new Error('emw: the factorisation failed (a resonance at exactly this frequency, or cells of zero volume); change the frequency slightly');
-    this.nPerturbed = r.nPerturbed; this.residual = 0;
+    this.nPerturbed = r.nPerturbed; this.exact = true;
   }
   /** After the last solve: matrix and factor make room for the fields. */
-  release(): void { giveBack(this.re); giveBack(this.im); this.fac = null!; this.two = null; this.re = this.im = new Float64Array(0); }
+  release(): void { giveBack(this.re); giveBack(this.im); this.fac = null!; this.two = null; this.solves = null; this.re = this.im = new Float64Array(0); }
   solve(b: CVec): CVec {
     if (b.re.every((v) => v === 0) && b.im.every((v) => v === 0)) return cvec(b.re.length);
-    if (this.two) return this.iterate(b, [], []);
+    if (!this.direct) { const x = this.iterate(b, [], []); if (x) return x; }
     const r = this.fac.solveRefined(this.pat, this.re, this.im, b.re, b.im, { maxSteps: 3, tol: 1e-12 });
     this.residual = Math.max(this.residual, r.relResidual);
     return { re: r.re, im: r.im };
@@ -227,6 +249,18 @@ export class DrivenSolver {
     if (!(rel < DIRECT_REFUSE)) throw new Error(`emw: the direct solver left a relative residual of ${rel.toExponential(1)}: the equations are nearly singular (a resonance without loss at this frequency, or cells far smaller than the wavelength). Change the frequency slightly, or add the loss of the walls`);
   }
 
+  /** Memory of a run with this solver at its peak, bytes, with the fields kept for a sweep of some ten points: an estimate for how many runs fit at once. */
+  footprint(): number {
+    const { sym, pat, mesh, two } = this, entry = two ? 8 : 16;
+    return 2.5e8 + entry * (sym.nnzLStored + 2 * sym.maxFront ** 2) + 28 * pat.nnz + this.slots.byteLength + Math.min(KEPT_FIELDS.bytes, 20 * 24 * pat.n) + 2500 * (mesh.nodes.length / 3);
+  }
+  /** Cells of `wave` that the direct block should hold are in it. */
+  covers(wave: Float64Array): boolean {
+    if (!this.two) return true;
+    const cells: number[] = []; for (let t = 0; t < this.hm.nTets; t++) if (this.mask[t]) cells.push(t);
+    for (const t of this.underResolved(cells, wave)) if (!this.slow?.has(t)) return false;
+    return true;
+  }
   /** The cells with the fewest per wavelength, see SLOW. */
   private underResolved(cells: readonly number[], wave: Float64Array): Set<number> {
     const per = new Map<number, number>();
@@ -243,22 +277,15 @@ export class DrivenSolver {
   /** Where the cells are too large for the wave (set by the driven solve), for the message of a failed iteration. */
   coarse = '';
   private flattest(): number { let m = 1; for (let t = 0; t < this.hm.nTets; t++) if (this.mask[t]) m = Math.min(m, flatness(this.mesh.nodes, this.hm.tets, t)); return m; }
-  /** Iterative solution of (A0 + V K V^T) x = b. */
-  iterate(b: CVec, V: readonly CVec[], K: readonly Cx[][]): CVec {
-    const two = this.two!, sparse = V.map((v) => { const at: number[] = []; for (let i = 0; i < v.re.length; i++) if (v.re[i] !== 0 || v.im[i] !== 0) at.push(i); return at; });
-    const op = (xr: Float64Array, xi: Float64Array, yr: Float64Array, yi: Float64Array): void => {
-      two.multiply(xr, xi, yr, yi);
-      const p = V.map((v, m): Cx => { let r = 0, i = 0; for (const q of sparse[m]!) { r += v.re[q]! * xr[q]! - v.im[q]! * xi[q]!; i += v.re[q]! * xi[q]! + v.im[q]! * xr[q]!; } return [r, i]; });
-      V.forEach((v, m) => { let c: Cx = [0, 0]; for (let l = 0; l < V.length; l++) { const z = cmul(K[m]![l]!, p[l]!); c = [c[0] + z[0], c[1] + z[1]]; } if (c[0] === 0 && c[1] === 0) return; for (const q of sparse[m]!) { yr[q]! += c[0] * v.re[q]! - c[1] * v.im[q]!; yi[q]! += c[0] * v.im[q]! + c[1] * v.re[q]!; } });
-    };
-    const tr = track('linear', 'GMRES', RESIDUAL)?.begin(1e-6);
-    // its vectors take the place of the fronts, which lie idle between two factorisations
-    const restart = 50, room = two.spare(restart + 1), work = room.Vr.length ? { n: b.re.length, m: restart, ...room } : null;
-    const r = gmres(op, (br, bi, zr, zi) => two.apply(br, bi, zr, zi), b.re, b.im, { rtol: 1e-6, maxIter: 400, restart, work, onIter: tr ? (_, e) => tr.push(e) : null });
-    tr?.end(r.converged);
-    this.iterations = Math.max(this.iterations, r.iterations); this.residual = Math.max(this.residual, r.relres);
-    if (!r.converged) throw new Error(`emw: the iterative solver stopped at a relative residual of ${r.relres.toExponential(1)} after ${r.iterations} steps. ${this.coarse ? `The cells are too large for the wave: ${this.coarse}. Use smaller ones there` : `Very flat or thin cells are the usual reason (the flattest is ${this.flattest().toPrecision(1)} times as high as wide)`}, or set solver: direct if the memory allows`);
-    return { re: r.re, im: r.im };
+  /** The next solve uses the factor itself. */
+  get direct(): boolean { return !this.two && this.exact; }
+  /** Iterative solution of (A0 + V K V^T) x = b; null: the matrix has a factor of its own now (direct path of a sweep). */
+  iterate(b: CVec, V: readonly CVec[], K: readonly Cx[][]): CVec | null {
+    const r = this.solves!.solve(b, V, K);
+    if (!r) return null;
+    this.iterations = Math.max(this.iterations, r.steps); this.residual = Math.max(this.residual, r.residual);
+    if (!r.converged) throw new Error(`emw: the iterative solver stopped at a relative residual of ${r.residual.toExponential(1)} after ${r.steps} steps. ${this.coarse ? `The cells are too large for the wave: ${this.coarse}. Use smaller ones there` : `Very flat or thin cells are the usual reason (the flattest is ${this.flattest().toPrecision(1)} times as high as wide)`}, or set solver: direct if the memory allows`);
+    return r.x;
   }
 
   /**
@@ -270,6 +297,8 @@ export class DrivenSolver {
     let P = 0;
     for (let t = 0; t < this.hm.nTets; t++) {
       if (!this.mask[t] || !sel(t) || (!layer?.cell[t] && md.epsIm[t] === 0)) continue;
+      const T = this.tensors(t, md, layer);
+      if (T) { const [a, b] = tensorPower(this.cell(4).at(t), T[0], T[1], Float64Array.from({ length: ndt }, (_, i) => x.re[tetDofs[ndt * t + i]!]!), Float64Array.from({ length: ndt }, (_, i) => x.im[tetDofs[ndt * t + i]!]!)); P += a - k0 * k0 * b; continue; }
       this.element(t, md, layer, B, work);
       // x^H A x of a complex symmetric A = Ar + j Ai: the imaginary part is xr^T Ai xr + xi^T Ai xi
       for (let i = 0; i < ndt; i++) for (let j = 0; j < ndt; j++) {
@@ -299,11 +328,12 @@ export class DrivenSolver {
 
 /** Modal terms of all ports: columns V (free numbering) and the dense symmetric K. */
 export class LowRank {
-  readonly V: CVec[]; readonly X: CVec[]; readonly m: number;
+  readonly V: CVec[]; X: CVec[] = []; readonly m: number;
   private G!: CMat; private lu!: ReturnType<typeof cluFactor> | null; private K: Cx[][]; private s: DrivenSolver;
-  constructor(s: DrivenSolver, V: CVec[], K: Cx[][]) {
-    this.V = V; this.K = K; this.s = s; const m = this.m = V.length;
-    if (s.iterative) { this.X = []; return; }
+  constructor(s: DrivenSolver, V: CVec[], K: Cx[][]) { this.V = V; this.K = K; this.s = s; this.m = V.length; if (s.direct) this.prepare(); }
+  /** Direct path: A0^-1 V and the small system. */
+  private prepare(): void {
+    const { s, V, K, m } = this;
     this.X = V.map((v) => s.solve(v));
     this.G = new CMat(m, m, new Float64Array(m * m), new Float64Array(m * m));
     for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) { const g = dotT(V[i]!, this.X[j]!); this.G.re[m * i + j] = g[0]; this.G.im[m * i + j] = g[1]; }
@@ -321,9 +351,10 @@ export class LowRank {
   }
   /** Field of the source V_j. */
   column(j: number): { x: CVec; p: Cx[] } {
-    if (this.s.iterative) { const x = this.s.iterate(this.V[j]!, this.V, this.K); return { x, p: this.V.map((v) => dotT(v, x)) }; }
+    if (!this.s.direct) { const x = this.s.iterate(this.V[j]!, this.V, this.K); if (x) return { x, p: this.V.map((v) => dotT(v, x)) }; }
+    if (!this.X.length) this.prepare();
     const x: CVec = { re: Float64Array.from(this.X[j]!.re), im: Float64Array.from(this.X[j]!.im) };
-    const p = this.apply(x); this.s.check(x, this.V[j]!, this.V, this.K);
+    const p = this.apply(x); this.s.check(x, this.V[j]!, this.V, this.K); this.s.solves?.kept?.add(x);
     return { x, p };
   }
   private small(p: Cx[]): Cx[] {

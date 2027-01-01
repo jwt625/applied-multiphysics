@@ -14,6 +14,8 @@ export interface RunOptions {
 	case?: Record<string, unknown>;
 	/** study to solve (amp-spec `studies[].id`); absent = the first study */
 	studyId?: string;
+	/** id of a sweep that changes only the frequency of a 3D wave: its points hand on mesh and solver within a worker */
+	sweep?: string;
 }
 
 export type ToRunner = ToWorker;

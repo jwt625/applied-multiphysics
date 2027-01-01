@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+Many large models are solved faster with the same results: single solves of 2D waves, eddy currents and large 3D solids, and antennas in 3D.
+
+- Changed: the equations are eliminated in a better order, which the program finds from the equations themselves. Times of one solve, old against new on the same computer: slanted end of a guide in 2D (172,000 unknowns) 3.5 and 2.0 s, ring resonator beside a guide 1.3 and 1.0 s, current crowding in a coil 1.2 and 1.0 s, piezoelectric cube 8.0 and 6.0 s, half-wave dipole antenna 7.4 and 4.9 s.
+- Changed: less memory in some of these models: half-wave dipole antenna 1.0 and 0.7 GB, piezoelectric cube 1.1 and 0.9 GB. Small models take about as long as before. The filter of two coplanar resonators takes longer for one frequency, 3.1 s instead of 2.8 s.
+
 ## 0.3.6 - 2027-01-01
 
 In models with more than one study, every table and plot now shows the results of its own study. Before, it could show those of the study solved last.

@@ -37,7 +37,7 @@ Job: work items 1 and 2 of `DevLog/research/factor-study.md` (DevLog-100, wave 1
 | `packages/physics/src/em3d/solver.ts`, `twolevel.ts`, `index.ts` | `analyze(pat, { ordering: 'graph' })` instead of `cellDissection`; what only served it removed |
 | `packages/physics/src/em3d/bloch.ts` | `eliminationOrder(red.pat, { tryAbove: 0 })` instead of `cellDissection`; its helper removed |
 
-`packages/physics/src/em3d/order.ts` (`cellDissection`) has no caller any more and can go.
+`packages/physics/src/em3d/order.ts` (`cellDissection`) had no caller any more and is removed, with the two lines of `packages/core/bench/scale/capture.mjs` that read from it.
 
 ## Numbers against the released engine
 33 studies of 32 models (13 in 2D, 10 solids, piezo and heat, 10 waves in 3D), every evaluated number. All agree within 1e-5 relative except these, which are remainders near zero or differences of nearly equal numbers:
@@ -73,6 +73,46 @@ Released engine / this branch, run in turn in the timing slots of 2026-12-31 and
 Not better: `coupled-coplanar-resonator-filter` takes 12 % longer and 8 % more memory, `flat-guide-round-tube` 3 % longer: the factor is hardly smaller than with `cellDissection`, and the order costs about 0.6 s. No rule was looked for that would tell these waves from those that gain.
 
 Threshold for trying dissection in solids and heat: 20,000 operations per edge of the joined graph. First set to 4,000; then `interposer-thermal-3d` (8,122 per edge) went from 1,349 to 1,526 ms and `tsv-stress-3d` from 570 to 640 ms, with no lower peak. One real factor of the interposer alone: order 94 to 390 ms, factor 454 to 251 ms. `ln-tilt-mirror` (16,144) finds no better order; `ln-beam-cavity` (27,063) gains. The threshold is per edge and not a fixed number of operations, because the cost of the order follows the edges. It is cautious for a matrix that is factored several times or is complex.
+
+## Joined with the sweeps (branch `solver-next`, 2027-01-01 03:40 PST)
+`em3d/solver.ts` keeps both sides: graph order and WASM factor, start from kept fields, kept factors, `footprint()`. `em3d/twolevel.ts` joined by itself: its block is analysed with the graph order, its input `order` is gone. Sweeps alone: commit f596d945.
+
+All points of the sweep `spectrum`, library mesh, one Node process, far field on, one run each. half-wave-dipole alone on the machine, the others beside other jobs (load 7.5 to 8.9), so there the CPU time is the number to compare.
+
+| Model (points) | | Time (s) | CPU (s) | Factors | Steps | Operations of the factor (billion) | Peak (MB) |
+|---|---|---|---|---|---|---|---|
+| half-wave-dipole (11), direct | main | 76.9 | 81.6 | 11 | 0 | 25.8 | 1,483 |
+| | orders | 45.7 | 49.7 | 11 | 0 | 6.6 | 1,032 |
+| | sweeps | 21.8 | 24.3 | 1 | 8 to 21 | 25.8 | 1,194 (1) |
+| | both | 17.5 | 20.2 | 1 | 8 to 21 | 6.6 | 876 (1) |
+| slot-antenna-board (13) | main | 198.4 | 208.7 | 13 | 46 to 59 | 23.4 to 26.5 | 1,863 |
+| | orders | 169.4 | 180.7 | 13 | 46 to 59 | 13.8 to 18.7 | 1,615 |
+| | sweeps | 128.2 | 135.5 | 9 | 40 to 140 | 23.4 to 26.5 | 1,832 |
+| | both | 102.6 | 111.1 | 10 | 40 to 140 | 13.8 to 18.7 | 1,709 |
+| coax-to-round-flat-guide (9) | main | 62.0 | 69.4 | 9 | 38 to 43 | 2.5 | 1,061 |
+| | orders | 56.8 | 64.9 | 9 | 38 to 43 | 1.8 | 1,117 |
+| | sweeps | 21.5 | 25.4 | 1 | 25 to 38 | 2.5 | 1,087 |
+| | both | 21.6 | 25.9 | 1 | 25 to 38 | 1.8 | 1,159 |
+| flat-guide-round-tube (13), direct | main | 74.9 | 83.1 | 13 | 0 | 19.4 | 1,842 |
+| | orders | 67.0 | 73.8 | 13 | 0 | 18.0 | 1,651 |
+| | sweeps | 40.1 | 44.6 | 1 | 15 to 38 | 19.4 | 1,659 |
+| | both | 39.5 | 44.2 | 1 | 15 to 38 | 18.0 | 1,573 |
+
+Peak: of the whole process as the guard sees it. (1) As the process itself reports it; the same measure gives 1,451 for main and 1,009 for the orders.
+Open: the page starts a second worker when `footprint()` says that two fit in 1.7 GB. With the smaller factors it now says 612 MB for half-wave-dipole (979 before) and up to 854 MB for slot-antenna-board (882 before), so these may now get two workers. The peak of the pool is still to be measured.
+Against main, all points: S differs by at most 1.6e-7 (slot antenna), 2.9e-7 (coax to flat guide) and 1.5e-12 (the two direct models), a power by at most 2.3e-7 of the power sent in. Above 1e-5 of itself only the power balance, and at 1.25 GHz the gain of the slot antenna in dB, which is -0.0024 dBi.
+
+### Why two models became slower with the new order
+Time of the order and operations of the factor (billion), timing slot, median of 3:
+
+| Model | Cut through the cells (before) | Graph, as chosen now | Minimum degree |
+|---|---|---|---|
+| coupled-coplanar-resonator-filter | 143 ms, 8.99 | 469 ms, 8.80 | 41 ms, 27.96 |
+| flat-guide-round-tube | 249 ms, 19.40 | 559 ms, 17.98 | 53 ms, 60.26 |
+| fibre-into-silicon-taper | 450 ms, 10.68 | 476 ms, 6.85 | 65 ms, 29.37 |
+| half-wave-dipole | 113 ms, 25.77 | 406 ms, 6.60 | 35 ms, 16.23 |
+
+There the cut through the cells was already nearly as good and is found faster. Its operations alone do not tell it: 15,900 per edge for the filter and 15,600 for the fibre taper, whose factor shrinks by a third. Counting both orders costs more than the 0.3 s in question. So the choice stays. In a sweep the order is made once.
 
 ## Orders counted
 Released engine against AMD and dissection on the graph, first version of the module (4 searches, parts of 600); operations as `sym.flops`, times 4 for complex matrices.

@@ -6,6 +6,7 @@
 //   far field:  4 pi F . p = int curl E . (grad chi x w) - curl w . (grad chi x E),  w = p exp(j k r^ . r), p normal to r^,
 // with E ~ F exp(-j k r) / r. Both follow from Green's identity in the homogeneous background.
 
+import { gridSums } from '@amp/core/la/wasm/grid-sums';
 import type { Mesh } from '@amp/spec/types';
 import { gaussLegendre01 } from '../common/quad.ts';
 import type { Tensor } from './elements.ts';
@@ -206,8 +207,9 @@ const STENCIL = 8, KH = 0.5, MAX_GRID = 1.5e6;
  * directions separates in x, y, z. Mirrored parts are added per direction.
  */
 export class FarField {
-  /** 12 numbers per grid point: a (real, imaginary), b (real, imaginary) */
-  private g: Float64Array; private n: number[]; private o: number[]; private h: number[]; private images: Array<{ flip: number[]; at: number[]; sa: number[]; sb: number[] }>;
+  /** 12 numbers per grid point: a (real, imaginary), b (real, imaginary); behind the grid, at the places `place`: eight points of a line with
+   *  their 64 weights, phases, sums over z, sums over y */
+  private m: ReturnType<typeof gridSums>; private place: { row: number; weights: number; phase: number; plane: number; sums: number }; private n: number[]; private o: number[]; private h: number[]; private images: Array<{ flip: number[]; at: number[]; sa: number[]; sb: number[] }>;
   /** centre of the sources with their mirrored parts, and the largest distance from it, m */
   readonly k: number; readonly centre: number[]; readonly radius: number;
   /** step of the grid in units of 1 / k */
@@ -223,7 +225,8 @@ export class FarField {
     const n = this.n = size(); this.h = lo.map(() => step); this.kh = step * k;
     // the middle interval of the stencil holds the point
     this.o = lo.map((v, d) => (v + hi[d]!) / 2 - ((n[d]! - 1) / 2) * step);
-    const G = this.g = new Float64Array(12 * n[0]! * n[1]! * n[2]!), P = [0, 1, 2].map(() => new Float64Array(STENCIL)), first = [0, 0, 0], v = new Float64Array(12);
+    const N = 12 * n[0]! * n[1]! * n[2]!, at = this.place = { row: N, weights: N + 96, phase: N + 160, plane: N + 160 + 2 * Math.max(...n), sums: N + 160 + 2 * Math.max(...n) + 12 * n[0]! * n[1]! };
+    this.m = gridSums(at.sums + 12 * n[0]! + 12); const { H, ex } = this.m, P = [0, 1, 2].map(() => new Float64Array(STENCIL)), first = [0, 0, 0], v = new Float64Array(12);
     this.images = Array.from({ length: 2 ** mirrors.length }, (_, m) => {
       const im = { flip: [1, 1, 1], at: [0, 0, 0], sa: [1, 1, 1], sb: [1, 1, 1] };
       mirrors.forEach((M, l) => {
@@ -255,31 +258,32 @@ export class FarField {
           const y = u - first[d]!, L = P[d]!;
           for (let i = 0; i < STENCIL; i++) { let z = 1; for (let j = 0; j < STENCIL; j++) if (j !== i) z *= (y - j) / (i - j); L[i] = z; }
         }
-        for (let i = 0; i < STENCIL; i++) for (let j = 0; j < STENCIL; j++) {
-          const pij = P[0]![i]! * P[1]![j]!; let o = 12 * (((first[0]! + i) * n[1]! + first[1]! + j) * n[2]! + first[2]!);
-          for (let l = 0; l < STENCIL; l++) { const z = pij * P[2]![l]!; for (let d = 0; d < 12; d++) G[o++]! += z * v[d]!; }
-        }
+        for (let i = 0; i < STENCIL; i++) for (let j = 0; j < STENCIL; j++) H[at.weights + STENCIL * i + j] = P[0]![i]! * P[1]![j]!;
+        for (let l = 0; l < STENCIL; l++) for (let d = 0; d < 12; d++) H[at.row + 12 * l + d] = P[2]![l]! * v[d]!;
+        ex.spread(96 * ((first[0]! * n[1]! + first[1]!) * n[2]! + first[2]!), 8 * at.row, 8 * at.weights, 96 * n[1]! * n[2]!, 96 * n[2]!);
       }
     }
     const box = lo.map((l, d) => { const M = mirrors.find((m) => m.axis === d), ends = [l, hi[d]!].flatMap((e) => (M ? [e, 2 * M.at - e] : [e])); return [Math.min(...ends), Math.max(...ends)] as const; });
     this.centre = box.map(([a, b]) => (a + b) / 2); this.radius = Math.hypot(...box.map(([a, b]) => (b - a) / 2));
   }
-  private wave(d: number, r: number): Float64Array { const n = this.n[d]!, out = new Float64Array(2 * n); for (let i = 0; i < n; i++) { const a = this.k * r * (this.o[d]! + i * this.h[d]!); out[2 * i] = Math.cos(a); out[2 * i + 1] = Math.sin(a); } return out; }
+  /** Phases along axis d for the direction cosine r, left in the place for them. */
+  private wave(d: number, r: number): void { const n = this.n[d]!, { H } = this.m, p = this.place.phase; for (let i = 0; i < n; i++) { const a = this.k * r * (this.o[d]! + i * this.h[d]!); H[p + 2 * i] = Math.cos(a); H[p + 2 * i + 1] = Math.sin(a); } }
   /** Contraction over z for one r_z: 12 numbers per (x, y). */
   private alongZ(rz: number): Float64Array {
-    const [nx, ny, nz] = this.n as [number, number, number], e = this.wave(2, rz), out = new Float64Array(12 * nx * ny), G = this.g;
-    for (let q = 0; q < nx * ny; q++) for (let l = 0; l < nz; l++) turn(G, 12 * (q * nz + l), e[2 * l]!, e[2 * l + 1]!, out, 12 * q);
-    return out;
+    const [nx, ny, nz] = this.n as [number, number, number], { H, ex } = this.m, { phase, plane } = this.place; this.wave(2, rz);
+    for (let q = 0; q < nx * ny; q++) ex.line(96 * q * nz, 8 * phase, nz, 8 * (plane + 12 * q));
+    return H.slice(plane, plane + 12 * nx * ny);
   }
   /** The two transforms int a exp(j k r . x) and int b exp(j k r . x) for all directions of one theta: real and imaginary parts, 12 numbers each. x is counted from `about` (default the origin of coordinates). */
   ring(theta: number, phis: readonly number[], about: readonly number[] = [0, 0, 0]): Float64Array[] {
-    const rz = Math.cos(theta), [nx, ny] = this.n as [number, number], out = phis.map(() => new Float64Array(12)), planes = new Map<number, Float64Array>(), row = new Float64Array(12), sum = new Float64Array(12);
+    const rz = Math.cos(theta), [nx, ny] = this.n as [number, number], { H, ex } = this.m, { phase, plane, sums } = this.place, out = phis.map(() => new Float64Array(12)), planes = new Map<number, Float64Array>();
     for (const im of this.images) {
-      const z = im.flip[2]! * rz; let Z = planes.get(z); if (!Z) { Z = this.alongZ(z); planes.set(z, Z); }
+      const z = im.flip[2]! * rz; let Z = planes.get(z); if (!Z) { Z = this.alongZ(z); planes.set(z, Z); } else H.set(Z, plane);
       phis.forEach((phi, j) => {
-        const r = unitVector(theta, phi), ex = this.wave(0, im.flip[0]! * r[0]!), ey = this.wave(1, im.flip[1]! * r[1]!);
-        sum.fill(0);
-        for (let a = 0; a < nx; a++) { row.fill(0); for (let b = 0; b < ny; b++) turn(Z!, 12 * (a * ny + b), ey[2 * b]!, ey[2 * b + 1]!, row, 0); turn(row, 0, ex[2 * a]!, ex[2 * a + 1]!, sum, 0); }
+        const r = unitVector(theta, phi);
+        this.wave(1, im.flip[1]! * r[1]!); for (let a = 0; a < nx; a++) ex.line(8 * (plane + 12 * a * ny), 8 * phase, ny, 8 * (sums + 12 * a));
+        this.wave(0, im.flip[0]! * r[0]!); ex.line(8 * sums, 8 * phase, nx, 8 * (sums + 12 * nx));
+        const sum = H.subarray(sums + 12 * nx, sums + 12 * nx + 12);
         const p = this.k * (r[0]! * (im.at[0]! - about[0]!) + r[1]! * (im.at[1]! - about[1]!) + r[2]! * (im.at[2]! - about[2]!));
         for (let d = 0; d < 3; d++) { const A = im.sa[d]!, B = im.sb[d]!; sum[d]! *= A; sum[3 + d]! *= A; sum[6 + d]! *= B; sum[9 + d]! *= B; }
         turn(sum, 0, Math.cos(p), Math.sin(p), out[j]!, 0);

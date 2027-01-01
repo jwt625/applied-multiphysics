@@ -16,6 +16,7 @@
 // `T` when given, else at the run temperature `T` of the caller (CaseCtx.T), else without a temperature (T-dependent
 // leaves then fail with a note, as before). The thermo-optic coupling Tref still sets the dndT temperature.
 
+import type { SweepStore } from './em3d/keep.ts';
 import { libraryReason, type MissingValues } from './common/missing.ts';
 import { FRESH } from '@amp/spec/fresh';
 import type { Mesh, RunContext, Spec, StudyNode } from '@amp/spec/types';
@@ -75,11 +76,14 @@ export interface CaseCtx {
   pockelsOutsideRange?: 'stop' | 'note';
   /** study to prepare (default: the first study of the physics, or the eval case's study type) */
   studyId?: string;
+  /** of a parametric sweep: what its points can hand on (em3d/keep.ts) */
+  store?: SweepStore;
 }
 export interface PrepareArgs extends CaseCtx { spec: Record<string, unknown> }
 /** Material table bound at another vacuum wavelength (see Prepared.materialsAt). */
 export type MaterialTable = Record<string, Record<string, number>>;
 export interface Prepared extends RunContext {
+  store?: SweepStore;
   notes: string[]; timing: Record<string, number>;
   /**
    * Per-wavelength material evaluation for multi-frequency studies (DevLog-046 O1, DevLog-048 B7): the material table
@@ -130,7 +134,9 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   const listed = (study as { physics?: string[] }).physics;
   // edge elements need tetrahedra as well
   const elasticInStudy = ph.type === 'emw' || (listed?.length ? listed.some((pid) => phys.find((p) => p.id === pid)?.type === 'elastic') : ph.type === 'elastic');
-  const mesh = tick('geometry_mesh', () => levelMesh(raw, spec, ph.type, f, notes, elasticInStudy, args.scaleSlices));
+  args.store?.enter(raw, study.id);
+  const newMesh = (out: string[]): Mesh => levelMesh(raw, spec, ph.type, f, out, elasticInStudy, args.scaleSlices);
+  const mesh = tick('geometry_mesh', () => (args.store ? args.store.meshOf(`${ph.id} ${f} ${args.scaleSlices}`, notes, newMesh) : newMesh(notes)));
   for (const w of (mesh as Mesh & { warnings?: string[] }).warnings ?? []) notes.push(`mesh warning: ${w}`);
   const lib = args.library !== undefined ? args.library : await defaultLibrary();
   // materials for every physics the study solves (multiphysics, C11). The property list of a single physics without
@@ -204,7 +210,7 @@ export async function prepareRun(a: PrepareArgs | Record<string, unknown>, b?: C
   if (args.dtFactor !== undefined && args.dtFactor !== 1 && study.type === 'time') study = scaleDt(spec, study, args.dtFactor, notes);
   return {
     spec, physicsId: ph.id, mesh, materials, study, notes, timing, materialsAt, missing, ...(mctx.indexAtT ? { indexAtT: mctx.indexAtT } : {}), ...(semi ? { semiMaterials: semi } : {}), ...(conductivityOfT ? { conductivityOfT } : {}), ...(heatCapacityOfT ? { heatCapacityOfT } : {}),
-    progress: () => {}, signal: args.signal ?? new AbortController().signal,
+    ...(args.store ? { store: args.store } : {}), progress: () => {}, signal: args.signal ?? new AbortController().signal,
   };
 }
 
