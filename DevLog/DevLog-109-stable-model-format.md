@@ -25,3 +25,4 @@ Steps 4 to 8 start after the repairs of DevLog-108, and after the solver changes
 
 ## Log
 - 2027-01-01 22:21 PST Plan written, reviews 1 and 2 started side by side.
+- 2027-01-01 22:29 PST Review 1 done: 6 must, 17 should, 10 leave (audits/2027-01-01-model-format-names-and-structure.md). Coordinator confirmed in the code that S-parameter names of modes 1 and 11 collide (wave2d/index.ts:431, em3d/driven.ts:214). Review 2 is running; the owner gets one table of decisions after it.
