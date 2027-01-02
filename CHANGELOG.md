@@ -17,6 +17,11 @@ A result of a wave or an oscillation has one name, and plots of formulas move ov
 - Changed: a maximum, an integral, a value at a point or a table of a complex result ends with a message that names `abs()` and `real()`.
 - Fixed: two plots of "Sound that changes from a lithium niobate strip into a silicon strip" show the bent shape. Before, they could not read the displacement.
 - Names that end in `_re`, `_im` or `_abs` keep working in model files and links, with the same numbers.
+## 0.3.16 - 2027-01-01
+
+The first visit after an update shows the new version, and it works.
+
+- Fixed: on the first visit after an update the site showed the page stored from the visit before. For somebody who had been here only once it did not work until it was loaded again. Pages now come from the server, and from the store only without a connection. The very first update to this version can still show the old page once.
 
 ## 0.3.15 - 2027-01-01
 
