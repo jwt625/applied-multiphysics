@@ -48,12 +48,12 @@ More to open: [horn antenna with curled ridges](https://multiphys.app/workbench?
 | Electromagnetic and acoustic waves | driven 2D with ports and absorbing layers, 2D photonic-crystal bands, resonances with quality factor of open 2D structures, closed-cavity resonances (3D and axisymmetric); driven 3D electromagnetic waves with ports, open boundaries and far field, 3D bands |
 | Couplings | thermal expansion, swelling by moisture, thermo-optic, electro-optic, piezoelectric, acoustic-structure, optomechanical |
 
-**Evaluation** ([`eval/`](eval/README.md)): 216 cases.
+**Evaluation** ([`eval/`](eval/README.md)): 219 cases.
 
 | Class | Cases | Reference |
 |---|---|---|
 | a | 29 | analytic and textbook; 18 pass, 0 fail, 11 have no model yet |
-| b | 121 | published papers, 74 of them the measured examples; 25 comparisons made for library models, mostly with formulas |
+| b | 124 | published papers, 74 of them the measured examples; 25 comparisons made for library models, mostly with formulas |
 | c | 66 | other solvers and datasets |
 
 Measured examples, graded values only:

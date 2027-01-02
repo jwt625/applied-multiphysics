@@ -1,0 +1,1021 @@
+{
+ "schema": "amp-fluids-closed-forms/0",
+ "generator": "validation/fluids/closed_forms.py",
+ "generated_at": "2027-01-01T23:29:32-08:00",
+ "versions": {
+  "python": "3.12.11",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "mpmath": "1.4.1",
+  "pyyaml": "6.0.3",
+  "codata": "scipy.constants mu_0=1.25663706127e-06"
+ },
+ "units": "dimensionless, see DevLog/research/fluids/closed-forms-and-textbook.md",
+ "cases": [
+  {
+   "id": "FC-01",
+   "title": "Pressure-driven flow in an annulus",
+   "inputs": {
+    "r_inner": 0.5,
+    "r_outer": 1,
+    "G": 1,
+    "mu": 1
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 2.346277339998818e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "flow_rate",
+     "value": 0.04947381662032932,
+     "second_route": 0.049473816620328404,
+     "disagreement": 1.8513509930814334e-14
+    },
+    {
+     "quantity": "u_max",
+     "value": 0.031659421822852224,
+     "second_route": 0.03165942182285149,
+     "disagreement": 2.3232349533409842e-14
+    },
+    {
+     "quantity": "shear_inner",
+     "value": 0.2910106403333613,
+     "second_route": 0.29101064033335833,
+     "disagreement": 1.0300661732004302e-14
+    },
+    {
+     "quantity": "shear_outer",
+     "value": 0.22949467983331934,
+     "second_route": 0.22949467983331395,
+     "disagreement": 2.346277339998818e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-02-1",
+   "title": "Rectangular duct, sides 1 to 1: friction and Nusselt numbers",
+   "inputs": {
+    "aspect": 1
+   },
+   "route_1": "Fourier series; Galerkin for nu_t",
+   "route_2": "two-dimensional collocation",
+   "limit": 1e-05,
+   "worst_disagreement": 8.202153202504468e-10,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "f_re",
+     "value": 14.2270768846778,
+     "second_route": 14.227076884163822,
+     "disagreement": 3.6126760086112106e-11
+    },
+    {
+     "quantity": "u_max_over_mean",
+     "value": 2.0962560146687137,
+     "second_route": 2.0962560145930635,
+     "disagreement": 3.6088222182491316e-11
+    },
+    {
+     "quantity": "nu_h1",
+     "value": 3.6079507446792394,
+     "second_route": 3.607950744939931,
+     "disagreement": 7.225471932971454e-11
+    },
+    {
+     "quantity": "nu_t",
+     "value": 2.9775230107248034,
+     "second_route": 2.9775230082825934,
+     "disagreement": 8.202153202504468e-10
+    }
+   ]
+  },
+  {
+   "id": "FC-02-2",
+   "title": "Rectangular duct, sides 2 to 1: friction and Nusselt numbers",
+   "inputs": {
+    "aspect": 2
+   },
+   "route_1": "Fourier series; Galerkin for nu_t",
+   "route_2": "two-dimensional collocation",
+   "limit": 1e-05,
+   "worst_disagreement": 1.6384386911734828e-09,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "f_re",
+     "value": 15.548056146573233,
+     "second_route": 15.548056145080608,
+     "disagreement": 9.600072680740472e-11
+    },
+    {
+     "quantity": "u_max_over_mean",
+     "value": 1.9917963443565252,
+     "second_route": 1.9917963441652766,
+     "disagreement": 9.60181361292483e-11
+    },
+    {
+     "quantity": "nu_h1",
+     "value": 4.123304869775427,
+     "second_route": 4.123304870567142,
+     "disagreement": 1.9200984717301642e-10
+    },
+    {
+     "quantity": "nu_t",
+     "value": 3.392291180865762,
+     "second_route": 3.392291175307701,
+     "disagreement": 1.6384386911734828e-09
+    }
+   ]
+  },
+  {
+   "id": "FC-02-4",
+   "title": "Rectangular duct, sides 4 to 1: friction and Nusselt numbers",
+   "inputs": {
+    "aspect": 4
+   },
+   "route_1": "Fourier series; Galerkin for nu_t",
+   "route_2": "two-dimensional collocation",
+   "limit": 1e-05,
+   "worst_disagreement": 8.536956561088825e-09,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "f_re",
+     "value": 18.232776830709977,
+     "second_route": 18.232776819598328,
+     "disagreement": 6.094325945732196e-10
+    },
+    {
+     "quantity": "u_max_over_mean",
+     "value": 1.773681376305374,
+     "second_route": 1.7736813752244598,
+     "disagreement": 6.094185017884387e-10
+    },
+    {
+     "quantity": "nu_h1",
+     "value": 5.33106936248796,
+     "second_route": 5.3310693689869515,
+     "disagreement": 1.2190784109577997e-09
+    },
+    {
+     "quantity": "nu_t",
+     "value": 4.440497081771287,
+     "second_route": 4.4404970438629565,
+     "disagreement": 8.536956561088825e-09
+    }
+   ]
+  },
+  {
+   "id": "FC-02-8",
+   "title": "Rectangular duct, sides 8 to 1: friction and Nusselt numbers",
+   "inputs": {
+    "aspect": 8
+   },
+   "route_1": "Fourier series; Galerkin for nu_t",
+   "route_2": "two-dimensional collocation",
+   "limit": 1e-05,
+   "worst_disagreement": 3.746586579933712e-08,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "f_re",
+     "value": 20.58464406147154,
+     "second_route": 20.584643969570806,
+     "disagreement": 4.464528697185434e-09
+    },
+    {
+     "quantity": "u_max_over_mean",
+     "value": 1.628265788073749,
+     "second_route": 1.628265780630247,
+     "disagreement": 4.5714293645935675e-09
+    },
+    {
+     "quantity": "nu_h1",
+     "value": 6.490352904532989,
+     "second_route": 6.490352962473091,
+     "disagreement": 8.927111259718523e-09
+    },
+    {
+     "quantity": "nu_t",
+     "value": 5.593658864269847,
+     "second_route": 5.59365907384112,
+     "disagreement": 3.746586579933712e-08
+    }
+   ]
+  },
+  {
+   "id": "FC-03",
+   "title": "Flow between cylinders, inner one turning",
+   "inputs": {
+    "r1": 0.5,
+    "r2": 1,
+    "omega1": 1,
+    "mu": 1,
+    "rho": 1
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 1.0283793470065372e-13,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "torque_on_inner",
+     "value": -4.1887902047863905,
+     "second_route": -4.18879020478596,
+     "disagreement": 1.0283793470065372e-13
+    },
+    {
+     "quantity": "torque_on_outer",
+     "value": 4.1887902047863905,
+     "second_route": 4.188790204786231,
+     "disagreement": 3.81666561775622e-14
+    },
+    {
+     "quantity": "u_mid_gap",
+     "value": 0.19444444444444442,
+     "second_route": 0.19444444444444078,
+     "disagreement": 1.869932780047228e-14
+    },
+    {
+     "quantity": "pressure_outer_minus_inner",
+     "value": 0.05430062654223436,
+     "second_route": 0.05430062654223269,
+     "disagreement": 3.079657708076293e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-04",
+   "title": "Oscillating pipe flow (Womersley), number 5",
+   "inputs": {
+    "alpha": 5
+   },
+   "route_1": "Bessel functions",
+   "route_2": "complex collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 1.2556814434316566e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "mean_amplitude",
+     "value": 0.24179509379409145,
+     "second_route": 0.241795093794094,
+     "disagreement": 1.0560648343065174e-14
+    },
+    {
+     "quantity": "mean_phase_rad",
+     "value": -1.2453421206752198,
+     "second_route": -1.2453421206752173,
+     "disagreement": 1.9613009257657125e-15
+    },
+    {
+     "quantity": "centre_amplitude",
+     "value": 0.18567355310604494,
+     "second_route": 0.1856735531060426,
+     "disagreement": 1.2556814434316566e-14
+    },
+    {
+     "quantity": "centre_phase_rad",
+     "value": -1.568221079796779,
+     "second_route": -1.5682210797967624,
+     "disagreement": 1.0619258715445531e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-05",
+   "title": "Start of pipe flow from rest",
+   "inputs": {
+    "times": "nu t / a^2 = 0.05, 0.2, 0.5"
+   },
+   "route_1": "Bessel series",
+   "route_2": "collocation and matrix exponential",
+   "limit": 1e-08,
+   "worst_disagreement": 7.2225230946903135e-12,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "u_centre_t0.05",
+     "value": 0.19961661608782255,
+     "second_route": 0.1996166160892643,
+     "disagreement": 7.2225230946903135e-12
+    },
+    {
+     "quantity": "mean_over_steady_t0.05",
+     "value": 0.27582087222456675,
+     "second_route": 0.2758208722255807,
+     "disagreement": 3.676178239203769e-12
+    },
+    {
+     "quantity": "u_centre_t0.2",
+     "value": 0.6517955920412095,
+     "second_route": 0.6517955920437617,
+     "disagreement": 3.91561514096117e-12
+    },
+    {
+     "quantity": "mean_over_steady_t0.2",
+     "value": 0.6989721394316333,
+     "second_route": 0.6989721394335897,
+     "disagreement": 2.799017161950574e-12
+    },
+    {
+     "quantity": "u_centre_t0.5",
+     "value": 0.9385183702144454,
+     "second_route": 0.9385183702146972,
+     "disagreement": 2.682937169652323e-13
+    },
+    {
+     "quantity": "mean_over_steady_t0.5",
+     "value": 0.9469099840926979,
+     "second_route": 0.9469099840929549,
+     "disagreement": 2.714266767891245e-13
+    }
+   ]
+  },
+  {
+   "id": "FC-06",
+   "title": "Decaying vortices carried by a constant velocity",
+   "inputs": {
+    "nu": 0.05,
+    "t": 2,
+    "velocity": [
+     1,
+     0.5
+    ]
+   },
+   "route_1": "closed form",
+   "route_2": "pseudo-spectral time integration",
+   "limit": 1e-07,
+   "worst_disagreement": 2.028992872231359e-12,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "u_at_point",
+     "value": 0.1918410841953888,
+     "second_route": 0.19184108419499957,
+     "disagreement": 2.028992872231359e-12
+    },
+    {
+     "quantity": "v_at_point",
+     "value": 0.5023783864786229,
+     "second_route": 0.5023783864789991,
+     "disagreement": 7.489465971710864e-13
+    },
+    {
+     "quantity": "mean_square_fluctuation",
+     "value": 0.3351600230178196,
+     "second_route": 0.33516002301836834,
+     "disagreement": 1.6372111595535042e-12
+    }
+   ]
+  },
+  {
+   "id": "FC-07-plane",
+   "title": "Plane stagnation flow (Hiemenz)",
+   "inputs": {},
+   "route_1": "shooting",
+   "route_2": "collocation and Newton",
+   "limit": 1e-07,
+   "worst_disagreement": 3.391882222488867e-10,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "wall_shear",
+     "value": 1.2325876568229883,
+     "second_route": 1.2325876569666434,
+     "disagreement": 1.165475631936765e-10
+    },
+    {
+     "quantity": "u_over_outer_at_1",
+     "value": 0.777865271890082,
+     "second_route": 0.7778652718877801,
+     "disagreement": 2.9592996402378017e-12
+    },
+    {
+     "quantity": "displacement",
+     "value": 0.6479004741748042,
+     "second_route": 0.6479004743945644,
+     "disagreement": 3.391882222488867e-10
+    }
+   ]
+  },
+  {
+   "id": "FC-07-axi",
+   "title": "Axisymmetric stagnation flow (Homann)",
+   "inputs": {},
+   "route_1": "shooting",
+   "route_2": "collocation and Newton",
+   "limit": 1e-07,
+   "worst_disagreement": 7.03779426637962e-11,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "wall_shear",
+     "value": 1.311937693879809,
+     "second_route": 1.3119376939721406,
+     "disagreement": 7.03779426637962e-11
+    },
+    {
+     "quantity": "u_over_outer_at_1",
+     "value": 0.8298680510446398,
+     "second_route": 0.8298680510450825,
+     "disagreement": 5.335269163129837e-13
+    },
+    {
+     "quantity": "displacement",
+     "value": 0.568901781449636,
+     "second_route": 0.5689017814469359,
+     "disagreement": 4.7460958709045866e-12
+    }
+   ]
+  },
+  {
+   "id": "FC-08-diverging",
+   "title": "Flow in a wedge (Jeffery-Hamel), outflow",
+   "inputs": {
+    "Re": 50,
+    "half_angle_deg": 5
+   },
+   "route_1": "shooting",
+   "route_2": "collocation and Newton",
+   "limit": 1e-08,
+   "worst_disagreement": 7.201254788172871e-11,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "curvature_at_centre",
+     "value": -3.539415629020592,
+     "second_route": -3.5394156287657097,
+     "disagreement": 7.201254788172871e-11
+    },
+    {
+     "quantity": "wall_slope",
+     "value": -1.1093265266584422,
+     "second_route": -1.1093265266582328,
+     "disagreement": 1.8875241636475747e-13
+    },
+    {
+     "quantity": "u_half_over_centre",
+     "value": 0.6269481720737976,
+     "second_route": 0.6269481720737422,
+     "disagreement": 8.836476665295103e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-08-converging",
+   "title": "Flow in a wedge (Jeffery-Hamel), inflow",
+   "inputs": {
+    "Re": -50,
+    "half_angle_deg": 5
+   },
+   "route_1": "shooting",
+   "route_2": "collocation and Newton",
+   "limit": 1e-08,
+   "worst_disagreement": 1.937381666728992e-10,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "curvature_at_centre",
+     "value": -1.1219891466744258,
+     "second_route": -1.1219891464570537,
+     "disagreement": 1.937381666728992e-10
+    },
+    {
+     "quantity": "wall_slope",
+     "value": -2.8339514330144393,
+     "second_route": -2.833951433013965,
+     "disagreement": 1.6735899937966592e-13
+    },
+    {
+     "quantity": "u_half_over_centre",
+     "value": 0.8333258098157219,
+     "second_route": 0.8333258098156269,
+     "disagreement": 1.14043138696171e-13
+    }
+   ]
+  },
+  {
+   "id": "FC-09",
+   "title": "Creeping flow, sphere moving inside a sphere",
+   "inputs": {
+    "radius_ratio": 0.5
+   },
+   "route_1": "closed form",
+   "route_2": "dissipation integral",
+   "limit": 1e-09,
+   "worst_disagreement": 1.1202508454927386e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "drag_over_6_pi_mu_a_U",
+     "value": 7.294117647058823,
+     "second_route": 7.294117647058905,
+     "disagreement": 1.1202508454927386e-14
+    },
+    {
+     "quantity": "drag_over_6_pi_mu_a_U_from_coefficients",
+     "value": 7.294117647058825,
+     "second_route": 7.294117647058905,
+     "disagreement": 1.0958975662428962e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-10",
+   "title": "Channel with slip at the walls",
+   "inputs": {
+    "gap": 1,
+    "slip_length": 0.1
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 8.604228440844963e-15,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "flow_rate",
+     "value": 0.13333333333333333,
+     "second_route": 0.1333333333333334,
+     "disagreement": 4.163336342344337e-16
+    },
+    {
+     "quantity": "u_wall",
+     "value": 0.05,
+     "second_route": 0.05000000000000043,
+     "disagreement": 8.604228440844963e-15
+    }
+   ]
+  },
+  {
+   "id": "FC-11",
+   "title": "Channel with a drag term (Brinkman, Hele-Shaw)",
+   "inputs": {
+    "half_gap": 1,
+    "K": 0.01
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 5.551115146009184e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "flow_rate",
+     "value": 0.018000000008244615,
+     "second_route": 0.018000000008244574,
+     "disagreement": 2.3129646335763257e-15
+    },
+    {
+     "quantity": "u_centre",
+     "value": 0.009999092001406622,
+     "second_route": 0.009999092001406609,
+     "disagreement": 1.3879048023422726e-15
+    },
+    {
+     "quantity": "wall_shear",
+     "value": 0.09999999958776928,
+     "second_route": 0.09999999958777483,
+     "disagreement": 5.551115146009184e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-12-90",
+   "title": "Corner eddies (Moffatt), 90 degrees",
+   "inputs": {
+    "angle_deg": 90
+   },
+   "route_1": "root of the corner equation",
+   "route_2": "eigenvalues by collocation",
+   "limit": 1e-05,
+   "worst_disagreement": 1.2367012938569819e-11,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "p_real",
+     "value": 2.7395933563245958,
+     "second_route": 2.739593356325025,
+     "disagreement": 1.567510977253698e-13
+    },
+    {
+     "quantity": "p_imag",
+     "value": 1.1190245343424163,
+     "second_route": 1.1190245343443912,
+     "disagreement": 1.7648091311632752e-12
+    },
+    {
+     "quantity": "size_ratio",
+     "value": 16.56742774124142,
+     "second_route": 16.567427741159342,
+     "disagreement": 4.95419961404206e-12
+    },
+    {
+     "quantity": "velocity_ratio",
+     "value": 2189.0875488527354,
+     "second_route": 2189.087548825663,
+     "disagreement": 1.2367012938569819e-11
+    }
+   ]
+  },
+  {
+   "id": "FC-12-60",
+   "title": "Corner eddies (Moffatt), 60 degrees",
+   "inputs": {
+    "angle_deg": 60
+   },
+   "route_1": "root of the corner equation",
+   "route_2": "eigenvalues by collocation",
+   "limit": 1e-05,
+   "worst_disagreement": 5.4622223243470046e-12,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "p_real",
+     "value": 4.059329012151371,
+     "second_route": 4.059329012153155,
+     "disagreement": 4.393490306942744e-13
+    },
+    {
+     "quantity": "p_imag",
+     "value": 1.9520499472275048,
+     "second_route": 1.9520499472299948,
+     "disagreement": 1.2755863153839162e-12
+    },
+    {
+     "quantity": "size_ratio",
+     "value": 4.99971687375717,
+     "second_route": 4.999716873746905,
+     "disagreement": 2.0530518538664137e-12
+    },
+    {
+     "quantity": "velocity_ratio",
+     "value": 687.4630923035319,
+     "second_route": 687.4630922997768,
+     "disagreement": 5.4622223243470046e-12
+    }
+   ]
+  },
+  {
+   "id": "FC-13",
+   "title": "Thermal entry with a wall temperature step (Graetz)",
+   "inputs": {
+    "x*": "0.01, 0.05"
+   },
+   "route_1": "Kummer functions, 10 terms",
+   "route_2": "collocation and matrix exponential",
+   "limit": 1e-06,
+   "worst_disagreement": 7.196968629751899e-08,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "nu_uniform_wall_t",
+     "value": 3.6567934577632926,
+     "second_route": 3.6567934610362354,
+     "disagreement": 8.950308086766819e-10
+    },
+    {
+     "quantity": "nu_local_x0.01",
+     "value": 4.916064034506302,
+     "second_route": 4.916064050518268,
+     "disagreement": 3.2570702625002983e-09
+    },
+    {
+     "quantity": "bulk_x0.01",
+     "value": 0.7511056719818244,
+     "second_route": 0.751105669658838,
+     "disagreement": 3.09275586179505e-09
+    },
+    {
+     "quantity": "nu_local_x0.05",
+     "value": 3.7099883058427983,
+     "second_route": 3.7099884138913928,
+     "disagreement": 2.91237021814327e-08
+    },
+    {
+     "quantity": "bulk_x0.05",
+     "value": 0.39529878135530383,
+     "second_route": 0.39529875290577454,
+     "disagreement": 7.196968629751899e-08
+    },
+    {
+     "quantity": "nu_uniform_wall_t_plates",
+     "value": 7.540700874069439,
+     "second_route": 7.540700874069379,
+     "disagreement": 8.009352651461818e-15
+    }
+   ]
+  },
+  {
+   "id": "FC-14",
+   "title": "Developed Nusselt numbers at uniform wall flux",
+   "inputs": {},
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 4.239148714597312e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "nu_pipe",
+     "value": 4.363636363636363,
+     "second_route": 4.3636363636364734,
+     "disagreement": 2.5239070093145226e-14
+    },
+    {
+     "quantity": "nu_plates_both_heated",
+     "value": 8.235294117647058,
+     "second_route": 8.235294117647076,
+     "disagreement": 2.1570047335574472e-15
+    },
+    {
+     "quantity": "nu_plates_one_heated",
+     "value": 5.384615384615385,
+     "second_route": 5.384615384615157,
+     "disagreement": 4.239148714597312e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-15",
+   "title": "Spreading of a solute (Taylor-Aris)",
+   "inputs": {
+    "Pe": 10
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 4.8769731422714254e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "pipe",
+     "value": 3.0833333333333335,
+     "second_route": 3.0833333333332877,
+     "disagreement": 1.4834980091207496e-14
+    },
+    {
+     "quantity": "plates",
+     "value": 2.9047619047619047,
+     "second_route": 2.9047619047620463,
+     "disagreement": 4.8769731422714254e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-16",
+   "title": "Buoyant flow in a tall slot",
+   "inputs": {
+    "T_walls": [
+     -0.5,
+     0.5
+    ],
+    "gap": 1
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 4.0592529337857286e-15,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "v_max",
+     "value": 0.008018753738744803,
+     "second_route": 0.008018753738744793,
+     "disagreement": 1.2979998133089055e-15
+    },
+    {
+     "quantity": "heat_carried_up",
+     "value": 0.001388888888888889,
+     "second_route": 0.0013888888888888833,
+     "disagreement": 4.0592529337857286e-15
+    },
+    {
+     "quantity": "wall_shear",
+     "value": 0.08333333333333333,
+     "second_route": 0.0833333333333332,
+     "disagreement": 1.4988010832439613e-15
+    }
+   ]
+  },
+  {
+   "id": "FC-17",
+   "title": "Onset of convection in a layer heated from below",
+   "inputs": {
+    "Pr": 0.71,
+    "box_length": 2
+   },
+   "route_1": "determinant of the even modes",
+   "route_2": "eigenvalues by collocation",
+   "limit": 1e-06,
+   "worst_disagreement": 4.7450137062652247e-08,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "ra_critical",
+     "value": 1707.7617771047144,
+     "second_route": 1707.7617763149349,
+     "disagreement": 4.624646811882938e-10
+    },
+    {
+     "quantity": "wavenumber_critical",
+     "value": 3.11632355402025,
+     "second_route": 3.1163236611819682,
+     "disagreement": 3.4387224660154954e-08
+    },
+    {
+     "quantity": "ra_critical_box_2",
+     "value": 1707.9222997145048,
+     "second_route": 1707.9222997751642,
+     "disagreement": 3.551650520981638e-11
+    },
+    {
+     "quantity": "growth_ra1500_box_2_pr0.71",
+     "value": -1.4409865620817768,
+     "second_route": -1.440986493706767,
+     "disagreement": 4.7450137062652247e-08
+    },
+    {
+     "quantity": "growth_ra2000_box_2_pr0.71",
+     "value": 1.8883706406640435,
+     "second_route": 1.8883706515995928,
+     "disagreement": 5.790997338898813e-09
+    }
+   ]
+  },
+  {
+   "id": "FC-18",
+   "title": "Heating by viscous friction",
+   "inputs": {
+    "half_gap": 1,
+    "k": 1,
+    "mu": 1
+   },
+   "route_1": "closed form",
+   "route_2": "collocation",
+   "limit": 1e-09,
+   "worst_disagreement": 3.808064974464287e-14,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "poiseuille_t_centre",
+     "value": 0.3333333333333333,
+     "second_route": 0.3333333333333313,
+     "disagreement": 5.995204332975845e-15
+    },
+    {
+     "quantity": "poiseuille_wall_flux_half_gap",
+     "value": 1.3333333333333333,
+     "second_route": 1.3333333333333304,
+     "disagreement": 2.1649348980190553e-15
+    },
+    {
+     "quantity": "couette_t_centre",
+     "value": 0.125,
+     "second_route": 0.12499999999999524,
+     "disagreement": 3.808064974464287e-14
+    }
+   ]
+  },
+  {
+   "id": "FC-19",
+   "title": "Channel over a conducting wall with a periodic heat flux",
+   "inputs": {
+    "Pe": 100,
+    "k_wall/k_fluid": 10,
+    "wall": 0.5,
+    "period": 4
+   },
+   "route_1": "power series, 50 digits",
+   "route_2": "two-layer collocation",
+   "limit": 1e-08,
+   "worst_disagreement": 1.2710731026935858e-12,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "outer_face_amplitude",
+     "value": 0.07532122732371224,
+     "second_route": 0.07532122732373024,
+     "disagreement": 2.3896969587840005e-13
+    },
+    {
+     "quantity": "outer_face_phase_rad",
+     "value": -0.09464363516817613,
+     "second_route": -0.09464363516824219,
+     "disagreement": 6.979684354665285e-13
+    },
+    {
+     "quantity": "interface_amplitude",
+     "value": 0.045021716150865115,
+     "second_route": 0.045021716150885904,
+     "disagreement": 4.617533029270495e-13
+    },
+    {
+     "quantity": "interface_phase_rad",
+     "value": -0.21098560482601528,
+     "second_route": -0.210985604826092,
+     "disagreement": 3.6360969301607494e-13
+    },
+    {
+     "quantity": "interface_flux_amplitude",
+     "value": 0.3167073605138703,
+     "second_route": 0.3167073605140859,
+     "disagreement": 6.807713942371823e-13
+    },
+    {
+     "quantity": "interface_flux_phase_rad",
+     "value": 0.3116969108510992,
+     "second_route": 0.3116969108509261,
+     "disagreement": 5.552951072452104e-13
+    },
+    {
+     "quantity": "top_amplitude",
+     "value": 1.4625971619524539e-05,
+     "second_route": 1.4625971619505948e-05,
+     "disagreement": 1.2710731026935858e-12
+    },
+    {
+     "quantity": "top_phase_rad",
+     "value": -2.392035035977762,
+     "second_route": -2.3920350359772478,
+     "disagreement": 2.1498652706655146e-13
+    }
+   ]
+  },
+  {
+   "id": "FC-20",
+   "title": "Three-dimensional decaying flow (Ethier-Steinman)",
+   "inputs": {
+    "a": "pi/4",
+    "d": "pi/2",
+    "nu": 1,
+    "rho": 1
+   },
+   "route_1": "closed form",
+   "route_2": "residual of the equations at three points, eighth-order differences",
+   "limit": 1e-07,
+   "worst_disagreement": 1.0060439254205315e-12,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "u_at_0.3_-0.4_0.5_t0.1",
+     "value": -1.192262532563854,
+     "second_route": null,
+     "disagreement": 1.0060439254205315e-12
+    },
+    {
+     "quantity": "v_at_0.3_-0.4_0.5_t0.1",
+     "value": -1.0328874487201463,
+     "second_route": null,
+     "disagreement": 4.217541253994034e-13
+    },
+    {
+     "quantity": "w_at_0.3_-0.4_0.5_t0.1",
+     "value": 0.05669358998430484,
+     "second_route": null,
+     "disagreement": 9.793585911969779e-13
+    },
+    {
+     "quantity": "p_at_0.3_-0.4_0.5_t0.1",
+     "value": -1.2457802957122486,
+     "second_route": null,
+     "disagreement": 1.0060439254205315e-12
+    }
+   ]
+  },
+  {
+   "id": "FC-21",
+   "title": "Rotating disk (von Karman), needs swirl",
+   "inputs": {},
+   "route_1": "boundary value solver",
+   "route_2": "collocation and Newton",
+   "limit": 1e-06,
+   "worst_disagreement": 1.9593591389120602e-13,
+   "ok": true,
+   "values": [
+    {
+     "quantity": "radial_shear",
+     "value": 0.5102326188650057,
+     "second_route": 0.5102326188650088,
+     "disagreement": 6.0925631839560995e-15
+    },
+    {
+     "quantity": "swirl_shear",
+     "value": -0.615922014397846,
+     "second_route": -0.6159220143979667,
+     "disagreement": 1.9593591389120602e-13
+    },
+    {
+     "quantity": "inflow_speed",
+     "value": 0.8844741093618448,
+     "second_route": 0.8844741093619003,
+     "disagreement": 6.276175938186542e-14
+    }
+   ]
+  }
+ ]
+}

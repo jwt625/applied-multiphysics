@@ -1,0 +1,164 @@
+id: leong1999-heated-cube
+grade: A
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "3D steady laminar flow (engine-scope.md section 5.1, package 6)"
+    - "two-way buoyancy between flow and heat (section 5.1, package 8; its gates do not include a cube in 3D)"
+    - "density by the ideal gas law, viscosity and conductivity that follow the local temperature in the flow (package 10, added 2027-01-02; without it only the constant-property variant can run, with the wider limit below)"
+  closest_sim: null
+paper:
+  citation: "W. H. Leong, K. G. T. Hollands, A. P. Brunger, Experimental Nusselt numbers for a cubical-cavity benchmark problem in natural convection, Int. J. Heat Mass Transfer 42, 1979-1989 (1999)"
+  doi: 10.1016/S0017-9310(98)00299-3
+  access: paywalled
+  licence: "Elsevier copyright, all rights reserved (printed)"
+  pdf: local
+  pages_read: "all 11 pages (1979-1989) as images; the text layer is garbled. Tables 1 and 2, Eq. 1 and Fig. 4b again at 300 to 450 dpi"
+summary: Air in a cube between a hot and a cold face, the other four faces with a linear temperature, in three tilts; the mean heat transfer at the cold face is compared.
+physics: [laminar flow, heat transfer in a fluid]
+couplings: [buoyancy (temperature to flow), convection (flow to temperature)]
+dimension: 3D
+study: stationary; parametric in Rayleigh number (by pressure) and tilt
+geometry_description: >-
+  A closed cube of air. Axis x runs from the hot face (x = 0) to the cold face (x = L), normal to both. The tilt phi is the angle
+  of the hot face from the horizontal. phi = 0: hot face horizontal at the bottom, cold face on top, heated from below. phi = 90:
+  both faces vertical. phi = 45: in between, hot face below the cold one and facing up. The tilt is about the edge z, which stays
+  horizontal; two of the four side faces (normal to z) are therefore vertical at every phi. phi = 180 (heated from above) served only
+  for the measurement without convection. In the apparatus the cold face is an electrically heated plate lying on a heat flux meter
+  on a colder back plate; the side walls are metal sheet joined to the hot plate and the back plate. Only the air is modelled.
+geometry:
+  - {name: cube side L for a simulation, value: 127.2, unit: mm, kind: measured, locator: "section 4, p.1988 (given as 0.1272 m)"}
+  - {name: cube side L nominal, value: 127, unit: mm, kind: designed, locator: "section 2.1, p.1981; do not use, see paper_contradictions"}
+  - {name: tilt phi of the hot face from horizontal, value: [0, 45, 90], unit: deg, kind: designed, locator: "Fig. 1 p.1980, abstract"}
+  - {name: side wall thickness (not modelled), value: 3.18, unit: mm, kind: designed, locator: "section 2.2, p.1981; copper, p.1984"}
+materials:
+  - part: fluid
+    material: air
+    properties_given: "no values. Rules on p.1988: k, mu, beta, cp at Tm and P, density by the ideal gas law; any published property equations, the same ones in the Rayleigh number and in the simulation"
+    properties_needed: [k(T), mu(T), cp, "density(T, P)", beta]
+    in_repo: true
+    note: "materials/air.yaml holds k, mu, cp at 0.10 MPa. Its density is for 0.101325 MPa only: scale by the ideal gas law"
+definitions:
+  Nu: "1 + q_conv L / (k dT A). q_conv is the heat reaching the cold face from the air minus the same quantity with the air at rest; A is the area of the heated plate, nominally L^2; k at Tm. Mean over the cold face (Nomenclature p.1979, Eq. 1 p.1982)"
+  Ra: "g beta dT L^3 cp rho^2 / (mu k), dT = Th - Tc, L the distance between hot and cold face (Nomenclature p.1979)"
+  Tm: "(Th + Tc)/2, the temperature for all properties in Nu and Ra (Nomenclature p.1979)"
+  Nu_in_a_simulation: >-
+    Integrate the conductive flux into the cold face, subtract the same integral of a second run without flow, multiply by
+    L / (k(Tm) dT L^2), add 1. With constant k the run without flow gives exactly 1, so Nu is the plain mean flux. With k(T) it does
+    not: computed here (derived, not in the paper; k from materials/air.yaml, 300 and 307 K, finite differences 20^3) it gives 0.9935
+    at the cold face. Leaving out the subtraction shifts Nu by -0.0065, half the stated uncertainty at the lowest Ra.
+corrections_by_authors:
+  - "Radiation and conduction at rest: measured together with phi = 180 and low pressure and subtracted (section 2.3, p.1982). The reported Nu holds no radiation; do not model it."
+  - "Each reading moved from its Ra (within 1 % of nominal) to the nominal one with a power law whose slope comes from the measured Nu at the neighbouring nominal values (section 2.4, p.1982)."
+  - "Heat flow at the cold face = heat through the calibrated flux meter minus electrical power of the plate. Above Ra 1e6 a meter of about one third the thermal resistance was used; both meters agreed within about 0.6 % at Ra 1e6 (p.1982)."
+boundary_conditions:
+  - {where: hot face x = 0, type: fixed temperature, value: 307, unit: K, source: paper, locator: "section 4, p.1988"}
+  - {where: cold face x = L, type: fixed temperature, value: 300, unit: K, source: paper, locator: "section 4, p.1988"}
+  - {where: the other four faces, type: fixed temperature linear in x, value: "T = Th - (Th - Tc) x/L", unit: K, source: paper, locator: "Fig. 1 p.1980; measured departure below 0.05 K, section 2.2 p.1981"}
+  - {where: all six faces, type: no slip, value: 0, unit: m/s, source: assumed, locator: "not written in the paper; closed cavity with solid walls, largest Knudsen number 6e-6 (derived)"}
+  - {where: whole volume, type: gravity at the tilt phi, value: 9.80665, unit: m/s^2, source: assumed, locator: "standard value; Fig. 1 gives the direction. Cancels when P is set for the wanted Ra"}
+  - where: whole volume
+    type: "air pressure, set to reach the wanted Ra"
+    source: paper
+    locator: "rule in section 4, p.1988; the paper prints no pressure per point"
+    derived_pressure_Pa: {"1e4": 8964, "4e4": 17930, "1e5": 28350, "1e6": 89640}
+    derived_note: "300 and 307 K, L = 0.1272 m, ideal gas, cp 1007 J/(kg K), mu and k of materials/air.yaml interpolated linearly to 303.5 K (18.73 uPa s, 26.48 mW/(m K)); Pr 0.712"
+operating_conditions:
+  - "Range of the vessel: up to about 1 MPa, Ra about 100 to 2e8 (section 2.1, p.1981); the lower pressure is printed without a unit"
+  - "Each nominal Ra and tilt: 18 readings, three at each pair of dT = 4.5, 6.2, 9.7 K and Tm = 298, 308 K (36 at Ra 1e6). Mean of the settings: dT 6.8 K, Tm 303 K (derived). The authors advise one simulation at 300 and 307 K (p.1982, p.1988)"
+steady_and_laminar_according_to_the_paper:
+  - "No flow was observed; the paper gives no measurement of steadiness at any setting."
+  - "phi = 0, Ra 1e5: called steady, two stable steady states (p.1984, p.1988). The only setting for which the paper says so itself."
+  - "Ra 4e4, all three tilts: computed steadily in the companion paper, called essentially exact at this low Ra (p.1988)."
+  - "Ra 1e4, and Ra 1e5 at 45 and 90 deg: no statement. Steady laminar is our inference from the two lines above."
+  - "Ra 1e6 and 1e7: no statement per setting. The authors say that the real flow may well oscillate where computed ones are steady, without naming an Ra (p.1984)."
+  - "Ra 1e8: about the onset of turbulence, cited from earlier work on a square cavity (p.1984)."
+targets:
+  - quantity: mean Nusselt number of the cold face, steady set
+    definition: "see definitions; rows [Ra, phi in deg, Nu, 95 % limit]"
+    points:
+      - [10000, 0, 1.246, 0.013]
+      - [40000, 0, 2.018, 0.017]
+      - [10000, 45, 1.614, 0.015]
+      - [100000, 45, 3.492, 0.034]
+      - [10000, 90, 1.520, 0.015]
+      - [40000, 90, 2.337, 0.020]
+      - [100000, 90, 3.097, 0.028]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    uncertainty: "95 % limits per point, bias and random parts together, property errors included (p.1982)"
+    conditions: "air, 300 and 307 K, L = 0.1272 m, pressure set for Ra. Ra 1e5 at 45 and 90 deg: the paper does not state steadiness; grade only if the computed flow is steady, or compare a time average"
+    locator: Table 1 p.1982
+    suggested_tolerance: "1.5 % with air properties that follow the temperature; 3 % with constant properties at Tm and the Boussinesq form"
+    tolerance_reason: "Stated limit 0.8 to 1.0 %. 1.5 % adds 1 % in squares for our property data (cp 1 %) and the mesh. 3 %: the paper says constant properties left the 95 % limits at two of three tilts at Ra 4e4 but not by how much (p.1988); 2 % more is assumed"
+  - quantity: mean Nusselt number of the cold face, heated from below, two steady states
+    definition: "see definitions; rows [Ra, phi in deg, Nu, 95 % limit]. One row per state. In the computed flows of the paper the cold face of one state carries the heat of the hot face of the other (p.1986)"
+    points:
+      - [100000, 0, 3.509, 0.035]
+      - [100000, 0, 3.916, 0.042]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    uncertainty: "95 % limits per state, from 8 and 10 readings in the order of the rows (p.1984)"
+    conditions: "as above; the state depends on the start. Started with air warmer than Tm: mostly the first row; colder than Tm: the second (p.1987)"
+    locator: Table 1 p.1982
+    suggested_tolerance: "as the steady set, each state against its own row"
+    tolerance_reason: "as the steady set; the states lie 11.6 % apart, so the limit tells them apart. Report the hot face as well: one run then predicts both rows, exactly so with constant properties"
+  - quantity: mean Nusselt number of the cold face at Ra 1e6, second stage
+    definition: "see definitions; rows [Ra, phi in deg, Nu, 95 % limit]"
+    points:
+      - [1000000, 0, 7.883, 0.091]
+      - [1000000, 45, 8.837, 0.101]
+      - [1000000, 90, 6.383, 0.070]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    uncertainty: "95 % limits per point, 36 readings"
+    conditions: "as above. Steadiness not stated by the paper: grade only if the computed flow is steady, or compare a time average"
+    locator: Table 1 p.1982
+    suggested_tolerance: as the steady set
+    tolerance_reason: as the steady set
+not_used_as_targets:
+  - "Ra 4e4 at 45 deg: the printed value contradicts the authors' own fit and their plot, see paper_contradictions. Not graded until the companion paper settles it."
+  - "Ra 1e7 and 1e8, all tilts: measured and in Table 1, not copied here. Steady laminar flow is doubtful and the boundary layers need far finer meshes."
+  - "Computed values for other side walls or for 2D in Table 2, and the authors' own runs at Ra 1e5 (coarse, half the cube, loose stop): calculated, not measured."
+  - "Table 2 repeats the 90 deg results with slightly other digits: Table 1 is used, it carries the limits."
+fitted_by_authors:
+  - "Power laws and one straight line through the measured Nu, Eqs. 2 to 6: not inputs. Nothing in the set-up is fitted to the target."
+missing:
+  - {input: "pressure, dT and Tm of each reading", assumption: "300 and 307 K, pressure from Ra, as the authors advise", range: "dT 4.5 to 9.7 K, Tm 298 to 308 K", effect_on_target: "small, Ra being the same; not quantified in the paper"}
+  - {input: property equations used by the authors, assumption: materials/air.yaml, range: "cp 1 %, others as in that file", effect_on_target: "1 % in Ra moves Nu by about 0.3 %, by about 0.7 % for the lower state at phi = 0 and Ra 1e5 (slope of the authors' fit)"}
+  - {input: gap between heated cold plate and side walls, assumption: none, range: "shown in Fig. 2 without size", effect_on_target: "N/A; the area of the plate is called nominally L^2"}
+  - {input: humidity of the air, assumption: dry, range: N/A, effect_on_target: "N/A; compressed air line, drying not mentioned"}
+  - {input: start condition at phi = 0, assumption: "two runs, air uniformly at Tc and uniformly at Th", range: "any start between", effect_on_target: "decides which state is reached at Ra 1e5"}
+sanity_check: >-
+  Heat at rest k L dT = 26.48e-3 x 0.1272 x 7 = 23.6 mW. phi = 0: cited critical Ra 6974, so at 1e4 the excess should be of the order
+  1 - 6974/1e4 = 0.30; measured 0.246. phi = 90, Ra 1e5: known solutions with insulated side walls give 4.36 (cube) and 4.51 (square),
+  40 to 46 % above the measured 3.097, so a wrong side-wall condition fails by far, and no formula for allied cavities passes. 2D flow with
+  the right walls gives 3.40, 10 % high, and fails as well. Authors' computed pair at phi = 0, Ra 1e5: 3.545 and 3.933.
+paper_contradictions:
+  - "Ra 4e4, 45 deg: a search extract of the author's own benchmark page (gone since) names a typing error in Table 1 at exactly this point; the right value was not in the extract."
+  - "Ra 4e4, 45 deg: Table 1 prints 2.650 +- 0.027. Eq. 6, said to fit the three low points within 0.2 %, gives 2.566 (3.2 % lower) and meets the other two within 0.2 %. Fig. 4b read at 450 dpi: 2.52 on the axis, 2.58 when calibrated on the two neighbours. Axis calibration in the crop: Nu 1 at y 1295, 2 at 1078, 3 at 948.5, 4 at 858, 10 at 568; points at y 1151, 1003, 907 for Ra 1e4, 4e4, 1e5; 2.650 would lie at y 994. Reading error +-0.03. Likely a misprint, perhaps of 2.560; the right value is N/A here. The repo's earlier note of an erratum on the author's page names the same entry."
+  - "90 deg: Table 1 has 1.520, 3.097, 6.383, Table 2 has 1.521, 3.103, 6.389 for the same results; up to 0.2 %, inside the limits. The text uses the Table 2 value at 1e5."
+  - "phi = 0, Ra 1e5: Table 1 has 3.509 +- 0.035 and 3.916 +- 0.042, p.1986 quotes 3.510 +- 0.053 and 3.949 +- 0.035 (and 3.92 and 3.51 in the other column of the same page). The second state differs by 0.8 %, inside the limits. Table 1 is used."
+  - "Eq. 1 is printed with k divided by the area; the Nomenclature has the product, which alone has the right units."
+  - "Section 2.1 prints the lower pressure as 100 without unit. 100 Pa would give Ra about 1, not the stated 100, which needs about 0.9 kPa."
+  - "Side 127 mm nominal (p.1981) and 0.1272 m (p.1988): 0.5 % in Ra at given pressure, nothing once P is set for Ra."
+  - "Table 1 prints the tilts in degrees Celsius; degrees of angle are meant."
+  - "p.1981 gives 300 K for the back plate, p.1988 for the cold face; the back plate lies behind the flux meter and must be colder. The value of p.1988 is used."
+risks:
+  - at phi = 0 the state at rest is always a solution; a symmetric start can stay on it, so start with a small disturbance
+  - at phi = 0 and Ra 1e5 do not impose symmetry and do not average the two states; give the hot face too
+  - insulated side walls are the usual textbook condition and are wrong here
+  - mean flux of hot and cold face are not equal, the side walls carry heat; a balance must include all six faces
+  - with conductivity following temperature the run at rest must be subtracted, see definitions
+  - direct 3D solve is limited to about 16 cells per side in 4 GB (engine-scope.md section 3.2); at 45 and 90 deg half the cube by symmetry in z
+value: "Measured buoyant flow in 3D with walls that are really known, about 1 % uncertainty, three tilts, and a bistable point: tests buoyancy sign, tilt, side-wall condition and the start."
+effort: large until 3D flow and buoyancy exist, then medium
+leads:
+  - "Companion paper with the apparatus, the error budget and the runs at Ra 4e4: Leong, Hollands, Brunger 1998, doi 10.1016/S0017-9310(98)00095-7. Would settle the 45 deg point and the size of the property effect."
+notes:
+  - "2027-01-02 first reading; derived numbers recomputed by script."
+  - "2027-01-02 second reading from the page images by another reader: geometry, tilt, inputs, all target values with their limits and the derived numbers confirmed; Fig. 4b read again at Ra 4e4, 45 deg (2.58 when calibrated on the neighbours). Corrected: place of the rounded values on p.1986. Grade, targets and limits unchanged. Ra 1e5 at 45 and 90 deg now carry the same steadiness condition as Ra 1e6."
