@@ -34,6 +34,7 @@
 	import { friendlyIssues } from '../state/issues';
 	import type { Layer2D, Move2D, ScaleMode, Strokes2D } from './renderer2d';
 	import type { Drawable, Instant3D, Repeat3D } from './viewer3d';
+	import { GoOn } from './go-on';
 	import { lengthOf, standing, waveOfLength } from './dataset-picture';
 	import { divideFaces } from './divide';
 	import { COLORMAPS, type ColormapName } from './colormaps';
@@ -1693,7 +1694,7 @@
 		if (seqOn && !frameOn) endAnim();
 		const saved = !!(g2 && gBase);
 		if (!saved) { step = k; if (animOn) stepHome = k; }
-		if (frameOn && saved && k !== stepNow) { seqTok++; reading = -1; seqSpan = null; carryOn = true; }
+		if (frameOn && saved && k !== stepNow) { seqTok++; reading = -1; seqSpan = null; goOn.change(); carryOn = true; }
 		onstep?.(saved && k === stepOwn ? null : k, saved);
 	}
 	$effect(() => {
@@ -2022,8 +2023,8 @@
 	// a period that turns out to have instants without a value, or another formula without one: back to the still picture
 	$effect(() => { if (animOn && animKind?.id === 'harmonic' && (periodNo || (settled && !kinds.some((k) => k.id === 'harmonic')) || (frameOn && gKey0 !== frameOf && !carryOn))) untrack(endAnim); });
 	// another step was chosen while a period computed frame by frame runs: the same formula there, with its own colour range
-	$effect(() => { if (frameOn && carryOn && gKey0 && gKey0 !== frameOf) { frameOf = gKey0; carryOn = false; untrack(() => void runAgain()); } });
-	async function runAgain() { const at = animFrame; await runSequence(); if (!playing && frameOn) await showFrame(at, seqTok); }
+	$effect(() => { if (frameOn && carryOn && gKey0 && gKey0 !== frameOf) { frameOf = gKey0; carryOn = false; untrack(() => void goOn.again()); } });
+	const goOn = new GoOn({ frame: () => animFrame, playing: () => playing, on: () => frameOn, token: () => seqTok, run: () => runSequence(), show: (i, tok) => showFrame(i, tok) });
 	/** the view that a turn swings around; a camera moved by hand stops it, and playing on swings around the new view */
 	let turnHome: { look: NonNullable<ReturnType<typeof cameraLook>>; at: number; of: string } | null = null;
 	const SWING = (22 * Math.PI) / 180;
@@ -2108,7 +2109,7 @@
 			while (tok === seqTok && playing && performance.now() - t0 < (frameOn ? 2000 / seqFrames.length : 250) / animSpeed) await nextFrame();
 		}
 	}
-	async function goFrame(i: number) { playing = false; await showFrame(i, ++seqTok); }
+	async function goFrame(i: number) { goOn.drop(); playing = false; await showFrame(i, ++seqTok); }
 	function startAnim() {
 		if (!animKind) { playing = false; return; }
 		if (!animOn) {
@@ -2127,6 +2128,7 @@
 	}
 	function togglePlay() {
 		playing = !playing;
+		if (playing) goOn.drop();
 		if (!animOn) startAnim();
 		else if (playing && seqOn) { if (animFixed && !seqSpan) void runSequence(); else void playSequence(++seqTok); }
 	}
@@ -2164,7 +2166,7 @@
 		finally { rec?.close(); saving = -1; if (!seq) phase = back; }
 	}
 	function endAnim() {
-		seqTok++; animOn = false; carryOn = false; playing = false; reading = -1; seqSpan = null; seqStep = null; framePhase = null;
+		seqTok++; animOn = false; carryOn = false; goOn.drop(); playing = false; reading = -1; seqSpan = null; seqStep = null; framePhase = null;
 		s.keepPoints(null);
 		// back to what was shown before
 		if (stepHome !== null && (ownSteps.includes(stepHome) || !sol)) step = stepHome;

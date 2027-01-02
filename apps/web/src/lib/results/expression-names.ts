@@ -51,7 +51,7 @@ const WAVE = '; complex: real(), imag(), abs() and arg() give its parts';
 /** the plain name of a real part whose imaginary part is stored under another name */
 const REAL_PART = '; the real part: imag(), abs() and arg() give the rest';
 /** the field along a guide */
-const AHEAD = '; its amplitude: it runs a quarter period ahead of Ex, which real(), imag() and arg() count in';
+const AHEAD = '; the imaginary part: real(), abs() and arg() give the rest';
 const functionsOf = (names: readonly string[]): ExprGroup => ({
 	id: 'functions', title: 'Functions and constants',
 	names: [...names.map((n): ExprName => ({ insert: `${n}()`, back: 1, text: FUNCTION_WORDS[n] ?? '', unit: '' })), { insert: 'pi', text: 'circle constant', unit: '', value: '3.14159' }],

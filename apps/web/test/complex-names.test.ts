@@ -17,6 +17,7 @@ import { componentExpr } from '../src/lib/results/plot-ops.ts';
 import { baseField, overlay2d, storedGroup } from '../src/lib/results/plot-data.ts';
 import { pictureAsk, pictureOf } from '../src/lib/gfx/dataset-picture.ts';
 import { atInstant } from '../src/lib/gfx/cut-values.ts';
+import { GoOn } from '../src/lib/gfx/go-on.ts';
 import { displacement, vectorAt } from '../src/lib/gfx/motion.ts';
 import { exprSteps } from '../src/lib/gfx/step-list.ts';
 import { drawnAs, waveLabel, waveOf, waveOfFormula, wavePeak, waveValue } from '../src/lib/gfx/wave.ts';
@@ -156,9 +157,25 @@ test('the field along a guide: the still picture is its amplitude, the moving on
 	for (const p of [0, 0.7, Math.PI / 2, 4]) { near(draw(six as never, 2, p), -2 * Math.sin(p)); near(draw(all, 2, p), -2 * Math.sin(p) - 0.5 * Math.cos(p)); near(draw(all, 0, p), 3 * Math.cos(p)); }
 	assert.deepEqual([draw(all, 2, null), draw(six as never, 0, null)], [2, 3]); near(draw(all, 2, -Math.PI / 2), 2);
 	assert.equal(waveLabel(waveOf(all, (all as unknown as Parameters<typeof waveOf>[0])[2]!, 0, true)!), 'Re(j Ez e^jφ)');
-	const s = { ...sol, fields: all, scalars: {}, steps: { kind: 'eigen', values: Float64Array.of(1.5), unit: '1' } } as unknown as Solution, say = (e: string) => formulaNotes(e, s, mesh, { physicsId: 'wg', step: 0 }), said = (n: string, x: string) => `${n} runs a quarter period ahead of ${x}; the plain name shows its amplitude.`;
-	assert.deepEqual([say('wg.Ez'), say('real(Ez)'), say('Ex + Ez'), say('Ey*Hz')], [[said('wg.Ez', 'wg.Ex')], [said('Ez', 'Ex')], [said('Ez', 'Ex')], [said('Hz', 'Ex'), DIFFERS]]); assert.deepEqual([say('abs(wg.Ez)'), say('wg.Ex'), say('Ex*Hy')], [[], [], []]);
+	const s = { ...sol, fields: all, scalars: {}, steps: { kind: 'eigen', values: Float64Array.of(1.5), unit: '1' } } as unknown as Solution, say = (e: string) => formulaNotes(e, s, mesh, { physicsId: 'wg', step: 0 }), said = (n: string, x: string) => `This field along the guide is out of step with ${x}; the plain name ${n} shows its imaginary part.`, blank = ' Its real part is zero at phase 0, where the still picture is taken.';
+	assert.deepEqual([say('wg.Ez'), say('real(Ez)'), say('Ex + Ez'), say('Ey*Hz')], [[said('wg.Ez', 'wg.Ex')], [said('Ez', 'Ex')], [said('Ez', 'Ex')], [said('Hz', 'Ex'), DIFFERS]]); assert.deepEqual([say('abs(wg.Ez)'), say('wg.Ex'), say('Ex*Hy'), say('wg.EzIm'), say('2*EzIm')], [[], [], [], [], []]);
+	// without loss the still picture of the real part is blank
+	const clean = { ...s, fields: six } as unknown as Solution, of = (e: string) => formulaNotes(e, clean, mesh, { physicsId: 'wg', step: 0 });
+	assert.deepEqual([of('real(wg.Ez)'), of('wg.Ez'), of('imag(Ez)')], [[said('wg.Ez', 'wg.Ex') + blank], [said('wg.Ez', 'wg.Ex')], [said('Ez', 'Ex')]]);
 	// a formula agrees with the picture of the field alone
 	const at = { key: 'm', solution: s, mesh, params: run.params, studies: run.studies, label: '' } as AdapterRun, m = evalNodal({ ...spec, physics: [{ id: 'wg', type: 'em-modes' }] }, '1*Ez', at, { motion: true });
 	assert.equal(m.values![0], 2); assert.ok(m.motion?.kind === 'linear'); near(m.motion.re[0]!, -0.5); near(m.motion.im![0]!, 2);
+});
+
+test('a paused period keeps its instant over several changes of the frequency; one that plays goes on', async () => {
+	let frame = 8, token = 0, playing = false, on = true;
+	const wait = () => new Promise<void>((r) => setImmediate(r)), show = async (i: number, t: number) => { if (t !== token) return false; frame = i; await wait(); return t === token; };
+	const go = new GoOn({ frame: () => frame, playing: () => playing, on: () => on, token: () => token, show, run: async () => { const t = ++token; for (let i = 0; i < 32; i++) if (!(await show(i, t))) return; } });
+	const change = () => { token++; go.change(); return go.again(); }, some = async (n: number) => { for (let i = 0; i < n; i++) await wait(); };
+	// the second and the third change come while the frames of the one before are read
+	const a = change(); await some(6); assert.ok(frame > 0 && frame < 8); const b = change(); await some(4); const c = change(); await Promise.all([a, b, c]); assert.equal(frame, 8);
+	// an instant chosen afterwards counts for the next change
+	frame = 20; await change(); assert.equal(frame, 20);
+	const d = change(); await some(3); go.drop(); frame = 5; token++; await d; await change(); assert.equal(frame, 5);
+	playing = true; await change(); assert.equal(frame, 31); playing = false; on = false; await change(); assert.equal(frame, 31);
 });
