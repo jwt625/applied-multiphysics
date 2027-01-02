@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { ENTRIES } from '../src/lib/news/entries.ts';
 import { BEFORE, NEWS_KEY, calmPage, later, missed, parseSeen } from '../src/lib/news/seen.ts';
+import { keyStep } from '../src/lib/news/pass-on.ts';
 import { isKnown } from '../src/lib/guide/steps.ts';
 
 const at = (f: string) => new URL(f, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
 
 test('every entry belongs to a release and is short', () => {
-	const released = new Map([...read('../../../CHANGELOG.md').matchAll(/^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/gm)].map((m) => [m[1]!, m[2]!]));
+	const log = read('../../../CHANGELOG.md'), section = (v: string) => log.split(/^## /m).find((x) => x.startsWith(`${v} - `)) ?? '';
+	const released = new Map([...log.matchAll(/^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/gm)].map((m) => [m[1]!, m[2]!]));
 	for (const e of ENTRIES) {
 		assert.equal(released.get(e.version), e.date, `${e.version}: version and date as in CHANGELOG.md`);
 		assert.ok(e.title.length <= 48, `${e.version}: title of ${e.title.length} characters, at most 48`);
@@ -20,6 +22,8 @@ test('every entry belongs to a release and is short', () => {
 			assert.ok(x.title.length <= 28, `${x.title}: at most 28 characters`);
 			assert.ok(x.text.length <= 110, `${x.title}: text of ${x.text.length} characters, at most 110`);
 			assert.ok(!x.to || x.to.name.length <= 24, `${x.title}: link of at most 24 characters`);
+			// it came with this version, not with another one
+			assert.ok(x.log.length >= 20 && section(e.version).includes(x.log), `${x.title}: "${x.log}" stands under ${e.version} in CHANGELOG.md`);
 			const sim = x.to && 'page' in x.to ? /[?&]sim=([^&#]+)/.exec(x.to.page)?.[1] : undefined;
 			if (sim) statSync(at(`../../../sims/${sim}.yaml`));
 		}
@@ -44,7 +48,7 @@ test('who gets it: once per missed version, after the guide for a first visitor'
 	for (const s of [{ at: 'welcome' }, { at: 'own' }, { at: 'result', wait: true }] as const) assert.deepEqual(versions(null, s, true, false), []);
 	assert.deepEqual(versions(null, { at: 'done' }, false, false), ['0.4.0', '0.3.17', '0.3.15']);
 	// somebody from before this box existed
-	assert.equal(BEFORE, '0.3.14');
+	assert.equal(BEFORE, '0.3.13');
 	assert.deepEqual(versions(null, null, true, false), ['0.4.0', '0.3.17', '0.3.15']);
 	assert.deepEqual(versions('0.3.15', { at: 'done' }, true, false), ['0.4.0', '0.3.17']);
 	assert.deepEqual(versions('0.3.16', null, true, false), ['0.4.0', '0.3.17']);
@@ -63,6 +67,13 @@ test('versions, stored text, pages', () => {
 	// the seen version alone does not take the guide from a first visitor
 	assert.equal(isKnown([NEWS_KEY, 'amp-guide']), false);
 	assert.deepEqual(['/', '/about', '/materials/[id]', '/workbench', '/play/[sim]', '/play/rt/[kernel]', null].map(calmPage), [true, true, true, true, false, false, false]);
+});
+
+test('keys scroll the box', () => {
+	const key = (key: string, more = {}) => keyStep({ key, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, ...more }, 200);
+	assert.deepEqual([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'a'].map((k) => key(k)), [170, 170, -170, 40, -40, 0]);
+	assert.equal(key(' ', { shiftKey: true }), -170);
+	assert.equal(key('ArrowDown', { metaKey: true }), 0);
 });
 
 test('films and box are fetched only when it is shown', () => {

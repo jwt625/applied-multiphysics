@@ -30,6 +30,8 @@
 	/* one alone stands beside its text */
 	.rows figure:only-child:has(.film) { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
 	.rows figure:only-child figcaption { margin: 0; }
+	/* two in a low window: each beside its text */
+	@media (min-width: 561px) and (max-height: 540px) { .rows figure:first-child:nth-last-child(2), .rows figure:first-child:nth-last-child(2) ~ figure { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: start; } .rows figcaption { margin-top: 0; } }
 	@media (max-width: 560px) {
 		.rows { grid-template-columns: minmax(0, 1fr); }
 		.rows figure, .rows figure:only-child:has(.film) { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; align-items: start; }

@@ -34,8 +34,9 @@
 	const bigTip = $derived(big.map((p) => `${p.label}: ${p.message}`).join('\n'));
 </script>
 
+<!-- a question to the visitor: "What is new" keeps away from it (news/NewsHost.svelte) -->
 {#snippet anyway(tip = s.reasons[0])}
-	<button data-tip={`${tip}. It can take minutes and fill the memory; a larger mesh size is quicker`} onclick={() => { s.engine.allowLarge(); s.requestCompute(); }}>Compute anyway</button>
+	<button data-asks data-tip={`${tip}. It can take minutes and fill the memory; a larger mesh size is quicker`} onclick={() => { s.engine.allowLarge(); s.requestCompute(); }}>Compute anyway</button>
 {/snippet}
 
 <div class="badges" style:top="{top}px">

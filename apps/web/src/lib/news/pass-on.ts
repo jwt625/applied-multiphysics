@@ -6,6 +6,12 @@
 const can = (e: Element, dx: number, dy: number): boolean => (dy < 0 ? e.scrollTop > 0 : dy > 0 && e.scrollTop + e.clientHeight < e.scrollHeight - 1) || (dx < 0 ? e.scrollLeft > 0 : dx > 0 && e.scrollLeft + e.clientWidth < e.scrollWidth - 1);
 /** the box itself has more to show that way */
 export const moves = (box: Element | null | undefined, dx: number, dy: number): boolean => !!box && can(box, dx, dy);
+/** how far a key scrolls a box of this height, px; 0: it does not */
+export function keyStep(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey'>, height: number): number {
+	if (e.ctrlKey || e.metaKey || e.altKey) return 0;
+	const page = height * 0.85;
+	return e.key === ' ' ? (e.shiftKey ? -page : page) : e.shiftKey ? 0 : e.key === 'PageDown' ? page : e.key === 'PageUp' ? -page : e.key === 'ArrowDown' ? 40 : e.key === 'ArrowUp' ? -40 : 0;
+}
 
 const behind = (x: number, y: number, box: Element | undefined): Element | null => document.elementsFromPoint(x, y).find((e) => !box?.contains(e)) ?? null;
 function scroll(from: Element | null, dx: number, dy: number): void {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// On every page: shows "What is new" once to a visitor who has missed it, and when the help or the address (#whats-new)
-	// asks for it. By itself it comes only in a calm moment: page drawn, nothing solved, nothing open, nobody typing or
+	// asks for it. By itself it comes only in a calm moment: page drawn, nothing solved, nothing asked or open, nobody typing or
 	// scrolling. After the last step of the guide it waits for that moment; on another page it gives up after a while and comes on the next.
 	import { onMount, untrack, type Component } from 'svelte';
 	import { navigating, page } from '$app/state';
@@ -16,7 +16,7 @@
 	let acted = 0, timer: ReturnType<typeof setInterval> | undefined;
 	const due = (ended: boolean) => (!calmPage(page.route.id) || guideFor(pageOf(page.route.id, location.search, location.hash)) ? [] : missedHere(ended));
 	const calm = (ms: number) => performance.now() - acted > ms && document.visibilityState === 'visible' && !bench.busy && !navigating.to
-		&& !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu:not(button), button.back') && !document.activeElement?.matches('input, textarea, select, [contenteditable]');
+		&& !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu:not(button), button.back, [data-asks]') && !document.activeElement?.matches('input, textarea, select, [contenteditable]');
 	async function open(list: readonly Entry[], still = () => true) {
 		try { News ??= (await import('./News.svelte')).default; } catch { return; /* no connection */ }
 		if (list.length && still()) { entries = list; news.open = true; }

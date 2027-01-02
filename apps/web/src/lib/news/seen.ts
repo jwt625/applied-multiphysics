@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Who gets "What is new" by itself. Pure (test/news.test.ts); NewsHost.svelte asks it. The entries are part of the page that
-// runs, so a page kept from before an update knows only its own entries, and a stored version never goes down.
+// runs, so an old page kept for use without a connection knows only its own entries, and a stored version never goes down.
 import { NEWS_KEY, type GuideState } from '../guide/steps.ts';
 import type { Entry } from './entries.ts';
 
 export { NEWS_KEY };
-/** visitors from before this box existed have seen everything up to here */
-export const BEFORE = '0.3.14';
+/** visitors from before this box existed count as having seen everything up to here: what came with 0.3.14 was not announced */
+export const BEFORE = '0.3.13';
 /** x is a later version than y */
 export function later(x: string, y: string): boolean {
 	const a = x.split('.').map(Number), b = y.split('.').map(Number), i = a.findIndex((v, k) => v !== b[k]);
