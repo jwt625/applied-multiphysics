@@ -3,7 +3,7 @@
 	// "What is new": the newest entry with its films, older missed ones by their titles. Nobody has to aim at a button to
 	// get rid of it: going on does. A press outside, a key, typed text, another page: all only watched, so each does its own
 	// work at the first try. The wheel and a swipe close it from everywhere and go on to the page (pass-on.ts), unless the
-	// box itself has more to show that way; so do the keys that scroll. A run that starts and a question of the page
+	// box itself has more to show that way; so do the keys that scroll, while nothing on the page has the focus. A run that starts and a question of the page
 	// (data-asks) close it too. What was under way when the box came is not meant for it. The pointer alone,
 	// a click and Tab inside leave it open.
 	import { onMount } from 'svelte';
@@ -20,7 +20,7 @@
 	import type { Entry, Item } from './entries';
 	import { NEWS_KEY, later, parseSeen } from './seen';
 	import { keyStep, moves, passSwipe, passWheel } from './pass-on';
-	import { markSeen, readSeen } from './store';
+	import { markSeen, notRead, readSeen } from './store';
 	let { entries, onclose }: { /** newest first */ entries: readonly Entry[]; onclose: () => void } = $props();
 	const top = $derived(entries[0]!);
 	let layer = $state<HTMLDivElement>(), closed = false;
@@ -32,7 +32,7 @@
 	function close(unread = false) {
 		if (closed) return;
 		closed = true;
-		if (!unread) markSeen();
+		if (unread) notRead(); else markSeen();
 		hover.quiet = false;
 		onclose();
 	}
@@ -76,7 +76,7 @@
 			if (young()) { held.add(e.code); return; }
 			if (e.repeat && held.has(e.code)) return;
 			if (!e.repeat) scrolled.delete(e.code);
-			const box = inner(), by = box && outside(e) && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]') ? keyStep(e, box.clientHeight) : 0;
+			const box = inner(), by = box && (e.target === document.body || e.target === document.documentElement) ? keyStep(e, box.clientHeight) : 0;
 			if (by && (scrolled.has(e.code) || moves(box, 0, by))) { scrolled.add(e.code); e.preventDefault(); e.stopImmediatePropagation(); box!.scrollBy({ top: by, behavior: 'instant' }); return; }
 			// copies what is marked in the box
 			const mark = getSelection();
@@ -85,7 +85,7 @@
 		};
 		// closed, or something newer seen, in another tab
 		const stored = (e: StorageEvent) => { const v = e.key === NEWS_KEY ? parseSeen(e.newValue) : null; if (v && !later(top.version, v)) close(); };
-		const leave = () => { if (!young() && !closed) markSeen(); };
+		const leave = () => { if (!closed) { if (young()) notRead(); else markSeen(); } };
 		// back to this page as the browser kept it
 		const back = (e: PageTransitionEvent) => { const v = e.persisted ? readSeen() : null; if (v && !later(top.version, v)) close(); };
 		const on = { capture: true, passive: true };

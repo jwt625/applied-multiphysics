@@ -19,6 +19,11 @@ export function markSeen(): boolean {
 	if (!had || later(v, had)) here = v;
 	try { const k = parseSeen(localStorage.getItem(NEWS_KEY)); if (!k || later(v, k)) localStorage.setItem(NEWS_KEY, v); return true; } catch { return false; }
 }
+/** It went before anybody could read it: it comes once more, and then counts as seen. */
+export function notRead(): void {
+	const v = ENTRIES[0]?.version, once = `${NEWS_KEY}-once`;
+	try { if (!v || localStorage.getItem(once) === v) { markSeen(); return; } localStorage.setItem(once, v); } catch { markSeen(); }
+}
 /** a box that comes by itself must be able to stay away afterwards */
 function keeps(): boolean {
 	try { const t = `${NEWS_KEY}-try`; localStorage.setItem(t, '1'); localStorage.removeItem(t); return true; } catch { return false; }

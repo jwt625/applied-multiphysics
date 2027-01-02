@@ -6,7 +6,7 @@
 	import { asset } from '$app/paths';
 	let { dir, files, text, rows = false }: { /** folder in static/previews */ dir: string; /** names without ending; '' = a text without a film */ files: readonly string[]; /** what stands with film number i */ text: Snippet<[number]>; /** on a phone each film beside its text, one below the other */ rows?: boolean } = $props();
 	const url = (f: string) => asset(`previews/${dir}/${f}` as Parameters<typeof asset>[0]);
-	let films = $state<Record<string, string>>({}), gone = $state<Record<string, boolean>>({});
+	let films = $state<Record<string, string>>({}), runs = $state<Record<string, boolean>>({}), gone = $state<Record<string, boolean>>({});
 	onMount(() => {
 		const saves = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 		if (saves || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -14,18 +14,24 @@
 		for (const f of files) if (f) void fetch(url(`${f}.mp4`), { signal: stop.signal }).then(async (r) => { if (r.ok) { const b = new Blob([await r.arrayBuffer()], { type: 'video/mp4' }); if (!stop.signal.aborted) films[f] = URL.createObjectURL(b); } }).catch(() => { /* the still stays */ });
 		return () => { stop.abort(); for (const u of Object.values(films)) URL.revokeObjectURL(u); };
 	});
-	const play = (v: HTMLVideoElement) => void v.play().catch(() => {});
+	/** the still stays in front until the film has a picture of its own */
+	function play(v: HTMLVideoElement, f: string) {
+		const shown = () => { runs[f] = true; };
+		if ('requestVideoFrameCallback' in v) v.requestVideoFrameCallback(shown); else (v as HTMLVideoElement).addEventListener('playing', shown, { once: true });
+		void v.play().catch(() => {});
+	}
 </script>
 
 <div class="films" class:rows style:--n={files.length}>
-	{#each files as f, i (i)}<figure>{#if f && !gone[f]}<div class="film"><img src={url(`${f}.webp`)} alt="" width="640" height="480" decoding="async" onerror={() => (gone[f] = true)} />{#if films[f]}<video src={films[f]} muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" use:play></video>{/if}</div>{/if}<figcaption>{@render text(i)}</figcaption></figure>{/each}
+	{#each files as f, i (i)}<figure>{#if f && !gone[f]}<div class="film"><img src={url(`${f}.webp`)} alt="" width="640" height="480" decoding="async" onerror={() => (gone[f] = true)} />{#if films[f]}<video class:on={runs[f]} src={films[f]} muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true" use:play={f}></video>{/if}</div>{/if}<figcaption>{@render text(i)}</figcaption></figure>{/each}
 </div>
 
 <style>
 	.films { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 10px; margin: 14px 0 12px; }
 	figure { margin: 0; min-width: 0; }
-	.film { position: relative; aspect-ratio: 4 / 3; background: var(--bg); overflow: hidden; }
+	.film { position: relative; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--note) 70%, var(--bg)); overflow: hidden; }
 	img, video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+	video:not(.on) { opacity: 0; }
 	figcaption { margin-top: 4px; }
 	/* one alone stands beside its text */
 	.rows figure:only-child:has(.film) { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -36,6 +42,7 @@
 		.rows { grid-template-columns: minmax(0, 1fr); }
 		.rows figure, .rows figure:only-child:has(.film) { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; align-items: start; }
 		.rows figure:not(:has(.film)) { grid-template-columns: minmax(0, 1fr); }
+		.rows figure:first-child:nth-last-child(2), .rows figure:first-child:nth-last-child(2) ~ figure { grid-template-columns: 144px minmax(0, 1fr); }
 		.rows figcaption { margin: 0; }
 	}
 	/* a phone: two films, the wide one below them */

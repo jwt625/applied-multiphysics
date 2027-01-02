@@ -77,6 +77,6 @@ test('keys scroll the box', () => {
 });
 
 test('films and box are fetched only when it is shown', () => {
-	for (const f of ['news/NewsHost.svelte', 'news/store.ts', 'guide/GuideHost.svelte']) assert.doesNotMatch(read(`../src/lib/${f}`), /import (?!type)[^(\n]*(News|Card|Films)\.svelte|previews/, f);
+	for (const f of ['news/NewsHost.svelte', 'news/store.ts', 'guide/GuideHost.svelte']) assert.doesNotMatch(read(`../src/lib/${f}`), /import (?!type)[^(\n]*(News|Card|Films)\.svelte|previews\/guide/, f);
 	assert.match(read('../src/lib/guide/Help.svelte'), /What is new/);
 });

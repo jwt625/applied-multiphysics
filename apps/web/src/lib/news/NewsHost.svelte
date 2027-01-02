@@ -4,6 +4,7 @@
 	// asks for it. By itself it comes only in a calm moment: page drawn, nothing solved, nothing asked or open, nobody typing or
 	// scrolling. After the last step of the guide it waits for that moment; on another page it gives up after a while and comes on the next.
 	import { onMount, untrack, type Component } from 'svelte';
+	import { asset } from '$app/paths';
 	import { navigating, page } from '$app/state';
 	import { bench, news } from '../guide/bench.svelte';
 	import { pageOf } from '../guide/steps';
@@ -17,9 +18,13 @@
 	const due = (ended: boolean) => (!calmPage(page.route.id) || guideFor(pageOf(page.route.id, location.search, location.hash)) ? [] : missedHere(ended));
 	const calm = (ms: number) => performance.now() - acted > ms && document.visibilityState === 'visible' && !bench.busy && !navigating.to
 		&& !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu:not(button), button.back, [data-asks]') && !document.activeElement?.matches('input, textarea, select, [contenteditable]');
+	/** the stills are there before the box is, so it opens whole; on a very slow connection it does not wait for ever */
+	const stills = (e: Entry | undefined) => Promise.race([new Promise((r) => setTimeout(r, 5000)), Promise.all((e?.items ?? []).map((x) => { if (!x.film) return null; const i = new Image(); i.src = asset(`previews/new/${x.film}.webp` as Parameters<typeof asset>[0]); return i.decode().catch(() => null); }))]);
 	async function open(list: readonly Entry[], still = () => true) {
 		try { News ??= (await import('./News.svelte')).default; } catch { return; /* no connection */ }
-		if (list.length && still()) { entries = list; news.open = true; }
+		if (!list.length) return;
+		await stills(list[0]);
+		if (still()) { entries = list; news.open = true; }
 	}
 	function wait(ended: boolean) {
 		clearInterval(timer);
