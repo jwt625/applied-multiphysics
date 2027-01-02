@@ -3,6 +3,24 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.17 - 2027-01-01
+
+A result of a wave or an oscillation has one name, and plots of formulas move over the period. After an update the site says once what is new.
+
+- Changed: a complex result is one quantity, such as `solid.sxx`, `solid.u.x` or `ac.p`, and no longer two entries for its real and imaginary part. A plot draws the real part. `real()`, `imag()`, `abs()`, `arg()` and `conj()` give the others. The list of names has one entry for each quantity and says so.
+- New: `arg()` in formulas, the phase in radians.
+- New: the animation over the phase works for formulas, such as the pressure in a solid `-(solid.sxx + solid.syy + solid.szz)/3`. Sums of fields turn with the phase. Products, squares and ratios are computed from the real fields at 32 instants of the period, with one colour range as soon as all are computed; slices, isosurfaces and arrows go along.
+- A formula that counts with amplitudes, such as the mean over a period `ac.p*conj(ac.p)/2`, stands still. So does a root or logarithm of something that turns negative during the period. The Animate button gives the reason.
+- New: a short note under the formula of a plot where its picture is easily misread: a product, a root of squares in place of `.norm`, a field that has an imaginary part only, and the fields of a waveguide mode along the guide.
+- Fixed: `imag()`, `abs()` and `arg()` of the fields, the permittivity and the index of a mode with loss, and of a frequency with decay, use the imaginary part that is stored under another name (`eps_r_im`, `ExIm`, `fIm_0`). Before, `imag(eps_r)` gave 0. The plain name stays the real part, and the field of such a mode now moves with both parts.
+- Fixed: the fields of a waveguide mode along the guide, `Ez` and `Hz`, are out of step with `Ex`, by a quarter period in a guide without loss. `real()`, `imag()`, `arg()` and `conj()` now count with that, so that `0.5*real(Ey*conj(Hz) - Ez*conj(Hy))` is the power across the guide, zero without loss; the animation follows it too. The plain name shows the same as before, which is the imaginary part.
+- Changed: a period that runs goes on when you choose another frequency. On narrow screens the bar of the animation takes a second line and no longer cuts off its words.
+- Fixed: the mean temperature beside a periodic one can be used at every frequency, as in `ht.T + ht.T_mean`. Before, it was there at the first one only.
+- Changed: a maximum, an integral, a value at a point or a table of a complex result ends with a message that names `abs()` and `real()`.
+- Fixed: two plots of "Sound that changes from a lithium niobate strip into a silicon strip" show the bent shape. Before, they could not read the displacement.
+- Names that end in `_re`, `_im` or `_abs` keep working in model files and links, with the same numbers.
+- New: after an update, "What is new" shows once what the new version brought, with up to three short silent films. Nothing is blocked: going on with a click, a scroll, a key or another page closes it and does its work at once. It does not come over a running solve or in Play. A first visitor gets one line of it in the first step of the guide and the whole box after the last step. Help opens it at any time.
+
 ## 0.3.16 - 2027-01-01
 
 The first visit after an update shows the new version, and it works.

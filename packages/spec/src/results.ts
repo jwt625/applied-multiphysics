@@ -74,7 +74,7 @@ let exprLeaf: z.ZodString | null = null;
 /** Result expression (one $defs entry). */
 const expr = (): z.ZodString => (exprLeaf ??= z.string().min(1).max(2000).meta({
   id: 'ResultExpr', 'x-amp-expression': 'results',
-  description: `Formula of results: a field or number of a physics by its id, such as heat1.T, with .x .y .z .r .phi for a component (solid1.u.x), params, x y z r (m; r z on axisymmetric models), t (s, time studies), functions ${RESULT_FUNCTIONS.join(' ')}`,
+  description: `Formula of results: a field or number of a physics by its id, such as heat1.T, with .x .y .z .r .phi for a component (solid1.u.x), params, x y z r (m; r z on axisymmetric models), t (s, time studies), functions ${RESULT_FUNCTIONS.join(' ')}. A result of a frequency or wave study is complex and has one name (solid1.sxx, ac1.p, em1.S11): a plot shows its real part and can run over the phase; real() imag() abs() arg() give its parts, and evaluations and tables need one of them`,
 }));
 
 export function buildResultsSchema(l: ResultLeaves) {

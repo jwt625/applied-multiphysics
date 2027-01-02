@@ -41,7 +41,9 @@ export function fieldOf(sol: Solution, name: string, step?: number, physics?: st
   if (step === undefined) return all.reduce((a, b) => ((b.step ?? -1) > (a.step ?? -1) ? b : a));
   const f = all.find((x) => (x.step ?? 0) === step)
     // merged multiphysics solution (C11): a stationary physics' field (no steps) holds for every step of the other one
-    ?? (all.length === 1 && all[0]!.step === undefined && all[0]!.physics !== undefined && sol.fields.some((x) => x.physics !== all[0]!.physics && x.step !== undefined) ? all[0] : undefined);
+    ?? (all.length === 1 && all[0]!.step === undefined && all[0]!.physics !== undefined && sol.fields.some((x) => x.physics !== all[0]!.physics && x.step !== undefined) ? all[0] : undefined)
+    // the same for a steady field beside the steps of its own physics, such as the mean temperature beside its swing; not for the value at 0 Hz of a name that is a wave at the other steps
+    ?? (all.length === 1 && all[0]!.step === undefined && sol.fields.some((x) => x.step !== undefined) && !sol.fields.some((x) => x.name === `${name}_im` && x.physics === all[0]!.physics) ? all[0] : undefined);
   if (!f) { const have = all.map((x) => x.step ?? 0).sort((a, b) => a - b); throw new Error(`field '${name}' has no step ${step} (it has ${have.length > 2 && have.at(-1)! - have[0]! === have.length - 1 ? `${have[0]} to ${have.at(-1)}` : have.join(', ')})`); }
   return f;
 }

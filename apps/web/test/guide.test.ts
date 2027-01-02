@@ -112,7 +112,7 @@ test('tooltips rest while the bubble is in sight: one switch, read by all that o
 	assert.equal(inSight({ ...b, y: 900 }, view), false);
 	for (const f of ['ui/Tip', 'library/HoverCard', 'ui/InfoPop', 'results/LinePlot', 'gfx/PolarPlot']) assert.match(read(`lib/${f}.svelte`), /(hover|tips)\.quiet/, f);
 	const set = (readdirSync(src, { recursive: true }) as string[]).filter((f) => /\.(ts|svelte)$/.test(f) && /\.quiet = /.test(read(f)));
-	assert.deepEqual(set, ['lib/guide/Guide.svelte']);
+	assert.deepEqual(set.sort(), ['lib/guide/Guide.svelte', 'lib/news/News.svelte']);
 });
 
 test('loops of the welcome: each has its still, none is left over, small together', () => {

@@ -5,6 +5,7 @@
 // a length, or von Mises. The length of a rotating vector is not |u| times a cosine, so a stored magnitude is never
 // animated itself: |u| is traced back to u, and von Mises to the stress components. Pure (test/wave.test.ts).
 import type { FieldData } from '@amp/spec/types';
+import { aheadOf, MATERIAL, ownerOf, partnerOf } from '@amp/post/pairs';
 import type { WaveMode } from './renderer2d.ts';
 
 export interface WavePart { re: FieldData; im: FieldData | null; /** component of the fields */ k: number }
@@ -14,8 +15,12 @@ export interface Wave {
 	parts: WavePart[];
 	/** phase at which the plot stands still: 0 for Re, -pi/2 for Im */
 	phase0: number;
+	/** the field runs ahead of the stored numbers by this phase; they are its amplitude, which the still plot shows */
+	lead?: number;
 	/** name of the complex field */
 	base: string;
+	/** a formula: its name or text, which stays the label while it moves */
+	label?: string;
 }
 export type Factor = { re: number; im: number };
 
@@ -51,6 +56,11 @@ export function driven(fields: readonly FieldData[]): FieldData[] {
 
 /** The wave behind a stored field: a part `<u>_re`, `<u>_im`, `<u>_abs`, the length `norm<U>` of a stored vector, `mises`, or a real mode shape. null: a real quantity. */
 export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number, eigen: boolean): Wave | null {
+	// a permittivity, and its loss, turn with no phase
+	if (MATERIAL.test(f.name)) return null;
+	// the real part under the plain name, the imaginary one under another: both are needed to move either
+	const own = ownerOf(fields, f), by = own ? f : partnerOf(fields, f), lead = aheadOf(fields, f) ? { lead: Math.PI / 2 } : {};
+	if (by) return { kind: 'part', parts: partsOf(own ?? f, by, comp), phase0: own ? -Math.PI / 2 : 0, base: (own ?? f).name, ...lead };
 	const m = /^(.*)_(re|im|abs)$/.exec(f.name);
 	if (m) {
 		const re = mate(fields, f, `${m[1]}_re`), im = mate(fields, f, `${m[1]}_im`);
@@ -68,7 +78,7 @@ export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number,
 		}
 	}
 	// von Mises or a length of a real mode has no sign: it goes with |cos|
-	return eigen ? { kind: f.components === 1 && /^(mises|norm)/.test(f.name) ? 'norm' : 'part', parts: partsOf(f, null, comp), phase0: 0, base: f.name } : null;
+	return eigen ? { kind: f.components === 1 && /^(mises|norm)/.test(f.name) ? 'norm' : 'part', parts: partsOf(f, null, comp), phase0: 0, base: f.name, ...lead } : null;
 }
 
 /** `n` is the length of the complex vector re + j im at the nodes (checked on up to 400 of them). */
@@ -89,13 +99,19 @@ export function waveOfPair(p: { re: FieldData; im: FieldData; base: string }, pa
 	return { kind: part === 'abs' ? 'abs' : part === 'arg' ? 'arg' : 'part', parts: partsOf(p.re, p.im, comp), phase0: part === 'im' ? -Math.PI / 2 : 0, base: p.base };
 }
 
+/** The wave of a formula that is linear in the fields (results/adapter.ts `movingOf`): its parts at the nodes, in SI. */
+export function waveOfFormula(m: { of: 'part' | 'abs'; re: Float64Array; im: Float64Array | null }, like: Pick<FieldData, 'space' | 'step'>, label: string): Wave {
+	const part = (data: Float64Array, name: string): FieldData => ({ name, unit: '', space: like.space, components: 1, data, ...(like.step !== undefined ? { step: like.step } : {}) }) as FieldData;
+	return { kind: m.of, parts: [{ re: part(m.re, 'formula_re'), im: m.im && part(m.im, 'formula_im'), k: 0 }], phase0: 0, base: label, label };
+}
+
 export const isComplex = (w: Wave | null): boolean => !!w && w.parts.some((p) => p.im !== null);
 const cis = (t: number): [number, number] => [Math.cos(t), Math.sin(t)];
 
 /** How a wave is drawn: standing still (as the plot names it), at a phase of its period, or scaled by a load factor. */
 export function drawnAs(w: Wave, at: { phase: number } | { load: number } | null): { mode: WaveMode; cs: [number, number] } {
 	const live: WaveMode = w.kind === 'mises' ? 'mises' : w.parts.length > 1 || w.kind === 'norm' ? 'norm' : 'signed';
-	if (at && 'phase' in at) return { mode: live, cs: cis(at.phase + w.phase0) };
+	if (at && 'phase' in at) return { mode: live, cs: cis(at.phase + w.phase0 + (w.lead ?? 0)) };
 	const cs: [number, number] = at ? [at.load, 0] : cis(w.phase0);
 	return { mode: at || w.kind === 'part' || w.kind === 'mises' ? live : w.kind === 'arg' ? 'arg' : 'abs', cs };
 }
@@ -142,7 +158,7 @@ export function wavePeak(re: Float32Array, im: Float32Array | null, nc: number, 
 }
 
 /** Label of the animated quantity. */
-export const waveLabel = (w: Wave): string => (w.kind === 'mises' ? 'von Mises stress of Re(σ e^jφ)' : w.parts.length > 1 ? `|Re(${w.base} e^jφ)|` : `Re(${w.base}${w.parts[0]!.re.components > 1 ? ` component ${w.parts[0]!.k}` : ''} e^jφ)`);
+export const waveLabel = (w: Wave): string => (w.label ? (w.kind === 'abs' ? `Re(${/^abs\((.*)\)$/.exec(w.label)?.[1] ?? w.label} e^jφ)` : w.label) : w.kind === 'mises' ? 'von Mises stress of Re(σ e^jφ)' : w.parts.length > 1 ? `|Re(${w.base} e^jφ)|` : `Re(${w.lead ? 'j ' : ''}${w.base}${w.parts[0]!.re.components > 1 ? ` component ${w.parts[0]!.k}` : ''} e^jφ)`);
 
 /** Largest length of a vector field at the nodes (complex: |u|). */
 export function vectorPeak(re: ArrayLike<number>, im: ArrayLike<number> | null, c: number): number {

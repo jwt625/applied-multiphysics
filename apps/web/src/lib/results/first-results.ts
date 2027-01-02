@@ -7,6 +7,7 @@
 import { applyPatch, units, type ResultSection } from '@amp/spec';
 import type { JsonPatchOp, Solution } from '@amp/spec/types';
 import { resolveEntityIds } from '@amp/geom';
+import { givenScalar, storedName } from '@amp/post/pairs';
 import { physicsInfo } from '../icons/map.ts';
 import { rowOfMode } from '../state/modes.ts';
 import { datasetStudy } from '../state/study-results.ts';
@@ -14,7 +15,7 @@ import { RECIPES } from '../state/setup-recipes.ts';
 import { shapeFor } from '../state/setup-shapes.ts';
 import { physicsOf } from './chains.ts';
 import { AXIS, idsOf } from './expression-names.ts';
-import { allIds, appendPatch, componentExpr, freshId, quickViewPatch, type PlotCtx, type QuickView } from './plot-ops.ts';
+import { allIds, appendPatch, componentExpr, freshId, isWave, quickViewPatch, type PlotCtx, type QuickView } from './plot-ops.ts';
 import { runStudies, type ResultsClient, type ResultsRun } from './api.ts';
 
 type O = Record<string, unknown>;
@@ -149,7 +150,7 @@ export function firstResults(ctx: FirstCtx, quick: QuickView | null, drop: Reado
 	// ---- pictures: the shown one first, then one of each other solved physics
 	const g = (data as { geometry?: O }).geometry ?? {}, space = Number(g.dim) === 3 ? '3d' as const : g.axisym === true ? '2d-axisym' as const : '2d' as const;
 	const couplings = arr((data as O).couplings).filter((c) => ids.includes(str(c.from)) && ids.includes(str(c.to))).map((c) => str(c.type));
-	const held = (name: string, p: string) => sol.fields.some((f) => f.name === name && (f.physics === undefined || f.physics === p));
+	const held = (name: string, p: string) => sol.fields.some((f) => (f.name === name || f.name === `${name}_re`) && (f.physics === undefined || f.physics === p));
 	const stepFor = (p: string): { steps?: number } => { const s = stepsOf(sol, p); return !s || !sol.steps || sol.steps.values.length < 2 ? {} : { steps: quick && s.includes(quick.step) ? quick.step : sol.steps.kind === 'eigen' ? s[0]! : s.at(-1)! }; };
 	const recipeOf = (p: O): { label: string; items: O[] } | null => {
 		const r = RECIPES[str(p.type)]?.({ space, shape: shapeFor(space, couplings), physics: physics.map((x) => str(x.type)), couplings, study: str(inner.type) }), plot = typeof r === 'string' ? undefined : r?.plots.find((x) => !x.line);
@@ -164,7 +165,7 @@ export function firstResults(ctx: FirstCtx, quick: QuickView | null, drop: Reado
 	/** the first field of a physics, when the plot of the start page has no values here */
 	const plain = (p: O): { label: string; items: O[] } | null => {
 		const f = sol.fields.find((x) => (x.physics === undefined ? ids.length === 1 : x.physics === p.id) && ['H1P1', 'H1P2', 'DG0'].includes(x.space));
-		return f ? { label: called(p, f.name), items: [{ type: 'surface', expr: componentExpr(str(p.id), f.name, -1, f.components, space === '2d-axisym') }] } : null;
+		return f ? { label: called(p, f.name), items: [{ type: 'surface', expr: componentExpr(str(p.id), f.name, -1, f.components, space === '2d-axisym', sol.fields) }] } : null;
 	};
 	let first = '', main: { expr: string; unit?: string; physics: string } | null = null;
 	for (const id of [shown, ...ids.filter((x) => x !== shown)]) {
@@ -181,7 +182,7 @@ export function firstResults(ctx: FirstCtx, quick: QuickView | null, drop: Reado
 			if (drop.has(key) || plotted.has(expr)) continue;
 			for (const x of [q.id, ...arr(node.items).map((i) => str(i.id))]) used.add(x);
 			const same = recipe?.items.some((i) => i.type === 'surface' && i.expr === expr);
-			put(appendPatch(data, 'plots', { id: node.id, type: node.type, label: same ? recipe!.label : called(p, quick.field, quick.comp >= 0 && quick.components > 1 ? expr.split('.').at(-1) : ''), data: ds, ...(step !== undefined ? { steps: step } : {}), items: [...arr(node.items), ...(quick.deformed && recipe ? bent(recipe.items, id) : [])] }));
+			put(appendPatch(data, 'plots', { id: node.id, type: node.type, label: same ? recipe!.label : called(p, quick.field, quick.comp >= 0 && quick.components > 1 ? expr.replace(')', '').split('.').at(-1) : ''), data: ds, ...(step !== undefined ? { steps: step } : {}), items: [...arr(node.items), ...(quick.deformed && recipe ? bent(recipe.items, id) : [])] }));
 		} else {
 			const choice = [recipe, plain(p)].find((r, i) => r && !drop.has(`${i ? 'field' : 'recipe'} ${id}`));
 			if (!choice) continue;
@@ -207,15 +208,17 @@ export function firstResults(ctx: FirstCtx, quick: QuickView | null, drop: Reado
 		used.add(id);
 		return { id, type, expr, ...(unit ? { unit } : {}), ...more };
 	};
-	const name = !main ? '' : (quick && main.physics === shown ? quick.field + (quick.comp >= 0 && quick.components > 1 ? main.expr.slice(main.expr.lastIndexOf('.')).replace('.', '_') : '') : /\.([A-Za-z]\w*)/.exec(main.expr)?.[1] ?? 'value').replace(/^.*\./, '');
+	const name = !main ? '' : (quick && main.physics === shown ? quick.field + (quick.comp >= 0 && quick.components > 1 ? main.expr.slice(main.expr.lastIndexOf('.')).replace('.', '_').replace(')', '') : '') : /\.([A-Za-z]\w*)/.exec(storedName(main.expr, sol.fields))?.[1] ?? 'value').replace(/^.*\./, '');
 	// the largest value of the shown quantity is asked for with its place and in the unit of the picture: the solver's own is the same number
-	const twins = new Set(main ? ['max', 'min'].filter((t) => !drop.has(`${t} ${main!.expr}`)).map((t) => `${main!.physics}.${name}_${t}`) : []);
+	// the picture shows the real part of a wave, and its extremes are of that part
+	const sized = main && isWave(ctx, main.expr) ? `real(${main.expr})` : (main?.expr ?? '');
+	const twins = new Set(main ? ['max', 'min'].filter((t) => !drop.has(`${t} ${sized}`)).map((t) => `${main!.physics}.${name}_${t}`) : []);
 	/** "Frequency of mode 2": the name of the column says it in short */
 	const labelOf = (s: Scalar): O => {
 		const text = s.say && ctx.word?.([str(physics.find((p) => p.id === s.physics)?.type), ...couplings], s.say, idsOf(ctx.data))?.text;
 		return text ? { label: `${text[0]!.toUpperCase()}${text.slice(1)}` } : {};
 	};
-	const values = scalarsOf(sol, ids, bands).filter((s) => !twins.has(s.expr)).map((s) => ({ s, it: item('global', s.id ?? s.name, s.expr, s.unit, labelOf(s)) })).filter((x): x is { s: Scalar; it: O } => !!x.it);
+	const values = scalarsOf(sol, ids, bands).filter((s) => !twins.has(s.expr)).map((s) => ({ s, it: item('global', s.id ?? s.name, givenScalar(sol.scalars, s.expr), s.unit, labelOf(s)) })).filter((x): x is { s: Scalar; it: O } => !!x.it);
 	const extremes: O[] = [];
 	// the field of a mode has no size of its own
 	if (main && !(sweep && steps && !at) && !(eigen && at)) {
@@ -224,7 +227,7 @@ export function firstResults(ctx: FirstCtx, quick: QuickView | null, drop: Reado
 		const layer = arr(p?.bcs).filter((b) => b.type === 'pml' && b.enabled !== false).flatMap((b) => (Array.isArray(b.select) ? b.select.map(String) : [])), idx = (x: string[]) => resolveEntityIds(mesh.entities, 'domains', x).indices;
 		const off = new Set(layer.length ? idx(layer) : []), over = !sel.length ? whole : off.size ? [...idx(sel)].filter((i) => !off.has(i)).map((i) => whole[i]!) : sel;
 		for (const type of ['max', 'min']) {
-			const it = over.length ? item(type, `${name}_${type}`, main.expr, main.unit, { over, method: 'nodal' }) : null;
+			const it = over.length ? item(type, `${name}_${type}`, sized, main.unit, { over, method: 'nodal' }) : null;
 			if (it) extremes.push(it);
 		}
 	}

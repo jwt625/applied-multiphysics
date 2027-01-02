@@ -29,8 +29,8 @@
 	let {
 		drawing = null, drawNo = '', ondraw,
 		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam, ondropcam,
-		words = {}, cb, g2, grp, plots, plotText, onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
-		scaleUser, ruleShown, ownRange, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
+		words = {}, cb, g2, grp, plots, plotText, stored = '', onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
+		scaleUser, ruleShown, ownRange, compShown, canAnimate, animNo, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
 		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
 		fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(), ruleUser = $bindable(), scalePick = $bindable(),
@@ -42,12 +42,12 @@
 		/** the 3D viewer is loaded */ has3d: boolean; /** preset the camera looks along; null after a free orbit */ camNow: CameraPreset | null;
 		/** the view has a region of interest smaller than the model */ roi: boolean; mirrorNo: string; mirrored: boolean; mirrorTip: string; wire: boolean; onmirror: () => void;
 		/** clicks select entities */ active: boolean; onlevel: (l: Level | 'off') => void; onlist: () => void; /** the picture has a camera of its own */ saved: boolean; onsavecam: () => void; onresetcam: () => void; ondropcam: () => void;
-		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
+		cb: unknown; /** drawn plot group */ g2: unknown; grp: { id: string; type: string; label?: string } | null; plots: Array<{ id: string; label: string }>; /** its expression with the stored names */ stored?: string; /** quantity of the drawn plot group */ plotText: string; onplot?: ((id: string | null) => void) | undefined;
 		cmUser: 'auto' | ColormapName; map: { cm: ColormapName; logOk: boolean } | null; shownExpr: string | null; sol: Solution | null; field: FieldData | null; drawable: boolean;
 		exprName: string | null; fieldLabel: string; /** plain names of the fields */ words?: Readonly<Record<string, string>>; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
 		/** what the steps are called */ stepWord: string; /** steps the picture can show */ stepsHere: number[]; /** step that is drawn */ stepShown: number; /** steps the plot names */ stepsNamed: number[]; stepLabel: (i: number) => string; onstep: (i: number) => void;
 		/** lead to the setting of the drawn plot: a field of the item with the colours, 'contour' */ onsetting: (key: string) => void; scaleUser: ScaleMode; ruleShown: RangeRule; /** the plot states the ends of its range */ ownRange: boolean; compShown: number;
-		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
+		canAnimate: boolean; /** why the shown quantity does not move over a period */ animNo: string; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
 		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string; rawHelp: string;
 		/** the section turned about the axis, and why it is not possible */ turn: { on: boolean; no: string }; onturn: () => void;
 		/** periodic directions of the model, and the copies that are drawn */ dirs: number; arr: { on: boolean; counts: number[]; phase: ArrayPhase; stated: boolean; tip: string; error: string }; onarr: (v: { on: boolean; counts: number[]; phase: ArrayPhase }) => void;
@@ -69,7 +69,7 @@
 	/** a control of the quick view whose value the drawn plot sets leads to that setting */
 	const set = $derived(!!g2 && inResults);
 	const compText = $derived.by(() => ((field?.components ?? 1) < 2 ? 'scalar' : compName(compShown)));
-	const partText = $derived(/_im\b/.test(plotText) ? 'Im' : /_abs\b/.test(plotText) ? '|u|' : /_arg\b/.test(plotText) ? 'phase' : /_re\b/.test(plotText) ? 'Re' : 'real');
+	const partText = $derived(/_im\b/.test(stored) ? 'Im' : /_abs\b/.test(stored) ? '|u|' : /_arg\b|^\s*arg\(/.test(stored) ? 'phase' : /_re\b/.test(stored) ? 'Re' : 'real');
 	const SET = "set in the plot's settings, click to open";
 	const only3 = $derived(!s.mesh ? 'no mesh' : !is3d ? '3D only' : '');
 	const cut3 = $derived(only3 || (rev ? 'not on a revolved body' : other));
@@ -225,7 +225,7 @@
 					{/if}
 				</select></span>
 			{/if}
-			<Tool icon="animate" name={animOn ? 'End the animation' : 'Animate'} key={animOn ? '' : 'Space'} no={none || (canAnimate ? '' : 'nothing moves here')} on={animOn} onclick={ontoggle} />
+			<Tool icon="animate" name={animOn ? 'End the animation' : 'Animate'} key={animOn ? '' : 'Space'} tip={animNo ? `no movement over a period: ${animNo}` : ''} no={none || (canAnimate ? '' : animNo || 'nothing moves here')} on={animOn} onclick={ontoggle} />
 			<PopTool icon="linegraph" name="Curves" tip="S-parameters, bands, far field" no={none || (hasS || hasBands || hasFF ? '' : 'none in this model')} on={inset !== 'none'} help="S-parameters of the ports against frequency, in dB or as a phase. Band diagram: frequencies of the modes along the path of wave vectors. Far field: scattering width in 2D against the angle, at the shown frequency.">
 				{#snippet children(close)}{#each curves as [k, t, has] (k)}<button disabled={!has} class:on={inset === k} onclick={() => { inset = inset === k ? 'none' : k; close(); }}>{t}</button>{/each}{/snippet}
 			</PopTool>

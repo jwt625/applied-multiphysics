@@ -17,7 +17,7 @@ import { NPC } from '@amp/physics/common/mesh';
 import { compileExpression } from '@amp/core/expr';
 import { formatUnit, parseUnit, dimMul, type Dim } from '@amp/core/units';
 import { meshOf } from './store.ts';
-import { compileFieldExpr, isPointSet, paramLookup, type ExprOptions, type FieldExpr } from './expr.ts';
+import { compileFieldExpr, isPointSet, paramLookup, refused, type ExprOptions, type FieldExpr } from './expr.ts';
 import { locatePoints, mapToPhysical, NODE_REF, type PointSet } from './points.ts';
 import { boundaryQuad, cellsOfDomains, domainQuad, facetsOfBoundaries, type CutPointsDataset, type EdgeDataset, type LineDataset, type QuadSet } from './datasets.ts';
 import { locatorFor } from './evaluate.ts';
@@ -25,6 +25,7 @@ import { refinePattern } from './refine.mjs';
 import { facetSides, notDefinedText } from './defined.ts';
 import type { PlaneDataset } from './plane.ts';
 import { azimuthalOrder } from './mapped.ts';
+import { scalarPair, scalarPartner, wantsBoth } from './pairs.ts';
 import { imageOf, sweepRule, type Space } from './space.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -296,7 +297,7 @@ export function evalMin(sol: Solution, expr: string, region: Region, o: EvalOpti
 
 /** Values of an expression at the points of a dataset (cut points, cut line, edge: its `points`), a point set, or
  *  coordinates. NaN outside the mesh. */
-export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | LineDataset | EdgeDataset | PointSet | ArrayLike<number> | readonly (readonly number[])[], o: EvalOptions & { snap?: number } = {}): { values: Float64Array; unit: string; dim: number[]; continuous: boolean; outside: number[]; /** why points inside the mesh have no value ('' = none) */ notDefined: string; undefinedAt: number[] } {
+export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | LineDataset | EdgeDataset | PointSet | ArrayLike<number> | readonly (readonly number[])[], o: EvalOptions & { snap?: number } = {}): { values: Float64Array; unit: string; dim: number[]; continuous: boolean; outside: number[]; /** why points inside the mesh have no value ('' = none) */ notDefined: string; undefinedAt: number[]; /** the values are the real part of a complex result (`real`) */ complex: boolean } {
   const mesh = meshOf(sol, o.mesh);
   const isDataset = (x: unknown): x is CutPointsDataset | LineDataset | EdgeDataset => !!x && typeof x === 'object' && 'kind' in x && 'points' in x && isPointSet((x as { points: unknown }).points);
   const ps = isPointSet(at) ? at : isDataset(at) ? at.points : locatePoints(mesh, at as ArrayLike<number>, o.snap ? { snap: o.snap } : {});
@@ -304,7 +305,7 @@ export function evalPoint(sol: Solution, expr: string, at: CutPointsDataset | Li
   const c = compileFieldExpr(sol, expr, { ...o, mesh, space: ps.map?.space ?? null });
   const values = c.evaluate(ps), un = c.unsolvedAt(ps), outside: number[] = [], undefinedAt: number[] = [];
   for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) outside.push(i); else if (un?.[i]) undefinedAt.push(i);
-  return { values, unit: c.unit, dim: c.dim, continuous: c.continuous, outside, notDefined: undefinedAt.length ? notDefinedText(c.partial) : '', undefinedAt };
+  return { values, unit: c.unit, dim: c.dim, continuous: c.continuous, outside, notDefined: undefinedAt.length ? notDefinedText(c.partial) : '', undefinedAt, complex: c.complex };
 }
 
 /** Scalars named `<name>_<step>`: one per frequency, or per direction of the incident wave. The unit 1 marks the terminals of a capacitance matrix, whose scalars carry their own numbers. */
@@ -320,21 +321,29 @@ export function evalGlobal(sol: Solution | null, expr: string, o: Pick<ExprOptio
   const scalars = sol?.scalars ?? {};
   const pv = (name: string) => paramLookup(o.params, name);
   const stepped = o.step !== undefined && !!sol && scalarPerStep(sol);
+  const both = wantsBoth(expr);
   const c = compileExpression(expr, {
-    resolve: (name: string) => {
+    resolve: (name: string, part = false) => {
+      // the partner that holds the imaginary part of a plain name counts inside real(), imag(), abs(), arg() and conj()
+      const im = (k: string, factor: number) => { const q = part || both ? scalarPartner(scalars, k) : null; return q === null ? {} : { im: q * factor }; };
       const segs = name.split('.');
       for (const k of [name, ...(segs.length > 1 && (!o.physicsId || segs[0] === o.physicsId) ? [segs.slice(1).join('.')] : [])]) {
         const ks = stepped ? `${k}_${o.step}` : null;
-        if (ks && Object.hasOwn(scalars, ks)) { const s = scalars[ks]!, u = parseUnit(s.unit || '1'); return { kind: 'const', re: s.value * u.factor, dim: u.dim, global: true }; }
-        if (Object.hasOwn(scalars, k)) { const s = scalars[k]!, u = parseUnit(s.unit || '1'); return { kind: 'const', re: s.value * u.factor, dim: u.dim, global: true }; }
+        if (ks && Object.hasOwn(scalars, ks)) { const s = scalars[ks]!, u = parseUnit(s.unit || '1'); return { ...FRESH, kind: 'const', re: s.value * u.factor, ...im(ks, u.factor), dim: u.dim, global: true }; }
+        if (Object.hasOwn(scalars, k)) { const s = scalars[k]!, u = parseUnit(s.unit || '1'); return { ...FRESH, kind: 'const', re: s.value * u.factor, ...im(k, u.factor), dim: u.dim, global: true }; }
       }
       const p = pv(name);
+      // a value stored in two parts; a parameter of that bare name keeps it
+      if (!p) for (const k of [name, ...(segs.length > 1 && (!o.physicsId || segs[0] === o.physicsId) ? [segs.slice(1).join('.')] : [])]) {
+        const q = scalarPair(scalars, k, stepped ? o.step : undefined);
+        if (q) { const u = parseUnit(q.re.unit || '1'); return { ...FRESH, kind: 'const', re: q.re.value * u.factor, im: q.im.value * u.factor, dim: u.dim, global: true }; }
+      }
       return p ? { ...FRESH, kind: 'const', re: p.si, dim: p.dim, global: true } : null;
     },
     describe: () => ` (global evaluations take params and solution scalars: ${Object.keys(scalars).join(', ') || 'none'})`,
   });
   if (!c.constant) throw new Error(`global expression "${expr}" is not constant`);
-  if (c.constant.im !== 0) throw new Error(`global expression "${expr}" is complex`);
+  if (c.complex || c.constant.im !== 0) throw new Error(refused(expr));
   return { value: c.constant.re, unit: c.unit, dim: c.dim };
 }
 

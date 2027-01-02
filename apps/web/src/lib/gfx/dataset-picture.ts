@@ -8,7 +8,8 @@ import type { DatasetValues } from '../results/api.ts';
 import type { RefinedDisplay } from '../post/field2d.ts';
 import type { ChainShape } from '../results/chains.ts';
 import { displacement, motionScale } from './motion.ts';
-import { driven, interleave, vectorPeak, waveOf, type Wave } from './wave.ts';
+import { storedName } from '@amp/post/pairs';
+import { driven, interleave, vectorPeak, waveOf, waveOfFormula, type Wave } from './wave.ts';
 import { pickStep } from './step-pick.ts';
 import type { Drawable } from './viewer3d.ts';
 
@@ -37,8 +38,12 @@ export function waveOfLength(expr: string, fields: readonly FieldData[], step: n
 	return f && len.n > 1 && f.components === len.n ? waveOf(fields, f, -1, eigen && (steps <= 1 || f.step !== undefined)) : null;
 }
 
+/** Said below a plot that moves. */
+export const standing = (names: readonly string[]): string => `${names.join(', ')} ${names.length > 1 ? 'are stored as sizes or means over a period and stand' : 'is stored as a size or a mean over a period and stands'} still`;
+
 /** What to evaluate for expression `expr` on a dataset of this shape. `deform`: the vector of a deformation item (2D plots). */
-export function pictureAsk(sol: Solution, step: number, expr: string, shape: ChainShape, physics: readonly string[], eigen: boolean, deform: string | null): PictureAsk {
+export function pictureAsk(sol: Solution, step: number, said: string, shape: ChainShape, physics: readonly string[], eigen: boolean, deformBy: string | null): PictureAsk {
+	const expr = storedName(said, sol.fields, step), deform = deformBy === null ? null : storedName(deformBy, sol.fields, step);
 	const out: PictureAsk = { wave: null, move: null, more: [], waveIm: false, moveIm: false, comps: shape.kind === 'plane' ? 3 : shape.embed };
 	const len = lengthOf(expr), m = /^\s*(?:([A-Za-z_]\w*)\.)?([A-Za-z_]\w*?)(?:\.(x|y|z|r|phi))?\s*$/.exec(len?.of ?? expr), all = [...sol.fields, ...driven(sol.fields)];
 	const own = (x: FieldData, id: string | undefined) => x.physics === undefined || id === undefined || x.physics === id, pre = (f: FieldData, id: string | undefined) => (id ?? f.physics ?? (physics.length === 1 ? physics[0] : undefined));
@@ -89,6 +94,8 @@ export interface Picture {
 	/** scaled by the largest value of the solved part, not of the dataset */
 	whole: boolean;
 	wave: { re: Float32Array; im: Float32Array | null; nc: number } | null;
+	/** the wave of a formula that is linear in the fields */
+	formula: Wave | null;
 	/** displacement per point, m: 3 (3D) or 2 (in the picture) components */
 	disp: Float32Array | null; dispIm: Float32Array | null;
 	flat: { d: RefinedDisplay; box: [number, number, number, number]; none: Uint32Array; lines: Float64Array; ends: Int32Array; /** boundary index per line */ of: Int32Array; axes: [string, string] } | null;
@@ -150,8 +157,8 @@ export function sliceOf(v: DatasetValues, p: Picture, ask: PictureAsk | null, bo
 	const pos = Float32Array.from({ length: 3 * keep.length }, (_, k) => v.points[3 * keep[Math.floor(k / 3)]! + (k % 3)]! - c0[k % 3]!), val = at([V], a)!;
 	if (!ask) return { pos, val, disp: null };
 	const more = (v.more ?? []).map((x) => ('error' in x ? null : x.values)), np = ask.wave?.parts.length ?? 0, U = more.slice(np * (ask.waveIm ? 2 : 1)), C = ask.comps, sc = a * (v.factor ?? 1);
-	const re = p.wave ? at(more.slice(0, np), sc) : null;
-	return { pos, val, disp: ask.move ? at(U.slice(0, C)) : null, dispIm: ask.move && ask.moveIm ? at(U.slice(C, 2 * C)) : null, wave: re ? { re, im: ask.waveIm ? at(more.slice(np, 2 * np), sc) : null, nc: np } : null };
+	const M = p.formula && v.motion?.kind === 'linear' ? v.motion : null, re = M ? at([M.re], sc) : p.wave ? at(more.slice(0, np), sc) : null;
+	return { pos, val, disp: ask.move ? at(U.slice(0, C)) : null, dispIm: ask.move && ask.moveIm ? at(U.slice(C, 2 * C)) : null, wave: re ? { re, im: M ? M.im && at([M.im], sc) : ask.waveIm ? at(more.slice(np, 2 * np), sc) : null, nc: M ? 1 : np } : null };
 }
 
 /** Lines (`n` numbers each) without those of the boundaries in `off`. */
@@ -168,9 +175,10 @@ export function pictureOf(v: DatasetValues, ask: PictureAsk, o: { label: string;
 	const whole = o.eigen && (o.top ?? 0) > 0, mx = whole ? o.top! : Math.max(topOf(v.values), o.peak ?? 0), normalized = o.eigen && mx > 0, a = normalized ? 1 / mx : 1, values = Float32Array.from(v.values, (x) => a * x);
 	const np = ask.wave?.parts.length ?? 0, W = extra.slice(0, np), WI = ask.waveIm ? extra.slice(np, 2 * np) : [], U = extra.slice(np * (ask.waveIm ? 2 : 1)), at = ask.wave && np && W.every((x) => x) && (!ask.waveIm || WI.every((x) => x));
 	const sc = a * (v.factor ?? 1);
-	const wave = at ? { re: interleave(W, sc)!, im: ask.waveIm ? interleave(WI, sc) : null, nc: np } : null;
+	const M = !ask.wave && v.motion?.kind === 'linear' ? v.motion : null;
+	const wave = M ? { re: interleave([M.re], sc)!, im: M.im && interleave([M.im], sc), nc: 1 } : at ? { re: interleave(W, sc)!, im: ask.waveIm ? interleave(WI, sc) : null, nc: np } : null;
 	const C = ask.comps, vec = (from: number): Float64Array[] | null => { const L = U.slice(from, from + C); return ask.move && L.length === C && L.every((x) => x) ? (L as Float64Array[]) : null; }, re = vec(0), im = ask.moveIm ? vec(C) : null;
-	const out: Picture = { id: v.id, label: o.label, expr: o.expr, unit: normalized ? '' : v.unit, step: v.step, ask, values, a, normalized, whole, wave, disp: null, dispIm: null, flat: null, body: null, turn: v.turn ?? 0, notes };
+	const out: Picture = { id: v.id, label: o.label, expr: o.expr, unit: normalized ? '' : v.unit, step: v.step, ask, values, a, normalized, whole, wave, formula: M && waveOfFormula(M, { space: 'H1P1' }, o.label), disp: null, dispIm: null, flat: null, body: null, turn: v.turn ?? 0, notes };
 	if (v.body) {
 		const b = boxOf(v.points, 3), c0 = [0, 1, 2].map((q) => (b.lo[q]! + b.hi[q]!) / 2) as [number, number, number];
 		out.body = { pos: Float32Array.from(v.points, (x, i) => x - c0[i % 3]!), nrm: v.body.normal, edges: v.body.edges, c0, half: [0, 1, 2].map((q) => (b.hi[q]! - b.lo[q]!) / 2) as [number, number, number] };

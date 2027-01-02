@@ -11,6 +11,13 @@ export function finiteEnds(v: Float64Array): Float64Array {
 	return hi < lo ? v : v.map((x) => (x === -Infinity ? lo : x === Infinity ? hi : x));
 }
 
+/** Reads an item at the instant `now` of a running period (null: as it stands). Another quantity than the plotted one (`same`
+ *  false) that has no value at that instant is read as it stands. */
+export const atInstant = (ask: (at: CellPoints | 'cells' | undefined, phase: number | null) => Promise<NodalValues>, now: number | null, same: boolean) => async (at?: CellPoints | 'cells'): Promise<NodalValues> => {
+	const v = await ask(at, now);
+	return now === null || same || (v.values && !v.error) ? v : ask(at, null);
+};
+
 /**
  * An expression is read at the drawn points, each in its own cell. Between the nodes a quadratic field can pass below
  * zero where all its nodal values are positive; a logarithm or root then has no value there. Such an expression is taken

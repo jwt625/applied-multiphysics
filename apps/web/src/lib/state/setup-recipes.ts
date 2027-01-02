@@ -41,7 +41,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 			values: [...(from ? [x('T_0', 300, 'K', 'Temperature at the start')] : []), ...(own ? [x('T_hot', 350, 'K', 'Hot side')] : []), ...(beat ? [x('dT', 10, 'K', 'Swing of the hot side')] : []), x('T_cold', 300, 'K', own ? 'Cold side' : 'Temperature of the ends')],
 			bcs: own ? [{ id: 'hot', type: 'temperature', select: c.shape.parts.a, settings: { T: 'T_hot', ...(beat ? { amplitude: 'dT' } : {}) } }, { id: 'cold', type: 'temperature', select: c.shape.parts.b, settings: { T: 'T_cold' } }]
 				: [{ id: 'cold', type: 'temperature', select: [...c.shape.parts.a, ...c.shape.parts.b], settings: { T: 'T_cold' } }],
-			plots: [beat ? { label: 'Swing of the temperature', items: [surf('$.T_abs', 'K')] } : { label: 'Temperature', ...last(c), items: [surf('$.T', 'K')] }],
+			plots: [beat ? { label: 'Swing of the temperature', items: [surf('abs($.T)', 'K')] } : { label: 'Temperature', ...last(c), items: [surf('$.T', 'K')] }],
 		};
 	},
 	elastic: (c) => {
@@ -53,14 +53,14 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 		const settings = { model: c.space === '3d' ? '3d' : c.space === '2d-axisym' ? 'axisym' : 'plane-strain' }, driven = c.study === 'frequency';
 		if (c.study === 'bands') {
 			const two = pair(c);
-			return two ? { values: [], settings, bcs: [{ id: 'cell', type: 'periodic', select: two }], plots: [{ label: 'Movement of the first wave', ...last(c), items: [surf(fed(c, 'piezoelectric') ? '$.normu' : '$.normU', 'm'), bent('$.u_re')] }] } : CELL;
+			return two ? { values: [], settings, bcs: [{ id: 'cell', type: 'periodic', select: two }], plots: [{ label: 'Movement of the first wave', ...last(c), items: [surf(fed(c, 'piezoelectric') ? '$.normu' : '$.normU', 'm'), bent('$.u')] }] } : CELL;
 		}
 		// what another physics already loads is held at one end only
 		const load = c.study !== 'eigen' && !['thermal-expansion', 'moisture-swelling', 'piezoelectric', 'acoustic-structure'].some((k) => fed(c, k));
 		return {
 			values: load ? [x('p_load', 1, 'MPa', 'Pressure on the load side')] : [], settings, ...(wet(c) ? { select: [c.shape.bodies[0]!] } : {}),
 			bcs: [{ id: 'held', type: 'fixed', select: c.shape.parts.a }, ...(load ? [{ id: 'load', type: 'pressure', select: c.shape.parts.b, settings: { p: 'p_load' } }] : [])],
-			plots: [driven ? { label: 'Displacement, amplitude', items: [surf('$.normu', 'um'), bent('$.u_re')] }
+			plots: [driven ? { label: 'Displacement, amplitude', items: [surf('$.normu', 'um'), bent('$.u')] }
 				: c.study === 'eigen' ? { label: 'Shape of the first mode', ...last(c), items: [surf(size(c, 'u'), 'm'), bent('$.u')] }
 				: { label: 'Displacement', ...last(c), items: [surf(size(c, 'u'), 'um'), bent('$.u')] }],
 		};
@@ -77,7 +77,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 			// both electrodes joined by a wire: the vibrations of a body in short circuit
 			bcs: still ? [{ id: 'zero_volt', type: 'ground', select: [...c.shape.parts.a, ...c.shape.parts.b] }]
 				: [{ id: 'zero_volt', type: 'ground', select: c.shape.parts.a }, { id: 'electrode', type: fed(c, 'piezoelectric') ? 'terminal' : 'potential', select: c.shape.parts.b, settings: { V: 'V_1' } }],
-			plots: [{ label: 'Voltage', ...last(c), items: [surf(c.study === 'frequency' || c.study === 'bands' ? '$.V_abs' : '$.V', 'V')] }],
+			plots: [{ label: 'Voltage', ...last(c), items: [surf(c.study === 'frequency' || c.study === 'bands' ? 'abs($.V)' : '$.V', 'V')] }],
 		};
 	},
 	acoustics: (c) => {
@@ -85,7 +85,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 		const rings = c.study === 'eigen', select = wet(c) ? { select: [c.shape.bodies[1]!] } : {};
 		// the open end holds the pressure at 0; all other sides are hard by themselves
 		if (rings) return { values: [], ...select, bcs: [{ id: 'open', type: 'pressure', select: c.shape.parts.b, settings: { p: '0 Pa' } }], plots: [{ label: 'Pressure of the first mode', ...last(c), items: [surf('$.p', 'Pa', swing)] }] };
-		return { values: [x('p_0', 1, 'Pa', 'Sound pressure')], ...select, bcs: [{ id: 'source', type: 'pressure', select: wet(c) ? c.shape.parts.b : c.shape.parts.a, settings: { p: 'p_0' } }], plots: [{ label: 'Sound pressure, amplitude', items: [surf('$.p_abs', 'Pa')] }] };
+		return { values: [x('p_0', 1, 'Pa', 'Sound pressure')], ...select, bcs: [{ id: 'source', type: 'pressure', select: wet(c) ? c.shape.parts.b : c.shape.parts.a, settings: { p: 'p_0' } }], plots: [{ label: 'Sound pressure, amplitude', items: [surf('abs($.p)', 'Pa')] }] };
 	},
 	magnetostatics: (c) => ({
 		values: [x('I_0', 100, 'A', 'Current')],
@@ -108,7 +108,7 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 		};
 	},
 	'emw-2d': (c) => {
-		const settings = { polarization: 'TM', ...(c.study === 'bands' ? LOW : {}) }, plots = [{ label: 'Electric field', ...last(c), items: [surf('$.Ez_re', 'V/m', swing)] }];
+		const settings = { polarization: 'TM', ...(c.study === 'bands' ? LOW : {}) }, plots = [{ label: 'Electric field', ...last(c), items: [surf('$.Ez', 'V/m', swing)] }];
 		if (c.study === 'bands') {
 			const two = pair(c);
 			return two ? { values: [], settings, bcs: [{ id: 'cell', type: 'periodic', select: two }, { id: 'metal', type: 'pec', select: outside(c).filter((f) => !two.includes(f)) }], plots } : CELL;
@@ -121,12 +121,12 @@ export const RECIPES: Readonly<Record<string, Make>> = {
 		plots: [{ label: 'Electric field of the first mode', ...last(c), items: [surf('sqrt($.E_rphiz.r^2 + $.E_rphiz.phi^2 + $.E_rphiz.z^2)', 'V/m')] }],
 	}),
 	// -div(grad u) = E u with u = 0 at the edge: the vibrations of a drum of this shape
-	equation: (c) => ({ values: [], settings: { parts: [{ select: c.shape.bodies, c: { re: 1 }, d: { re: 1 } }] }, bcs: [{ id: 'edge', type: 'zero', select: outside(c) }], plots: [{ label: 'First solution', ...last(c), items: [surf('$.u_re', '1', swing)] }] }),
+	equation: (c) => ({ values: [], settings: { parts: [{ select: c.shape.bodies, c: { re: 1 }, d: { re: 1 } }] }, bcs: [{ id: 'edge', type: 'zero', select: outside(c) }], plots: [{ label: 'First solution', ...last(c), items: [surf('$.u', '1', swing)] }] }),
 	circuit: (c) => ({
 		values: [x('V_s', 1, 'V', 'Voltage of the source'), x('R_1', 50, 'ohm', 'Resistor'), x('C_1', 1, 'nF', 'Capacitor')],
 		settings: { elements: [{ id: 'source', between: ['in', 'gnd'], V: 'V_s' }, { id: 'R1', between: ['in', 'out'], R: 'R_1' }, { id: 'C1', between: ['out', 'gnd'], C: 'C_1' }] },
 		bcs: [{ id: 'node_out', type: 'circuit-node', select: c.shape.bodies, settings: { node: 'out' } }],
-		plots: [{ label: 'Voltage of the drawn part against frequency', line: true, items: [{ type: 'global', expr: '$.V_out_abs', unit: 'V' }] }, { label: 'Voltage, amplitude', items: [surf('$.V_abs', 'V')] }],
+		plots: [{ label: 'Voltage of the drawn part against frequency', line: true, items: [{ type: 'global', expr: 'abs($.V_out)', unit: 'V' }] }, { label: 'Voltage, amplitude', items: [surf('abs($.V)', 'V')] }],
 	}),
 	semiconductor: (c) => ({
 		values: [x('N_d', 1e15, '1/cm^3', 'Donors'), x('V_a', 0.1, 'V', 'Voltage')],

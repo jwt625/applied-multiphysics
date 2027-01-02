@@ -130,6 +130,15 @@ export interface DatasetBody {
 	edges: Int32Array;
 }
 
+/** How a formula moves over a period of the waves in it. */
+export type Moving = { /** stored sizes in the formula, which stand still */ still: string[] } & (
+	/** value = re cos(phi) - im sin(phi) of the formula, or of the name in the abs() around it (`of`); SI. im null: a real mode */
+	| { kind: 'linear'; of: 'part' | 'abs'; re: Float64Array; im: Float64Array | null }
+	/** not linear in the fields: computed at each instant (`phase` of the request) */
+	| { kind: 'formula'; /** the still picture comes from complex products: another number than that of an instant */ differs: boolean }
+	/** it stands still, for this reason */
+	| { kind: 'none'; why: string });
+
 /** An expression on the points of a dataset, for line graphs, point graphs and plot markers. */
 export interface DatasetValues {
 	id: string;
@@ -155,6 +164,10 @@ export interface DatasetValues {
 	body?: DatasetBody;
 	/** further expressions at the same points, SI, or the reason there is none */
 	more?: Array<{ values: Float64Array; unit: string } | { error: string }>;
+	/** how the expression moves with the phase, when asked for; null: not at all */
+	motion?: Moving | null;
+	/** set: the values are the real part of a complex result */
+	complex?: true;
 	/** arrays: largest change of phase per metre between the copies, rad/m */
 	turn?: number;
 	/** the expression at the points in `unit` (null without an expression) */
@@ -187,6 +200,8 @@ export interface NodalValues {
 	continuous: boolean;
 	step: number;
 	meshHash: string;
+	/** how the expression moves with the phase, when asked for; null: not at all */
+	motion?: Moving | null;
 	error?: string;
 }
 
@@ -224,8 +239,8 @@ export type ResultsToWorker =
 	| { type: 'results:fields'; req: number; key: string; id: number; values: FieldValues[] }
 	| { type: 'results:drop'; req: number; key: string }
 	| { type: 'results:table'; req: number; spec: unknown; id: string; runs: RunRef[] }
-	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean; bodies?: Uint8Array }
-	| { type: 'results:nodal'; req: number; spec: unknown; expr: string; unit?: string; dataset?: string; run: RunRef; step?: StepPick; /** at these points of the cells instead of the nodes; 'cells': at the nodes of every cell, read in that cell */ at?: CellPoints | 'cells' }
+	| { type: 'results:dataset'; req: number; spec: unknown; id: string; expr: string | null; unit?: string; run: RunRef; step?: StepPick; more?: string[]; open?: boolean; bodies?: Uint8Array; motion?: boolean; phase?: number }
+	| { type: 'results:nodal'; req: number; spec: unknown; expr: string; unit?: string; dataset?: string; run: RunRef; step?: StepPick; /** at these points of the cells instead of the nodes; 'cells': at the nodes of every cell, read in that cell */ at?: CellPoints | 'cells'; /** tell how the expression moves with the phase */ motion?: boolean; /** the formula at this instant of the waves, rad */ phase?: number }
 	| { type: 'results:adhoc'; req: number; spec: unknown; q: AdhocRequest; runs: RunRef[] };
 
 export type ResultsFromWorker =
@@ -316,15 +331,15 @@ export class ResultsClient {
 	}
 
 	/** Points (and arc length) of a dataset, with an expression at them (null: points only). */
-	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string; /** further expressions at the same points */ more?: string[]; /** a full turn is drawn without its last quarter */ open?: boolean; /** 1 per domain that a 3D body is drawn with (absent = all) */ bodies?: Uint8Array } = {}): Promise<DatasetValues> {
+	datasetValues(spec: unknown, id: string, expr: string | null, run: ResultsRun, o: { step?: StepPick; unit?: string; /** further expressions at the same points */ more?: string[]; /** a full turn is drawn without its last quarter */ open?: boolean; /** 1 per domain that a 3D body is drawn with (absent = all) */ bodies?: Uint8Array; /** tell how the expression moves with the phase */ motion?: boolean; /** the formula at this instant of the waves, rad */ phase?: number } = {}): Promise<DatasetValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => (await this.ask<'results:dataset'>([run], { type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}), ...(o.bodies ? { bodies: Uint8Array.from(o.bodies) } : {}) })).values);
+		return this.withRuns([run], async ([ref]) => (await this.ask<'results:dataset'>([run], { type: 'results:dataset', spec: sp, id, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.more?.length ? { more: o.more } : {}), ...(o.open ? { open: true } : {}), ...(o.bodies ? { bodies: Uint8Array.from(o.bodies) } : {}), ...(o.motion ? { motion: true } : {}), ...(o.phase !== undefined ? { phase: o.phase } : {}) })).values);
 	}
 
 	/** An expression at every mesh node (colour plots of expressions; `dataset` = the solution dataset whose root study must match). */
-	nodalValues(spec: unknown, expr: string, run: ResultsRun, o: { step?: StepPick; unit?: string; dataset?: string; /** at these points, each read in its own cell, instead of the nodes; 'cells': at the nodes of every cell */ at?: CellPoints | 'cells' } = {}): Promise<NodalValues> {
+	nodalValues(spec: unknown, expr: string, run: ResultsRun, o: { step?: StepPick; unit?: string; dataset?: string; /** at these points, each read in its own cell, instead of the nodes; 'cells': at the nodes of every cell */ at?: CellPoints | 'cells'; /** tell how the expression moves with the phase */ motion?: boolean; /** the formula at this instant of the waves, rad */ phase?: number } = {}): Promise<NodalValues> {
 		const sp = plain(spec);
-		return this.withRuns([run], async ([ref]) => (await this.ask<'results:nodal'>([run], { type: 'results:nodal', spec: sp, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.dataset ? { dataset: o.dataset } : {}), ...(o.at ? { at: o.at } : {}) })).values);
+		return this.withRuns([run], async ([ref]) => (await this.ask<'results:nodal'>([run], { type: 'results:nodal', spec: sp, expr, run: ref, ...(o.step !== undefined ? { step: o.step } : {}), ...(o.unit ? { unit: o.unit } : {}), ...(o.dataset ? { dataset: o.dataset } : {}), ...(o.at ? { at: o.at } : {}), ...(o.motion ? { motion: true } : {}), ...(o.phase !== undefined ? { phase: o.phase } : {}) })).values);
 	}
 
 	/** Ad hoc evaluation through a temporary item (and cut line / points): a one-column table; nothing is stored. */

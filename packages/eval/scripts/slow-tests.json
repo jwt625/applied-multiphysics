@@ -1369,7 +1369,7 @@
   "packages/physics/test/mt-hex2tet.test.ts": 0.6,
   "apps/web/test/e8-pool.test.ts": 0.3,
   "packages/physics/test/perf-core-1.test.ts": 0.6,
-  "packages/post/test/modes.test.ts": 0.7,
+  "packages/post/test/modes.test.ts": 0.9,
   "packages/spec/test/sims-live.test.ts": 0.1,
   "apps/web/test/measured.test.ts": 0.8,
   "packages/materials/test/models.test.ts": 0.4,
@@ -1471,6 +1471,7 @@
   "apps/web/test/e6-camera.test.ts": 0.1,
   "apps/web/test/e6-colormap.test.ts": 0.1,
   "apps/web/test/e6-complex.test.ts": 0.1,
+  "apps/web/test/complex-names.test.ts": 0.9,
   "apps/web/test/e6-driven.test.ts": 0.1,
   "apps/web/test/e6-link.test.ts": 0.1,
   "apps/web/test/e7-providers.test.ts": 0.1,
@@ -1509,6 +1510,7 @@
   "packages/physics/test/solid-bloch.test.ts": 3.1,
   "packages/physics/test/wave2d-drive.test.ts": 2.9,
   "packages/post/test/array.test.ts": 1.5,
+  "packages/post/test/complex-names.test.ts": 0.1,
   "packages/post/test/space-audit.test.ts": 0.4,
   "packages/spec/test/view.test.ts": 0.2,
   "apps/web/test/accuracy.test.ts": 0.3,
@@ -1641,6 +1643,7 @@
   "packages/physics/test/wave2d-lu-f32.test.ts": 0.1,
   "packages/physics/test/em3d-reuse.test.ts": 3.8,
   "packages/physics/test/em3d-keep.test.ts": 6.5,
-  "packages/physics/test/memory-choice.test.ts": 8.4
+  "packages/physics/test/memory-choice.test.ts": 8.4,
+  "apps/web/test/news.test.ts": 0.1
  }
 }

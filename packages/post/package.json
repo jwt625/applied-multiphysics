@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./solved": "./src/solved.ts",
-    "./array": "./src/array.ts"
+    "./array": "./src/array.ts",
+    "./pairs": "./src/pairs.ts"
   },
   "scripts": {
     "test": "node --max-old-space-size=1536 --test --test-concurrency=1 \"test/*.test.ts\"",

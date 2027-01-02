@@ -15,16 +15,17 @@
 	import { token } from '../ui/palette';
 	import Canvas2D from './Canvas2D.svelte';
 	import type { ColormapName } from './colormaps';
-	import { bentScale, linesWithout, move4, pictureAsk, pictureOf, regionShare, sliceOf, topOf, valueAt, withSlices, type Picture } from './dataset-picture';
+	import { bentScale, linesWithout, move4, standing, pictureAsk, pictureOf, regionShare, sliceOf, topOf, valueAt, withSlices, type Picture } from './dataset-picture';
 	import type { Drawable } from './viewer3d';
 	import type { Layer2D, ScaleMode, Strokes2D } from './renderer2d';
 	import { fmt, niceTicks } from './ticks';
 	import { drawnAs, isComplex, waveLabel, wavePeak, waveValue } from './wave';
+	import { NO_VALUE } from '../results/moving';
 
 	type Map = { range: { min: number; max: number }; cm: ColormapName; scale: ScaleMode; both: boolean; logOk: boolean };
 	type Bar = { min: number; max: number; label: string; unit: string; cm: ColormapName; scale: ScaleMode; note: string; levels: number[] };
 	let { s, data, g, base, step, eigen, normed, phase, live, span, fixed, mapping, rule, reverse, wire, domains, colors, lu, axes, topH, fitKey, clipOf, open, parallel, deformOn, deformUser, Canvas3D, onframe,
-		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), solid = $bindable(null), near = null, padTop = 0, bodies = null, off = null, triad = true }: {
+		cb = $bindable(null), map = $bindable(null), unit = $bindable(''), nat = $bindable(null), moves = $bindable(false), frames = $bindable(false), differs = $bindable(false), why = $bindable(''), at = null, ready = $bindable(''), info = $bindable([]), errs = $bindable([]), probe = $bindable(null), autoScale = $bindable(0), hasDisp = $bindable(false), stillPhase = $bindable(null), solid = $bindable(null), near = null, padTop = 0, bodies = null, off = null, triad = true }: {
 		s: Session; /** the model that has the dataset and the plot */ data: unknown; g: PlotGroup; /** the item that sets the colours */ base: PlotItem; step: number | 'last' | undefined; eigen: boolean; /** a mode, drawn with the largest value of the solved part at 1 */ normed: boolean;
 		/** the instant of a running period, else null */
 		phase: number; live: boolean;
@@ -35,6 +36,7 @@
 		deformOn: boolean; deformUser: number | null; Canvas3D: typeof import('./Canvas3D.svelte').default | null; onframe: (ms: number) => void;
 		/** 1 per domain that is drawn; null: all, undefined: not known yet */ bodies?: Uint8Array | null | undefined; /** boundaries whose lines the view of the plot hides (flat pictures) */ off?: ReadonlySet<number> | null; triad?: boolean; /** middle and half size of the body on the screen, of plot `id` */ solid?: { id: string; c0: readonly number[]; half: readonly number[] } | null;
 		cb?: Bar | null; map?: Map | null; unit?: string; nat?: { lo: number; hi: number } | null; moves?: boolean;
+		/** the formula is computed at each instant of a period */ frames?: boolean; /** the still picture comes from complex products */ differs?: boolean; /** why it does not move over a period */ why?: string; /** the instant to compute, null: as it stands */ at?: number | null;
 		/** the step whose picture is on the screen ('' = none yet) */
 		ready?: string; info?: string[]; errs?: string[]; probe?: { x: number; y: number; v: number | null; dom: string } | null; autoScale?: number; hasDisp?: boolean;
 		/** phase of the still picture of a complex movement, where the animation starts */
@@ -50,22 +52,33 @@
 	const slices = $derived(shape.dim === 3 ? items.filter((i) => i.type === 'slice') : []);
 	const bare = $derived(slices.length > 0 && !items.some((i) => i.type === 'surface' || i.type === 'volume'));
 	const params = $derived([...(s.activeParams ?? new Map())].map(([k, v]) => `${k}=${(v as { si?: number }).si}`).join(','));
-	const key = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, normed, dfm?.expr ?? null, slices.map((i) => [i.id, i.expr, i.unit, i.normal, i.at]), step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
+	const key0 = $derived(JSON.stringify([s.solution?.run.startedAt, s.solution?.meshHash, g.id, g.data, base.expr, base.unit, normed, dfm?.expr ?? null, slices.map((i) => [i.id, i.expr, i.unit, i.normal, i.at]), step ?? null, open && shape.revolved, bodies ? [...bodies] : null, params, (data as { results?: { datasets?: unknown } } | null)?.results?.datasets]));
+	/** of the picture as it stands: how the formula moves, its stored sizes, and its largest value */
+	let how = $state.raw<{ key: string; frames: boolean; differs: boolean; why: string; still: string[]; top: number } | null>(null);
+	/** the instant to draw, once it is known how this formula moves */
+	const atNow = $derived(how?.key === key0 ? at : null);
+	const key = $derived(atNow === null ? key0 : `${key0}:${atNow}`);
+	let seenOf = '', seen = new Map<string, NonNullable<typeof pic>>();
 	/** slices of the plotted quantity (`own`) or of another one, in its own range over the same colours */
 	type Cut = { own: boolean; d: Drawable; lo: number; hi: number };
+	/** range of another quantity over the frames of a running period */
+	let cutSpans = { of: '', by: new Map<string, { lo: number; hi: number }>() };
 	let pic = $state.raw<{ key: string; group: string; p: Picture; cuts: Cut[]; notes: string[] } | null>(null);
 	let err = $state('');
 	let tok = 0;
 	$effect(() => {
-		const k = key, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, one = normed, doms = bodies, flat = slices;
+		const k = key, k0 = key0, now = atNow, so = s.solution, d = data, b = base, grp = g, sh = shape, st = step, cut = open && shape.revolved, deform = typeof dfm?.expr === 'string' ? dfm.expr : null, eig = eigen, one = normed, doms = bodies, flat = slices;
 		if (!so || doms === undefined || pic?.key === k) return;
 		const t = ++tok;
+		if (seenOf !== k0) { seenOf = k0; seen = new Map(); }
+		const had = seen.get(k);
+		if (had) { pic = had; return; }
 		void (async () => {
 			const run = await runOf(s);
 			if (!run || t !== tok) return;
 			const at = typeof st === 'number' ? st : so.steps ? so.steps.values.length - 1 : 0;
-			const ask = pictureAsk(so, at, String(b.expr), sh, physicsOf(d, s.solvedStudy).map((p) => String(p.id ?? '')), eig, deform);
-			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...(cut ? { open: true } : {}), ...(doms ? { bodies: doms } : {}) });
+			const ask = pictureAsk(so, at, String(b.expr), sh, physicsOf(d, s.solvedStudy).map((p) => String(p.id ?? '')), eig, deform), when = now !== null ? { phase: now } : ask.wave ? {} : { motion: true };
+			const v = await resultsClient(s.post).datasetValues(d, String(grp.data), String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(ask.more.length ? { more: ask.more } : {}), ...when, ...(cut ? { open: true } : {}), ...(doms ? { bodies: doms } : {}) });
 			if (t !== tok || s.solution !== so) return;
 			// each slice item is a cut plane on the same dataset
 			const S: Array<{ it: PlotItem; v: Awaited<ReturnType<ResultsClient['datasetValues']>> }> = [], cuts: Cut[] = [], notes: string[] = [], sc = scopeOf(s.activeParams ?? new Map());
@@ -73,36 +86,49 @@
 				const n = it.normal === 'x' ? [1, 0, 0] : it.normal === 'y' ? [0, 1, 0] : it.normal === 'z' ? [0, 0, 1] : siVec(it.normal, sc), at = Array.isArray(it.at) ? it.at.flatMap((q) => { try { const r = resolveQuantity(q as never, sc); return !r.na && Number.isFinite(r.si) ? [r.si] : []; } catch { return []; } }) : [];
 				if (n?.length !== 3 || !(Math.hypot(...n) > 0) || !at.length) { notes.push(`${it.id}: a slice needs a normal and a place`); continue; }
 				const m = withSlices(d, String(grp.data), n, at), own = it.expr === b.expr;
-				S.push({ it, v: await resultsClient(s.post).datasetValues(m.data, m.id, String(it.expr), run, { ...((own ? b.unit : it.unit) ? { unit: String(own ? b.unit : it.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(own && ask.more.length ? { more: ask.more } : {}) }) });
+				const at1 = (w: object) => resultsClient(s.post).datasetValues(m.data, m.id, String(it.expr), run, { ...((own ? b.unit : it.unit) ? { unit: String(own ? b.unit : it.unit) } : {}), ...(st !== undefined ? { step: st } : {}), ...(own && ask.more.length ? { more: ask.more } : {}), ...w });
+				let v = await at1(own || now !== null ? when : {});
+				// another quantity without a value at this instant stands still
+				if (v.error && !own && now !== null) v = await at1({});
+				S.push({ it, v });
 				if (t !== tok || s.solution !== so) return;
 			}
 			// as the picture of the solved part: 1 is the largest value there. Copies with a phase can hold more
 			const whole = one && !v.turn ? await resultsClient(s.post).nodalValues(d, String(b.expr), run, { ...(b.unit ? { unit: String(b.unit) } : {}), ...(st !== undefined ? { step: st } : {}), dataset: String(chainTo(d, grp.data).at(-1)?.id) }) : null;
 			if (t !== tok || s.solution !== so) return;
-			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: one, top: topOf(whole?.values), axisym: sh.axisym, peak: Math.max(0, ...S.map((x) => (x.it.expr === b.expr ? topOf(x.v.values) : 0))) });
+			const p = pictureOf(v, ask, { label: String(b.label ?? b.expr), expr: String(b.expr), eigen: one, top: now !== null && one && how?.key === k0 ? how.top : topOf(whole?.values), axisym: sh.axisym, peak: Math.max(0, ...S.map((x) => (x.it.expr === b.expr ? topOf(x.v.values) : 0))) });
+			if ('error' in p && now !== null && how?.key === k0) { how = { ...how, frames: false, why: NO_VALUE }; return; }
 			if ('error' in p) { pic = null; err = `${b.id}: ${p.error}`; return; }
 			for (const { it, v } of S) {
 				const own = it.expr === b.expr, c = v.error ? null : sliceOf(v, p, own ? ask : null, doms);
 				if (!c?.pos.length) { notes.push(`${it.id}: ${v.error ?? 'the slice does not meet the drawn bodies'}`); continue; }
 				let lo = Infinity, hi = -Infinity;
 				for (const x of c.val) { if (x < lo) lo = x; if (x > hi) hi = x; }
+				if (now !== null && !own) {
+					if (cutSpans.of !== k0) cutSpans = { of: k0, by: new Map() };
+					const w = cutSpans.by.get(it.id);
+					if (w) { lo = Math.min(lo, w.lo); hi = Math.max(hi, w.hi); }
+					cutSpans.by.set(it.id, { lo, hi });
+				}
 				cuts.push({ own, d: c, lo, hi });
 				if (!own) notes.push(`${it.label ?? it.expr}: ${fmt(lo)} to ${fmt(hi)} ${unitLabel(v.unit)} over the same colours`);
 			}
+			if (now === null) how = { key: k0, frames: v.motion?.kind === 'formula', differs: v.motion?.kind === 'formula' && v.motion.differs, why: v.motion?.kind === 'none' ? v.motion.why : '', still: v.motion?.still ?? [], top: p.normalized ? 1 / p.a : 0 };
 			err = ''; pic = { key: k, group: grp.id, p, cuts, notes };
+			if (now !== null && p.values.length <= 1e5) seen.set(k, pic);
 		})().catch((e: unknown) => { if (t === tok) { pic = null; err = `${b.id}: ${e instanceof Error ? e.message : String(e)}`; } });
 	});
 	/** of this group only; a new step or parameter keeps the picture until its successor is there */
 	const p = $derived(pic && pic.group === g.id ? pic.p : null);
 	const cutsOf = $derived(p ? pic!.cuts : []);
-	const W = $derived(p?.wave && p.ask.wave && (isComplex(p.ask.wave) || eigen) ? p.ask.wave : null);
+	const W = $derived.by(() => { const w = p?.wave ? (p.ask.wave ?? p.formula) : null; return w && (isComplex(w) || eigen) ? w : null; });
 	const as = $derived(W && live ? drawnAs(W, { phase }) : null);
 	const auto = $derived.by(() => { const m = s.mesh, u = p?.ask.move; return p?.disp && u && m ? bentScale(p, m, solvedCells(s.model.data, m, s.solvedStudy ?? undefined)(u.re)?.cells ?? null) : 0; });
 	/** scale stated by the deformation item, else the automatic one */
 	const wanted = $derived(typeof dfm?.scale === 'number' && dfm.scale > 0 ? dfm.scale : fixed && span?.scale ? span.scale : auto);
 	const scale = $derived(!p?.disp ? 0 : p.flat ? wanted : !deformOn ? 0 : (deformUser ?? wanted));
 	/** cos and sin of the instant of the displacement: with the value while it moves, else where it stands still */
-	const csd = $derived.by((): [number, number] => { const t = live && W ? phase + W.phase0 : (p?.ask.move?.phase ?? 0); return [Math.cos(t), Math.sin(t)]; });
+	const csd = $derived.by((): [number, number] => { const t = live && W ? phase + W.phase0 : (at ?? p?.ask.move?.phase ?? 0); return [Math.cos(t), Math.sin(t)]; });
 
 	const region = $derived(shape.revolved && p?.body && near?.length === 4 ? near : null);
 	/** half box that the camera frames, around the middle of the body */
@@ -174,7 +200,7 @@
 	});
 	const at3 = (P: Float32Array, E: Int32Array) => { const o = new Float32Array(3 * E.length); for (let i = 0; i < E.length; i++) for (let k = 0; k < 3; k++) o[3 * i + k] = P[3 * E[i]! + k]!; return o; };
 	/** still displacement: the part of the complex one at its phase */
-	const still = $derived.by(() => { const q = p; if (!q?.disp || !q.body) return null; const t = q.ask.move?.phase ?? 0, c = Math.cos(t), n = Math.sin(t); return q.dispIm ? q.disp.map((x, i) => c * x - n * q.dispIm![i]!) : q.disp; });
+	const still = $derived.by(() => { const q = p; if (!q?.disp || !q.body) return null; const t = at ?? q.ask.move?.phase ?? 0, c = Math.cos(t), n = Math.sin(t); return q.dispIm ? q.disp.map((x, i) => c * x - n * q.dispIm![i]!) : at !== null && eigen ? q.disp.map((x) => c * x) : q.disp; });
 	const three = $derived.by(() => {
 		const b = p?.body;
 		if (!b || !p) return null;
@@ -189,8 +215,8 @@
 	/** slices that stand still: at the phase of the still picture, another quantity stretched over the colours */
 	const cuts = $derived.by((): Drawable[] => {
 		if (!mp || !cutsOf.length) return [];
-		const r = mp.range, t = p?.ask.move?.phase ?? 0, c = Math.cos(t), n = Math.sin(t);
-		return cutsOf.map(({ own, d, lo, hi }) => ({ pos: d.pos, val: own || !(hi > lo) ? d.val : d.val.map((x) => r.min + ((x - lo) / (hi - lo)) * (r.max - r.min)), disp: d.disp && d.dispIm ? d.disp.map((x, i) => c * x - n * d.dispIm![i]!) : d.disp }));
+		const r = mp.range, t = at ?? p?.ask.move?.phase ?? 0, c = Math.cos(t), n = Math.sin(t);
+		return cutsOf.map(({ own, d, lo, hi }) => ({ pos: d.pos, val: own || !(hi > lo) ? d.val : d.val.map((x) => r.min + ((x - lo) / (hi - lo)) * (r.max - r.min)), disp: d.disp && d.dispIm ? d.disp.map((x, i) => c * x - n * d.dispIm![i]!) : d.disp && at !== null && eigen ? d.disp.map((x) => c * x) : d.disp }));
 	});
 
 	const bar = $derived.by((): Bar | null => {
@@ -204,11 +230,12 @@
 	$effect(() => { unit = p?.unit ?? ''; });
 	$effect(() => { nat = range; });
 	$effect(() => { moves = !!W; });
+	$effect(() => { frames = how?.key === key0 && how.frames; differs = how?.key === key0 && how.differs; why = how?.key === key0 ? how.why : ''; });
 	$effect(() => { stillPhase = p?.disp && p.dispIm && p.ask.move ? p.ask.move.phase - (W?.phase0 ?? 0) : null; });
 	$effect(() => { ready = pic?.key === key ? key : ''; });
 	$effect(() => { errs = err ? [err] : []; });
 	$effect(() => { autoScale = p?.flat ? auto : wanted; hasDisp = !!p?.disp && !!p.body; });
-	$effect(() => { info = [...(p?.notes ?? []), ...(p ? pic!.notes : []), ...(live && W && cutsOf.some((c) => !c.own) ? ['slices of another quantity are drawn while the field stands still'] : []), ...(p?.flat && p.disp && scale ? [`deformation x + s ${dfm?.expr ?? ''}, s = ${fmt(scale)}`] : [])]; });
+	$effect(() => { info = [...(p?.notes ?? []), ...((live || at !== null) && how?.key === key0 && how.still.length ? [standing(how.still)] : []), ...(p ? pic!.notes : []), ...(live && W && cutsOf.some((c) => !c.own) ? ['slices of another quantity are drawn while the field stands still'] : []), ...(p?.flat && p.disp && scale ? [`deformation x + s ${dfm?.expr ?? ''}, s = ${fmt(scale)}`] : [])]; });
 
 	function hover(q: { x: number; y: number } | null) {
 		const h = q && p ? valueAt(p, q.x, q.y) : null;

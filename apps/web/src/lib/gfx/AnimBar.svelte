@@ -6,9 +6,9 @@
 	import { wrapPhase } from './complex';
 
 	export interface AnimKind { id: string; label: string; tip: string; /** frames of a sequence; null = continuous */ frames: Array<{ label: string }> | null }
-	let { kinds, kind, playing, phase, frame, speed, fixed, reading, saving, error = '', onkind, onplay, onphase, onframe, onspeed, onfixed, onsave, onclose }: {
+	let { kinds, kind, playing, phase, frame, speed, fixed, reading, saving, error = '', note = null, onkind, onplay, onphase, onframe, onspeed, onfixed, onsave, onclose }: {
 		kinds: AnimKind[]; kind: AnimKind; playing: boolean; phase: number; frame: number; speed: number; fixed: boolean;
-		/** frames read so far for the common colour range (-1: done) */ reading: number; /** frames saved so far (-1: not saving) */ saving: number; error?: string;
+		/** frames read so far for the common colour range (-1: done) */ reading: number; /** frames saved so far (-1: not saving) */ saving: number; error?: string; /** a few words on what is seen, the rest in the tooltip */ note?: { text: string; tip: string } | null;
 		onkind: (id: string) => void; onplay: () => void; onphase: (p: number) => void; onframe: (i: number) => void; onspeed: (v: number) => void; onfixed: (v: boolean) => void; onsave: () => void; onclose: () => void;
 	} = $props();
 	const deg = $derived(Math.round((wrapPhase(phase) * 180) / Math.PI) % 360);
@@ -41,17 +41,18 @@
 	{/if}
 	<Tool icon="download" name="Save as GIF" tip={kind.frames ? 'one loop, at most 64 frames' : 'one period, 32 frames'} no={busy ? 'saving' : reading >= 0 ? 'reading the frames' : ''} onclick={onsave} />
 	{#if busy || reading >= 0}<span class="v mono">{busy ? `frame ${saving}` : `range ${reading}/${n}`}</span>{/if}
+	{#if note}<span class="v note" data-tip={note.tip}>{note.text}</span>{/if}
 	{#if error}<span class="v err">{error}</span>{/if}
 	<Tool icon="close" name="End the animation" onclick={onclose} />
 </div>
 
 <style>
-	/* one line at every width: the slider and the lists give way first, then the line scrolls */
-	.anim { display: flex; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 3px; align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 1px; }
+	/* the slider and the lists give way first, then the bar takes another line: no word of it is cut off */
+	.anim { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; gap: 3px; align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 1px; }
 	.anim > select { flex: 0 1 auto; min-width: 44px; }
-	.sl { display: flex; flex: 0 1 130px; min-width: 44px; }
-	.k { font-size: 11px; color: var(--ink-2); padding: 0 4px; }
-	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+	.sl { display: flex; flex: 1 1 56px; min-width: 56px; max-width: 130px; }
+	.k { font-size: 11px; color: var(--ink-2); padding: 0 4px; white-space: nowrap; }
+	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; flex: none; }
 	.v.ph { min-width: 34px; }
-	.err { color: var(--warn); }
+	.err { color: var(--warn); white-space: normal; flex: 0 1 auto; }
 </style>

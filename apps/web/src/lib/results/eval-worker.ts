@@ -81,10 +81,10 @@ export async function handleResults(m: ResultsToWorker): Promise<{ reply: Result
 		}
 		case 'results:dataset': {
 			const r = adapterRun(m.run);
-			const key = await nodeArtifactKey(m.spec, m.id, [r.key], JSON.stringify([m.expr, m.unit ?? null, m.step ?? null, m.more ?? null, m.bodies ? [...m.bodies] : null, extraOf([r])]));
+			const key = await nodeArtifactKey(m.spec, m.id, [r.key], JSON.stringify([m.expr, m.unit ?? null, m.step ?? null, m.more ?? null, m.bodies ? [...m.bodies] : null, m.motion ?? null, m.phase ?? null, extraOf([r])]));
 			const hit = key ? datasets.get(key) : undefined;
 			// copies: the cached arrays stay in the worker, the reply's arrays are transferred
-			const out = hit ?? evalDataset(m.spec, m.id, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.more ? { more: m.more } : {}), ...(m.open ? { open: true } : {}), ...(m.bodies ? { bodies: m.bodies } : {}), memo: r.held.memo });
+			const out = hit ?? evalDataset(m.spec, m.id, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.more ? { more: m.more } : {}), ...(m.open ? { open: true } : {}), ...(m.bodies ? { bodies: m.bodies } : {}), ...(m.motion ? { motion: true } : {}), ...(m.phase !== undefined ? { phase: m.phase } : {}), memo: r.held.memo });
 			const more = hit ? null : wanted(m.req, [r]);
 			if (more) return more;
 			// pictures and surfaces are large, and their shapes are kept with the run
@@ -98,7 +98,7 @@ export async function handleResults(m: ResultsToWorker): Promise<{ reply: Result
 		}
 		case 'results:nodal': {
 			const r = adapterRun(m.run);
-			const v: NodalValues = evalNodal(m.spec, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.dataset ? { dataset: m.dataset } : {}), ...(m.at ? { at: m.at } : {}) });
+			const v: NodalValues = evalNodal(m.spec, m.expr, r, { ...(m.step !== undefined ? { step: m.step } : {}), ...(m.unit ? { unit: m.unit } : {}), ...(m.dataset ? { dataset: m.dataset } : {}), ...(m.at ? { at: m.at } : {}), ...(m.motion ? { motion: true } : {}), ...(m.phase !== undefined ? { phase: m.phase } : {}) });
 			const more = wanted(m.req, [r]);
 			if (more) return more;
 			return { reply: { type: 'results:nodal', req: m.req, values: v }, transfer: v.values ? [v.values.buffer] : [] };

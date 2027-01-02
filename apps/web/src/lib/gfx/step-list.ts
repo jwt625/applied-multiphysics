@@ -45,9 +45,11 @@ export function exprSteps(expr: string, sol: Pick<Solution, 'fields' | 'steps'>)
 	let out: number[] | null = null, fixed = false;
 	for (const [, a, b] of expr.matchAll(/(?<![\w.])([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?/g)) {
 		// a complex field is stored as its real and imaginary part
-		const name = b ?? a!, re = `${name.replace(/_(re|im|abs|arg)$/, '')}_re`, own = sol.fields.filter((f) => !b || f.physics === undefined || f.physics === a);
-		let fs: FieldData[] = own.filter((f) => f.name === name);
-		if (!fs.length) fs = own.filter((f) => f.name === re);
+		const name = b ?? a!, own = sol.fields.filter((f) => !b || f.physics === undefined || f.physics === a);
+		// one name may be real at some steps (0 Hz) and a wave at others
+		const of = (n: string): FieldData[] => own.filter((f) => f.name === n || f.name === `${n}_im` || f.name === `${n}_re`);
+		// p_abs, where only the two parts are stored
+		const fs = of(name).length ? of(name) : of(name.replace(/_(re|im|abs)$/, ''));
 		if (!fs.length) { if (!b && (a === 't' || a === 'freq')) out ??= all; continue; }
 		const have = new Set(stepsIn(fs));
 		if (!have.size) fixed = true;
