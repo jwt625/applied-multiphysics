@@ -318,6 +318,25 @@ Date: 2026-12-27. Same columns and wording as above; taken from the records and 
 
 hickman1922 repeats nearly all measured values of its Table 2 (p. 96), with the source named. Reason: a publication of the US Bureau of Standards of 1922 is in the public domain in the US.
 
+## Papers of the seventh round
+
+Date: 2027-01-02. Laminar flow. Same columns and wording as above; taken from the records. The publisher pages were not opened for this list. The records hold selected values, in our own fields.
+
+| Record | Grade | Readiness | DOI | Class | Licence | Marks |
+|---|---|---|---|---|---|---|
+| F1/armaly1983-backward-step | B | gap | https://doi.org/10.1017/S0022112083002839 | paywalled | Cambridge University Press copyright | not checked |
+| F1/beck1964-gas-lens | C | gap | https://doi.org/10.1002/j.1538-7305.1964.tb04111.x | paywalled | not stated in the copy read | not checked |
+| F1/cassada2023-sic-microchannels | C | gap | https://doi.org/10.1109/tcpmt.2023.3281772 | free | author manuscript at OSTI (2008197), no licence printed; journal version not read | not checked |
+| F1/hu1993-offset-fin | B | gap | N/A | free | thesis, University of Maryland, https://drum.lib.umd.edu/handle/1903/20237 ; no licence found | not checked |
+| F1/humphrey1977-square-duct-bend | B | gap | https://doi.org/10.1017/S0022112077001311 | paywalled | Cambridge University Press copyright | not checked |
+| F1/jung2019-manifold-cooler | C | gap | https://doi.org/10.1016/j.ijheatmasstransfer.2018.10.108 | paywalled | Elsevier copyright | not checked |
+| F1/kuehn1976-annulus-convection | B | gap | https://doi.org/10.1017/S0022112076002012 | paywalled | not stated in the copy read | not checked |
+| F1/leong1999-heated-cube | A | gap | https://doi.org/10.1016/S0017-9310(98)00299-3 | paywalled | Elsevier copyright | not checked |
+| F1/qu2002-microchannel-heat-sink | B | gap | https://doi.org/10.1016/S0017-9310(01)00337-4 | paywalled | Elsevier copyright | not checked |
+| F1/tuckerman1981-vlsi-heat-sink | C | gap | https://doi.org/10.1109/EDL.1981.25367 | paywalled | IEEE copyright; restricted-use mark | not checked |
+
+Three evaluation cases hold calculated values of papers in Elsevier and Cambridge journals, with the source named: CP-45 (https://doi.org/10.1016/j.ijheatmasstransfer.2015.01.067), CP-46 (https://doi.org/10.1016/j.ijheatmasstransfer.2003.08.008), CP-47 (Kuehn 1976, above).
+
 ## Not checked
 
 - Publisher pages and their terms; OpenAlex metadata can be wrong or out of date.

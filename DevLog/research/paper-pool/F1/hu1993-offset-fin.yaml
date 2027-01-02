@@ -1,0 +1,293 @@
+id: hu1993-offset-fin
+grade: B
+grade_note: "B for the friction factor of plates 5 and 2. The heat transfer target is C: conductivity of the aluminium and the section used for the mean are not given."
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the thesis cited. 32 of 511 runs are used, 10 of them report only.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "3D steady laminar flow (engine-scope.md section 5.1, package 6)"
+    - "flow that repeats along the channel, with a given pressure drop or flow rate, in 3D (package 3 is 2D first). Without it: a strip of several fin rows, last two rows evaluated"
+    - "for the heat target: heat in fluid and solid with a repeating temperature that rises along the flow (packages 4 and 6)"
+    - "viscosity that follows the temperature (package 10): small for the water points, needed for most oil runs"
+  closest_sim: null
+paper:
+  citation: "Sen Hu, Heat Transfer and Pressure Drop of Liquid Cooled Offset Fin Heat Exchangers, PhD dissertation, University of Maryland, College Park (1993)"
+  doi: "hdl:1903/20237"
+  access: open
+  licence: "unknown; no licence or copyright line found in the text layer"
+  pdf: local
+  pages_read: "PDF pages 1-62, 71-112, 124-130, 146-161, appendix E (163-200) in the text layer; as images PDF 20, 32-35, 41, 49, 53, 80, 89, 90, 94-97, 153, 156, 157, 172, 173, 180, 182, 185-190. Page numbers below are the printed ones; PDF page = printed + 16"
+summary: Water or oil flows through a brazed aluminium plate filled with staggered strip fins; the friction factor of the fin field is compared at Re 35 to 350.
+physics: [laminar flow, heat transfer in fluid and solid]
+couplings: [convection (flow to temperature), viscosity by temperature (weak for the chosen points)]
+dimension: 3D
+study: stationary; parametric in Reynolds number
+geometry_description: >-
+  A flat duct, 76.2 mm wide, 305 mm long and as high as the fins, lies between two aluminium cover plates. It is filled with a folded
+  aluminium sheet cut into short strips: each row of upright fins, one fin length long, is shifted sideways by half a pitch against the
+  row before. s is the clear gap between two neighbouring fins of one row (Fig. 1-1b), so the pitch is s + t and the next row stands in the
+  middle of each gap, with (s - t)/2 free on both sides. Rows follow each other without a space. Fins touch both cover plates (brazed).
+  Flow runs along the fins. Ahead of the field is an open duct with nine ribs, fed by holes at right angles; behind it an open duct.
+  A heater sits on one cover plate over the whole fin field; everything else is insulated.
+  The pressure is measured between tap A in the open duct before the field and tap B in the open duct behind it, both on the centre line.
+geometry:
+  - {name: plate 5 (first choice), value: {t: 0.152, l: 3.40, h: 2.36, s: 1.26, Dh: 1.596}, unit: mm, kind: measured, locator: "Table 3-1 p.16, Table 6-1 p.77"}
+  - {name: plate 2 (second choice), value: {t: 0.152, l: 3.18, h: 2.34, s: 1.65, Dh: 1.881}, unit: mm, kind: measured, locator: "Table 3-1 p.16, Table 6-1 p.77"}
+  - {name: plate 7 (report only), value: {t: 0.152, l: 3.33, h: 3.84, s: 1.62, Dh: 2.211}, unit: mm, kind: measured, locator: "Table 3-1 p.16, Table 6-1 p.77"}
+  - {name: plate 3 (report only), value: {t: 0.152, l: 6.12, h: 2.26, s: 1.52, Dh: 1.790}, unit: mm, kind: measured, locator: "Table 3-1 p.16, Table 6-1 p.77"}
+  - {name: plate 4 (report only), value: {t: 0.152, l: 3.33, h: 3.84, s: 1.28, Dh: 1.849}, unit: mm, kind: measured, locator: "Table 3-1 p.16, Table 6-1 p.77"}
+  - {name: plates 1 and 6, value: "not copied; see plate_choice", unit: mm, kind: measured, locator: "Table 3-1 p.16"}
+  - {name: uncertainty of t l h and s, value: 0.0254, unit: mm, kind: measured, locator: "Appendix B p.137; 17 % of t, 2 % of s, 1 % of h"}
+  - {name: length of the fin field, value: 305, unit: mm, kind: designed, locator: "Fig. 3-1 p.18; 304.8 in Fig. 5-1 p.64"}
+  - {name: width of the fin field, value: 76.2, unit: mm, kind: designed, locator: "Fig. 3-1 p.18"}
+  - {name: fin rows along the flow, value: {plate_5: 90, plate_2: 96, plate_7: 92, plate_3: 50, plate_4: 92}, unit: "1", kind: derived, locator: "305 mm / l; the thesis says only more than 80 rows (p.119), which does not fit plate 3"}
+  - {name: fins across, value: {plate_5: 54, plate_2: 42, plate_7: 43, plate_3: 46, plate_4: 53}, unit: "1", kind: derived, locator: "76.2 mm / (s + t); not stated"}
+  - {name: heated cover plate thickness b, value: 1, unit: mm, kind: designed, locator: "Fig. 5-1 p.64, the author's conduction model; no other place gives b"}
+  - {name: open duct before and behind the field in the author's model, value: [86.34, 73.66], unit: mm, kind: designed, locator: "Fig. 5-1 p.64"}
+  - {name: burr size, value: 0.4, unit: mm, kind: measured, locator: "p.16, about; at the fin ends near the base"}
+  - {name: share of fin ducts blocked by burrs, value: {plate_5: 10, plate_2: 15, plate_7: 10, plate_3: 10, plate_4: 8}, unit: "%", kind: measured, locator: "Table 3-2 p.17, counted on the fin stock"}
+materials:
+  - part: water
+    material: deionized water
+    properties_given:
+      mu: "1.498e-3 - 2.9e-5 T + 2e-7 T^2 Pa s, T in C (C.7 p.140)"
+      rho: "999.62 - 0.02161 T - 4.17e-3 T^2 kg/m^3 (C.6 p.140)"
+      k: "0.5604 + 2.359e-3 T + 1.3e-5 T^2 W/(m K) (C.5 p.140)"
+      cp: "4178 J/(kg K) (C.8 p.140)"
+      source: "the author's fits for 0 to 80 C to the textbook of Incropera and DeWitt, 1990"
+    properties_needed: [mu, rho, "k and cp for the heat target"]
+    in_repo: true
+    note: "The fit of mu is 4 % below materials/water.yaml at 12 C, equal at 24 C, 6 to 7 % above it at 65 C. The printed Re holds the fit. Set the velocity u of the target rows, not Re; see definitions"
+  - part: oil
+    material: PAO (polyalphaolefin), Chevron
+    properties_given:
+      mu: "log10(mu in mPa s) = 1.2037 - 1.995e-2 T + 1.5e-4 T^2 - 7e-7 T^3, T in C (C.11 p.141, powers of ten corrected here, see paper_contradictions)"
+      rho: "805 - 0.66667 T kg/m^3 (C.10 p.141)"
+      k: "0.145 + 9.786e-5 (T + 10) W/(m K) (C.9 p.140)"
+      cp: "2090 + 3.463 (T + 10) J/(kg K) (C.12 p.141)"
+      source: "the author's fits for 0 to 80 C to the maker's data; grade of the oil not given"
+    properties_needed: [mu, rho]
+    in_repo: false
+  - part: fins and cover plates
+    material: aluminium, alloy of sheet and plates not given; braze AA-4004 (p.16)
+    properties_given: {}
+    properties_needed: ["k, for the heat target only"]
+    in_repo: true
+definitions:
+  unit_cell: "two fin rows long (2 l), one pitch wide (s + t), full height h (a-b-c-d in Fig. 1-1b p.4)"
+  Ac: "s h, flow area of one cell at a fin row (4.2 p.36)"
+  A: "4 (l h + t h + l s), wetted area of one cell, heated and unheated cover included (4.3 p.36)"
+  Dh: "2 s h l / (s l + h l + t h) (4.4 p.36). Recomputed: 1.596, 1.883, 2.208 mm against 1.596, 1.881, 2.211 in Table 6-1"
+  u: "mean velocity in the area s h: flow rate / (s h x number of pitches across) (p.36)"
+  Re: "u Dh / nu, properties at the mean fluid temperature of the plate (Nomenclature p.xiii, p.80)"
+  f: "Fanning: dP Dh / (2 rho u^2 L), L = length of the fin field (6.10 p.81). dP is the full drop between taps A and B, losses at entrance and exit included"
+  j: "Nu / (Re Pr^(1/3)), Nu = h0 Dh / k (6.8 p.80)"
+  h0: "from 1/U = b A/(kA A2) + 1/(eta h0), U = Q/(dTlm A), A2 = 2 l (s + t) the heated area of one cell, eta = 1 - (Afin/A)(1 - tanh(m (h+s))/(m (h+s))), m = sqrt(2 h0/(kA t)), Afin = 4 (l h + t h) + 2 l s; kA: conductivity of aluminium (6.1 to 6.7 p.77-79, 4.29 p.44)"
+  dTlm: "log mean of wall minus fluid at two places 1 and 2 away from the ends; fluid temperature taken linear between inlet and outlet; wall = thermocouples between heater and cover plate (p.78-79)"
+  q: "heat to the liquid per heated area, not electrical power (p.24); loss up to 8 %"
+  f_in_a_simulation: "Repeating cell of two rows with mean velocity u: dP over the cell, L = 2 l, nominal Dh. Use u of the target rows with the real viscosity at T. Using the printed Re with the real viscosity instead gives a flow off by up to 4 % at 12 C"
+definition_check:
+  - "One run by hand, W5-10-13: 2.4 kPa, Re 291, 12.7 C. mu 1.162e-3, rho 998.7, u 0.212 m/s, so f = 2400 x 1.596e-3 / (2 x 998.7 x 0.212^2 x 0.305) = 0.140; printed 0.138. dP is printed to 0.1 kPa, which allows 4 %."
+  - "All runs of plates 2 to 7 that the text layer gives cleanly with dP of at least 1.5 kPa: median of recomputed f over printed f between 0.988 and 1.016 for each plate and fluid. So L = 305 mm, Dh, the clear gap s and the corrected oil viscosity are what the author used."
+  - "j the same way from q and dTlm with b = 1 mm: medians 0.99 to 1.08 (plates 2 to 7) if kA is 200 W/(m K). The author's kA is not printed; this is an inference."
+  - "Flow from heat: run W3-60-17, 706 W and the flow from Re give a rise of 15.0 K; Fig. 5-5 p.74 shows 14.2 +- 0.3 K. Confirms the width, the pitch and the low flow rate to about 5 %. The tables print no flow rate, so this is the only check of the flow itself."
+  - "The checks of f and of the oil viscosity show what the author put into his formulas, not that the values are true: u is taken back from the printed Re."
+measurement:
+  pressure: "one differential transducer over A-B, +-8 Pa (p.134, p.137)"
+  flow: "two turbine meters, 0.1-3.2 and 1.3-43.3 L/min, +-0.016 and +-0.067 L/min (p.27, p.137). Which one was used is given for one run only"
+  temperature: "14 type T wires of 0.076 mm in grooves of the heater block under silver paste, ten of them along the centre line; fluid temperature in mixers before and behind the plate; +-0.1 C (p.24, p.137)"
+  repeatability: "41 repeated runs: f within 20 % in all, within 10 % in 85 %; j within 20 % in all, within 10 % in 80 % (p.81)"
+  author_uncertainty: "f 3.67 % at Re 245, 6.52 % at Re 92, 23.6 % at Re 12; j 6.25, 7.2, 25.8 % (plate 3, oil, p.138). Burrs and properties are not in it"
+boundary_conditions:
+  - {where: two faces across the flow one period apart, type: "equal velocity, pressure lower by dP; mean velocity u", value: "see targets", unit: m/s, source: derived, locator: "u from the printed Re and the author's fits"}
+  - {where: planes through the middle of two fins that follow each other sideways, type: symmetry, value: null, unit: null, source: assumed, locator: "Fig. 1-1b p.4; half a pitch, excludes shedding from side to side"}
+  - {where: fins and both cover plates, type: no slip, value: 0, unit: m/s, source: assumed, locator: "solid walls"}
+  - {where: fluid, type: "constant properties at the mean temperature T", value: "see targets", unit: C, source: paper, locator: "p.80"}
+  - {where: "heat target: outer face of one cover plate", type: inward heat flux, value: "q of the rows", unit: W/cm^2, source: paper, locator: "p.17, Table E.5"}
+  - {where: "heat target: all other outer faces", type: insulated, value: 0, unit: W/m^2, source: paper, locator: "p.17, Fig. 3-2 p.19"}
+one_cell_for_the_plate:
+  - "Flow: developed when x/(Dhr Re) passes 0.005 (p.38); at Re 350 that is 3 mm, one fin row of 90. Losses at entrance and exit are inside f: one run with a tap in the middle (Fig. 3-7 p.33, Re about 1000, 4.5 against 4.35 kPa, +-0.05) gives about 3 % there, less at lower Re."
+  - "Heat: for a plain duct the temperature settles after 0.05 Dh Re Pr: 49 mm for water at 66 C and Re 251, but 190 mm for water at 13 C and Re 291, and longer than the plate for oil. The author takes a tenth of it, from air work (p.56-57). One repeating cell is safe only for water at 60 C."
+steady_and_laminar:
+  - "No flow was observed. The author calls Re 10 to 300 typical and laminar (p.38) and cites turbulence above Re 2300 after four rows (p.121)."
+  - "The thesis does report, from other authors, that the wake behind the fins becomes unsteady and sheds vortices above a Reynolds number that depends on the fin geometry (p.10-11, p.49). It gives no such number for its own plates."
+  - "Estimate: the limit of Joshi and Webb for the end of steady flow (formula from memory, not printed in the thesis, not checked) gives Re about 900 for plate 5 and 670 for plate 2, twice the highest target or more."
+  - "In plates 5 and 2 f falls along one line in log-log up to Re 350, without a break. Re on fin thickness with the velocity beside a fin: 38 at most (derived). Steady flow is our inference, not a statement of the thesis; a run in time without the symmetry planes at Re 350 would settle it."
+plate_choice:
+  - "f must not depend on the fluid at the same Re. Water over oil at the same Re, 40 to 350, one slope and two levels per plate: plate 2 1.01, plate 5 1.04, plates 6 and 7 1.19, plate 3 1.5, plate 4 1.6 (derived here; the scatter of single runs is 7 to 8 %). With runs below 4 W/cm^2 only, where the oil is heated less at the wall: plate 2 0.95, plate 5 0.99, plate 7 1.11, plate 6 1.15, plates 3 and 4 1.5. Lower viscosity at the hot wall explains at most about 10 % for the oil."
+  - "So plates 3 and 4 contradict themselves and are out, though plate 4 has the fewest burrs and plate 3 carries the worked uncertainty and the wall temperature plots. Plate 1 had scale and fibres in it (p.95)."
+  - "Runs: plates 5 and 2, water, the 10 and 20 C series at about 3 W/cm^2, all runs up to Re 350; plate 5, oil, all runs at about 1 W/cm^2 with Re 35 or more. Outliers were kept. The choice rests on the data alone, no simulation exists."
+  - "The rule is the author's own physics: friction must be the same for different Prandtl numbers (p.95). Leaving plates out by it is our step; the author finds no such fault and keeps plates 2 to 7. The rule compares two measurements with each other, never with a calculation."
+  - "What the rule cannot show: water lies above oil or level with it in every plate, the cause is unknown, and agreement of both fluids does not exclude an error common to both. Oil alone would allow plates 3 and 4 too. State this next to any result: the two graded plates were chosen after seeing the data, by the author's own criterion. Plate 7 with water and plates 3 and 4 with oil are shown as report only for that reason."
+  - "Also left out by the rule on runs: water at 60 C of plate 5 below Re 350 (W5-60-12 and -13; 0.4 and 0.5 kPa, so 10 to 12 % from the printed digit alone) and the runs at higher heat flux, such as W5-10-7. Plate 2 has no oil run near 1 W/cm^2."
+targets:
+  - quantity: friction factor of plate 5, water
+    definition: "see definitions; rows [Re printed, T in C, q in W/cm^2, u in m/s (derived), f]"
+    points:
+      - [107, 17.3, 2.96, 0.071, 0.270]
+      - [137, 28.3, 3.06, 0.072, 0.244]
+      - [162, 14.8, 3.03, 0.113, 0.209]
+      - [191, 26.1, 3.08, 0.105, 0.196]
+      - [239, 24.9, 3.09, 0.135, 0.162]
+      - [247, 13.3, 3.07, 0.178, 0.137]
+      - [291, 12.7, 3.07, 0.212, 0.138]
+      - [339, 23.6, 3.07, 0.197, 0.128]
+      - [350, 12.4, 2.94, 0.257, 0.133]
+    input_columns: 4
+    unit: "1"
+    basis: measured
+    uncertainty: "derived with the author's method: 5 % at Re 107 falling to 2.5 % at Re 350 with the small meter; 20 % falling to 6 % with the large one. Scatter about a common line 6 %"
+    conditions: "wall about 3 to 4 K warmer than the water"
+    locator: "Table E.5 p.172-173"
+    suggested_tolerance: "20 % per point. Report each point and the mean signed deviation of the plate for both readings of the fin height (h and h - t clear). This case alone is no pass or fail gate for a solver"
+    tolerance_reason: "the author's repeat runs stay within 20 %; instruments 3 to 6 %, gap and height 6 %, fin height definition 0 to 11 %, burrs a few per cent. Three of these push the measured f above a clean model: expect a negative mean. The 20 % is the largest difference between two runs (85 % lie within 10 %), so it covers scatter, not the one-sided part"
+  - quantity: friction factor of plate 2, water
+    definition: "as above, same columns"
+    points:
+      - [123, 16.8, 2.97, 0.070, 0.240]
+      - [183, 14.3, 2.99, 0.109, 0.199]
+      - [185, 25.4, 2.96, 0.088, 0.211]
+      - [199, 24.9, 2.97, 0.095, 0.168]
+      - [223, 13.5, 2.99, 0.136, 0.174]
+      - [268, 23.9, 2.98, 0.131, 0.150]
+      - [334, 12.2, 3.02, 0.209, 0.133]
+    input_columns: 4
+    unit: "1"
+    basis: measured
+    uncertainty: "derived: 5.5 to 2.6 % with the small meter, 20 to 7 % with the large one; scatter 6 %"
+    conditions: "wall about 4 to 5 K warmer than the water"
+    locator: "Table E.2 p.156-157"
+    suggested_tolerance: as plate 5
+    tolerance_reason: as plate 5; burrs in 15 % of the ducts
+  - quantity: friction factor of plate 5, oil at low Re
+    definition: "as above, same columns; u from the corrected viscosity fit"
+    points:
+      - [35, 24.1, 1.07, 0.175, 0.594]
+      - [43, 67.2, 1.08, 0.075, 0.550]
+      - [79, 65.4, 1.05, 0.144, 0.362]
+    input_columns: 4
+    unit: "1"
+    basis: measured
+    uncertainty: "derived: 3 to 5 % with the small meter, 8 to 19 % with the large one"
+    conditions: "wall about 4 K warmer than the oil"
+    locator: "Table E.5 p.170-171"
+    suggested_tolerance: as plate 5
+    tolerance_reason: "as plate 5; form drag is smallest here, so this is the cleanest test of wall friction"
+  - quantity: wall to fluid temperature difference of plate 5, water at 60 C (grade C, do not use as a gate)
+    definition: "dTlm, see definitions; rows [Re printed, T in C, q in W/cm^2, dTlm in K, printed j]"
+    points:
+      - [251, 66.5, 2.82, 3.1, 0.0180]
+      - [347, 65.0, 2.79, 2.8, 0.0149]
+      - [355, 64.9, 3.11, 3.2, 0.0141]
+    input_columns: 3
+    unit: K
+    basis: measured
+    uncertainty: "+-0.1 C per reading gives at least 5 % of 3 K (derived); paste below"
+    conditions: "the only runs of plates 5 and 2 in which one repeating cell is safe for heat and Re is below 400"
+    locator: "Table E.5 p.174"
+    suggested_tolerance: "25 %, for information"
+    tolerance_reason: "kA from 150 to 237 W/(m K) moves dTlm by 15 % (derived); a paste layer of 0.05 mm at 4.5 W/(m K) adds 0.3 K, 10 %"
+  - quantity: friction factor of plate 7, water (report only)
+    definition: "see definitions; rows [Re printed, T in C, q in W/cm^2, u in m/s (derived), f]"
+    points:
+      - [111, 28.0, 3.11, 0.043, 0.306]
+      - [163, 14.4, 3.11, 0.083, 0.227]
+      - [214, 24.5, 3.13, 0.088, 0.205]
+      - [307, 12.1, 3.12, 0.164, 0.154]
+    input_columns: 4
+    unit: "1"
+    basis: measured
+    uncertainty: "dP is only 0.2, 0.4, 0.4 and 1.1 kPa, printed to 0.1. f recomputed from it is 32 % above the printed f at Re 111, just inside that rounding, and 3 to 9 % below it for the others"
+    conditions: "wall about 4 to 5 K warmer than the water; all runs of the 10 and 20 C series near 3 W/cm^2 up to Re 350, the rule of plates 5 and 2"
+    locator: "Table E.7 p.182-183"
+    suggested_tolerance: "report only"
+    tolerance_reason: "water lies about 19 % above oil in this plate, see plate_choice"
+  - quantity: friction factor of plate 3, oil (report only)
+    definition: "as above, same columns; u from the corrected viscosity fit"
+    points:
+      - [39, 25.7, 1.19, 0.166, 0.534]
+      - [117, 19.5, 1.29, 0.607, 0.189]
+      - [341, 61.7, 3.01, 0.597, 0.0869]
+    input_columns: 4
+    unit: "1"
+    basis: measured
+    uncertainty: "not worked out per run; f recomputed from dP within 1.5 % of the printed f"
+    conditions: "wall 5.4, 4.2 and 9.3 K warmer than the oil. Rule, without looking at f: runs near 1 W/cm^2 with Re 35 or more, filled up to three with the highest Re up to 350 below 4 W/cm^2"
+    locator: "Table E.3 p.159-160"
+    suggested_tolerance: "report only"
+    tolerance_reason: "water lies about 50 % above oil in this plate; which fluid is wrong is unknown"
+  - quantity: friction factor of plate 4, oil (report only)
+    definition: "as above, same columns; u from the corrected viscosity fit"
+    points:
+      - [60, 66.5, 1.14, 0.092, 0.430]
+      - [123, 68.3, 3.06, 0.182, 0.277]
+      - [174, 68.1, 3.59, 0.259, 0.171]
+    input_columns: 4
+    unit: "1"
+    basis: measured
+    uncertainty: "not worked out per run; f recomputed from dP within 2 % of the printed f"
+    conditions: "wall 2.8, 6.9 and 7.5 K warmer than the oil; same rule as plate 3"
+    locator: "Table E.4 p.165-166"
+    suggested_tolerance: "report only"
+    tolerance_reason: "water lies about 60 % above oil in this plate; which fluid is wrong is unknown"
+not_used_as_targets:
+  - "Author's computation: surface contribution model (chapter 4) and plate conduction model (chapter 5, Figs. 5-2 to 5-5 lines). The second takes the measured heat transfer as input."
+  - "Literature: air correlations of Wieting and of Joshi and Webb in Figs. 6-21 to 6-27, data of Brinkmann in Fig. 6-28."
+  - "Runs above Re 350: steady flow not secured. Oil at 3 to 7 W/cm^2: wall 7 to 30 K warmer, needs viscosity by temperature; good second stage once package 10 exists."
+fitted_by_authors:
+  - "Form drag coefficient 1.0 in the author's model, set to match these data and said to hold the burrs; burr-free plates of other authors gave 0.8 (p.42). Not an input here. The measured f and j are not fitted."
+missing:
+  - {input: "fin height: clear height or height of the folded sheet", assumption: "clear height h between the covers", range: "h - t to h; Fig. 1-1a draws the arrow from the foot of the folded sheet to its upper face, which speaks for the sheet height; Eqs. 4.2 and 4.3 use h as clear height. Run both", effect_on_target: "h - t raises f by 11 % (plate 5) and 12 % (plate 2), by duct scaling at the same flow"}
+  - {input: burr shape and place, assumption: none modelled, range: "0.4 mm in 10 to 15 % of the ducts", effect_on_target: "raises f. Estimate: the author's change of drag coefficient, 0.8 to 1.0, is 2 % of f at Re 300. Full-height burrs would give about 4 %"}
+  - {input: bent fins and braze fillets, assumption: straight fins and sharp corners, range: "bent fins seen in plates 1 and 7 after cutting (p.95); fillets not mentioned", effect_on_target: "raises f; size N/A"}
+  - {input: gap between the last fin and the side wall, assumption: none, range: N/A, effect_on_target: "N/A; 54 and 42 fins across, one wide gap would lower f"}
+  - {input: "true viscosity of the oil, oil target only", assumption: "the corrected fit", range: "the printed Pr asks for 3 to 5 % more below 40 C and 11 % more near 65 C, with the author's k and cp", effect_on_target: "estimate: f at the same u rises by about 0.7 times the change, up to 8 % for the two runs near 65 C"}
+  - {input: which flow meter was used in each run, assumption: the small one below 3.2 L/min, range: "both cover 1.3 to 3.2 L/min; all target runs lie at 0.7 to 2.5 L/min", effect_on_target: "sets the uncertainty only"}
+  - {input: "conductivity of the aluminium, heat target only", assumption: 200 W/(m K), range: "150 to 237", effect_on_target: "15 % of dTlm"}
+  - {input: "places 1 and 2 of the log mean, heat target only", assumption: "any place once the profile repeats", range: N/A, effect_on_target: "small for water at 60 C, large for oil"}
+sanity_check: >-
+  Plain duct s x h of plate 5, developed laminar flow: f Re = 15.3. Measured f Re at Re 107 is 28.9, 1.9 times as much, at Re 350 3.0 times:
+  the cut fins matter and the duct formula fails. Correlation of Manglik and Bergles 1990 for cut fins (the thesis cites it on p.9 and p.37 but does not print it; coefficients from memory, not checked against a source):
+  data lie 11 to 39 % above it for plate 5 and 12 to 33 % for plate 2 with water, 13 to 26 % with oil at Re 35 to 79. That formula misses the 20 % limit
+  in 6 of 9, 3 of 7 and 1 of 3 points. The sign agrees with fin height, burrs and bent fins. Form drag with the author's coefficient 1.0: 0.016 in f, 12 % at Re 300.
+paper_contradictions:
+  - "Oil viscosity C.11 p.141: as printed log10(mu) is about 0.001, so mu would be about 1 Pa s. With every coefficient times 1000 and mu in mPa s the fit gives 9.6 mPa s at 12 C and returns the printed f from the printed dP within 1 % in the median. The printed Pr fits it less well: 3 % higher at 12 C, 11 % higher at 64 C."
+  - "Text p.30: water flow kept at 3 L/min or more. Many water runs lie below; the rows here at 0.7 to 2.5 L/min, and the heat balance of W3-60-17 confirms 0.7. The author gives electrical noise on the pressure signal at low flow as the reason for that floor, so the water rows here may carry more error than +-8 Pa; size N/A."
+  - "Sample uncertainty p.137: 1.54 % for the flow of run P3-10-2 with the large meter means 4.4 L/min; Re, mu and the plate give 15.1 L/min, 0.4 %. The 5.73 % for a mean difference of 19.8 K does not follow from +-0.1 C either. The printed 3.67 % for f is therefore not reproducible from its stated inputs."
+  - "Fig. 3-7 p.33 is labelled run W2-10-2 but shows 8.7 kPa; Table E.2 has 7.1 for that run and 8.7 for W2-10-1."
+  - "Friction is said not to depend on the fluid (p.95, p.111). In plates 3 and 4 water lies about 50 and 60 % above oil at the same Re, see plate_choice."
+  - "Fig. 5-4 p.73, fluid line of run P3-10-2: rise 5.4 K; the table's flow and heat give 4.1 K."
+  - "Table 4-1 p.37 prints s h where Eq. 4.3 has l s in the wetted area. Eq. 4.3 returns Table 6-1."
+  - "Repeat runs: one per plate, fluid and temperature, 42 in total (p.31); two each and 41 in total (p.81)."
+  - "Runs W6-20-1 and -3, and -2 and -4, are the same lines printed twice (p.178)."
+risks:
+  - the measured f is likely above a clean model for three known reasons; agreement within 20 % does not prove the solver, and a mean bias does not disprove it
+  - f goes with velocity squared; setting the printed Re with real viscosity shifts the flow
+  - use Fanning f, four times smaller than the Darcy factor
+  - s is the clear gap, not the pitch
+  - f contains the losses at entrance and exit
+value: "Measured pressure drop of staggered strip fins in liquid, with pressure, flow, temperature and heat given run by run, at l/Dh 1.7 to 2.1: an outside check on a fin cell in 3D. Weak as a gate: 20 %."
+effort: large until 3D flow with a repeating cell exists, then small
+leads:
+  - "For a tighter friction target: burr-free scaled-up fins with water, Joshi and Webb 1987 (cited p.10, p.42; burr-free is the thesis' description), not held."
+  - "Brinkmann et al. 1987, two arrays of 4 rows, 25.4 x 12.7 mm, water (p.112): entrance region; geometry in Table 6-2 p.119, not held."
+notes:
+  - "2027-01-02 first reading; derived numbers by script."
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:51 PST; decisions applied 2027-01-02 00:53 PST'
+  verdict: sound after fixes; geometry, definitions and all 22 first targets confirmed; grades and the 20 % limit unchanged
+  changed:
+  - "water over oil: plate 4 1.6 (was 1.36), plate 3 1.5 (was 1.46), plate 7 1.19 (was 1.16), plate 6 1.19 (was 1.18), plate 5 1.04 and plate 2 1.01 (both were 1.03). The old figures come back with one line through both fluids together, which hides part of the gap because water sits at higher Re"
+  - "steadiness: wake oscillation reported in the thesis from other authors added; Re on fin thickness 38 (was 40)"
+  - "added: limits of the plate choice, noise of the pressure signal at low flow, true oil viscosity, direction of the height arrow, rows over 80, flow check good to 5 % (was: confirms)"
+  reread:
+  - "page images: Tables 3-1, 6-1, 3-2 (text layer), Figs 1-1, 3-1, 3-7, 5-1, 5-5, 6-2, Eqs 4.1 to 4.4, 6.10, C.10 to C.12. Plates 5, 2 and 7 right in t, l, h, s and Dh"
+  - "Tables E.2 and E.5: all 22 runs right digit by digit in Re, T, q, f, dTlm and j"
+  - "f from the printed Re and dP for all 19 friction runs: 0.95 to 1.05 of the printed f, each within the rounding of the printed dP and Re; u right within one unit of the last digit. 481 of 511 runs by script: medians 0.99 to 1.00 per plate and fluid"
+  - "oil viscosity: taken back from printed Re, dP and f it agrees with the corrected fit within 0.3 % in the median in each band from 8 to 85 C; the formula as printed gives 1.0 Pa s at every temperature"
+  decided:
+  - "Accepted by the coordinator, applied 2027-01-02 00:53 PST, before any run"
+  - "Friction: 20 % per point kept; each point and the mean signed deviation reported for both fin heights; no pass or fail gate for a solver on its own, because burrs, bent fins and the height push one way"
+  - "Plates 5 and 2 stay graded. Ten report-only runs added, read on the page images: plate 7 water 4, plate 3 oil 3, plate 4 oil 3, with plate sizes"
+  - "Grades stay B for friction and C for heat"

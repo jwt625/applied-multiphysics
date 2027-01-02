@@ -1,0 +1,226 @@
+id: beck1964-gas-lens
+grade: C
+grade_note: "C for the lens strength: the wall condition of the outlet tube is missing and moves it by 10 to 110 %. B for the heat taken up by the gas, air rows only. No part is A."
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the papers cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "axisymmetric steady laminar flow (engine-scope.md section 5.1, packages 1 and 2)"
+    - "computed flow carried into the heat equation, heat balance (section 5.1, package 4)"
+    - "gas density, viscosity and conductivity that follow the local temperature in the flow (section 5.1, package 10)"
+    - "for most of the measured points: 3D flow with two-way buoyancy (packages 6 and 8), see buoyancy"
+    - "integral of the refractive index along the axis per radius, and a parabola fitted to it (not checked whether the existing results can do it)"
+  closest_sim: null
+paper:
+  citation: "A. C. Beck, Thermal gas lens measurements, Bell Syst. Tech. J. 43, 1818-1820 (1964)"
+  doi: 10.1002/j.1538-7305.1964.tb04111.x
+  access: paywalled
+  licence: unknown (download line of IEEE Xplore only)
+  pdf: local
+  pages_read: "all 3 pages as images; Fig. 2 and Table I at 400 dpi"
+theory_paper:
+  citation: "D. Marcuse, S. E. Miller, Analysis of a tubular gas lens, Bell Syst. Tech. J. 43, 1759-1782 (1964)"
+  doi: 10.1002/j.1538-7305.1964.tb04107.x
+  pages_read: "text of all 24 pages; as images p.1765, 1768, 1777 (Table II, Eqs. 7, 8, 10, 16 to 18, 23, 24, Fig. 13)"
+related: "D. W. Berreman, J. Opt. Soc. Am. 55, 239 (1965), 10.1364/josa.55.000239: entry PH-1 in DevLog/research/fluids/examples-photonics-atlas.md"
+summary: Cool gas flows through a warm brass tube; the cooler core has the higher refractive index and focuses a light beam. Heat taken up and lens strength are compared.
+physics: [laminar flow, heat transfer in a fluid, ray optics in a graded index]
+couplings: [convection (flow to temperature), refractive index of the gas (temperature to optical path), buoyancy (temperature to flow)]
+dimension: axisymmetric as an idealisation; the experiment is 3D where buoyancy counts
+study: stationary; parametric in wall temperature rise, flow rate and gas
+geometry_description: >-
+  One straight round brass tube, drawn horizontal, heated over its middle part by two windings on a thin foil with a small gap between
+  them. A short brass coupling joins it to a fiber tube on the inlet side; the drawing is said to be symmetric about the middle, so the same
+  parts follow on the outlet side. Light and gas go the same way through all of it. A foam cylinder surrounds the brass tube and about the
+  first two inches of each fiber tube. Two thermocouples touch the brass, one in each half. The light therefore crosses the hot tube and both fiber
+  tubes, and the gas in the outlet tube still has a cool core.
+geometry:
+  - {name: bore diameter, value: 6.35, unit: mm, kind: designed, locator: "Fig. 1 p.1819 (0.250 in)"}
+  - {name: brass tube outer diameter, value: 7.92, unit: mm, kind: designed, locator: "Fig. 1 (0.312 in)"}
+  - {name: brass tube length z, value: 127, unit: mm, kind: designed, locator: "p.1818 and Fig. 1 (5 in)"}
+  - {name: fiber tube length, each side, value: 76.2, unit: mm, kind: designed, locator: "Fig. 1 (3 in); outlet side by the symmetry note"}
+  - {name: brass coupling length, value: 25.4, unit: mm, kind: designed, locator: "Fig. 1 (1 in), centred on the joint"}
+  - {name: length of each of the two windings, value: 42.9, unit: mm, kind: designed, locator: "Fig. 1 (about 1 11/16 in)"}
+  - {name: gap between windings, value: 3.175, unit: mm, kind: designed, locator: "Fig. 1 (0.125 in)"}
+  - {name: foam cylinder outer diameter and length, value: [127, 228.6], unit: mm, kind: designed, locator: "Fig. 1 (5 in, 9 in)"}
+  - {name: light beam diameter, value: 3.2, unit: mm, kind: designed, locator: "p.1818 (about 1/8 in), half the bore"}
+materials:
+  - part: gas
+    material: air
+    properties_given: {k: "6.28e-5 cal/(cm s K) = 26.3 mW/(m K)", density: "1.21 kg/m^3", cp: "0.240 cal/(g K) = 1004 J/(kg K)", n_minus_1: "2.73e-4", at: "20 C, 760 mm Hg", locator: "Marcuse Table II p.1765, condition p.1763; named as the source of the gas data by Beck p.1819"}
+    properties_needed: [viscosity, k(T), density(T)]
+    in_repo: true
+  - part: gas
+    material: carbon dioxide
+    properties_given: {k: "3.93e-5 cal/(cm s K) = 16.4 mW/(m K)", density: "1.84 kg/m^3", cp: "0.199 cal/(g K) = 833 J/(kg K)", n_minus_1: "4.20e-4", at: "20 C, 760 mm Hg", locator: "Marcuse Table II p.1765"}
+    properties_needed: [viscosity, k(T), cp(T), density(T)]
+    in_repo: false
+refractive_index_rule: "n - 1 proportional to density at constant pressure, so to 1/T in kelvin (Beck p.1818; Marcuse Eq. 12). Marcuse then linearises for a small temperature rise (Eq. 13). Wavelength of the index data not stated; light 0.63 um (Beck), 0.589 um in the examples of Marcuse."
+definitions:
+  one_over_F: "Reciprocal of the focal length in metres. A collimated beam crosses the tube; a knife edge finds the focus (p.1818). The plane from which F is counted is not stated."
+  temperature_rise: "Wall temperature rise in kelvin; reference (incoming gas or room) not stated. Marcuse uses wall minus incoming gas."
+  heat_power: "Electrical power with flow minus electrical power without flow at the same temperature rise (p.1819)"
+  V: "k z / (a^2 rho cp), a speed; the group v0/V is the inverse of the dimensionless tube length (Marcuse Eq. 8)"
+  v0: "speed on the axis, twice the mean speed"
+  one_over_F_in_a_simulation: >-
+    L(r) = integral of n(r, z) dz over the whole gas path; 1/F = 2 (L(0) - L(r)) / r^2 for a thin lens. Report it on the axis and at r = 0.4 a: they
+    differ by up to 30 % for carbon dioxide at 2 l/min. Table I was calculated at r = 0.4 a (recomputed, see theory).
+theory:
+  assumptions: "parabolic speed from the entrance on, uniform incoming gas, wall at one temperature, properties constant, no conduction along the flow, no buoyancy, straight rays, n linear in T (Marcuse p.1761, 1767). Buoyancy is not mentioned."
+  groups: "theta/theta0 = f(r/a, (z/a) sigma) with sigma = k/(a v0 rho cp); V/v0 = sigma z/a"
+  heat: "P = (pi/2) k z theta0 (v0/V) [1 - 0.820 exp(-7.316 V/v0)] (Eq. 7), for V/v0 above 0.05"
+  lens: "phase difference axis to r, three-term series (Eq. 17); weak lens 1/F = 2 dPhi/(beta0 r^2) (Eq. 23); thick lens (Eq. 30)"
+  recomputed: >-
+    Table I of Beck is reproduced with Eqs. 7, 17 and 23 at r = 0.4 a for a temperature rise of 98 to 100 K in all four rows (heat within 2 %, lens strength within 2 %).
+    So the rise, not printed in Table I, was about 100 K.
+  note_on_the_printed_series: >-
+    The constant-property problem was solved by finite differences and, in the second reading, by a series of 30 computed terms and a separate finite-volume march; the last two agree within 1e-4.
+    Heat agrees with Eq. 7 within about 1 % up to v0/V = 15.6, temperature of Eq. 3 on the axis within 1 % at v0/V = 36. The second derivative on the axis (Eq. 20) differs more. For this problem it equals
+    (v0/V) (1 - theta/theta0 on the axis at the exit) / 2, because the heat equation on the axis ties the curvature to the change along the tube. The three constants printed in Eq. 20 add up to 0.525 in place of 0.5,
+    and that surplus is multiplied by v0/V. So Eq. 20 is 5 % high for a long tube, 12 % at v0/V = 7.8, 42 % at 15.6 and a factor 13 at 36. The curve of Fig. 8a follows Eq. 20 up to v0/V = 27.5 (read within
+    0.03) and ends near 0.95 at 35, where the solution here gives 0.098. The paper itself says that three terms are poor near the entrance (p.1763). More exact terms do not repair the
+    term-by-term derivative, which converges very slowly; the third printed coefficient (0.385) also differs from the computed one (0.589). The phase difference at 0.4 a, used for Table I, is much less affected up to v0/V = 15.6.
+  reference_values_derived:
+    columns: [v0_over_V, minus_second_derivative, same_from_Eq_20, phase_difference_0.4a, same_from_Eq_17, bulk_coldness_at_exit]
+    rows:
+      - [1, 0.4995, 0.5245, 0.0384, 0.0377, 0.0006]
+      - [3.855, 1.5007, 1.5974, 0.1175, 0.1150, 0.1229]
+      - [7.766, 1.6574, 1.8534, 0.1386, 0.1336, 0.3197]
+      - [15.61, 0.9501, 1.3523, 0.1007, 0.0910, 0.5183]
+      - [36, 0.0863, 1.1134, 0.0272, 0.0084, 0.6981]
+    normalisation: "columns 2 to 5 divided by beta0 z (n0-1) theta0/T0; second derivative with respect to r/a"
+    accuracy: "columns 2, 4 and 6: 30-term series and finite volumes agree within 1e-4"
+    exact_limit: "a tube long enough: column 2 tends to v0/(2V) (also the closed form of Berreman, PH-1); Eq. 20 gives 0.525 in place of 0.5"
+    maximum_at: "axis 6.37 (paper 6.75); r = 0.2 a 6.57 (6.73); 0.4 a 7.24 (6.9); 0.6 a 8.69 (8.26)"
+boundary_conditions:
+  - {where: brass tube wall, type: fixed temperature, value: "incoming gas plus the temperature rise", unit: K, source: paper, locator: "p.1818, Fig. 1; one value per point, uniformity not stated"}
+  - {where: inlet of the brass tube, type: "gas temperature, uniform", value: 293, unit: K, source: assumed, locator: "not in Beck; example of Marcuse p.1771"}
+  - {where: inlet, type: "parabolic speed, mean from the flow rate", source: assumed, locator: "Marcuse Eq. 1; length of pipe upstream of the 3 in fiber tube not stated"}
+  - {where: fiber tube after the brass tube, type: "wall, between insulated and at inlet temperature", source: assumed, locator: "not stated, see missing"}
+  - {where: all walls, type: no slip, value: 0, unit: m/s, source: assumed, locator: "solid wall, 1 atm"}
+  - {where: outlet, type: pressure, value: 101325, unit: Pa, source: assumed, locator: "not stated in Beck; Marcuse Table II is for 760 mm Hg"}
+dimensionless_numbers:
+  note: "derived; inputs of Marcuse Table II, viscosity 1.81e-5 (air) and 1.47e-5 Pa s (carbon dioxide) at 20 C. Air checked: materials/air.yaml interpolates to 1.82e-5 at 293 K. Carbon dioxide UNVERIFIED, from memory: no file in materials/; only Berreman Table II (1.5e-5 at 300 K) is near it. Lengths on the diameter, mean speed, Gr at 100 K rise, all properties at 20 C."
+  columns: [gas, flow_l_per_min, Re, Pe, Gr_100K, Gr_over_Re2, v0_over_V]
+  rows:
+    - [air, 1, 223, 154, 3830, 0.077, 3.86]
+    - [air, 2, 448, 310, 3830, 0.019, 7.75]
+    - [carbon dioxide, 1, 417, 311, 13400, 0.077, 7.77]
+    - [carbon dioxide, 2, 839, 624, 13400, 0.019, 15.6]
+  reading: "Laminar throughout (highest plotted flow: Re about 880). A parabolic speed needs about 0.05 Re D = 7 to 27 cm of straight pipe; 7.6 cm of fiber tube is known."
+buoyancy:
+  verdict: "Estimate: large for carbon dioxide, small to moderate for air. Its effect on 1/F was not computed."
+  why: >-
+    Gr/Re^2 of 0.02 to 0.08 looks small but misleads: it compares forces, while the cool core sinks during the whole transit. Estimated here to first order (constant-property temperature field, buoyancy on
+    the cross-section with no slip, marched along the tube; grid changed from 60 to 200 cells: 1 %): path by which gas on the axis has sunk at the exit, in units of the bore radius.
+  sinking_over_radius:
+    - "air: 0.20 to 0.53 at 1.05 l/min (38 to 102 K); 0.08 to 0.25 at 2.1 (32 to 99 K); 0.05 to 0.14 at 3.15 (35 to 101 K)"
+    - "carbon dioxide: 0.36 to 1.03 at 1.0 l/min (35 to 100 K); 0.22 to 0.77 at 1.3 (31 to 108 K); 0.12 to 0.33 at 2.1 (37 to 109 K)"
+  shift_of_the_lens_centre_over_radius:
+    note: "second reading, same first-order method. The gas warms while it sinks, so the centre of the optical path profile (fit up to r = 0.4 a) moves much less than the gas. Range: brass tube alone, coolest point, to insulated outlet tube added, hottest point."
+    air: "0.05 to 0.14 at 1.05 l/min; 0.03 to 0.12 at 2.1; 0.02 to 0.10 at 3.15"
+    carbon_dioxide: "0.13 to 0.48 at 1.0 l/min; 0.09 to 0.46 at 1.3; 0.07 to 0.32 at 2.1"
+  limits: "First order only: above about 0.3 it shows that the effect is large, not how large. The outlet tube adds more. Holds for a horizontal tube, which the drawing shows and the text does not say."
+  consequence: "Sunk core: lens axis below the tube axis, beam bent down, different strength in the two directions. By the sinking of the gas an axisymmetric run is safest for air at 3.15 l/min and the coolest points at 2.1 l/min. By the shift of the lens centre the other air points are not clearly excluded; carbon dioxide is, except perhaps its coolest points. A 3D run has to decide."
+targets:
+  - quantity: heat power taken up by the gas
+    definition: see definitions, heat_power; columns [flow rate in l/min, W]
+    points: {air: [[1, 1.8], [2, 2.9]], carbon_dioxide: [[1, 2.0], [2, 2.9]]}
+    unit: W
+    basis: measured
+    uncertainty: "not stated; last digit 0.1 W"
+    conditions: "temperature rise not printed in Table I, about 100 K by recomputation; flow rate at unstated temperature and pressure"
+    locator: Table I p.1820
+    suggested_tolerance: "10 % for air; carbon dioxide not graded in an axisymmetric run"
+    tolerance_reason: "our estimate: last digit 3 %, temperature rise 2 %, flow rate 7 % (air is called 1 l/min in the table, 1.05 in Fig. 2; 20 or 40 C reference)"
+  - quantity: lens strength 1/F
+    definition: see definitions; columns [gas, flow rate in l/min, wall temperature rise in K, 1/F in 1/m]
+    points:
+      - [air, 1.05, 38.4, 0.71]
+      - [air, 1.05, 73.4, 1.08]
+      - [air, 1.05, 102.1, 1.31]
+      - [air, 2.1, 32.3, 0.94]
+      - [air, 2.1, 56.6, 1.46]
+      - [air, 2.1, 73.7, 1.79]
+      - [air, 2.1, 98.7, 2.12]
+      - [air, 3.15, 34.8, 1.08]
+      - [air, 3.15, 54.8, 1.64]
+      - [air, 3.15, 69.6, 1.92]
+      - [air, 3.15, 100.6, 2.46]
+      - [carbon dioxide, 1.0, 34.6, 1.53]
+      - [carbon dioxide, 1.0, 68.6, 2.72]
+      - [carbon dioxide, 1.0, 99.7, 3.93]
+      - [carbon dioxide, 1.3, 31.2, 1.63]
+      - [carbon dioxide, 1.3, 42.1, 2.19]
+      - [carbon dioxide, 1.3, 63.4, 3.26]
+      - [carbon dioxide, 1.3, 87.1, 4.14]
+      - [carbon dioxide, 1.3, 107.8, 4.68]
+      - [carbon dioxide, 2.1, 37.3, 2.08]
+      - [carbon dioxide, 2.1, 58.6, 3.27]
+      - [carbon dioxide, 2.1, 87.0, 4.40]
+      - [carbon dioxide, 2.1, 108.5, 4.93]
+    input_columns: 3
+    unit: 1/m
+    basis: measured
+    uncertainty: "not stated. Reading error of the plot 0.5 K and 0.03 1/m. Scatter about the drawn curves up to about 0.1 1/m"
+    conditions: "1 atm assumed; heated gas leaving the tube was kept out of the beam (p.1818)"
+    locator: Fig. 2 p.1820
+    axis_calibration: "400 dpi crop, pixels: x 0 at 77, 20 at 277.5, 40 at 476, 60 at 675.5, 80 at 876, 100 at 1079, 120 at 1275; y 0 at 1039, 1 at 838.5, 2 at 636, 3 at 435.5, 4 at 234, 5 at 31; straight-line fit. Marker centres found by template matching."
+    suggested_tolerance: "none yet: not graded until the outlet condition is known"
+    tolerance_reason: see missing
+not_used_as_targets:
+  - "Measured 1/F and figure of merit of Table I: rounded repeats of Fig. 2 and a quotient of the two targets. All calculated columns: theory."
+fitted_by_authors: []
+missing:
+  - {input: wall condition of the 3 in outlet tube, assumption: "insulated, or at inlet temperature", range: "both ends of that range", effect_on_target: "on 1/F, axisymmetric estimate at the measured points: insulated exceeds cold by 17 to 19 % (air, 3.15 l/min), 31 to 37 % (air, 2.1), 101 to 109 % (air, 1.05), 10 to 37 % (carbon dioxide). Against a model that ends with the brass tube, the insulated one changes 1/F by +9 to +105 %"}
+  - {input: bore of the two fiber tubes, assumption: same as the brass tube, range: N/A, effect_on_target: "a step would change the entering speed profile and the outlet part of the optical path; not estimated"}
+  - {input: how the warm gas was led away and where the gas path ends, assumption: at the end of the fiber tube, range: N/A, effect_on_target: "same kind as above"}
+  - {input: plane from which F is counted, assumption: middle of the brass tube, range: "middle to exit face, half the tube length", effect_on_target: "1/F +9 % at 1.3 1/m, +15 % at 2.1, +43 % at 4.7, +46 % at the highest point 4.93 (thick-lens formula, Marcuse Eqs. 29 and 30)"}
+  - {input: "temperature and pressure for the flow rate", assumption: "20 C, 1 atm", range: 20 to 40 C, effect_on_target: "mass flow 7 %"}
+  - {input: incoming gas temperature, assumption: 293 K and equal to the reference of the rise, range: "288 to 303 K; preheating in the inlet tube unknown", effect_on_target: "1/F goes with 1/T^2, about 7 %, without preheating"}
+  - {input: uniformity of the wall temperature, assumption: uniform, range: "windings cover 3.5 of 5 in; conduction in the brass estimated to keep the ends within a few K", effect_on_target: "a few %, estimated"}
+  - {input: tube orientation, assumption: horizontal as drawn, range: N/A, effect_on_target: "decides whether the core sinks"}
+sanity_check: >-
+  Heat, constant properties, 100 K: air 1.77 and 2.76 W, carbon dioxide 1.73 and 2.46 W; 2 and 5 % below the measured air values, 14 and 15 % below for carbon dioxide, where sinking gas is expected to add heat transfer.
+  The simple formula passes for air, so that part tests inputs more than the solver. Lens strength with n following 1/T, other properties constant, parabola over r up to 0.4 a, brass tube only: carbon dioxide at 2.1 l/min
+  gives 0.79 to 2.18, less than half the measured values. With the insulated outlet tube added: 1.62 to 4.29, 13 to 24 % low; air at 3.15 l/min 1.01 to 2.62, within 7 %; air at 2.1 within 9 %. So the outlet tube probably
+  explains most of the gap that Beck reports against theory. This is an estimate, not proof, and not a reason to choose the insulated wall.
+paper_contradictions:
+  - "Beck: the strength calculated for carbon dioxide falls from 1 to 2 l/min while the measured one rises (Table I). The theory has no outlet tube; see sanity_check."
+  - "Beck: nominal flow 1 and 2 l/min in Table I, 1.05 and 2.1 in Fig. 2 (carbon dioxide 1.0 and 2.1). Carbon dioxide at 1 l/min and about 100 K reads 3.9 in the figure, 3.8 in the table."
+  - "Marcuse: the maximum positions of Table III (0.4 a and 0.6 a) and of Eq. 20 are not what the printed series gives when evaluated: 6.99, 8.56 and 6.99 against 6.9, 8.26 and 6.75. The exact ones are under theory."
+  - "Marcuse: the curves of Figs. 8 and 13 level off at high speed; the second derivative computed here goes to zero (Eq. 20 gives 13 times the computed value at v0/V = 36, see theory)."
+risks:
+  - a model that stops at the end of the brass tube cannot be compared with the measured lens strength
+  - choosing the outlet condition by agreement would be tuning
+  - the measured strength comes from a beam of half the bore, not from the axis alone
+  - properties at 20 C are used at up to 130 C; for air the conductivity rises by 30 % and the viscosity by 27 % up to 130 C (materials/air.yaml); carbon dioxide has no file there and was not checked
+which_source_for_what:
+  best_test: "The tube problem of Marcuse solved exactly (theory, reference_values_derived) with the closed form of Berreman as its long-tube limit: no unknown input, sensitive to flow, heat and the optical integral. Not the printed on-axis curves of Marcuse, see theory, note_on_the_printed_series."
+  best_measured_test: "Berreman 1965 for lens strength, with care: small temperature rise, known gas path, uncertainty stated. But that uncertainty is 11 to 50 %, and the flow was computed. Our estimate of core sinking there: 0.07 to 0.22 of the radius (path of the gas, not read a second time). Beck only for the heat in air."
+  best_demonstration: "Beck: forced flow with a knob to turn, a strong lens (focal length down to 0.2 m), two gases, heat and optics in one small model. Show the measured points beside it as a comparison with the outlet condition named, not as a passed test."
+value: "Measured optical effect of a laminar gas flow with known bore and flow rate: flow, heat and optics in one chain."
+effort: small for the exact tube problem, large for the measured points with buoyancy
+leads:
+  - "Gravity in such lenses was treated in later Bell System Technical Journal papers (D. Gloge, about 1967; from memory, to be checked). It would test the 3D case."
+  - "A. C. Beck, Gas mixture lens measurements, same volume, p.1821 (cited by Beck): more points, perhaps the outlet arrangement."
+notes:
+  - "2027-01-02 first reading; derived numbers recomputed by script."
+changes:
+  - "2027-01-02 00:50 PST: second reading. Derived reference values, maxima, wording on the printed series, buoyancy verdict, viscosity label, package 10 and the fiber tube bore corrected or added. No grade, target or limit changed."
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:50 PST'
+  verdict: sound after corrections; geometry, gas data, heat values and all plotted points confirmed
+  changed:
+    - "reference values: second derivative 0.4990, 1.4959, 1.6547, 0.9597, 0.0947 to 0.4995, 1.5007, 1.6574, 0.9501, 0.0863; phase difference and exit temperature by up to 2 %; maxima 6.39, 7.25, 8.71 to 6.37, 7.24, 8.69"
+    - "excess of Eq. 20 at v0/V = 36: factor 12 to 13; cause restated (constants that add to 0.525), neutral wording"
+    - "buoyancy: gas sinking kept apart from the smaller shift of the lens centre; conclusion for air softened"
+  reread: "Fig. 2, all 23 points at 600 dpi with own axis calibration, filled marks by opening, open marks by their white centres: mean difference 0.07 K and -0.003 1/m, largest 0.18 K and 0.012 1/m. Same scan, so the error of the print itself is not tested. Fig. 1, Table I, Marcuse Table II, Eqs. 3, 7, 16 to 20 and Figs. 8 and 13 against the page images."
+  recomputed: "temperature rise behind Table I: 97.9 to 100.0 K from heat, 98.0 to 99.5 K from lens strength. Re, Pe, Gr confirmed. Outlet tube, insulated against cold: 16 to 17 % (air, 3.15 l/min), 30 to 34 % (2.1), 98 to 110 % (1.05), 10 to 36 % (carbon dioxide). Insulated against none: 9 to 110 %."
+  heat_and_properties: "Eq. 7 with the conductivity of air at the mean of wall and inlet temperature (materials/air.yaml) gives 1.82 and 2.89 W at 1 and 2 l/min, 1 % above and equal to the measured values. Property variation moves the heat by 3 to 5 %, inside the limit of 10 %."
+  judgement_calls:
+    - "Keep grade C as a whole; B for the heat in air stands, but the closed form already passes, so it tests inputs more than the solver"
+    - "Keep 1/F report only for all points, also air at 3.15 l/min: outlet wall 17 % and focal plane up to about 19 % are both unknown"
+    - "Get a sourced viscosity, conductivity and heat capacity of carbon dioxide before any run with it"
+  not_checked: "DOIs and citation details beyond the pages held; the sinking estimate for Berreman 1965; any effect of buoyancy on 1/F"

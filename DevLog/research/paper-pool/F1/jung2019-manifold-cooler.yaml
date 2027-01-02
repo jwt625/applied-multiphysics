@@ -1,0 +1,233 @@
+id: jung2019-manifold-cooler
+grade: C  # whole-device measurement; channel width contradicts between table and micrograph; a single cell has no purely measured target
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D steady laminar flow with heat in the solid (work package 6 of engine-scope.md section 5.1, after 1 and 4, and 5 for size)", "viscosity that follows the computed temperature in the same run (package 10, added 2027-01-02)", "whole manifold with uneven flow split: beyond the memory of the planned direct solver"], closest_sim: null}
+paper:
+  citation: "K. W. Jung et al., Embedded cooling with 3D manifold for vehicle power electronics application: Single-phase thermal-fluid performance, Int. J. Heat Mass Transfer 130, 1108-1119 (2019)"
+  doi: 10.1016/j.ijheatmasstransfer.2018.10.108
+  access: paywalled
+  licence: "Elsevier copyright (printed), no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "1108-1119 (all); every page with geometry, tables or data also as an image"
+summary: Heater temperature and pressure drop of a silicon microchannel plate fed through a silicon manifold, water at about 25 C, three flow rates and three heat fluxes, all laminar.
+physics: [laminar flow, heat conduction, heat advection]
+couplings: [conjugate heat transfer]
+dimension: 3D
+study: stationary, parametric in flow rate (0.033, 0.069, 0.104 L/min) and heat flux (60, 100, 250 W/cm2)
+
+geometry_description: >-
+  From top to bottom: thin-film heater with resistance sensors in the gaps between its lines, electric insulation, silicon cold plate
+  with channels etched in its lower face, gold-silicon bond, silicon manifold. 25 parallel channels lie under the 5 x 5 mm heater.
+  Across them, in the manifold, run 6 narrow inlet conduits closed at the bottom and fed from a plenum at each end, and between them
+  exit slots cut through the whole manifold (drawn as 5 full slots and a half slot at each outer side). Water leaves an inlet conduit upwards into the
+  channels, splits both ways, passes over the manifold wall and leaves down the next exit slot. The fin tips are bonded to the
+  manifold walls. Temperatures belong to the top face of the cold plate.
+geometry:
+  - {name: cold plate thickness, value: 500, unit: um, kind: designed, locator: "Fig. 3 caption, step 1"}
+  - {name: manifold thickness, value: 1000, unit: um, kind: designed, locator: "Fig. 3 caption, step 1; Table 1"}
+  - {name: channel depth, value: 75, unit: um, kind: designed, locator: "Table 1; Fig. 9b"}
+  - {name: channel width, value: 150, unit: um, kind: designed, locator: "Table 1", note: "contradicted by the micrograph, see next line"}
+  - {name: channel width in the micrograph, value: 102, unit: um, kind: figure_read, locator: "Fig. 1b, section B-B'", note: "about +- 10; width over pitch 0.50 to 0.55, pitch 195 to 200 by the printed 500 um bar. The paper does not comment on it. Second reading: 83 to 97 between the dark edges, about 105 with the bright side walls; pitch 196 over 11 periods"}
+  - {name: fin width, value: 50, unit: um, kind: designed, locator: "Table 1; Fig. 9b", note: "about 100 in the micrograph"}
+  - {name: number of channels, value: 25, unit: "1", kind: designed, locator: "abstract"}
+  - {name: channel length, value: 5, unit: mm, kind: figure_read, locator: "Fig. 2b: etched field as large as the heater; not stated as a number"}
+  - {name: base above the channels, value: 425, unit: um, kind: derived, locator: "500 minus 75"}
+  - {name: inlet conduit width, value: 150, unit: um, kind: designed, locator: "Table 1; Fig. 9b"}
+  - {name: inlet conduit depth, value: 700, unit: um, kind: designed, locator: "Table 1; Fig. 9b"}
+  - {name: number of inlet conduits, value: 6, unit: "1", kind: designed, locator: "abstract"}
+  - {name: manifold wall between inlet and exit, value: 81, unit: um, kind: designed, locator: "Table 1; Fig. 9b"}
+  - {name: exit slot width, value: 520, unit: um, kind: designed, locator: "Table 1; Fig. 9b"}
+  - {name: exit slot depth, value: 1000, unit: um, kind: designed, locator: "Table 1; Fig. 9b"}
+  - {name: manifold period, value: 832, unit: um, kind: derived, locator: "150 + 520 + 2 x 81; six periods give 4.99 mm"}
+  - {name: inlet plenum radius, value: 4, unit: mm, kind: designed, locator: "Table 1; Fig. 2b"}
+  - {name: inlet plenum length to the conduits, value: 1.45, unit: mm, kind: designed, locator: "Table 1; Fig. 2b"}
+  - {name: taper angle at the conduit entrance, value: 12.5, unit: deg, kind: designed, locator: "Table 1; Fig. 2b"}
+  - {name: supply hole radius (half circle), value: 3.25, unit: mm, kind: designed, locator: "Table 1; Fig. 2b"}
+  - {name: plenum depth, value: N/A, unit: um, kind: designed, locator: "only its error, 50 um, is printed (p.1114); etched together with the inlet conduits"}
+  - {name: posts in the plenums, value: N/A, unit: um, kind: designed, locator: "drawn in Fig. 2b without dimensions"}
+  - {name: chip outline, value: "about 30 x 25", unit: mm, kind: figure_read, locator: "Fig. 2b and Fig. A.II.1a, scaled by the 5 mm field; +- 1"}
+  - {name: heated area, value: "5 x 5", unit: mm, kind: designed, locator: "Fig. 2a; p.1110"}
+  - {name: heater line width and gap, value: "250 and 125", unit: um, kind: designed, locator: "Table 1", note: "13 lines and 12 gaps, as drawn, give 4.75 mm, not 5"}
+  - {name: heater and sensor thickness, value: "500 and 50 to 55", unit: nm, kind: designed, locator: "Fig. 2 caption"}
+  - {name: insulation under the heater, value: N/A, unit: nm, kind: designed, locator: "named on p.1110 and in Fig. 3, thickness not given"}
+  - {name: bond layers, value: "Ti 20 to 22 and Au 560 to 600 on each part; SiO2 720 on the manifold", unit: nm, kind: designed, locator: "Fig. 3, step 3"}
+  - {name: working sensors from the heater centre, value: {RTD5: [0.92, 0.66], RTD6: [1.67, 1.42], RTD9: [1.31, 1.73], RTD7: [2.43, 2.21]}, unit: mm, kind: figure_read, locator: "Fig. 2a, x across the heater lines, y along them, +- 0.05; the orientation against the channels is not stated, the drawings suggest lines parallel to the channels"}
+fabrication_error: "channel and conduit widths 5 um, conduit depth 25 um, plenum depth 50 um (p.1114)"
+
+materials:
+  - {part: cold plate and manifold, material: silicon, properties_given: {}, properties_needed: [k against temperature], in_repo: true}
+  - {part: coolant, material: deionised water, properties_given: {note: "the authors' model lets all properties vary with temperature (Appendix B); no values or reference temperature printed"}, properties_needed: [density, viscosity, heat capacity, k], in_repo: true}
+  - {part: bond oxide, material: silicon dioxide, properties_given: {}, properties_needed: [k], in_repo: true}
+  - {part: heater and bond metal, material: Ti/Au, properties_given: {}, properties_needed: [k], in_repo: true, note: "too thin to matter for the sensors"}
+
+boundary_conditions:
+  - {where: heater, type: heat input, value: {"0.0331_L_min": 238.74, "0.0687_L_min": 247.98, "0.1038_L_min": 251.74}, unit: W/cm2, source: paper, locator: "labels in Fig. 6a; electric power divided by the 25 mm2 field, so 59.7, 62.0 and 62.9 W. Flux under the heater lines themselves is higher"}
+  - {where: heater, type: heat input, value: "about 60 and 100", unit: W/cm2, source: paper, locator: "Fig. 6b, abscissa 59.9 to 60.5 and 99.0 to 100.0"}
+  - {where: supply, type: flow rate, value: [0.0331, 0.0687, 0.1038], unit: L/min, source: paper, locator: "labels in Fig. 6a, for the highest flux; 0.0326 to 0.0329, 0.0662 to 0.0674 and 0.1011 to 0.1019 at 60 and 100 W/cm2 (Fig. 8a)"}
+  - {where: supply, type: temperature, value: "24.56 to 25.27", unit: C, source: paper, locator: "p.1112; value per point not given, 25 used here and in the authors' model"}
+  - {where: supply, type: pressure level, value: "146.60 to 246.75", unit: kPa, source: paper, locator: "p.1112; measured ahead of the upstream preheater; matters only for boiling"}
+  - {where: split, type: flow split, value: "supplied from both plenums; equal halves assumed, per conduit and per channel not measured", unit: "1", source: assumed, locator: "Fig. 2b, Fig. 4a"}
+  - {where: outer faces, type: heat loss, value: "authors' model: 2 to 3 percent; water balance at the lowest flow: 14.9 to 19.7 percent", unit: "1", source: paper, locator: "p.1115"}
+  - {where: outer faces, type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+measurement:
+  pressure: "Difference between inlet and outlet plenum. Taps: ports in the plastic module (p.1111, Fig. 4a shows the outlet tap in the module's outlet plenum); Fig. 2b also draws two tapered tap channels in the manifold (p.1110). Transducer error 0.086 kPa"
+  temperature_water: "thermocouples near the inlet and outlet plenums, 1 C assumed by the authors, calibrated to better than 0.5 C (Table 2)"
+  temperature_chip: "resistance sensors on the top face, 1 C (Table 2). Only four of 14 worked, all in one quarter of the heater. No infrared picture"
+definitions:
+  water_heat: "mass flow times heat capacity integrated from inlet to outlet temperature (Eq. 1); loss is the electric power minus this"
+  total_resistance: "(maximum heater temperature - inlet) / water heat (Eq. 2a)"
+  advection_resistance: "(outlet - inlet) / water heat (Eq. 2b); equals 1/(mass flow x heat capacity) by definition, so no test"
+  heat_transfer_coefficient: "water heat / [overall fin efficiency x (mean base temperature - mean of inlet and outlet) x wetted area] (Eq. 3)"
+  wetted_area: "not printed. Our recomputation reproduces the plotted coefficients within 8 percent with the closed perimeter, 56.25 mm2, lid included; three sides, 37.5 mm2, gives values about 40 to 50 percent higher"
+  reynolds: "not defined. The printed maximum values are about twice our value with the mean one-way velocity; they would fit the full flow of one inlet in one channel, or the peak velocity"
+
+targets:
+  - quantity: mean temperature rise of the four working sensors
+    definition: mean of RTD 5, 6, 7 and 9 minus 25 C; the only chip temperature that is measured
+    value: {"0.0331_L_min": 48.1, "0.0687_L_min": 34.8, "0.1038_L_min": 30.6}
+    unit: C
+    basis: derived
+    uncertainty: "1.4 C from sensor and inlet (3 to 5 percent); 0.1 C reading"
+    conditions: "fluxes as listed for the highest level; the paper prints only values multiplied by factors from its own simulation, these are divided out again"
+    locator: "Fig. 6a, filled diamonds, divided by the factor f2 of Table A.II.2; filled circles and f1 give the same within 0.2 C"
+    factor_basis: "ratios of temperatures in C, not of rises: f2/f1 equals maximum over mean in C in Table A.II.2, tests 7 to 9. So the division is done in C and 25 C is subtracted afterwards"
+    factors: {f1: [1.1184, 1.1219, 1.1240], f2: [1.2638, 1.2282, 1.2138], order: "by rising flow rate"}
+    suggested_tolerance: "15 percent for the two higher flow rates, whole device only; lowest flow report only"
+    tolerance_reason: "measurement 5 percent; channel width, flow split and heat loss make up the rest; at the lowest flow 15 percent of the heat is not accounted for"
+  - quantity: mean heater temperature rise
+    definition: mean over the 5 x 5 mm heater minus 25 C
+    value: {"0.0331_L_min": 56.8, "0.0687_L_min": 42.1, "0.1038_L_min": 37.5}
+    unit: C
+    basis: derived
+    uncertainty: "1.3 C bar; reading 0.1 C; the factor f1 from the authors' simulation raises the measured rise by 18 to 23 percent"
+    conditions: "as above; authors' simulation 56.3, 42.8 and 37.6"
+    locator: "Fig. 6a, filled circles; Table A.II.2 for the simulation"
+    suggested_tolerance: "report only"
+    tolerance_reason: "the only quantity one repeating cell gives, but part of it comes from a simulation"
+  - quantity: maximum heater temperature
+    definition: sensor mean times f2
+    value: {"60_W_cm2": [44.1, 37.8, 35.4], "100_W_cm2": [54.5, 45.9, 42.0], "250_W_cm2": [92.4, 73.4, 67.5]}
+    unit: C
+    basis: derived
+    uncertainty: "1.3 to 1.5 C bars; 0.1 C reading"
+    conditions: "by rising flow rate"
+    locator: "Fig. 6b and Fig. 6a"
+    suggested_tolerance: "report only"
+    tolerance_reason: "contains the simulated factor f2"
+  - quantity: pressure drop
+    definition: inlet plenum to outlet plenum
+    value: {"0.0331_L_min": 0.29, "0.0687_L_min": 1.17, "0.1038_L_min": 2.36}
+    unit: kPa
+    basis: measured
+    uncertainty: "0.086 kPa: 30, 7 and 4 percent"
+    conditions: "highest heat flux"
+    locator: "labels in Fig. 7a; Fig. 9c"
+    suggested_tolerance: "whole device only, two higher flow rates, 25 percent; report only for a cell"
+    tolerance_reason: "the authors give about 21 percent on their own model for the fabrication error of the lengths"
+  - quantity: pressure drop, authors' simulation
+    definition: same
+    value: {"0.0331_L_min": 0.3237, "0.0687_L_min": 1.0389, "0.1038_L_min": 2.0649}
+    unit: kPa
+    basis: paper_sim
+    uncertainty: "0.26 to 0.39, 0.83 to 1.25 and 1.63 to 2.50 for the fabrication error (Fig. 9c)"
+    conditions: "designed lengths, channel 150 um wide"
+    locator: "Table A.II.2, tests 7 to 9"
+    suggested_tolerance: "information"
+    tolerance_reason: "not measured"
+  - quantity: total resistance from the maximum temperature
+    definition: definitions.total_resistance
+    value: {"0.0331_L_min": 1.32, "0.0687_L_min": 0.81, "0.1038_L_min": 0.64}
+    unit: K/W
+    basis: derived
+    uncertainty: "bars 0.09, 0.09 and 0.10; reading 0.005. At 60 W/cm2 the bars reach 64 percent"
+    conditions: "highest heat flux; authors' simulation 1.12, 0.79 and 0.68"
+    locator: "Fig. 7a and 7b"
+    suggested_tolerance: "report only"
+    tolerance_reason: "combines the simulated f2 with a water heat that is off by up to 15 percent"
+  - quantity: heat transfer coefficient
+    definition: definitions.heat_transfer_coefficient
+    value: {"0.0331_L_min": 24.5, "0.0687_L_min": 41.4, "0.1038_L_min": 48.9}
+    unit: kW/(m2 K)
+    basis: derived
+    uncertainty: "bars 2.0, 5.4 and 8.6; reading 0.2"
+    conditions: "highest heat flux"
+    locator: "Fig. 8a and 8b"
+    suggested_tolerance: "report only"
+    tolerance_reason: "wetted area not printed, contains f1"
+figure_reading:
+  method: "marker centres taken from the vector drawing in the file, page coordinates in points from the top left; checked with the authors' simulated points, which are also tabulated: temperature within 0.1 C, pressure within 0.003 kPa"
+  axis_points:
+    Fig_6a: {y: [[190.11, 50], [71.22, 100]], x_log: [[93.25, 0.1], [190.19, 1], [287.13, 10]]}
+    Fig_6b: {y: [[193.13, 20], [70.02, 120]], x: [[338.77, 0], [539.51, 300]]}
+    Fig_7a: {y: [[704.11, 0], [582.43, 2]], x: [[88.07, 0], [281.59, 0.12]]}
+    Fig_7b: {y: [[700.84, 0], [570.89, 2.4]], x: [[328.62, 0], [536.01, 300]]}
+    Fig_8a: {y: [[201.14, 0], [71.00, 100]], x: [[72.61, 0], [281.63, 0.12]]}
+    Fig_8b: {y: [[200.71, 0], [70.25, 100]], x: [[325.46, 0], [534.99, 300]]}
+    Fig_9c: {y: [[610.76, 0], [452.93, 3]], x: [[188.85, 0], [443.30, 0.12]]}
+
+flow_regime:  # computed here, equal split, water data of materials/water.yaml
+  inlet_conduit_entrance: {velocity_m_s: [0.44, 0.91, 1.37], Re: [121, 251, 379], note: "hydraulic diameter 247 um, 25 C; entrance length up to 5.2 mm against 2.5 mm to the middle, so never developed"}
+  channel_150_um_wide: {velocity_m_s: [0.163, 0.339, 0.513], Re: [24, 44, 63], note: "hydraulic diameter 100 um, mean water temperature; half of an inlet's flow each way"}
+  channel_100_um_wide: {velocity_m_s: [0.245, 0.509, 0.769], Re: [31, 56, 81], note: "width as in the micrograph"}
+  exit_slot: {velocity_m_s: [0.035, 0.073, 0.111], Re: [61, 101, 141], note: "hydraulic diameter 942 um, outlet temperature"}
+  supply_hole: {Re: [121, 251, 379], note: "scale only, 6.5 mm"}
+  plenum_and_module: "N/A, depth and passages not given"
+  verdict: "laminar in every part that can be computed"
+
+repeating_cell:
+  geometry: "half a manifold period by half a channel pitch: 416 x 100 um in plan (half inlet 75, wall 81, half exit 260; half channel 75, half fin 25), silicon base 425, channel 75, inlet 700 and exit 1000 um deep. 600 such cells make the device"
+  per_cell: {flow_share: "1/600", mean_speed_in_inlet_slot_m_s: [0.123, 0.254, 0.384], heat_W_at_highest_flow: 0.105}
+  size: "ESTIMATED 75,000 flow unknowns (half channel 6 x 24 x 8 cells, 10 cells along each slot), between the feng2024 period (53,487) and the lean six rows of colgan2023 (103,907) in engine-scope.md section 3.5: fits. The cell is chunky, so its direct factor may be larger than for those strips; not counted"
+  larger: "half an inlet conduit with its 12.5 channels, the smallest piece with the feeding flow, is about 25 cells, near 1.9 million unknowns, and a quarter of the device about 11 million (both ESTIMATED): do not fit"
+  why_one_cell_is_not_the_device: "At the highest flow the dynamic pressure at the conduit entrance (0.94 kPa) is as large as or larger than the drop through a channel (0.1 to 0.5 kPa), so the channels along a conduit do not get equal flow. The heater is also cooler at its edge, where the sensors are"
+  can_predict: "mean heater temperature rise, as a comparison with a value that already contains the authors' simulation; trend with flow rate. Not the sensor mean, the maximum or the pressure drop"
+
+fitted_by_authors: ["factors f1 and f2 that turn the four-sensor mean into mean and maximum come from the authors' simulation of the same device"]
+missing:
+  - {input: "channel width of the tested sample", assumption: "150 um as in Table 1", range: "100 to 150 um", effect_on_target: "channel friction about 1.9 times higher at 100 um; mean temperature rise about 8 to 10 percent higher by the hand formula"}
+  - {input: "flow split along the conduits", assumption: "equal", range: N/A, effect_on_target: "large on the temperature map, not computed"}
+  - {input: "pressure losses in plenums, posts and module, and exact tap places", assumption: "none for a cell", range: N/A, effect_on_target: "pressure drop cannot be predicted from a cell"}
+  - {input: "heat loss at the lowest flow", assumption: "2 to 3 percent, authors' model", range: "2 to 20 percent", effect_on_target: "up to 15 percent of the rise at 0.033 L/min"}
+  - {input: "thickness of the insulation under the heater", assumption: "left out", range: N/A, effect_on_target: "none to first order on the sensors, which lie in the gaps; raises the heater metal by about 3 K per um at the highest flux (ESTIMATED, 1.3 W/(m K))"}
+  - {input: "inlet temperature per point", assumption: "25 C", range: "24.56 to 25.27 C", effect_on_target: "at most 0.5 C"}
+  - {input: "heat path from fin tips into the manifold", assumption: "bonded silicon with 0.72 um oxide", range: "insulated to fully bonded", effect_on_target: "large: it decides whether the channel is heated on three or four sides, see sanity_check"}
+sanity_check: >-
+  Energy: the authors' simulation balances within 2.1 percent (ratio water to supplied heat 0.979 to 1.011). In the measurement, water heat
+  recovered from Fig. 6 and 7 is 85, 97 and 105 percent of the supply at the highest flux, by rising flow rate; the last is inside its 15 percent error.
+  Pressure: developed laminar friction in the channel, f Re 62.2, gives 0.03, 0.07 and 0.10 kPa over the 81 um wall and 0.14, 0.34
+  and 0.54 kPa over the whole 416 um from inlet middle to exit middle, against 0.29, 1.17 and 2.36 kPa measured. It does not pass. Friction in the
+  inlet conduit with flow falling linearly to zero gives another 0.30, 0.63 and 0.94 kPa. The measured drop grows with flow to the power 1.9 and 1.7,
+  developed friction would give 1: inertia rules.
+  Temperature: base conduction plus half the water's rise plus a developing-channel formula gives a mean rise of 57, 46 and 40 C with all four
+  channel sides warm, against 56.8, 42.1 and 37.5 C: 0, 9 and 8 percent off, so a simple formula already passes at 15 percent. With three
+  sides it gives 75, 62 and 55 C, 33 to 47 percent off. The formula is not decisive, but agreement at 15 percent does not prove the flow either.
+contradictions:
+  - "Channel 150 um and fin 50 um in Table 1 and Fig. 9b, about 100 and 100 um in the micrograph of Fig. 1b, although the error is given as 5 um from micrographs."
+  - "Lowest total resistance: 0.68 K/W in the abstract, 0.58 in the introduction (p.1110), 0.64 in Fig. 7 at the highest flux; 0.677 is the simulated value."
+  - "Text and conclusion can be read as 90 C at 0.1 L/min; in Fig. 6 it belongs to 0.033 L/min, and 67.5 C to 0.104."
+  - "Simulated limit at 850 W/cm2: 166 C in the abstract, 158 C elsewhere. Its pressure drop: 2.3 or 2.6 kPa."
+  - "Losses at the highest flow: text 34 percent contraction and 5 percent expansion; Fig. 9a 34.45 contraction, 5.34 plenum, 0.81 expansion, 59.40 friction. That friction share, 1.23 kPa of the simulated drop, is over twice our channel friction along the full 416 um path; it may include the conduits."
+  - "Eq. 4a places the contraction between plenum and conduit, the text of section 4.3 between conduit and channel. Eq. 4b prints the velocity without a square."
+  - "Simulated water heat exceeds the supply by up to 1.1 percent at the highest flow, while 2 to 3 percent loss is stated."
+  - "Five sensors used in the text, four listed. Temperature coefficient 1.67 to 1.73e-3 in the text, 1.4 to 1.8e-3 per C in the caption of Fig. 2."
+  - "Middle flow rate called 0.06 and 0.07 L/min; it is 0.066 to 0.069."
+risks:
+  - "Agreement of the authors' model with the chip temperature is partly built in: measured mean and maximum carry factors from that model. Divided out, sensor mean and model still agree within 0.7 C at the highest flux."
+  - "Water viscosity falls by about 40 percent from inlet to outlet at the lowest flow; constant properties are not good enough there."
+value: The only measured manifold cooler with nearly complete lengths and laminar flow everywhere; shows what a one-cell model leaves out.
+effort: large
+notes_for_second_reader: "Measure the channel width in Fig. 1b independently, and check that the sensor mean recovered with f1 and with f2 agree."
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:47'
+  verdict: sound; grade C supported
+  changed:
+    - "sensor mean: added that the factors are ratios of temperatures in C"
+    - "micrograph channel width: second measurement added"
+  reread: "Fig 1b, embedded 300 dpi image: 500 um bar 103 px, channel 17 to 22 px, pitch 40.3 px, so channel about 95 +- 12 um, fin about 100, pitch 196. The width over pitch of 0.42 to 0.55 needs no scale bar; the table asks for 0.75. Contradiction confirmed. Figs 6a, 6b, 7a, 8b: filled markers at the highest flux, read from a page image, agree within 0.3 C, 0.01 K/W and 0.2 kW/(m2 K); the six maxima at 60 and 100 W/cm2 within 0.6 C. Sensor places in Fig 2a agree within 0.05 mm"
+  recomputed: "sensor mean 48.1, 34.8, 30.6 C from both factors; simulated sensor mean 47.7, 35.5, 30.7; simulated water to supplied heat 0.979 to 1.011; measured 0.86, 0.96, 1.06; conduit and channel velocities and Reynolds numbers"
+  simulated_factor: "No graded target keeps one. The agreement of f1 and f2 shows that both plotted values come from the same sensor mean; that the authors used the printed factors unchanged is inferred"
+  judgement_calls:
+    - "Keep the sensor mean and the pressure drop as whole-device targets only. Neither can be graded with a planned solver, so this is a stored record, not a runnable case"
+    - "Ask the authors for the etched channel width before any whole-device run. Do not choose the width by the better fit"
+  not_checked: "mean-rise and friction formulas in sanity_check, wetted-area recomputation, size estimates of the cell, error bars, Table A.II.2 against the page image (text layer used)"

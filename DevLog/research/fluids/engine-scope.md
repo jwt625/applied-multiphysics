@@ -364,9 +364,11 @@ Order as numbered. "Needs" names the packages that must be finished.
 | 7 | Flow in time | 1, better after 5 | `physics/src/flow/`, time loop shared with `heat/` | First FC-05, FC-04 (phase), FC-06 (periodic box, needs 3). Then FL-43, and FL-04 with the Strouhal number | M | Vortex shedding, pulsed flow |
 | 8 | Buoyancy, two-way | 4, 7 | `physics/src/couplings/` | FC-16 (sign and size), CP-01 at all three Rayleigh numbers, FC-17: critical Rayleigh number and both growth rates | M | Natural convection |
 | 9 | Electro-osmosis; permittivity of water | 2; the value with two sources | `physics/src/couplings/`, `materials/` | CP-05, and the bend of section 5.3 at 1e-3* | S to M | Flow driven by an electric field in microchannels |
+| 10 | Fluid properties that follow the computed temperature: viscosity and conductivity of water; for air also density, as an ideal gas | 4 for water, 8 for air; 6 for chip coolers | `physics/src/flow/`, `physics/src/couplings/` | Flow between a cold and a hot wall with viscosity from `water.yaml`: velocity and flow rate against the one-dimensional integral, 1e-4*. Constant properties: same answer as package 4 to 1e-8*. Air: small temperature difference gives the answer of package 8, 1e-3* | M | Right pressure drop in a cooler whose water warms up; natural convection with large temperature differences |
 
 - Package 6 can start with `SparseLU`: the closed forms and PK-1 need nothing else.
 - Packages 7, 8 and 9 do not hold up 5 and 6.
+- Package 10 was added on 2027-01-02, after the papers were read: four measured cases need it (paper pool, `F1`: leong1999 for air; qu2002, jung2019 and tuckerman1981 for water).
 - FL-02 stays a comparison, not a gate: its table is less exact than FL-41 at Re 1000. Pipe flow alone is no gate for the axisymmetric form: it has no radial velocity.
 - FL-04 in cost: 30 s at 0.01 s is 3,000 steps. At about 0.5 s per `SparseLU` factor (MEASURED at 24,664 unknowns on a busy machine) that is about 25 minutes with one factor per step (ESTIMATED; step size assumed). An old factor must serve over many steps.
 

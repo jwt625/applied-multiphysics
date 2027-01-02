@@ -1,0 +1,303 @@
+schema: amp-eval/0
+id: CP-45
+class: b
+title: Backward-facing step over a heated solid slab (Ramsak 2015), Re 800, Pr 0.71, conductivity ratio 1 to 1000, steady 2D
+status: unvalidated
+untestable_reason: null
+physics: [coupled-heat-ns]
+dimension: 2D
+units: SI
+source:
+  citation: "M. Ramsak, Conjugate heat transfer of backward-facing step flow: A benchmark problem revisited, Int. J. Heat Mass Transfer 84, 791-799 (2015)"
+  doi: 10.1016/j.ijheatmasstransfer.2015.01.067
+  open_access: false
+  open_copy: null
+  secondary_references:
+    - {citation: "P. R. Kanna, M. K. Das, Conjugate heat transfer study of backward-facing step flow - a benchmark problem, Int. J. Heat Mass Transfer 49, 3929-3941 (2006): the earlier result this paper corrects; not opened here", open_access: false}
+    - {citation: "D. K. Gartling, A test problem for outflow boundary conditions - flow over a backward-facing step, Int. J. Numer. Methods Fluids 11, 953-967 (1990): the flow part; not opened here", doi: 10.1002/fld.1650110704, open_access: false}
+    - {citation: "F. E. Teruel, E. Fogliatto, Numerical simulations of flow, heat transfer and conjugate heat transfer in the backward-facing step geometry, Mecanica Computacional 32, 3265-3278 (2013): also disagrees with the 2006 result; not opened here"}
+  note: "a computed benchmark, no measurement; all numbers read from the journal version"
+geometry:
+  kind: analytic
+  spec:
+    length_unit: "channel height H = 1; step height h = H/2 = 0.5"
+    origin: "x = 0 at the step face and inlet plane, y = 0 at the step corner (lower edge of the inlet)"
+    fluid: {x: [0, 30], y: [-0.5, 0.5]}
+    solid_slab: {x: [0, 30], y: [-2.5, -0.5], thickness: "b = 4h = 2.0"}
+    inlet_opening: {x: 0, y: [0, 0.5]}
+    step_face: {x: 0, y: [-0.5, 0]}
+    interface: {y: -0.5, x: [0, 30]}
+    upstream_channel: "none, the inlet profile is set at the step"
+  symmetry: none
+  source: "p.792 section 2 and Fig. 1"
+materials:
+  fluid: {Re: 800, Pr: 0.71, model: "incompressible, constant properties, no buoyancy, no viscous heating (no such term in Eqs. 2-3)", source: "p.792 section 2, Eqs. 1-3"}
+  solid: {conductivity_ratio: [1, 10, 100, 1000], definition: "k = k_solid / k_fluid", source: "p.793 Eq. 5; values in Tables 3-9"}
+  scaled_inputs: {rho: 1, mu: 1.25e-3, cp: 1, k_fluid: 1.7605634e-3, k_solid: "k * k_fluid", source: "derived here: mu = 1/Re, k_fluid = 1/(Re Pr) = 1/568 for H = 1 and mean inlet speed 1"}
+bcs:
+  - {selection: inlet_opening, type: velocity_inlet, expr: "u = 12 y - 24 y^2, v = 0 (mean 1, peak 1.5)"}
+  - {selection: inlet_opening, type: temperature, expr: "theta = 0"}
+  - {selection: [top_wall, step_face, interface], type: no_slip}
+  - {selection: [top_wall, step_face], type: insulated}
+  - {selection: outlet, type: outflow, expr: "paper: d(psi)/dx = 0, d(omega)/dx = 0, d(theta)/dx = 0"}
+  - {selection: slab_bottom, type: temperature, expr: "theta = 1"}
+  - {selection: [slab_left, slab_right], type: insulated}
+  - {selection: interface, type: continuity, expr: "theta and normal heat flux continuous (Eqs. 6-7)"}
+initial: null
+study: {type: parametric, param: k, values: [1, 10, 100, 1000], each: stationary, note: "the flow does not depend on k; isothermal limit: theta = 1 set on the interface, no solid"}
+references:
+  - quantity: reattachment_x1_over_h
+    metric_id: reattachment_x1_over_h
+    definition: "reattachment of the main eddy on the lower wall (sign change of the wall shear), distance from the step in step heights h"
+    value: 12.184
+    unit: "1"
+    tolerance: {rel: 5.0e-3, after: richardson, note: "twice the larger of the finest-mesh error (0.23 %, worst of x1 to x3) and the largest difference to Gartling, Grigoriev and Gresho (0.24 %), Table 2, rounded up. CFX on one mesh of 0.0125 is 0.69 % off in x1 and x2 and would not pass; the author's own code on that mesh is up to 0.53 % off"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.794 Table 2, row BEM (0.0), column x1/h", accessed: 2027-01-02}
+  - quantity: upper_eddy_start_x2_over_h
+    metric_id: upper_eddy_start_x2_over_h
+    definition: "separation on the upper wall, distance from the step in h"
+    value: 9.697
+    unit: "1"
+    tolerance: {rel: 5.0e-3, after: richardson, note: "as for x1"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.794 Table 2, row BEM (0.0), column x2/h", accessed: 2027-01-02}
+  - quantity: upper_eddy_end_x3_over_h
+    metric_id: upper_eddy_end_x3_over_h
+    definition: "reattachment on the upper wall, distance from the step in h"
+    value: 20.980
+    unit: "1"
+    tolerance: {rel: 5.0e-3, after: richardson, note: "as for x1"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.794 Table 2, row BEM (0.0), column x3/h", accessed: 2027-01-02}
+  - quantity: Nu_mean
+    metric_id: Nu_mean.k1
+    case: {k: 1}
+    definition: "mean over the whole interface (length 30 H) of the local Nusselt number -d(theta)/dn on the fluid side, lengths in H, theta = (T - T_inlet)/(T_bottom - T_inlet); not divided by a wall-to-bulk difference"
+    value: 0.42454
+    unit: "1"
+    tolerance: {rel: 2.0e-3, after: richardson, note: "about twice the largest difference in Table 3 between the extrapolated value and either the coarsest mesh (0.11 %, isothermal wall) or CFX (0.11 %, k = 1); the same for all ratios. The author's own error estimate is 0.02 %"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.795 Table 3, row BEM (0.0), column k = 1; definition p.793 Eqs. 8-9", accessed: 2027-01-02}
+  - quantity: Nu_mean
+    metric_id: Nu_mean.k10
+    case: {k: 10}
+    definition: "as above"
+    value: 1.79281
+    unit: "1"
+    tolerance: {rel: 2.0e-3, after: richardson, note: "as for k = 1"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.795 Table 3, row BEM (0.0), column 10", accessed: 2027-01-02}
+  - quantity: Nu_mean
+    metric_id: Nu_mean.k100
+    case: {k: 100}
+    definition: "as above"
+    value: 2.60248
+    unit: "1"
+    tolerance: {rel: 2.0e-3, after: richardson, note: "as for k = 1"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.795 Table 3, row BEM (0.0), column 100", accessed: 2027-01-02}
+  - quantity: Nu_mean
+    metric_id: Nu_mean.k1000
+    case: {k: 1000}
+    definition: "as above"
+    value: 2.72160
+    unit: "1"
+    tolerance: {rel: 2.0e-3, after: richardson, note: "as for k = 1"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.795 Table 3, row BEM (0.0), column 1000", accessed: 2027-01-02}
+  - quantity: Nu_mean
+    metric_id: Nu_mean.isothermal
+    case: {k: isothermal}
+    definition: "as above, with theta = 1 set on the interface and no solid"
+    value: 2.73571
+    unit: "1"
+    tolerance: {rel: 2.0e-3, after: richardson, note: "as for k = 1; no second code for this column"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.795 Table 3, row BEM (0.0), column Non-con", accessed: 2027-01-02}
+  - quantity: theta_interface
+    metric_id: theta_interface.k10
+    case: {k: 10}
+    definition: "scaled temperature of the fluid-solid interface"
+    at: {x_over_h: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 30, 40, 50, 60]}
+    value: [0.809, 0.769, 0.717, 0.665, 0.603, 0.523, 0.464, 0.469, 0.506, 0.548, 0.583, 0.623, 0.643, 0.668, 0.689, 0.705]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, after: richardson, note: "twice the sum of the author's stated error (0.001 in theta; worst 0.11 %) and the rounding of the table (0.0005). Fig. 4 (x/h 11 to 15 only) puts CFX on one mesh about 0.002 lower at x/h = 12, which still passes, and about 0.003 lower at x/h = 11, just at the limit; on the steep part up to x/h = 10 it is not shown in enough detail to tell"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.797 Table 5, column 10 (16 of 31 stations); mesh study p.795 section 5 and Fig. 4", accessed: 2027-01-02}
+  - quantity: theta_interface_min
+    metric_id: theta_interface_min.k10
+    case: {k: 10}
+    definition: "lowest scaled temperature on the interface"
+    value: 0.459
+    unit: "1"
+    tolerance: {abs: 3.0e-3, after: richardson, note: "as for theta_interface.k10; CFX is 0.001 lower (Table 4)"}
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.795 Table 4, row 10, benchmark column theta_min; mesh study Fig. 4", accessed: 2027-01-02}
+  - quantity: theta_interface
+    metric_id: theta_interface.k1
+    case: {k: 1}
+    definition: "scaled temperature of the interface"
+    at: {x_over_h: [0, 6, 12, 14, 20, 30, 60]}
+    value: [0.267, 0.150, 0.082, 0.084, 0.119, 0.145, 0.180]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, note: "informative: the temperature mesh study is given for k = 10 only"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.797 Table 5, column k = 1", accessed: 2027-01-02}
+  - quantity: theta_interface
+    metric_id: theta_interface.k100
+    case: {k: 100}
+    definition: "scaled temperature of the interface"
+    at: {x_over_h: [0, 6, 12, 14, 20, 30, 60]}
+    value: [0.980, 0.956, 0.896, 0.899, 0.936, 0.951, 0.962]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, note: "informative: as for k = 1"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.797 Table 5, column 100", accessed: 2027-01-02}
+  - quantity: theta_interface
+    metric_id: theta_interface.k1000
+    case: {k: 1000}
+    definition: "scaled temperature of the interface"
+    at: {x_over_h: [0, 6, 12, 14, 20, 30, 60]}
+    value: [0.998, 0.996, 0.989, 0.989, 0.993, 0.995, 0.996]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, note: "informative: as for k = 1; almost blind, the whole range is 0.01"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.797 Table 5, column 1000", accessed: 2027-01-02}
+  - quantity: Nu_local
+    metric_id: Nu_local.k10
+    case: {k: 10}
+    definition: "local Nusselt number -d(theta)/dn on the fluid side of the interface, lengths in H"
+    at: {x_over_h: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 30, 40, 50, 58]}
+    value: [1.049, 1.378, 1.614, 1.898, 2.512, 3.060, 2.862, 2.509, 2.226, 2.019, 1.782, 1.659, 1.554, 1.478]
+    unit: "1"
+    tolerance: {rel: 1.0e-2, note: "informative: no mesh table (the text only calls the convergence similar to the temperature), Tables 4 and 6 contradict each other near the peak by 0.3 to 0.6 %, and CFX peaks are 1.0 to 1.4 % higher"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.797 Table 6, column 10; definition p.793 Eq. 8", accessed: 2027-01-02}
+  - quantity: Nu_local
+    metric_id: Nu_local.k100
+    case: {k: 100}
+    definition: "as above"
+    at: {x_over_h: [2, 6, 10, 12, 14, 20, 30, 58]}
+    value: [0.963, 1.869, 4.353, 6.553, 5.789, 2.954, 2.466, 1.882]
+    unit: "1"
+    tolerance: {rel: 1.0e-2, note: "informative: as for k = 10"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.797 Table 6, column 100", accessed: 2027-01-02}
+  - quantity: theta_vertical_x6h
+    metric_id: theta_vertical_x6h.k10
+    case: {k: 10}
+    definition: "scaled temperature on the vertical line x = 6 h, through fluid and solid"
+    at: {y_over_h: [0.2, 0.0, -0.4, -0.8, -1.0, -2.0, -3.0, -4.0]}
+    value: [0.036, 0.141, 0.328, 0.512, 0.665, 0.746, 0.830, 0.915]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, note: "informative: the paper does not say whether its temperature mesh study covers these lines"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.798 Table 7, column 10", accessed: 2027-01-02}
+  - quantity: theta_vertical_x14h
+    metric_id: theta_vertical_x14h.k10
+    case: {k: 10}
+    definition: "as above, x = 14 h"
+    at: {y_over_h: [0.0, -0.4, -0.6, -0.8, -1.0, -2.0, -3.0, -4.0]}
+    value: [0.003, 0.036, 0.084, 0.208, 0.469, 0.608, 0.742, 0.872]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, note: "informative: as for x = 6 h"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.798 Table 8, column 10", accessed: 2027-01-02}
+  - quantity: theta_vertical_x30h
+    metric_id: theta_vertical_x30h.k10
+    case: {k: 10}
+    definition: "as above, x = 30 h"
+    at: {y_over_h: [0.4, 0.0, -0.4, -0.8, -1.0, -2.0, -3.0, -4.0]}
+    value: [0.013, 0.049, 0.182, 0.467, 0.643, 0.732, 0.822, 0.911]
+    unit: "1"
+    tolerance: {abs: 3.0e-3, note: "informative: as for x = 6 h"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.798 Table 9, column 10", accessed: 2027-01-02}
+  - quantity: corner_eddy_x0_over_h
+    metric_id: corner_eddy_x0_over_h
+    definition: "length of the small eddy in the lower corner behind the step, in h"
+    value: 0.173
+    unit: "1"
+    tolerance: {rel: 1.0e-1, note: "informative: not monotone with the mesh (0.171, 0.174, 0.173); only CFX (0.17) solves the same problem, Erturk (0.154) has an inlet channel"}
+    gate: false
+    basis: P
+    form: benchmark
+    extraction: tabulated
+    provenance: {citation: "Ramsak 2015", locator: "p.794 Table 2, row BEM (0.0), column x0/h", accessed: 2027-01-02}
+reference_results:
+  - {solver: "Ramsak, boundary elements, uniform meshes dx = 0.025, 0.0125, 0.00833 H (144,000, 576,000, 1,296,000 cells in fluid and solid together)", x1_over_h: [12.315, 12.222, 12.201], x2_over_h: [9.880, 9.748, 9.720], x3_over_h: [20.846, 20.956, 20.969], Nu_mean_k1: [0.42450, 0.42474, 0.42463], Nu_mean_k10: [1.79125, 1.79231, 1.79259], Nu_mean_k100: [2.59976, 2.60153, 2.60206], Nu_mean_k1000: [2.71880, 2.72083, 2.72126], Nu_mean_isothermal: [2.73266, 2.73476, 2.73529], locator: "pp.794-795 Tables 2-3, section 5"}
+  - {solver: "ANSYS CFX by the same author, one mesh of 0.0125 H", x1_over_h: 12.10, x2_over_h: 9.63, x3_over_h: 20.96, Nu_mean: {k1: 0.425, k10: 1.792, k100: 2.601, k1000: 2.721}, theta_interface_min: {k1: 0.082, k10: 0.458, k100: 0.894, k1000: 0.988}, locator: "pp.794-795 Tables 2-4"}
+  - {solver: "flow only, as quoted by Ramsak: Gartling 1990, Grigoriev 1999, Gresho 1993", x1_over_h: [12.20, 12.18, 12.20], x2_over_h: [9.70, 9.7, 9.72], x3_over_h: [20.96, 20.94, 20.94], locator: "p.794 Table 2"}
+  - {solver: "Kanna and Das 2006, as quoted by Ramsak; superseded, never a target", x1_over_h: 11.58, Nu_mean_as_printed: {k1: 1.82, k10: 2.56, isothermal: 2.68}, locator: "pp.794-795 Tables 2-3", note: "p.796: interface temperature far too high at k = 10 (above 0.9 instead of 0.6 to 0.7); confirmed by Teruel and Fogliatto at Re 500 with a third code (OpenFOAM); the paper concludes that its own values are the correct ones"}
+convergence: {levels_min: 3, ratio_min: 1.5, method: richardson_gci, safety_factor: 1.25}
+speed:
+  budget_s: {browser: null, native: null}
+  report: [dofs, wall_s_by_stage, iterations, error_vs_ref]
+  reference_timings: []
+  note: "no run time in the paper; budget set after the first timing run (R3 O3)"
+dataset: null
+spec: {status: pending, reason: "no laminar flow module and no heat transfer with a computed velocity in fluid and solid together; brought by work packages 1, 2 and 4 of DevLog/research/fluids/engine-scope.md section 5.1 (x1, x2, x3 need packages 1 and 2 only)"}
+rights:
+  source_license: "Elsevier copyright 2015, paywalled; no open licence found on the version read"
+  allowed: [cite_values, re_derive_setup]
+  forbidden: [copy_text, copy_figures, copy_input_files]
+hero: {suitable: true, why: "flow separation cools a heated slab; one picture shows flow, interface temperature and the effect of the conductivity ratio", visual: [streamlines, temperature, Nu_local]}
+missing:
+  - {input: "outflow condition for a solver in velocity and pressure (the paper sets derivatives of stream function and vorticity to zero)", assumption: "zero normal stress at x = 30 H; x3 lies 19.5 H before the outlet. To be checked with a longer channel"}
+  - {input: "thermal condition of the step face, not labelled by itself in Fig. 1", assumption: "insulated: section 2 makes every wall except the slab bottom adiabatic"}
+  - {input: "how x0 to x3, theta_min and Nu_max are located between mesh points", assumption: "sign change of the wall shear; extremes from the finite element field"}
+  - {input: "mesh study of interface temperature for k = 1, 100, 1000 and of local Nusselt number", assumption: "not gated"}
+assumptions:
+  - "Values are the extrapolated rows, not the rounded benchmark rows: rounding moves Nu_mean at k = 1 by 0.11 %."
+  - "The paper extrapolates with a fixed order of 2. The order recomputed from its three meshes is 1.2 to 1.8 where the sequence is monotone, except 2.7 for x3; k = 1 and x0 are not monotone. Using the recomputed order moves the gated values by less than 0.05 %, far inside the tolerances."
+  - "Checks by script: the mean of Table 6 gives Table 3 within 0.2 % (trapezoids; the value at x = 0 read as about 0.3 from Fig. 7b, the one at 60 h extrapolated). The slab balance k (1 - mean theta_interface) / 2 from Table 5 gives 0.426 and 1.794 for k = 1 and 10, within 0.3 % and 0.1 % of Table 3."
+  - "Contradictions in the paper: Table 4 gives Nu_max 0.465 (k = 1) and 3.050 (k = 10), below 0.468 and 3.060 at x/h = 12 in Table 6, so Nu_max is not used. Section 5 cites Table 6 for the mesh study of the mean Nusselt number; it is in Table 3."
+  - "Remark made here, not in the paper: the 2006 values printed for k = 1 and 10 lie close to the new ones for k = 10 and 100. Cause not known; the 2006 paper was not opened."
+  - "Re uses H = 2h and the mean speed in the inlet opening; the mean speed in the full channel is 0.5. Steady solution only."
+  - "Second reading 2027-01-02 from the page images: every input and target value confirmed, no value or tolerance changed. Reworded: the note on the 2006 results, the remark on their ratio, and the CFX comparison in the tolerance note of theta_interface.k10."
+created: 2027-01-02

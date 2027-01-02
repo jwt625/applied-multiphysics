@@ -4,7 +4,7 @@ Collected 2027-01-01 for DevLog-111. Steps: 1 = flow in 2D and axisymmetric, 2 =
 
 - Section 1: 21 exact, series or similarity solutions. Values: `validation/fluids/closed-forms.json`, written by `validation/fluids/closed_forms.py` (about 2 s, `--check` compares without writing).
 - Section 2: benchmarks with published tables that are not in `eval/cases`.
-- Nothing here is an evaluation case yet.
+- Evaluation cases so far: FB-02 (CP-46) and FB-07 (CP-45), both waiting for the flow solver.
 
 ## 0. Start with these
 
@@ -14,7 +14,7 @@ Collected 2027-01-01 for DevLog-111. Steps: 1 = flow in 2D and axisymmetric, 2 =
 | 2 | FC-13, FC-16, FC-17, FC-19 | convected heat, buoyancy sign and size, two-way coupling, heat across a solid wall |
 | 3 | FC-02, FC-20, FB-01, FB-02 | duct friction and Nusselt number, full 3D convection term, 3D cavity flow, 3D buoyancy |
 
-Gap: no conjugate benchmark in 3D with an open table was found. FC-19 covers the coupling in 2D. See section 4.
+Gap: no conjugate benchmark in 3D with an open table was found. FC-19 and FB-07 cover the coupling in 2D. See section 4.
 
 ## 1. Closed forms
 
@@ -154,18 +154,19 @@ What this does not show:
 - Tables III to X give the start-up at t = 4, 8, 12 for Re 1000 and 5000. That is 3D in time, outside step 3. Minus signs in those tables need a check against the page images.
 - Missing: nothing for the steady case. Table I of the same paper has a misprint (0.2579868 for 0.0257987 at y = 0.5).
 
-**FB-02 Natural convection in a cube, Ra 1e4 and 1e5, steady. Step 3 (no solid). Grade B. Effort L.**
+**FB-02 Natural convection in a cube, Ra 1e4, 1e5 and 1e6, steady. Step 3 (no solid). Grade B. Effort L. Evaluation case CP-46.**
 - Tests: 3D flow with two-way heat coupling.
 - Geometry and conditions: cube, two opposite vertical walls hot and cold, other four insulated, no slip, air Pr 0.71, Boussinesq. Reynolds number N/A (Ra given on the side length); laminar steady at these Ra.
 
-| Ra | Mean Nu on the hot wall, four earlier papers | Mean Nu in the middle plane, two earlier papers |
+| Ra | Mean Nu on the hot wall, four earlier papers | Second Nu value from two earlier papers; plane not confirmed, not the mean over x = 0.5 |
 |---|---|---|
 | 1e4 | 2.05, 2.06, 2.08, 2.10 | 2.25, 2.30 |
 | 1e5 | 4.34, 4.37, 4.38, 4.36 | 4.61, 4.67 |
 
-- Source: Li, Yang, Zhang, arXiv 1511.04633, Tables 1 and 2, which reprint Tric et al. 2000, Wakashima and Saitoh 2004, Peng et al. 2003, Fusegi et al. 1991 (and two of them in Table 2). Full text read. Basis: computed benchmark, second hand.
+- Original read 2027-01-02, Wakashima and Saitoh 2004, Table 2: mean Nu on the hot wall 2.0624, 4.3665, 8.6973 and on the plane x = 0.5 2.0636, 4.3648, 8.7097, at Ra 1e4, 1e5, 1e6. Use these, not the table above.
+- Source of the table: Li, Yang, Zhang, arXiv 1511.04633, Tables 1 and 2, which reprint Tric et al. 2000, Wakashima and Saitoh 2004, Peng et al. 2003, Fusegi et al. 1991 (and two of them in Table 2). Full text read. Basis: computed benchmark, second hand.
 - Caution: the references in the text and in the table heads are not the same list. Use the range, not a single column.
-- Missing: the original digits of Tric or Wakashima. Assumption to state: a 2 % band around 2.07 and 4.36, the means the paper itself gives.
+- Missing: the original digits of Tric and Peng, and the definition of the second Nu value. The grid study at Ra 1e5 converges slowly: compare with Tric before a score is given there. Tolerances: see CP-46.
 
 **FB-03 Backward-facing step without inlet channel, Re 800, steady 2D. Step 1. Grade B. Effort S.**
 - Tests: long separated flow, outflow condition. FL-42 is a step with another set-up and is marked untestable; this one is fully defined.
@@ -201,14 +202,20 @@ What this does not show:
 - Source: Wikiversity, Fluid Mechanics for Mechanical Engineers, Internal Flows, citing Durst et al., J. Fluids Eng. 127 (2005) 1154-1160. Page reader. Basis: fit to computations.
 - Assumption to state: length where the centre speed reaches 99 % of its final value (from memory, to be checked; the page gives no definition). A fit, so no tight gate: arXiv 1707.04947 is reported in a search excerpt to state errors up to 3.9 % for this form.
 
+**FB-07 Step with heat in a solid slab below it. Step 3 in 2D. Grade A. Effort M. Evaluation case CP-45.**
+- Tests: flow, heat in the fluid and heat in the solid together, with a computed flow.
+- Geometry and conditions: steady 2D, Re 800, Pr 0.71, slab 4 step heights thick, conductivity ratio 1, 10, 100, 1000.
+- Values: eddy positions, mean Nusselt number and interface temperature, with a mesh study and a second code (CFX). Basis: computed benchmark.
+- Source: Ramsak, Int. J. Heat Mass Transfer 84 (2015) 791-799, doi 10.1016/j.ijheatmasstransfer.2015.01.067. Full text read 2027-01-02. It replaces Kanna and Das, same journal 49 (2006) 3929-3941: do not use the older one.
+- Needs work packages 1, 2 and 4. Missing: nothing for the steady case.
+
 ### 2.2 Weak or outside
 
 | Id | Example | State | Grade |
 |---|---|---|---|
-| FB-07 | Step with heat in a solid slab below it (Ramsak, Int. J. Heat Mass Transfer 84 (2015) 791-799), step 3 in 2D | best conjugate benchmark found; table not open. The older paper it corrects (Kanna and Das, same journal 49 (2006) 3929-3941) is called doubtful by later authors: do not use it | C, fetch |
 | FB-08 | Cavity with one thick conducting wall (Kaminski and Prakash, same journal 29 (1986) 1979), step 2 | only a garbled search excerpt: Nu 2.08, 3.42, 3.72, 4.08 for conductivity ratio 1, 5, 10, infinite; Ra definition and wall thickness N/A | C, fetch |
-| FB-09 | Horizontal annulus with buoyancy (Ansys VMFL009, after Kuehn and Goldstein 1978): radii 17.8 and 46.25 mm, 373 and 327 K | page opened; results only as figures, density not given | C |
-| FB-10 | Step, Re 200 (Ansys VMFL064, after Armaly et al. 1983): step 4.9 mm, inlet 5.2 mm, measured reattachment 5.0 step heights | page opened; one measured value, Re on twice the inlet height | B, duplicate of FB-03 |
+| FB-09 | Horizontal annulus with buoyancy (Ansys VMFL009, after Kuehn and Goldstein 1978): radii 17.8 and 46.25 mm, 373 and 327 K | page opened; results only as figures, density not given. Same radii as the 1976 paper, which has printed tables: use evaluation case CP-47 and paper pool `F1/kuehn1976-annulus-convection` | C, replaced |
+| FB-10 | Step, Re 200 (Ansys VMFL064, after Armaly et al. 1983): step 4.9 mm, inlet 5.2 mm, reattachment 5.0 step heights | original read 2027-01-02: no measured mark at Re 200; 5.0 lies on the drawn curves. Use the measured points at Re 100, 150 and 300 in paper pool `F1/armaly1983-backward-step` | replaced |
 | FB-11 | Pipe with sudden expansion 1:2 (Cantwell, Barkley, Blackburn, Phys. Fluids 22, 034101), step 1 | author's copy exists at https://homepages.warwick.ac.uk/staff/D.Barkley/Research/Papers/POFv22_034101.pdf; not opened | C, fetch |
 | FB-12 | Closed cylinder with turning lid, swirl | arXiv 1806.10241 shows curves only | C, needs swirl |
 | FB-13 | Step with heat, Re 28000 (Ansys VMFL013) | turbulent | outside |
@@ -224,11 +231,10 @@ What this does not show:
 
 | Paper | For | Priority |
 |---|---|---|
-| Ramsak 2015 | FB-07, the only conjugate benchmark | 1 |
-| Wakashima and Saitoh 2004 (Int. J. Heat Mass Transfer 47, 853-864) or Tric et al. 2000 (43, 4043-4056) | FB-02 to more digits, also Ra 1e3 and 1e6 | 1 |
+| Tric et al. 2000 (Int. J. Heat Mass Transfer 43, 4043-4056) | FB-02: second independent solution, needed at Ra 1e5; also Ra 1e3 (not confirmed) | 1 |
 | Gartling 1990 | FB-03 profiles | 2 |
 | Johnson and Patel 1999, Flow past a sphere up to a Reynolds number of 300 | FB-04 wake | 2 |
 | Durst et al. 2005 | FB-06 definition | 2 |
 | Kaminski and Prakash 1986 | FB-08 | 3 |
 
-Until FB-07 is read, a 3D conjugate reference has to be computed: one silicon channel with fins, FC-02 and FC-19 as its limits.
+FB-07 covers the coupling in 2D. A 3D conjugate reference still has to be computed: one silicon channel with fins, FC-02 and FC-19 as its limits.

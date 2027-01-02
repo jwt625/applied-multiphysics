@@ -1,0 +1,248 @@
+id: armaly1983-backward-step
+grade: B
+publication: {set: public, reason: 'Facts and values read from plots, in our own fields, with the paper cited. Publisher copyright: no figure or text is copied.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+  - "steady laminar flow in 2D with a ramp in Reynolds number: work package 1 of DevLog/research/fluids/engine-scope.md section 5.1 (package 2 to build it in the workbench)"
+  - "a result for the place where the wall shear changes sign (reattachment length); FL-03 asks for the same kind of value"
+  closest_sim: null
+paper:
+  citation: "B. F. Armaly, F. Durst, J. C. F. Pereira, B. Schonung, Experimental and theoretical investigation of backward-facing step flow, J. Fluid Mech. 127, 473-496 (1983)"
+  doi: 10.1017/S0022112083002839
+  access: paywalled
+  licence: "Cambridge University Press copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "all text, 473-496; pages 475, 479, 482, 483, 488, 490, 491, 492 as images; figs 4, 9, 14, 15, 16, 18 digitised at 300 dpi, the resolution of the scan"
+summary: Air flows over a backward-facing step in a wide flat channel; the length of the separated zone and velocity profiles from laser-Doppler measurements are compared with a steady 2D model at Reynolds numbers below 400.
+physics: [laminar flow]
+couplings: []
+dimension: 2D
+study: stationary; parametric in Reynolds number (100, 150, 300, 389)
+definitions:
+  reynolds: "Re = V D / nu. V is two thirds of the largest velocity measured in the inlet channel, equal to the mean velocity for a parabolic profile; D = 2 h, twice the height of the small inlet channel. The velocity was measured at mid height about 10 mm before the step (p.478)"
+  step_reynolds: "fig 18 uses the step height S. In 18a the mean velocity, in 18b a velocity without a bar; the marks of both plots agree at low Re only if that is the largest velocity. Re = Re_S x 2 h / S = 2.122 Re_S for the mean velocity"
+  coordinates: "x from the step along the flow; y from the wall below the step (y = 0) to the opposite wall (y = H); z across the width from the middle (p.477)"
+  reattachment_length: "x where the line of zero mean velocity, extrapolated to the wall, meets the lower wall; divided by the step height S (p.477). In a model: where the wall shear on the lower wall changes sign"
+geometry_in_words: >
+  A flat channel of height h and 200 mm length opens at a sharp step into a channel of height H. The upper wall is straight and common to both;
+  only the lower wall drops, by S = H - h. So the inlet channel lies at y = S to H. The large channel is 500 mm long and open at its end.
+  Width 180 mm between glass side walls. Air enters through a settling chamber, steel wool, flow straighteners and a smooth nozzle of
+  area ratio 30 to 1.
+geometry:
+- {name: inlet channel height h, value: 5.2, unit: mm, kind: designed, locator: "fig 1, p.475"}
+- {name: large channel height H, value: 10.1, unit: mm, kind: designed, locator: "fig 1, p.475"}
+- {name: step height S, value: 4.9, unit: mm, kind: designed, locator: "H - h, derived; the paper does not print it as a number"}
+- {name: expansion ratio H/h, value: 1.94, unit: "1", kind: designed, locator: "p.475; recomputed 1.942, agrees"}
+- {name: inlet channel length, value: 200, unit: mm, kind: designed, locator: "fig 1, p.475"}
+- {name: length after the step, value: 500, unit: mm, kind: designed, locator: "fig 1, p.475; 102 step heights"}
+- {name: channel width, value: 180, unit: mm, kind: designed, locator: "fig 1, p.475, plan view; stated ratios 36 to 1 (inlet, p.473) and 18 to 1 (large channel, p.475), recomputed 34.6 and 17.8"}
+materials:
+- part: fluid
+  material: air
+  properties_given: {temperature: "not stated", density: "not stated", viscosity: "not stated", kinematic_viscosity_derived: "1.52e-5 m2/s, from the largest inlet velocity of a parabola fitted to fig 15 (Re 100) and to fig 16 (Re 389); both give the same (1.53 and 1.51 when refitted from the rows below). The inlet traverses at Re 648, y = 7.5 mm, give 1.49 (1.39 m/s, fig 3) and 1.43 (1.34 m/s, fig 10a): spread 1.43 to 1.53. No graded target needs it"}
+  properties_needed: [density, viscosity]
+  in_repo: true
+  note: "Results in units of S and of the largest inlet velocity depend on Re alone. Oil droplets of 2 um mean diameter as tracers, neglected"
+boundary_conditions:
+- {where: model inlet, type: parabolic velocity with mean V, value: "V = Re nu / (2 h)", unit: m/s, source: assumed, locator: "put it well before the step, for example 10 h. The paper calls the flow at the step fully developed, with a small deviation from the parabola caused by the step (pp.475, 477, 478)"}
+- {where: alternative model inlet at x = 0, type: measured profile, value: "inlet_profiles below", unit: cm/s, source: paper, locator: "what the authors' own calculation used, with zero cross velocity (p.486)"}
+- {where: walls, type: no slip, value: 0, unit: m/s, source: paper, locator: "p.486"}
+- {where: model outlet, type: "fully developed, or constant pressure", value: "at least 4 reattachment lengths after the step", unit: N/A, source: paper, locator: "p.486; the experiment has 102 S"}
+- {where: across the width, type: two-dimensional, value: N/A, unit: N/A, source: paper, locator: "valid below Re 400, see two_dimensional_range"}
+two_dimensional_range:
+  limit: "The paper finds two-dimensional flow for Re < 400, three-dimensional flow for 400 < Re < 6600 (p.482). The introduction gives 6000 as the upper bound (p.474)"
+  evidence: "spanwise velocity and reattachment line at Re 397 (figs 8, 9) against Re 648 (figs 9, 10)"
+  reservation: "at Re 389 the authors already report small deviations from two-dimensional flow between 7 and 12 S (p.490)"
+  inlet: "uniform across the middle 150 mm of the width within 1 % (p.478, fig 3)"
+  laminar_up_to: "Re 1200 by the authors' reading of fig 4 (p.478)"
+inlet_profiles:
+  note: "Input, measured at x/S = 0. Rows [y in mm, U in cm/s]; zero at the walls y = 4.9 and 10.1. At Re 389 marks between 7.1 and 8.0 mm merge and are left out. Reading error: U 0.4 (Re 100), 1.5 (Re 389); y 0.05 mm (Re 100), 0.1 mm (Re 389)"
+  re_100: [[9.69, 5.4], [9.25, 10.4], [8.73, 15.7], [8.20, 19.4], [7.67, 21.7], [7.36, 22.1], [6.99, 21.6], [6.41, 19.7], [5.96, 15.5], [5.48, 10.4], [5.22, 6.5], [5.06, 3.7]]
+  re_389: [[9.77, 16.2], [9.54, 29.5], [9.30, 38.3], [9.01, 51.4], [8.51, 69.7], [8.07, 80.6], [7.08, 84.0], [6.50, 75.3], [6.00, 61.9], [5.52, 39.5], [5.28, 27.5], [5.08, 17.3]]
+  parabola_fit: "largest velocity 22.0 cm/s at Re 100 and 85.3 cm/s at Re 389; rms of the marks about the fit 1.2 and 3.9 cm/s. At Re 389 the marks lie above the parabola near the step edge and below it near the upper wall"
+figure_calibration:
+  rendering: "page images of the scan at 300 dpi, 2100 x 3149 pixels, one bit; pixel x to the right, y down. Centres of open marks are centroids of the enclosed white area, centres of solid marks centroids after removing the lines"
+  fig_14: "Re: 0 at x 572 (bottom) to 577 (top), 900 at 1541.5 to 1546.5, the frame leans. x/S: 0 at y 1188.5, 2 at 1080, 4 at 972, 6 at 865.5, 8 at 757.5, 10 at 648.5, 12 at 542, 14 at 435; x axis drops 4 px to the right, corrected"
+  fig_4: "Re: 0 at the left frame x 291.5, 1000 at 492.5, 2000 at 698.5. x/S: 0 at y 2764, 5 at 2560, 10 at 2353, 15 at 2148.5. The tick spacing puts Re 0 at 286.3, left of the frame: Re uncertain by 20"
+  fig_9: "x/S: 0 at y 973, 20 at 392"
+  fig_15: "U: 3.27 px per cm/s; zero lines at x 399.5 (x/S 0), 498 (2.55), 595.5 (3.06), 692.5 (3.57), 791.5 (4.18), 1085 (6.12), 1573.5 (30.31). y: 0 at 787, 10.1 mm at 457.5; ticks agree"
+  fig_16: "U: 0.825 px per cm/s; zero lines at x 340.5 (x/S 0), 734.5 (4.18), 1030.5 (6.12), 1128.5 (7.14), 1227.5 (7.76). y: 0 at 1374, 8 mm at 1113; the upper wall then falls at 10.18 mm, not 10.1"
+  fig_18: "18a: Re_S 0 at x 632.5, 100 at 865.5, 300 at 1336.5; x/S 0 at y 1059.5, 12 at 491. 18b: Re_S 0 at x 744.5, 500 at 1249.5; x/S 0 at y 1951.5, 12 at 1355.5"
+targets:
+- quantity: reattachment length on the lower wall over step height, x_1/S
+  definition: "see definitions, reattachment_length"
+  input_columns: 1
+  columns: [Re, x_1/S]
+  points: [[100, 3.0], [150, 4.0], [300, 6.6]]
+  unit: "1"
+  basis: measured
+  uncertainty: "not stated by the paper. Position of the measuring point 0.1 mm = 0.02 S (p.476). Reading error 0.05. The same points read from fig 4 differ by at most 0.1; nearby marks of fig 18 differ more, see readings_of_the_same_quantity"
+  conditions: "steady, middle of the channel width"
+  locator: "fig 14, p.490, square marks"
+  suggested_tolerance: "0.2 at Re 100, 0.3 at Re 150, 0.4 at Re 300"
+  tolerance_reason: "scatter between the paper's own plots and reading error, 6 to 8 %; fixed 2027-01-02 before any run"
+- quantity: reattachment length on the lower wall over step height near the end of the two-dimensional range
+  definition: "as above"
+  input_columns: 1
+  columns: [Re, x_1/S]
+  points: [[389, 7.85]]
+  unit: "1"
+  basis: measured
+  secondary: true
+  uncertainty: "up to 0.8: fig 4 has 7.79, fig 9 has 7.94 at Re 397 and fig 16 agrees with them; fig 14 alone has 8.58"
+  conditions: "Re 389; the authors report first deviations from two-dimensional flow here"
+  locator: "figs 4, 9, 14"
+  suggested_tolerance: "0.8, report only"
+  tolerance_reason: "the paper contradicts itself by 10 % at this point; not graded"
+- quantity: velocity along the channel, Re 100
+  definition: "U at z = 0 over the height; compare U divided by the largest inlet velocity, 22.0 cm/s (parabola fitted to the marks at x = 0)"
+  input_columns: 2
+  columns: [x/S, y in mm, U in cm/s]
+  points:
+  - [2.55, 9.02, 4.5]
+  - [2.55, 7.98, 9.6]
+  - [2.55, 7.01, 12.9]
+  - [2.55, 5.98, 15.0]
+  - [2.55, 4.98, 13.8]
+  - [2.55, 3.94, 10.3]
+  - [2.55, 2.99, 6.0]
+  - [2.55, 1.96, 1.6]
+  - [2.55, 0.92, -0.4]
+  - [4.18, 9.09, 3.4]
+  - [4.18, 7.96, 6.4]
+  - [4.18, 6.95, 9.1]
+  - [4.18, 5.93, 11.7]
+  - [4.18, 4.91, 12.2]
+  - [4.18, 3.92, 11.5]
+  - [4.18, 2.92, 9.0]
+  - [4.18, 1.92, 6.1]
+  - [4.18, 1.02, 2.8]
+  - [6.12, 9.09, 4.1]
+  - [6.12, 7.96, 7.4]
+  - [6.12, 6.95, 9.8]
+  - [6.12, 5.97, 11.2]
+  - [6.12, 4.95, 11.6]
+  - [6.12, 3.95, 10.6]
+  - [6.12, 2.95, 8.7]
+  - [6.12, 1.98, 6.3]
+  - [6.12, 1.00, 3.5]
+  unit: cm/s
+  basis: measured
+  uncertainty: "not stated. Reading error 0.4 cm/s and 0.05 mm. Flow rate from the marks at 2.55, 4.18 and 6.12 S is 3 to 4 % below that at the step"
+  conditions: "Re 100, open marks; the lines in the figure are the authors' calculation"
+  locator: "fig 15, p.491"
+  suggested_tolerance: "each point 1.3 cm/s (6 % of the largest inlet velocity), rms over all points 0.9 cm/s (4 %)"
+  tolerance_reason: "reading error, flow rate not closed by 4 %, and the drawn calculation already departs from the marks by about 1 cm/s in the upper half at 2.55 S"
+- quantity: velocity along the channel, Re 389
+  definition: "as above; largest inlet velocity 85.3 cm/s (parabola fitted to the marks at x = 0)"
+  input_columns: 2
+  columns: [x/S, y in mm, U in cm/s]
+  points:
+  - [4.18, 9.08, 27.3]
+  - [4.18, 8.04, 54.7]
+  - [4.18, 7.03, 72.7]
+  - [4.18, 6.07, 70.5]
+  - [4.18, 5.02, 52.0]
+  - [4.18, 4.04, 28.5]
+  - [4.18, 3.09, 6.8]
+  - [4.18, 2.07, -4.8]
+  - [4.18, 1.07, -7.2]
+  - [6.12, 9.09, 14.2]
+  - [6.12, 8.13, 36.0]
+  - [6.12, 7.09, 58.1]
+  - [6.12, 6.08, 66.7]
+  - [6.12, 5.09, 61.6]
+  - [6.12, 4.06, 43.4]
+  - [6.12, 3.02, 23.3]
+  - [6.12, 2.09, 4.4]
+  - [6.12, 1.09, -5.8]
+  unit: cm/s
+  basis: measured
+  uncertainty: "not stated. Reading error 1.5 cm/s and 0.1 mm; the steep parts (30 cm/s per mm) then carry 3 cm/s. Flow rate from the marks 4 % above that at the step"
+  conditions: "Re 389, stations before 7 S, where the authors report no deviation from two-dimensional flow"
+  locator: "fig 16, p.491"
+  suggested_tolerance: "each point 6.8 cm/s (8 % of the largest inlet velocity), rms over all points 4.3 cm/s (5 %)"
+  tolerance_reason: "reading error in the steep parts plus the flow rate error"
+- quantity: separation on the upper wall at Re 389 and below
+  definition: "is there a zone of backward flow on the wall opposite the step"
+  value: none
+  unit: N/A
+  basis: measured
+  uncertainty: "estimate: a zone thinner than about 0.1 to 0.3 mm would not show in the marks nearest the wall. First measured zone at the next Re, about 450 (fig 4)"
+  conditions: "Re up to 389"
+  locator: "pp.480, 490; figs 4, 16"
+  suggested_tolerance: "yes or no"
+  tolerance_reason: N/A
+- quantity: reattachment length, the authors' 2D calculation
+  definition: "finite differences, first-order upwind, 45 x 45 points, measured inlet profile"
+  input_columns: 1
+  columns: [Re, x_1/S]
+  points: [[200, 4.95], [389, 8.0]]
+  unit: "1"
+  basis: paper_sim
+  secondary: true
+  uncertainty: "reading error 0.1; authors state independence of the grid up to Re 400 (p.487), not above"
+  conditions: "not used above Re 400"
+  locator: "fig 14, p.490, continuous line"
+  suggested_tolerance: "report only"
+  tolerance_reason: "old coarse calculation, kept apart from the measurement"
+readings_of_the_same_quantity:
+  note: "x_1/S from every plot that shows it, to judge the scatter. Fig 18 converted with 2 h / S, for 18b also with 2/3"
+  rows:
+  - {figure: 14, points: [[100, 2.99], [150, 4.02], [300, 6.58], [389, 8.58]]}
+  - {figure: 4, points: [[98, 3.08], [148, 4.04], [292, 6.63], [388, 7.79]]}
+  - {figure: 9, points: [[397, 7.94]]}
+  - {figure: 18a, points: [[75, 2.47], [105, 2.96], [178, 4.34], [304, 6.74], [353, 7.98]]}
+  - {figure: 18b, points: [[71, 2.47], [101, 3.01], [182, 4.16], [350, 6.95]]}
+  - {figure: "16, sign of U near the lower wall", points: "Re 389: about zero or slightly negative at 7.14 S, positive at 7.76 S; speaks for the lower value of fig 4, within the reading error"}
+left_out:
+- "upper-wall zone x_4, x_5 and second lower-wall zone x_2, x_3 (fig 4): start at Re about 450 and 1200, where the paper calls the flow three-dimensional"
+- "all marks above Re 400 in figs 4 and 14; profiles at Re 1000, 1095, 1290 (figs 5, 6, 17)"
+- "fig 8 (Re 397 across the width): its station labels do not fit fig 16, see contradictions"
+contradictions:
+- "The point at Re 389 is 8.58 in fig 14 and 7.79 in fig 4"
+- "Near Re 350 fig 18a has 7.98, fig 18b 6.95. This holds only if the velocity of fig 18b is the largest one: the same conversion puts the next mark of 18b, 10.1, at Re 578, where fig 14 has about 11.0 (10.1 belongs to Re 500 there). The axis of 18b is the doubtful part"
+- "Fig 8, Re 397, y = 7.5 mm: about 0.09 m/s at 6.22 S, where fig 16 has about 0.50 m/s at 6.12 S; and 0.46 m/s at 18.88 S, above the largest velocity of developed flow there, 0.45 m/s. Labels probably exchanged or wrong"
+- "Fig 7 is labelled Re 1592, the text describes the same scan as Re 1095 and gives 76 and 120 mm for the ends of the zone, the figure about 55 and 109 mm"
+- "The text lets the computed length grow up to Re about 420 (p.487); the curves of figs 13a and 14 have their maximum near Re 500"
+- "Fig 14 calls its axis x_3; the caption and the values are the primary length x_1 of fig 4"
+fitted_by_authors: []
+missing:
+- {input: "temperature, density and viscosity of the air", assumption: "air at 20 to 25 C, nu 1.5e-5 m2/s; or work in units of S and the largest inlet velocity", range: "3 %", effect_on_target: "none if Re is set as defined"}
+- {input: "uncertainty of velocity, Re and reattachment length", assumption: "scatter between the paper's own plots", range: "see targets", effect_on_target: "sets the limits"}
+- {input: "inlet profile at the model inlet", assumption: "parabola in the inlet channel, with the channel in the model", range: "parabola imposed at x = 0 instead, or the measured profile at x = 0", effect_on_target: "not known; run the measured profile as a second variant before a miss is blamed on the solver. The paper says the slope of the profile at the wall matters (p.492)"}
+- {input: "inlet profiles at Re 150 and 300", assumption: "parabola upstream", range: N/A, effect_on_target: "as above"}
+- {input: "sharpness of the step corner", assumption: sharp, range: N/A, effect_on_target: "not known; expected to be small"}
+sanity_check: >-
+  No formula gives the length. Near neighbour: computed values for expansion ratio 2 with the same Re (Erturk 2008, reprinted in eval/cases/b/FL-42.yaml)
+  are 2.92, about 4.0 (interpolated), 6.76 and about 8.1 at Re 100, 150, 300, 389, against the measured 3.0, 4.0, 6.6 and 7.8 to 8.6 at ratio 1.94: inputs and definition
+  are consistent. Re from fig 15 with nu 1.52e-5: 14.7 cm/s x 10.4 mm / nu = 100. Far downstream the largest velocity must fall by h/H = 0.515;
+  the marks at 30.31 S give 11.3 / 22.0 = 0.51. Entrance length of the inlet channel at Re 389 by the fit in closed-forms-and-textbook.md
+  (FB-06): 8.7 h, available 38 h.
+risks:
+- "Limits of 6 to 8 % do not separate a good solver from a fair one; FL-42 and FB-03 do that with computed values. This case tests against reality"
+- "The authors' calculation falls to about 7.7 at Re 800, while later 2D computations for ratio 2 give about 12 (FL-42, FB-03): its curve above Re 400 is not a reference"
+- "Beyond Re 400 a 2D model falls short of the measured length for a physical reason; do not extend the targets"
+- "The same values are widely reprinted, so a runner may know them"
+value: "The standard measured case for separated laminar flow: reattachment length and profiles with backward flow, geometry complete, one dimensionless number."
+effort: small
+hide_in_blind_copies: ['targets: all but quantity, definition, input columns, unit and conditions', 'two_dimensional_range: evidence', readings_of_the_same_quantity, figure_calibration, left_out, contradictions, second_reading, fitted_by_authors, sanity_check, risks, value, changes]
+changes:
+- '2027-01-02: first record, one reader.'
+- '2027-01-02 00:46 PST: second reading; contradictions (fig 18b, computed maximum) and spread of the derived viscosity added, second_reading hidden in blind copies. No target, limit or grade changed.'
+- '2027-01-02 00:47 PST: report-only reattachment at Re 389 set from the middle value 8.2 to 7.85, the middle of 7.8 to 7.9 that figs 4, 9 and 16 support; measured inlet named as second variant.'
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:46 PST'
+  verdict: sound after small additions; geometry, definitions and all graded values confirmed
+  reread:
+  - "reattachment, fig 14, own calibration: 3.02, 4.01, 6.61, 8.61 at Re 100, 150, 300, 389; against the record mean difference 0.02, largest 0.03. Fig 4: 3.05, 4.01, 6.59, 7.78"
+  - "profiles, all 45 points: Re 100 mean 0.1, largest 0.2 cm/s (26 points by centroid, the mark at 2.55 S, 0.92 mm by eye); Re 389 mean 0.3, largest 0.7 cm/s; y within 0.02 mm. Same scan and similar method, so the error of the print itself is not tested"
+  - "open marks are the measurement, lines the calculation (legend of fig 14, text p.490)"
+  graded_points_and_the_contradictions: "Re 100, 150 and 300 are the same in figs 4 and 14 within 0.04. Marks of fig 18 near them, against straight lines between the marks of fig 14: 4 % low at Re 105, 4 % (18a) and 9 % (18b) low at Re 180, 1 to 2 % high at Re 304. The limits of 6 to 8 % cover this except the one mark of 18b"
+  re_389: "the sign of U near the wall in fig 16 changes between 7.14 and 7.76 S (at 7.76 S +1.6 cm/s at 0.27 mm, +2.6 at 0.58 mm); figs 4, 9 and 16 speak for 7.8 to 7.9, only fig 14 for 8.6"
+  judgement_calls:
+  - "Re 389 reattachment: keep report only; 7.8 to 7.9 is better supported than the middle value 8.2"
+  - "Profiles at Re 389: the marks at x = 0 depart from the parabola by up to 6 cm/s, nearly the limit of 6.8. Keep the limit, and run the measured inlet profile as a second variant before a miss is blamed on the solver"
+  - "Grade B holds while the inlet variant stays within the limits; its effect is not computed yet"

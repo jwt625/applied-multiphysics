@@ -230,7 +230,7 @@ None is held locally. "Abstract" means only the harvested abstract was read, so 
 | Order | Paper | Why | Read |
 |---|---|---|---|
 | 1 | Nanoplasmonic biosensor, photonic and mass transport aspects, ACS Photonics 2018, https://doi.org/10.1021/acsphotonics.7b01319 | Model and experiment for analyte transport; best chance for a Peclet case | Abstract |
-| 2 | Marcuse and Miller, Bell Syst. Tech. J. 43, 1759 (1964), and Beck, same volume, 1818 (1964) | Theory and experiment of the tubular gas lens with forced flow; would turn PH-1 into a case with measured flow rate | Cited in Berreman 1965 |
+| 2 | Marcuse and Miller, Bell Syst. Tech. J. 43, 1759 (1964), and Beck, same volume, 1818 (1964) | Read 2027-01-02, paper pool `F1/beck1964-gas-lens`, grade C: the wall condition of the outlet tube is missing and buoyancy is not negligible. PH-1 stays the better test | Cited in Berreman 1965 |
 | 3 | Liquid-cooled Nd:phosphate split slabs, Opt. Express 2020, https://doi.org/10.1364/oe.394271 | Flow, heat, deformation and wavefront, each checked by experiment; flow regime unknown | Abstract |
 | 4 | Ring sensors inside silicon-glass microchannels, Opt. Lett. 2017, https://doi.org/10.1364/ol.42.001084 | Real-time protein binding in a channel | Abstract |
 | 5 | Natural convection from a light-heated microdisk, Opt. Lett. 2018, https://doi.org/10.1364/ol.43.003870 | Measured speeds of several um/s; creeping flow with buoyancy | Abstract |

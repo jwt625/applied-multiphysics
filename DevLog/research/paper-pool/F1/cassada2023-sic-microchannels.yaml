@@ -1,0 +1,197 @@
+id: cassada2023-sic-microchannels
+grade: C
+grade_reason: "The share of the electrical power lost in pads and pins is not stated. ESTIMATED effect on the resistance: about 1 to 16 percent, above the 10 percent limit at its upper end."
+back_to_B: "Pad material and thickness, or the heater resistance without pads and pins, or the measured outlet temperature (heat balance), if they put the effect of the lost power on geometry 1 below about 6 percent. Sources to try: the authors, a thesis at Colorado State University, the publisher version. Geometry 2 also needs its differing values explained."
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D laminar flow with heat in the solid (engine-scope.md section 5.1, package 6, which needs 1, 2 and 4)", "viscosity that follows the computed temperature: package 10 of engine-scope.md section 5.1; without it use water at one mean temperature per run"], closest_sim: null}
+paper:
+  citation: "N. Cassada et al., SiC microchannel heat sinks for high heat flux dissipation of 1 kW/cm2, IEEE Trans. Compon. Packag. Manuf. Technol. 13, 655 (2023); read as manuscript LLNL-JRNL-844626 dated 2023-01-31"
+  doi: 10.1109/tcpmt.2023.3281772
+  access: open
+  licence: "manuscript free at OSTI (2008197); it prints no copyright line and no licence, only a US government disclaimer and the contract number DE-AC52-07NA27344; the publisher version was not read"
+  pdf: local
+  pages_read: "1-32, page numbers of the manuscript file"
+summary: Mean heater temperature above the water inlet for two silicon carbide coolers with straight channels, single-phase laminar water, at three and four flow rates and up to 1 kW/cm2, to be compared with infrared measurements; geometry 1 once the power lost outside the heater is known, geometry 2 for report only.
+physics: [laminar flow, heat conduction, heat advection]
+couplings: [conjugate heat transfer, temperature-dependent viscosity]
+dimension: 3D
+study: stationary, parametric in flow rate, heat flux and channel width
+geometry_description: >
+  One SiC plate, lying flat. The heater film is on the outer face. Straight parallel channels are cut with a dicing saw into the
+  opposite face, over the full flow length from edge to edge, and are open at that face; the PEEK manifold plate closes them, so the
+  fin ends touch plastic and not SiC. SiC of thickness plate minus channel depth stays between channels and heater. The heater strip is
+  short along the flow (2.5 mm) and long across it (10 mm), starts 1 mm behind the channel inlet, and covers only about 41 percent of
+  the channel length; heat spreads downstream in plate and fins. Contact pads sit on the heater face at both heater ends and, in
+  Figs 1 and 5, behind the heater, where the pogo pins press. Channel corners at the root are slightly rounded in the micrograph. Water enters and leaves through a gap 1.5 mm high, without slits.
+geometry:
+  - {name: channel width, value: {geometry_1: 50.94, geometry_2: 29.03}, unit: um, kind: measured, uncertainty: {geometry_1: 4.47, geometry_2: 4.61}, locator: "Table 2, p.27"}
+  - {name: fin width, value: {geometry_1: 58.96, geometry_2: 58.64}, unit: um, kind: measured, uncertainty: {geometry_1: 4.66, geometry_2: 4.79}, locator: "Table 2, p.27"}
+  - {name: channel depth, value: {geometry_1: 406, geometry_2: 416}, unit: um, kind: measured, uncertainty: {geometry_1: 3.24, geometry_2: 4.57}, locator: "Table 2, p.27"}
+  - {name: channel length, value: {geometry_1: 6.12, geometry_2: 6.25}, unit: mm, kind: measured, uncertainty: {geometry_1: 0.02, geometry_2: 0.02}, locator: "Table 2, p.27"}
+  - {name: number of channels, value: {geometry_1: 92, geometry_2: 118}, unit: "1", kind: measured, locator: "Table 2, p.27; also p.6"}
+  - {name: plate length x width x thickness, value: "6.1 x 12 x 0.5", unit: mm, kind: designed, locator: "p.5, test sections; nominal"}
+  - {name: SiC between channel and heater, value: {geometry_1: 94, geometry_2: 84}, unit: um, kind: derived, locator: "nominal plate thickness minus measured depth; not stated as such. Fig 3, p.13, which fits geometry 1, scales to about 95 um (figure_read, scaled by the pitch of Table 2, about 3 um)"}
+  - {name: channel array width, value: {stated: 10, geometry_1_from_pitch: 10.11, geometry_2_from_pitch: 10.35}, unit: mm, kind: derived, locator: "stated on p.5; the others are number of channels times pitch"}
+  - {name: heater along flow x across flow, value: "2.5 x 10", unit: mm, kind: designed, locator: "p.5"}
+  - {name: heater start behind channel inlet, value: 1, unit: mm, kind: designed, locator: "p.5"}
+  - {name: platinum film thickness, value: 200, unit: nm, kind: designed, locator: "p.5; called deposited and also bonded, no bond layer described"}
+  - {name: manifold gap height, value: 1.5, unit: mm, kind: designed, locator: "Fig 5 caption, p.15"}
+  - {name: pressure taps, value: {upstream_of_channel_inlet: 6, downstream_of_channel_outlet: 5}, unit: mm, kind: designed, locator: "p.5 and Fig 5, p.15"}
+  - {name: thermocouples, value: 21.78, unit: mm, kind: designed, locator: "p.5 and Fig 5, p.15; distance from channel inlet and from channel outlet"}
+materials:
+  - {part: plate and fins, material: "4H silicon carbide, vanadium doped", properties_given: {k: {value: 292, unit: W/(m K), basis: measured, locator: "p.5; direction and temperature not stated"}}, properties_needed: [k], in_repo: false}
+  - {part: coolant, material: deionised water, properties_given: {}, properties_needed: [density, viscosity, heat capacity, k], in_repo: true, note: "the authors used temperature-dependent values without naming the source (p.7)"}
+  - {part: heater, material: platinum, properties_given: {}, properties_needed: [], in_repo: false, note: "thermally negligible; use a surface flux"}
+  - {part: heater paint, material: black paint, properties_given: {emissivity: {value: 0.9, unit: "1", locator: "p.6"}}, properties_needed: [], in_repo: false, note: "thickness not stated"}
+  - {part: manifold, material: PEEK, properties_given: {k: {value: 0.25, unit: W/(m K), locator: "p.7, as quoted by the authors"}}, properties_needed: [k], in_repo: false}
+boundary_conditions:
+  - {where: channel inlet, type: mass flow rate of the whole cooler, value: {geometry_1: [0.150, 0.300, 0.450, 0.750], geometry_2: [0.150, 0.300, 0.450]}, unit: kg/min, source: paper, locator: "Figs 12 and 13, Table 6; Table 3 has the two rows exchanged; uncertainty 0.004 kg/min, Table 4"}
+  - {where: channel inlet, type: temperature, value: 10, unit: C, source: paper, locator: "p.5 and p.7, plus or minus 0.3"}
+  - {where: channel inlet, type: uniform velocity profile, value: "flow rate over open area", unit: m/s, source: paper, locator: "p.7, the authors' model; true profile behind the manifold gap not known"}
+  - {where: channel outlet, type: pressure, value: 0, unit: Pa, source: paper, locator: "p.7, authors' model"}
+  - {where: heater, type: heat flux, value: "100 to 1000 in steps of 100 (25 to 250 W over 0.25 cm2)", unit: W/cm2, source: paper, locator: "p.6; power from current and voltage between the pin leads, p.5"}
+  - {where: closed side of channels and fin ends, type: insulation and no slip, value: 0, unit: W/m2, source: paper, locator: "p.7, authors' model"}
+  - {where: heater surface to air, type: loss, value: "at most 0.02 W", unit: W, source: paper, locator: "p.7, calculated by the authors, negligible"}
+  - {where: planes through mid channel and mid fin, type: symmetry, value: 0, unit: N/A, source: paper, locator: "p.6; camera shows under 2 C across the flow"}
+targets:
+  - quantity: area thermal resistance, geometry 1
+    definition: "(mean heater surface temperature minus water inlet temperature) over heater flux; slope of a weighted line through the origin over ten flux steps"
+    input_columns: 1
+    value: [[0.150, 0.0436], [0.300, 0.0336], [0.450, 0.0311], [0.750, 0.0261]]
+    unit: "kg/min, cm2 K/W"
+    basis: measured
+    uncertainty: "0.0001 to 0.0002 from the fit, 95 percent; the rise itself is known to 0.663 C (Table 4), 1.5 to 2.6 percent at full flux"
+    conditions: "inlet 10 C"
+    locator: "Table 6, p.31; definition eq. 14, p.8"
+    suggested_tolerance: "10 percent, to be used once the lost power is known; report only until then"
+    tolerance_reason: "tight. ESTIMATED root sum of squares 6.7 percent (rise 2.6, channel width 5.0, SiC conductivity 3.5 for 10 percent, plate thickness 1.1 for 25 um) to 7.5 percent (second reading, width 5.9, conductivity 3.6). That leaves about 6 to 7 percent, added in squares, for lost power and the camera reading"
+  - quantity: area thermal resistance, geometry 2
+    definition: as above
+    input_columns: 1
+    value: [[0.150, 0.0304], [0.300, 0.0245]]
+    unit: "kg/min, cm2 K/W"
+    basis: measured
+    uncertainty: "0.0002 from the fit; 2.1 to 2.7 percent from the rise at full flux"
+    conditions: "inlet 10 C, channels assumed whole"
+    locator: "Table 6, p.31"
+    suggested_tolerance: "report only"
+    tolerance_reason: "two reasons: later slides of the same group show other values, 8 percent lower at 0.300 kg/min, without explanation; and the two measured pressure drops do not fit each other (factor 1.83, laminar flow gives at least 2.0), so the channel state is in doubt. ESTIMATED root sum of squares 9.0 percent, 9.6 in the second reading, so 10 percent would leave almost no room for lost power"
+  - quantity: mean heater temperature rise at full flux
+    definition: mean heater surface temperature minus water inlet temperature at 1000 W/cm2
+    input_columns: 2
+    value: [[1, 0.150, 44.9], [1, 0.300, 34.3], [1, 0.450, 31.2], [1, 0.750, 25.9], [2, 0.150, 31.6], [2, 0.300, 24.4]]
+    unit: "geometry number, kg/min, K"
+    basis: measured
+    uncertainty: "0.663 C (Table 4) and 0.15 K reading error"
+    conditions: "250 W; figure_read, marker centres in the embedded image, 0.125 K per pixel in Fig 12 and 0.107 in Fig 13"
+    axis_calibration: {fig_12: "image 700 x 525: x 0 and 1200 W/cm2 at columns 91 and 649; y 0 and 50 K at rows 440 and 39", fig_13: "image 560 x 420: x 0 and 1200 at columns 73 and 506; y 0 and 35 K at rows 359 and 31"}
+    locator: "Figs 12 and 13, p.22 and 23"
+    suggested_tolerance: "geometry 1: 10 percent as for its resistance, not counted separately; geometry 2: report only"
+    tolerance_reason: "same data as the resistance; use it if only one load is computed"
+  - quantity: pressure drop, geometry 1
+    definition: "between the two taps, mean over the heat loads; the authors put 0.0647 psi (0.150 kg/min) to 1.583 psi (0.750 kg/min) of it into the manifold, by correlations (Table 7). Whether the figure holds values before or after that subtraction is not said; a value of Table 5 agrees with before"
+    input_columns: 1
+    value: [[0.150, 5.8], [0.300, 12.7], [0.450, 20.3], [0.750, 34.6]]
+    unit: "kg/min, psi (1 psi = 6.895 kPa)"
+    basis: measured
+    uncertainty: "0.477 psi (Table 4) and 0.3 psi reading error"
+    conditions: "figure_read"
+    axis_calibration: {fig_15: "image 560 x 420: x 0 and 1 kg/min at columns 73 and 506; y 0 and 100 psi at rows 345 and 18"}
+    locator: "Fig 15, p.25"
+    suggested_tolerance: "report only; if it is ever graded, 35 percent"
+    tolerance_reason: "the stated width uncertainty alone moves it by -21 to +30 percent"
+  - quantity: pressure drop, geometry 2
+    definition: as above; manifold part 0.1516 psi at 0.150 kg/min
+    input_columns: 1
+    value: [[0.150, 29.4], [0.300, 53.8]]
+    unit: "kg/min, psi"
+    basis: measured
+    uncertainty: "0.477 psi and 0.3 psi reading error"
+    conditions: "figure_read, same calibration"
+    locator: "Fig 15, p.25"
+    suggested_tolerance: "report only"
+    tolerance_reason: "width uncertainty moves it by -35 to +66 percent; the two values do not fit each other, see contradictions"
+  - quantity: geometry 2 at 0.450 kg/min, not usable
+    definition: resistance, and mean pressure drop
+    value: {resistance_cm2_K_per_W: 0.0239, pressure_drop_psi: 67.9}
+    unit: as named
+    basis: measured
+    uncertainty: N/A
+    conditions: "channels were found broken when the cooler was taken apart; when they broke is not known"
+    locator: "Table 6, p.31; Fig 15, p.25; p.7 and 8"
+    suggested_tolerance: "none, leave out"
+    tolerance_reason: "geometry during the test unknown"
+  - quantity: authors' own model, for comparison only
+    definition: 3D half channel with half fin, COMSOL 5.6, 250 W
+    value: {geometry_1_at_0.750: {resistance_cm2_K_per_W: 0.0278, pressure_drop_psi: 38.2}, geometry_2_at_0.300: {resistance_cm2_K_per_W: 0.0247, pressure_drop_psi: 49.8}}
+    unit: as named
+    basis: paper_sim
+    uncertainty: "mesh change under 0.003 percent in temperature and 0.2 percent in pressure drop, stated"
+    conditions: "constant k 292 W/(m K), water with temperature"
+    locator: "Table 5, p.30"
+    suggested_tolerance: "5 percent as a second check between two solvers"
+    tolerance_reason: "same unit cell; water data and inlet velocity not given in full"
+fitted_by_authors: []
+derived:
+  method: "recomputed by script from Table 2 and the flow rates, water from materials/water.yaml"
+  velocity_m_per_s: {geometry_1: {0.150: 1.32, 0.300: 2.63, 0.450: 3.95, 0.750: 6.58}, geometry_2: {0.150: 1.76, 0.300: 3.51, 0.450: 5.27}}
+  reynolds_at_10_C: {geometry_1: {0.150: 91, 0.300: 182, 0.450: 273, 0.750: 455}, geometry_2: {0.150: 73, 0.300: 146, 0.450: 218}}
+  reynolds_in_manifold_gap: "about 280 at 0.150, 850 at 0.450 and 1420 at 0.750 kg/min, for a gap of 1.5 x 12 mm (width taken from Fig 5)"
+  regime: "laminar. Flow: length over (hydraulic diameter x Re) 1.58 to 0.15, mostly developed, entry share of pressure drop 0.5 to 7 percent. Heat: length over (hydraulic diameter x Re x Pr) 0.17 to 0.016, so thermal entry flow over much of the channel at the high flow rates"
+  heat_balance: "water rise at 250 W: 23.9, 11.9, 8.0 and 4.8 K at 0.150, 0.300, 0.450 and 0.750 kg/min. The outlet temperature was measured but is not reported, so the balance cannot be checked"
+missing:
+  - {input: "share of the electrical power released outside the heater (pads, pins)", assumption: zero, range: "not stated; voltage was taken between the pin leads and the pin area is hotter than the heater in Fig 8. ESTIMATED 1 to 17 percent in the pads alone: about 4 squares of gold 2 to 0.2 um thick (thickness assumed, not in the paper) in series with 4 squares of 200 nm platinum at 1.06e-7 to 2e-7 ohm m; pins and contacts come on top", effect_on_target: "lowers the measured resistance by about 0.9 percent per percent of power if that heat enters the SiC behind the heater, by 1 percent if it leaves elsewhere (reduced 2D model): about 1 to 16 percent, so it can exceed the 10 percent limit. To ask the authors: pad thickness, heater resistance, outlet temperature"}
+  - {input: "direction and temperature of the SiC conductivity", assumption: "292 W/(m K), isotropic and constant, as the authors", range: "10 percent assumed", effect_on_target: "3.5 and 3.7 percent in resistance for 10 percent"}
+  - {input: "measured plate thickness", assumption: "nominal 500 um", range: "25 um assumed", effect_on_target: "1.1 percent (geometry 1), 2.5 percent (geometry 2)"}
+  - {input: "true channel width inside the stated uncertainty", assumption: "Table 2", range: "4.47 and 4.61 um, pitch kept", effect_on_target: "resistance 5.0 and 7.3 percent; pressure drop -21 to +30 and -35 to +66 percent"}
+  - {input: "gap between fin ends and the PEEK plate", assumption: none, range: "no seal at the fin ends is described", effect_on_target: "a leak lowers pressure drop and cooling; not estimated"}
+  - {input: "temperature of the water values", assumption: "mean of inlet and outlet, about 4 K added for the film", range: "10 to 34 C", effect_on_target: "pressure drop up to 27 percent lower at 250 W than unheated (0.150 kg/min); small on resistance"}
+  - {input: "paint thickness and heat loss into the manifold", assumption: zero, range: "not stated", effect_on_target: "expected small, not estimated"}
+contradictions:
+  - "Table 3 lists 0.750 kg/min under geometry 2; Figs 12 and 13, Tables 5, 6 and 7 and the text have it under geometry 1. Taken as exchanged rows. Independent proof: the velocity ranges on p.7 (1.31 to 6.57 m/s for the 51 um channels, 1.75 to 5.30 m/s for the 29 um channels) follow from Table 2 only with 0.150 to 0.750 and 0.150 to 0.450 kg/min."
+  - "Fig 10: the caption gives panel a to the 118-channel cooler; its temperature and pressure drop fit the 92-channel cooler, panel b the other one. Exchanged. Panel a is near 53.2 C and 5.0 psi, panel b near 41.7 C and 20.8 psi; less inlet temperature they meet the model lines of Figs 12 and 13 at 0.150 kg/min."
+  - "Fig 15: the legend names of the two models are exchanged against their colours; the model points up to 0.750 kg/min can only be geometry 1, and the values agree with Table 5. The measured points are named correctly."
+  - "Table 6, geometry 2: errors in K/W times 0.25 cm2 do not give the errors in cm2 K/W at 0.150 (0.0089 against 0.0002) and 0.450 kg/min (0.0024 against 0.0003). The means agree."
+  - "Fig 14: at equal flow rate the two coolers have nearly the same Reynolds number (about 93 and 91). Table 2 gives a ratio of 1.25 at equal water temperature. The values of geometry 1 fit water at 10 C, those of geometry 2 do not. Use the flow rate."
+  - "Fig 8: 250 W in the caption, 200 W in the text. The temperature fits 250 W in Fig 12, as does the heading of Fig 11 (250.52 W, inlet 10.2 C); the image mean of 43.0 C gives a rise of 32.8 K, 1.5 K below the marker of Fig 12."
+  - "Geometry 2, best resistance: 0.022 cm2 K/W in Table 1 against 0.0239 in Table 6 and 0.024 in the text. Table 6 is used; 0.022 equals the authors' model at 0.450 kg/min in Fig 13."
+  - "Heater length along the flow: 2.5 mm in the text and, by scale, in Figs 1, 5 and 11; about 1 mm by scale in the photograph Fig 2 and the sketch Fig 9. 2.5 mm is used: Table 6 converts with 0.25 cm2, and 1 mm would raise the calculated resistance by 60 percent or more."
+  - "Geometry 2 at 0.450 kg/min, highest measured pressure drop: 71.50 psi on p.7, 72.13 psi on p.8. Not used."
+  - "Geometry 2, pressure drop: 0.150 to 0.300 kg/min raises it by a factor 1.83. Laminar flow in unchanged channels gives at least 2.0. So one of the two values, or the channel state, is in doubt."
+  - "Geometry 1, highest pressure drop: 38.32 psi in the text for the largest measured value, 34.7 psi in Table 5 at 250 W. Both can hold, since cold water is more viscous, but the text does not say so. Against it: the mean over all loads in Fig 15 is about 34.6 psi, no higher than the value at 250 W, where the water is thinnest."
+  - "Later slides of the same group (Amyx 2024, doi 10.1109/itherm55375.2024.10709546, file page 15) plot both coolers again, figure_read to about 0.001 K/W. Geometry 1: 0.174, 0.134, 0.120 and 0.104 K/W, as Table 6 within 1 percent, 3 percent at 0.450 kg/min. Geometry 2: 0.125, 0.090 and 0.074 K/W against 0.1216, 0.0981 and 0.0955, so 2 percent higher, 8 percent lower and 23 percent lower; flow rates taken by order. No reason is given. Their Reynolds numbers (geometry 1: 92 to 457, geometry 2: 76 to 228) fit Table 2, unlike Fig 14. The publisher version of this paper may hold changed values and was not read."
+sanity_check: >
+  Pressure drop, friction of a rectangular duct with entry correction (Shah and London form, entry constants from memory), geometry 1:
+  7.8, 15.8, 24.0 and 41.0 psi unheated, 5.7, 13.5, 21.6 and 38.5 psi at 250 W, against measured means of 5.8, 12.7, 20.3 and 34.6;
+  geometry 2: 31.2 and 62.7 unheated, 22.9 and 53.3 at 250 W, against 29.4 and 53.8. Resistance with a plain sum (half water rise, fins of
+  the heater length, SiC base): 0.048, 0.043, 0.041, 0.039 against 0.0436, 0.0336, 0.0311, 0.0261 for geometry 1, and 0.032, 0.026 against 0.0304,
+  0.0245 for geometry 2; using the whole channel length as fins gives about half the measured value. Resistance with a 2D conduction model of plate and
+  fins, water marched along the channel and a parallel-plate entry formula: 0.0418, 0.0350, 0.0320, 0.0288 (-4, +4, +3, +10 percent)
+  and 0.0301, 0.0237 (-1, -3 percent). So the plain sum fails for geometry 1 and passes for geometry 2 at 10 percent; the reduced 2D model
+  passes nearly everywhere and the pressure formula passes within the width uncertainty. The case tests heat spreading along the plate and the inputs more than the flow solver.
+slice:
+  model: "half channel, half fin, whole length of 6.12 or 6.25 mm, SiC base, heater from 1 to 3.5 mm; the model the authors used"
+  cells: "6 x 8 x 32 (fluid half width x depth x length), 2 across the half fin, 3 through the base"
+  flow_unknowns: 35679
+  heat_unknowns: 25415
+  count_check: "the same counting rule gives exactly the 16,429 and 13,243 of the GH200 channel in engine-scope.md section 3.5 for 6 x 6 x 20"
+  memory: "about 0.75 GB direct in 64 bits, ESTIMATED by interpolation between the 16,429 and 53,487 rows of that table"
+  verdict: "fits, direct; unlike the staggered-fin coolers one strip can be held against the measured mean temperature"
+  not_shown: "that 32 cells along the flow with heater edges inside reach 2 percent"
+risks:
+  - "The camera may read low next to the bright, hotter pins (stated by the authors)."
+  - "Array is 1 to 3 percent wider than the heater: set the flow per channel from the number of channels, and the heat per cell from the heater flux. The plate is 12 mm wide, so some heat also spreads sideways."
+  - "Do not tune channel width or SiC conductivity to the result."
+value: Straight channels, single-phase laminar water, all controlling lengths stated, a measured solid conductivity and several flow rates; the whole unit cell fits in memory. Geometry 1 can become a graded case when the lost power is known; until then both coolers serve for reporting and for comparison with the authors' model.
+effort: medium
+changes:
+- '2027-01-02: first record, one reader.'
+- '2027-01-02 00:48 PST: second reading; page locators and pad position corrected, estimate of the lost power, plate thickness from Fig 3, proof for the exchanged labels and five contradictions added. No target, limit or grade changed.'
+- '2027-01-02 00:50 PST: grade B to C (lost power in pads and pins); geometry 2 from graded to report only; geometry 1 keeps its values and 10 percent, to be used once the lost power is known; viscosity now under package 10. Decided by the coordinator on the proposals of the second reader.'
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:48 PST, updated 2027-01-02 00:50 PST'
+  verdict: sound after fixes
+  confirmed: "From page images: geometry, flow rates, all seven resistances, the three exchanged labels. Plotted values within 0.15 K and 0.3 psi. Recomputed: Reynolds numbers, pressure drop against width, Table 6 conversions, unknown counts."
+  model_note: "The ESTIMATED sensitivities come from a reduced 2D model that lies between 2 percent below and 23 percent above the measured values; used for sensitivities only."
+  not_checked: "publisher version, DOI and volume, script of the first reader's 2D model"
