@@ -10,6 +10,8 @@ export interface GuideState { at: StepId | 'done'; wait?: boolean }
 export type GuideEvent = 'act' | 'elsewhere' | 'solved' | 'skip';
 export const ORDER: readonly StepId[] = ['welcome', 'open', 'compute', 'result', 'change', 'own'];
 export const GUIDE_KEY = 'amp-guide';
+/** the newest version whose news this visitor has seen (../news/seen.ts) */
+export const NEWS_KEY = 'amp-news';
 /** the example the second step points to: the first card of the page, 2D, one study, solved in about a second */
 export const PICKED = 'sapphire-lens-in-water';
 
@@ -56,4 +58,4 @@ export function parseState(text: string | null | undefined): GuideState | null {
 	} catch { return null; }
 }
 /** something of the site is stored here: settings or models of the visitor. All its keys start with "amp" */
-export const isKnown = (keys: readonly string[]): boolean => keys.some((k) => /^amp[-.:]/.test(k) && k !== GUIDE_KEY);
+export const isKnown = (keys: readonly string[]): boolean => keys.some((k) => /^amp[-.:]/.test(k) && k !== GUIDE_KEY && !k.startsWith(NEWS_KEY));

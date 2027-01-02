@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// "What is new" in the browser, at 1440 (mouse), 390 and 360 px (touch): who gets it, when, every way to close it and that
+// the action behind it happened, both ways of scrolling over it, the moment it ignores, two tabs, storage that is refused,
+// several missed versions, less motion, the help. Run by hand, not in CI. Any build will do.
+//   node scripts/news-check.ts <origin with base path> [--out <dir for pictures>] [--width 1440|390|360]
+import { mkdirSync, readdirSync } from 'node:fs';
+import { chromium, type BrowserContext, type BrowserContextOptions, type Page } from 'playwright-core';
+import { ENTRIES } from '../src/lib/news/entries.ts';
+
+const args = process.argv.slice(2), i = args.indexOf('--out'), out = i < 0 ? '' : args.splice(i, 2)[1]!, k = args.indexOf('--width'), only = k < 0 ? 0 : Number(args.splice(k, 2)[1]), origin = args[0]!.replace(/\/$/, '');
+if (out) mkdirSync(out, { recursive: true });
+const root = `${process.env.HOME}/Library/Caches/ms-playwright`;
+const shell = () => { const v = readdirSync(root).filter((x) => x.startsWith('chromium_headless_shell-')).sort().at(-1)!; return `${root}/${v}/${readdirSync(`${root}/${v}`).find((x) => x.startsWith('chrome-headless'))!}/chrome-headless-shell`; };
+const browser = await chromium.launch({ executablePath: process.env.AMP_CHROMIUM || shell(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+let bad = 0, n = 0;
+const say = (ok: boolean, what: string, more: unknown = '') => { n++; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : `: ${typeof more === 'string' ? more : JSON.stringify(more)}`}`); };
+const FILMS = ENTRIES[0]!.items.filter((x) => x.film).length, V = ENTRIES[0]!.version, BOX = '.whatsnew', MODEL = '/workbench?sim=steel-bar-rectangular';
+const shows = (p: Page, ms = 12000) => p.waitForSelector(BOX, { timeout: ms }).then(() => true, () => false);
+const gone = (p: Page, ms = 1500) => p.waitForFunction((q) => !document.querySelector(q), BOX, { timeout: ms }).then(() => true, () => false);
+const open = (p: Page) => p.locator(BOX).count().then((c) => c > 0);
+const seen = (p: Page) => p.evaluate(() => { try { return localStorage.getItem('amp-news'); } catch { return 'refused'; } });
+const top = (p: Page) => p.evaluate(() => Math.round(document.querySelector('.land .view')?.scrollTop ?? -1));
+const KNOWN = { 'amp.play.conditions': '1' };
+
+for (const [w, h] of [[1440, 900], [390, 844], [360, 800]] as const) {
+	if (only && only !== w) continue;
+	const touch = w < 500, at = (t: string) => `${w} ${t}`;
+	const visitor = async (kept: Record<string, string> | 'refused' | null, o: BrowserContextOptions = {}): Promise<BrowserContext> => {
+		const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, serviceWorkers: 'block', ...o });
+		await ctx.addInitScript((kept) => {
+			Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+			if (kept === 'refused') { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); return; }
+			if (location.protocol === 'about:') return;
+			// once per visitor, not per page
+			if (kept && !document.cookie.includes('set=1')) { document.cookie = 'set=1; path=/'; for (const [a, b] of Object.entries(kept)) localStorage.setItem(a, b); }
+		}, kept);
+		ctx.on('page', (p) => p.on('pageerror', (e) => say(false, at('page error'), String(e.stack).slice(0, 300))));
+		return ctx;
+	};
+	/** a returning visitor on a page, the box shown and past the moment in which it ignores what was under way */
+	const ready = async (route = '/', o: BrowserContextOptions = {}, kept: Record<string, string> = KNOWN) => { const c = await visitor(kept, o), p = await c.newPage(); await p.goto(origin + route); if (!(await shows(p))) say(false, at(`${route}: the box comes`)); await p.waitForTimeout(600); return p; };
+	const press = (p: Page, q: string) => (touch ? p.locator(q).first().tap() : p.locator(q).first().click());
+	const shot = async (p: Page, name: string) => { if (out) await p.screenshot({ path: `${out}/news-${w}-${name}.png` }); };
+	/** a finger from y to y2 in small steps */
+	const swipe = async (p: Page, x: number, y: number, y2: number) => { const s = await p.context().newCDPSession(p), steps = 10; await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); for (let j = 1; j <= steps; j++) { await s.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + ((y2 - y) * j) / steps }] }); await p.waitForTimeout(16); } await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await s.detach(); };
+	const closes = async (what: string, p: Page, worked: boolean, more: unknown = '') => { const g = await gone(p), v = await seen(p); say(g && worked && v === V, at(`${what}: closed, seen, and it did its work`), g && worked && v === V ? '' : { gone: g, worked, seen: v, more }); await p.context().close(); };
+
+	// ---- who gets it, and where
+	let p = await ready(); await shot(p, 'box');
+	const r = await p.evaluate((q) => { const b = document.querySelector(q)!.getBoundingClientRect(), x = document.querySelector(`${q} .corner button`)!.getBoundingClientRect(), hit = document.elementFromPoint(x.x + x.width / 2, x.y + x.height / 2); return { x: b.x, y: b.y, r: b.right, b: b.bottom, free: !!hit?.closest('.corner'), films: document.querySelectorAll(`${q} video`).length, focus: document.activeElement === document.body }; }, BOX);
+	say(r.x >= 0 && r.y >= 0 && r.r <= w && r.b <= h && r.free, at('a returning visitor: whole in the window, its X free'), r);
+	say(r.films === FILMS && r.focus, at('at most three films, the focus stays with the page'), r);
+	await p.mouse.move(5, h - 5); await p.mouse.move(w / 2, h / 2, { steps: 5 }); await p.keyboard.press('Tab'); await p.keyboard.press('Shift'); await press(p, `${BOX} h3`); await p.waitForTimeout(400);
+	say(await open(p), at('moving the pointer, Tab, Shift and a click inside leave it open'));
+	await press(p, `${BOX} .corner button`); await closes('X', p, true);
+	p = await ready(); await p.keyboard.press('Escape'); await gone(p); await p.reload(); await p.waitForTimeout(3500); say(!(await open(p)) && (await seen(p)) === V, at('Escape closes it, and it does not come again')); await p.context().close();
+	for (const route of ['/about', '/materials', MODEL]) { p = await ready(route); say(await open(p), at(`it comes on ${route}`)); await p.context().close(); }
+	let c = await visitor(KNOWN); p = await c.newPage(); await p.goto(`${origin}/play/cylinder-cavity`); await p.waitForTimeout(5000); say(!(await open(p)) && (await seen(p)) === null, at('not in Play')); await p.goto(`${origin}/about`); say(await shows(p), at('but on the page after it')); await c.close();
+	c = await visitor({ ...KNOWN, 'amp-news': V }); p = await c.newPage(); await p.goto(`${origin}/`); await p.waitForTimeout(4000); say(!(await open(p)), at('who has seen this version gets nothing')); await c.close();
+	c = await visitor({ ...KNOWN, 'amp-news': '99.0.0' }); p = await c.newPage(); await p.goto(`${origin}/#whats-new`); await shows(p); await p.keyboard.press('Escape'); await gone(p); say((await seen(p)) === '99.0.0', at('a page kept from before an update does not lower the stored version'), await seen(p)); await c.close();
+
+	// ---- going on closes it, and does its work at the first try
+	p = await ready(); const url = p.url(); await press(p, 'input[type=search]'); await closes(touch ? 'a tap in a field' : 'a click in a field', p, await p.evaluate(() => (document.activeElement as HTMLInputElement | null)?.type === 'search'));
+	p = await ready(); await p.evaluate(() => document.querySelector('.land .view')!.scrollTo({ top: 1200, behavior: 'instant' })); await p.waitForTimeout(300); say(await open(p), at('scrolling by the page itself does not close it'));
+	{ const spot = await p.evaluate((q) => { const b = document.querySelector(q)!.getBoundingClientRect(); for (const a of document.querySelectorAll<HTMLElement>('.land .card a')) { const r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; if (r.width && y > 90 && y < innerHeight - 10 && x > 0 && x < innerWidth && (y < b.top - 15 || y > b.bottom + 15 || x < b.left - 15 || x > b.right + 15) && document.elementFromPoint(x, y)?.closest('a') === a) return { x, y }; } return null; }, BOX); if (!spot) say(false, at('a card beside the box')); else { if (touch) await p.touchscreen.tap(spot.x, spot.y); else await p.mouse.click(spot.x, spot.y); await p.waitForURL((u) => u.href !== url, { timeout: 8000 }).catch(() => {}); await closes('a card', p, /workbench|play/.test(p.url()), p.url()); } }
+	p = await ready(MODEL); await p.waitForFunction(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')?.disabled === false); const before = await p.evaluate(() => /solved/.test(document.querySelector('header')!.innerText)); await press(p, 'header [aria-label="Compute"]'); const solved = await p.waitForFunction(() => /\bsolved \d/.test(document.querySelector('header')!.textContent ?? ''), null, { timeout: 30000 }).then(() => true, () => false); await closes('Compute', p, !before && solved, { before, solved });
+	p = await ready(); await p.keyboard.press('/'); await closes('a shortcut key', p, await p.evaluate(() => (document.activeElement as HTMLInputElement | null)?.type === 'search'));
+	p = await ready(); await p.keyboard.press('?'); await closes('the key of the help', p, await p.waitForSelector('dialog[open]', { timeout: 4000 }).then(() => true, () => false));
+	p = await ready(); await p.evaluate(() => document.querySelector<HTMLInputElement>('input[type=search]')!.focus()); say(await open(p), at('a focus moved by script leaves it open')); await p.keyboard.insertText('horn'); await closes('text put in without keys', p, (await p.evaluate(() => document.querySelector<HTMLInputElement>('input[type=search]')!.value)) === 'horn');
+	p = await ready(); await p.evaluate(() => document.querySelector<HTMLAnchorElement>('header nav a[href$="/about"]')!.click()); await p.waitForURL(/about/); await p.waitForTimeout(3500); await closes('another page', p, true);
+	p = await ready('/materials'); { const link = p.locator('a[href*="/materials/"]:visible').last(), was = p.url(); await link.evaluate((e: HTMLElement) => e.click()); await p.waitForURL((u) => u.href !== was, { timeout: 5000 }).catch(() => {}); await closes('another page without a reload', p, p.url() !== was); }
+	p = await ready(); { const link = p.locator(`${BOX} a`).first(), to = (await link.getAttribute('href'))!; await (touch ? link.tap() : link.click()); await p.waitForURL(new RegExp(to.split('?')[1]!)).catch(() => {}); await closes('a link in it', p, p.url().includes(to)); }
+	p = await ready(); await press(p, `${BOX} .link:has-text("settings")`); await closes('its link to the settings', p, await p.waitForSelector('select[aria-label="Memory for solving"]', { timeout: 4000 }).then(() => true, () => false));
+
+	// ---- scrolling, over it and beside it
+	for (const [what, over] of [['beside', false], ['over', true]] as const) {
+		p = await ready(); const b = (await p.locator(BOX).boundingBox())!, x = w / 2, y = over ? b.y + b.height / 2 : b.y + b.height + 30;
+		if (touch) await swipe(p, x, y, y - 200); else { await p.mouse.move(x, y); for (let j = 0; j < 5; j++) { await p.mouse.wheel(0, 60); await p.waitForTimeout(30); } }
+		await p.waitForTimeout(touch ? 900 : 200); const s = await top(p); await closes(`${touch ? 'a swipe' : 'the wheel'} ${what} it`, p, touch ? s >= 150 : s === 300, s);
+	}
+	if (!touch) {
+		p = await ready(MODEL); await p.locator('header [aria-label="Compute"]').waitFor(); await p.evaluate(() => { const g = window as unknown as { __w: number }; g.__w = 0; document.querySelector('.graphics')!.addEventListener('wheel', () => { g.__w++; }); });
+		const b = (await p.locator(BOX).boundingBox())!; await p.mouse.move(b.x + b.width - 60, b.y + b.height - 60); await p.mouse.wheel(0, -120); await p.waitForTimeout(200); await closes('the wheel over it, above a picture', p, (await p.evaluate(() => (window as unknown as { __w: number }).__w)) === 1);
+		p = await ready(MODEL); const ticks = () => p.evaluate(() => [...document.querySelectorAll('.graphics svg text')].map((e) => { const q = e.getBoundingClientRect(); return `${e.textContent} ${Math.round(q.x)} ${Math.round(q.y)}`; }).join()), from = await ticks();
+		await p.mouse.move(1250, 600); await p.mouse.down(); await p.mouse.move(1300, 640, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(300); const to = await ticks(); await closes('a drag in the picture', p, from.length > 0 && from !== to, { from: from.slice(0, 80), to: to.slice(0, 80) });
+	}
+	{ // a low window: the box scrolls first
+		p = await ready('/', { viewport: { width: w, height: touch ? 300 : 200 } }); const inner = () => p.evaluate((q) => { const e = document.querySelector(`${q} .in`)!; return [Math.round(e.scrollTop), e.scrollHeight - e.clientHeight]; }, BOX), [, room] = await inner();
+		const go = async () => { if (touch) await swipe(p, w / 2, 220, 60); else { await p.mouse.move(w / 2, 100); await p.mouse.wheel(0, 40); } await p.waitForTimeout(700); };
+		await go(); const isOpen = await open(p); say(room! > 20 && isOpen && (await inner())[0]! > 0 && (await top(p)) === 0, at('a low window: its own text scrolls, the page does not'), { room, isOpen });
+		for (let j = 0; j < 12 && (await open(p)); j++) { const [s, m] = await inner(); if (s! >= m! - 1) break; await go(); }
+		const was = await top(p); await go(); await closes('a low window, at the end of its text', p, (await top(p)) > was);
+	}
+
+	{ // the same by keys
+		p = await ready('/', { viewport: { width: w, height: touch ? 300 : 200 } }); const inner = () => p.evaluate((q) => { const e = document.querySelector(`${q} .in`)!; return e.scrollHeight - e.clientHeight - e.scrollTop; }, BOX), all = await inner(), ways: number[] = [];
+		for (const key of ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Shift+Space']) { await p.keyboard.press(key); ways.push(Math.round(all - (await inner()))); }
+		say((await open(p)) && ways[0]! > 0 && ways[1] === 0 && ways[2]! > 0 && ways[3] === 0 && ways[4]! > 0 && ways[5] === 0 && (await top(p)) === 0, at('a low window: arrows, PageDown, PageUp and Space scroll its text'), ways);
+		for (let j = 0; j < 12 && (await inner()) > 1; j++) await p.keyboard.press('PageDown'); await p.keyboard.press('PageDown'); await closes('a low window, PageDown at the end of its text', p, true);
+	}
+	// but a key belongs to what has the focus: Space presses a button, an arrow moves in the model tree
+	p = await ready('/', { viewport: { width: w, height: touch ? 300 : 200 } }); await p.evaluate(() => document.querySelector<HTMLButtonElement>('header [aria-label="Help"]')!.focus()); await p.keyboard.press('Space'); await closes('a low window, Space on a focused button', p, await p.waitForSelector('dialog[open]', { timeout: 4000 }).then(() => true, () => false));
+	if (!touch) { p = await ready(MODEL, { viewport: { width: w, height: 200 } }); const row = () => p.evaluate(() => document.activeElement?.closest('[data-row]')?.getAttribute('data-row') ?? document.querySelector('[role=tree] [aria-selected=true]')?.getAttribute('data-row') ?? ''); await p.evaluate(() => { const t = document.querySelector<HTMLElement>('[role=tree]')!; (t.querySelector<HTMLElement>('[tabindex="0"]') ?? t).focus(); }); const was = await row(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(200); const is = await row(); await closes('a low window, an arrow in the model tree', p, was !== is, { was, is }); }
+	// text marked in it can be copied; a modifier key alone is no going on
+	p = await ready(); await p.evaluate((q) => { const g = window as unknown as { __c: string }; g.__c = ''; addEventListener('copy', () => { g.__c = String(getSelection()); }); const r = document.createRange(); r.selectNodeContents(document.querySelector(`${q} h3`)!); getSelection()!.removeAllRanges(); getSelection()!.addRange(r); }, BOX);
+	for (const key of ['Control', 'Meta', 'Alt']) await p.keyboard.press(key); await p.keyboard.press('ControlOrMeta+c'); await p.waitForTimeout(400); say((await open(p)) && (await p.evaluate(() => (window as unknown as { __c: string }).__c)) === ENTRIES[0]!.items[0]!.title, at('marked text is copied, and it stays open')); await p.evaluate(() => getSelection()!.removeAllRanges()); await p.keyboard.press('ControlOrMeta+c'); await closes('the same keys with nothing marked', p, true);
+
+	// ---- a question of the page: the half-wave dipole with a mesh that is too large
+	for (const asked of [false, true]) {
+		c = await visitor(KNOWN); let changed = 0; await c.route('**/*.js', async (x) => { const f = await x.fetch(), t = await f.text(), u = t.replace('hmax: 15 mm, grading: 0.6', () => { changed++; return 'hmax: 0.5 mm, grading: 0.6'; }); await x.fulfill({ response: f, body: u }); });
+		p = await c.newPage(); await p.addInitScript((q) => { const g = window as unknown as { __s: string[] }; g.__s = []; new MutationObserver(() => { for (const [name, sel] of [['box', q], ['question', '[data-asks]']] as const) if (!g.__s.includes(name) && document.querySelector(sel)) g.__s.push(name); }).observe(document, { childList: true, subtree: true }); }, BOX);
+		await p.goto(`${origin}/workbench?sim=half-wave-dipole${asked ? '#whats-new' : ''}`); await p.waitForFunction(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')?.disabled === false); if (asked) { await shows(p); await p.waitForTimeout(1200); } await p.evaluate(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')!.click()); const q = await p.waitForSelector('[data-asks]', { state: 'attached', timeout: 30000 }).then(() => true, () => false); await p.waitForTimeout(asked ? 800 : 6000);
+		const order = await p.evaluate(() => (window as unknown as { __s: string[] }).__s), o = await open(p); say(changed === 1 && q && !o && (asked ? order.join() === 'box,question' : !order.includes('box')), at(asked ? 'the question comes while it is open: it goes' : 'not over the question "Compute anyway"'), { changed, q, o, order }); await shot(p, asked ? 'asked-open' : 'asked'); await c.close();
+	}
+
+	// ---- what was under way when it came
+	c = await visitor(KNOWN); await c.addInitScript((q) => { new MutationObserver((_, o) => { if (!document.querySelector(q)) return; o.disconnect(); const g = window as unknown as { __n: number }; g.__n = 0; const b = document.querySelector<HTMLElement>('input[type=search]')!; b.addEventListener('pointerdown', () => g.__n++);
+		setTimeout(() => { b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); dispatchEvent(new KeyboardEvent('keydown', { key: 'j', code: 'KeyJ' })); }, 200); }).observe(document, { childList: true, subtree: true }); }, BOX);
+	p = await c.newPage(); await p.goto(`${origin}/`); await shows(p); await p.waitForTimeout(900); say((await open(p)) && (await p.evaluate(() => (window as unknown as { __n: number }).__n)) === 1, at('a press and a key in its first moment do their work and leave it open')); await c.close();
+	// a slow computer may leave gaps in the turning, which make it two movements: then once more
+	for (let tries = 0, done = touch; !done && tries < 4; tries++) {
+		c = await visitor(KNOWN); await c.addInitScript(() => { const g = window as unknown as { __g: number }; let last = 0; g.__g = 0; addEventListener('wheel', () => { const t = performance.now(); if (last) g.__g = Math.max(g.__g, t - last); last = t; }, true); });
+		p = await c.newPage(); await p.goto(`${origin}/#whats-new`); await p.mouse.move(w - 100, h - 40);
+		for (let j = 0, left = 10; left && j < 200; j++) { await p.mouse.wheel(0, 20); await p.waitForTimeout(40); if (await open(p)) left--; }
+		const gap = await p.evaluate(() => (window as unknown as { __g: number }).__g), s = await top(p), o = await open(p);
+		if (gap < 290 || tries === 3) {
+			done = true;
+			if (tries % 2) { await p.waitForTimeout(400); await p.mouse.wheel(0, 20); } else for (let j = 0; j < 60 && (await open(p)); j++) { await p.mouse.wheel(0, 20); await p.waitForTimeout(40); }
+			say(o && s > 100 && (await gone(p)), at('a wheel that runs on from its first moment leaves it open, but not for ever'), { s, o, gap: Math.round(gap) });
+		}
+		await c.close();
+	}
+
+	// Compute in its first moment: the run closes it, and it was not read
+	c = await visitor({ ...KNOWN, 'amp-news': V }); p = await c.newPage(); await p.goto(origin + MODEL); await p.waitForFunction(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')?.disabled === false); await p.evaluate(() => localStorage.setItem('amp-news', '0.3.14'));
+	await p.evaluate((q) => { const g = window as unknown as { __t: number }; g.__t = 0; new MutationObserver((_, o) => { if (!document.querySelector(q)) return; o.disconnect(); setTimeout(() => { g.__t = 1; document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')!.click(); }, 120); }).observe(document, { childList: true, subtree: true }); }, BOX);
+	await press(p, 'header [aria-label="Help"]'); await p.locator('dialog button:has-text("What is new")').click(); await p.waitForFunction(() => (window as unknown as { __t: number }).__t === 1); say((await gone(p, 1200)) && (await seen(p)) === '0.3.14', at('Compute in its first moment: the run closes it, and it counts as not read'), await seen(p));
+	await p.waitForFunction(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')?.disabled === false); await p.evaluate((q) => { const g = window as unknown as { __t: number }; g.__t = 0; new MutationObserver((_, o) => { if (!document.querySelector(q)) return; o.disconnect(); setTimeout(() => { g.__t = 1; document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')!.click(); }, 120); }).observe(document, { childList: true, subtree: true }); }, BOX);
+	await press(p, 'header [aria-label="Help"]'); await p.locator('dialog button:has-text("What is new")').click(); await p.waitForFunction(() => (window as unknown as { __t: number }).__t === 1); say((await gone(p, 1200)) && (await seen(p)) === V, at('the same once more: now it counts as seen'), await seen(p)); await c.close();
+	// it opens whole: the stills are there when the box comes, and stay until the films have a picture
+	c = await visitor(KNOWN); await c.route(/previews\/new/, async (x) => { await new Promise((z) => setTimeout(z, 700)); await x.continue(); }); await c.addInitScript((q) => { const g = window as unknown as { __o: string[] }; g.__o = []; const f = () => { const b = document.querySelector(q); if (b) g.__o.push([...b.querySelectorAll('.film')].map((e) => { const i = e.querySelector('img'), v = e.querySelector('video'); /* the still lies behind the film all the time; what a film says of its own state can lag behind what it draws */ return !i?.complete || !i.naturalWidth ? 'empty' : v && getComputedStyle(v).opacity === '1' ? 'film' : 'still'; }).join()); requestAnimationFrame(f); }; f(); }, BOX);
+	p = await c.newPage(); await p.goto(`${origin}/`); await shows(p); await p.waitForTimeout(3000); { const o = (await p.evaluate(() => (window as unknown as { __o: string[] }).__o)).filter((x, j, l) => x !== l[j - 1]); say(o[0] === Array(FILMS).fill('still').join() && o.at(-1) === Array(FILMS).fill('film').join() && !o.some((x) => x.includes('empty')), at('opening: stills at once, then the films, never empty'), o); } await c.close();
+
+	// ---- two tabs
+	c = await visitor(KNOWN); const a = await c.newPage(); await a.goto(`${origin}/`); await shows(a); const d = await c.newPage(); await d.goto(`${origin}/about`); const both = await shows(d); await d.waitForTimeout(600); await d.keyboard.press('Escape'); say(both && (await gone(d)) && (await gone(a)), at('closed in one tab, gone in the other')); await c.close();
+
+	// ---- a first visitor
+	const step = (q: Page, s: string) => q.waitForFunction((x) => (document.querySelector('[data-guide]') as HTMLElement | null)?.dataset.guide === x, s, { timeout: 30000 }).then(() => q.waitForTimeout(400)).then(() => true, () => false);
+	const toEnd = async (q: Page) => { await step(q, 'welcome'); await press(q, '.welcome .next'); await step(q, 'open'); await q.goto(origin + MODEL); await step(q, 'compute'); await press(q, 'header [aria-label="Compute"]'); await step(q, 'result'); await press(q, 'header .line, header .tools'); await step(q, 'change'); await press(q, 'header .line, header .tools'); return step(q, 'own'); };
+	for (const kept of [null, 'refused'] as const) {
+		const is = (t: string) => at(`first visit${kept ? ', storage refused' : ''}: ${t}`);
+		c = await visitor(kept); p = await c.newPage(); await p.goto(`${origin}/`); await step(p, 'welcome');
+		say((await p.locator('.welcome .new').innerText()).includes(ENTRIES[0]!.short) && !(await open(p)), is('the line in step 1, no box')); await shot(p, `welcome${kept ? '-refused' : ''}`);
+		say((await p.evaluate(() => { const e = document.querySelector('.welcome .in')!; return e.scrollHeight - e.clientHeight; })) === 0, is('the welcome fits'));
+		const end = await toEnd(p), early = await open(p); await press(p, '.guide .foot button'); const t = Date.now(), came = await shows(p); say(end && !early && came, is('the box after the last step'), `${Date.now() - t} ms`);
+		await p.waitForTimeout(600); await p.keyboard.press('Escape'); await gone(p); await p.goto(`${origin}/`); await p.waitForTimeout(4000); say(!(await open(p)) && !(await p.locator('.welcome').count()), is('then nothing more'));
+		if (!kept) { // again from the help
+			await press(p, 'header [aria-label="Help"]'); await p.locator('dialog button:has-text("Show the guide again")').click(); const end2 = await toEnd(p); await press(p, '.guide .foot button'); await p.waitForTimeout(4500); say(end2 && !(await open(p)), is('the guide again: no box at its end'));
+		}
+		await c.close();
+	}
+	c = await visitor(null); p = await c.newPage(); await p.goto(`${origin}/`); await step(p, 'welcome'); await press(p, '.welcome [aria-label="Skip the guide"]'); await p.waitForTimeout(4000); say(!(await open(p)) && (await seen(p)) === V, at('Skip: no box, the version counts as seen'), await seen(p));
+	await press(p, 'header [aria-label="Help"]'); await p.locator('dialog button:has-text("What is new")').click(); say(await shows(p), at('the help opens it')); await c.close();
+	c = await visitor(null); p = await c.newPage(); await p.goto(`${origin}/`); await step(p, 'welcome'); await p.keyboard.press('Escape'); await p.waitForTimeout(4000); say(!(await open(p)) && (await seen(p)) === V, at('Escape at the welcome: the same')); await c.close();
+	c = await visitor(null); p = await c.newPage(); await p.goto(`${origin}/#whats-new`); await shows(p); await p.waitForTimeout(600); await p.keyboard.press('Escape'); await gone(p); say(await step(p, 'welcome') && !(await p.evaluate(() => localStorage.getItem('amp-guide') ?? '')).includes('done'), at('a first visitor with its address: one Escape closes it and leaves the guide')); await c.close();
+	// the last step by what it says: another page
+	c = await visitor({ 'amp-guide': '{"at":"own"}' }); p = await c.newPage(); await p.goto(origin + MODEL); await step(p, 'own'); await press(p, 'header [aria-label="New model"]'); say(await shows(p), at('the last step by New: the box comes after it'), p.url().replace(origin, '')); await c.close();
+	// it does not come over a run: one that lasts
+	c = await visitor(KNOWN); p = await c.newPage(); await p.route('**/*', async (x) => { if (/News[^/]*\.js/.test(x.request().url())) await new Promise((z) => setTimeout(z, 300)); await x.continue(); }); await p.goto(`${origin}/workbench?sim=half-wave-dipole`);
+	await p.waitForFunction(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')?.disabled === false); await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector<HTMLButtonElement>('header [aria-label="Compute"]')!.click());
+	{ let over = 0, looks = 0; for (let j = 0; j < 100; j++) { const s = await p.evaluate((q) => [/\bsolved \d/.test(document.querySelector('header')!.textContent ?? ''), !!document.querySelector(q)], BOX); if (s[0]) break; looks++; if (s[1]) over++; await p.waitForTimeout(100); } say(looks > 5 && !over, at('not over a run'), { looks, over }); } await c.close();
+
+	// ---- several missed: a newer version is put in front of the entries of this build
+	c = await visitor({ ...KNOWN, 'amp-news': '0.3.14' }); await c.route('**/*.js', async (x) => { const f = await x.fetch(), t = await f.text(); await x.fulfill({ response: f, body: t.replace(/\[\{version:([`"'])0\.3\.15\1/, (m) => `[{version:"0.3.17",date:"2027-01-09",title:"A newer thing",short:"x",items:[{title:"One",text:"One sentence.",film:"sweep"}]},${m.slice(1)}`) }); });
+	p = await c.newPage(); await p.goto(`${origin}/`); await shows(p); await p.waitForTimeout(600); const many = await p.evaluate((q) => [document.querySelector(`${q} b`)?.textContent, [...document.querySelectorAll(`${q} li`)].map((e) => e.textContent?.replace(/\s+/g, ' ').trim()), document.querySelectorAll(`${q} .film`).length], BOX); await shot(p, 'missed'); await p.keyboard.press('Escape'); await gone(p);
+	say(many[0] === 'A newer thing' && (many[1] as string[]).join() === `0.3.15 ${ENTRIES.find((e) => e.version === '0.3.15')?.title}` && many[2] === 1 && (await seen(p)) === '0.3.17', at('two missed: the newer in full, the older in one line'), many); await c.close();
+
+	// ---- less motion, a script, nothing fetched for others
+	p = await ready('/', { reducedMotion: 'reduce' }); say(await p.evaluate((q) => !document.querySelector(`${q} video`) && document.querySelectorAll(`${q} img`).length > 0 && document.querySelector(`${q} .pulse`)!.getAnimations().length === 0, BOX), at('less motion: stills, a still frame')); const t1 = Date.now(); await p.keyboard.press('Escape'); await gone(p); say(Date.now() - t1 < 150, at('less motion: gone at once'), `${Date.now() - t1} ms`); await p.context().close();
+	c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); await c.addInitScript(() => localStorage.setItem('amp.play.conditions', '1')); p = await c.newPage(); const asked: string[] = []; p.on('request', (x) => asked.push(x.url())); await p.goto(`${origin}/`); await p.waitForTimeout(4000); say(!(await open(p)) && !asked.some((x) => x.includes('previews/new')), at('a script as it comes: no box, no film fetched')); await c.close();
+}
+await browser.close();
+console.log(`${n - bad} of ${n} passed`);
+process.exit(bad ? 1 : 0);
