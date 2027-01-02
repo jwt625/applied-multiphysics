@@ -256,6 +256,8 @@
 	let framePhase = $state<number | null>(null);
 	/** the formula and result that an animation was started on */
 	let frameOf = '';
+	/** the step changes under a running period, which goes on */
+	let carryOn = $state(false);
 	/** copies of the periodic cell chosen on the plot; null = as the model's array dataset has it */
 	let arrUser = $state.raw<{ on: boolean; counts: number[]; phase: ArrayPhase } | null>(null);
 	let frameMs = $state(0);
@@ -1687,9 +1689,11 @@
 	function putStep(k: number) {
 		stepWanted = null;
 		if (!stepsHere.includes(k)) return;
-		if (seqOn) endAnim();
+		// a period goes on at the new step; a run over steps or values ends
+		if (seqOn && !frameOn) endAnim();
 		const saved = !!(g2 && gBase);
-		if (!saved) step = k;
+		if (!saved) { step = k; if (animOn) stepHome = k; }
+		if (frameOn && saved && k !== stepNow) { seqTok++; reading = -1; seqSpan = null; carryOn = true; }
 		onstep?.(saved && k === stepOwn ? null : k, saved);
 	}
 	$effect(() => {
@@ -2016,7 +2020,10 @@
 	/** said in the bar of the animation: how the moving picture differs from the still one, or why there is no period */
 	const animNote = $derived.by(() => (periodNo ? { text: 'no period', tip: periodNo } : frameOn && (alt ? aDiffers : gMove?.motion.kind === 'formula' && gMove.motion.differs) ? { text: 'real fields', tip: DIFFERS } : null));
 	// a period that turns out to have instants without a value, or another formula without one: back to the still picture
-	$effect(() => { if (animOn && animKind?.id === 'harmonic' && (periodNo || (settled && !kinds.some((k) => k.id === 'harmonic')) || (frameOn && gKey0 !== frameOf))) untrack(endAnim); });
+	$effect(() => { if (animOn && animKind?.id === 'harmonic' && (periodNo || (settled && !kinds.some((k) => k.id === 'harmonic')) || (frameOn && gKey0 !== frameOf && !carryOn))) untrack(endAnim); });
+	// another step was chosen while a period computed frame by frame runs: the same formula there, with its own colour range
+	$effect(() => { if (frameOn && carryOn && gKey0 && gKey0 !== frameOf) { frameOf = gKey0; carryOn = false; untrack(() => void runAgain()); } });
+	async function runAgain() { const at = animFrame; await runSequence(); if (!playing && frameOn) await showFrame(at, seqTok); }
 	/** the view that a turn swings around; a camera moved by hand stops it, and playing on swings around the new view */
 	let turnHome: { look: NonNullable<ReturnType<typeof cameraLook>>; at: number; of: string } | null = null;
 	const SWING = (22 * Math.PI) / 180;
@@ -2108,7 +2115,7 @@
 			stepHome = step; pointHome = s.active;
 			// the movement goes on from the still picture: a driven solid at the phase of the largest motion, any other plot and
 			// every real mode at phase 0, not where the previous animation ended; a complex field without a plot keeps its phase
-			const still = alt ? (aStill ?? 0) : g2 && motion?.im && motion.phase !== null ? motion.phase - (wv?.phase0 ?? 0) : g2 || !isComplex(wv) ? 0 : null;
+			const still = alt ? (aStill ?? 0) : g2 && motion?.im && motion.phase !== null ? motion.phase - (wv?.phase0 ?? 0) : g2 || !isComplex(wv) ? -(wv?.lead ?? 0) : null;
 			if (animKind.id === 'turn') phase = 0;
 			if (animKind.id === 'harmonic' && still !== null) phase = (still + 2 * Math.PI) % (2 * Math.PI);
 		}
@@ -2157,7 +2164,7 @@
 		finally { rec?.close(); saving = -1; if (!seq) phase = back; }
 	}
 	function endAnim() {
-		seqTok++; animOn = false; playing = false; reading = -1; seqSpan = null; seqStep = null; framePhase = null;
+		seqTok++; animOn = false; carryOn = false; playing = false; reading = -1; seqSpan = null; seqStep = null; framePhase = null;
 		s.keepPoints(null);
 		// back to what was shown before
 		if (stepHome !== null && (ownSteps.includes(stepHome) || !sol)) step = stepHome;

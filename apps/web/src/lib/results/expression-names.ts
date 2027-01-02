@@ -6,7 +6,7 @@
 //   parameter formulas   parameters that resolve, without the one being written and those made from it; functions
 import { RESULT_FUNCTIONS, symbolsFor, units, type ParamInfo } from '@amp/spec';
 import { EXPRESSION_FUNCTIONS } from '@amp/core/expr';
-import { azimuthalOrder, compileFieldExpr, oneName, ownerOf, partnerOf, scalarPerStep } from '@amp/post';
+import { aheadOf, azimuthalOrder, compileFieldExpr, oneName, ownerOf, partnerOf, scalarPerStep } from '@amp/post';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import type { PhysicsExports } from '../engine/physics.ts';
 import { physicsInfo } from '../icons/map.ts';
@@ -50,6 +50,8 @@ export const FUNCTION_WORDS: Record<string, string> = {
 const WAVE = '; complex: real(), imag(), abs() and arg() give its parts';
 /** the plain name of a real part whose imaginary part is stored under another name */
 const REAL_PART = '; the real part: imag(), abs() and arg() give the rest';
+/** the field along a guide */
+const AHEAD = '; its amplitude: it runs a quarter period ahead of Ex, which real(), imag() and arg() count in';
 const functionsOf = (names: readonly string[]): ExprGroup => ({
 	id: 'functions', title: 'Functions and constants',
 	names: [...names.map((n): ExprName => ({ insert: `${n}()`, back: 1, text: FUNCTION_WORDS[n] ?? '', unit: '' })), { insert: 'pi', text: 'circle constant', unit: '', value: '3.14159' }],
@@ -153,7 +155,7 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 			if (f.components > 1) {
 				if (moves && !(f.unit === 'm' && f.space.startsWith('H1'))) continue;
 				vector(name, text, f.unit, whole ? [] : axes.filter((c) => compiles(`${id}.${name}.${c}`) !== null), some);
-			} else if (!whole && compiles(`${id}.${name}`) !== null) names.push({ insert: `${id}.${name}`, text: text + some + (partnerOf(sol!.fields, f) ? REAL_PART : ''), unit: f.unit });
+			} else if (!whole && compiles(`${id}.${name}`) !== null) names.push({ insert: `${id}.${name}`, text: text + some + (aheadOf(sol!.fields, f) ? AHEAD : partnerOf(sol!.fields, f) ? REAL_PART : ''), unit: f.unit });
 		}
 		if (!whole) {
 			const all = Object.entries(sol!.scalars), pre = `${id}.`, tagged = all.filter(([k]) => k.startsWith(pre));

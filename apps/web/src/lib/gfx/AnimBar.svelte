@@ -47,13 +47,12 @@
 </div>
 
 <style>
-	/* one line at every width: the slider and the lists give way first, then the line scrolls */
-	.anim { display: flex; width: fit-content; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 3px; align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 1px; }
+	/* the slider and the lists give way first, then the bar takes another line: no word of it is cut off */
+	.anim { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; gap: 3px; align-items: center; background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 1px; }
 	.anim > select { flex: 0 1 auto; min-width: 44px; }
-	.sl { display: flex; flex: 0 1 130px; min-width: 44px; }
-	.k { font-size: 11px; color: var(--ink-2); padding: 0 4px; }
-	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+	.sl { display: flex; flex: 1 1 56px; min-width: 56px; max-width: 130px; }
+	.k { font-size: 11px; color: var(--ink-2); padding: 0 4px; white-space: nowrap; }
+	.v { font-size: 11px; color: var(--ink-2); white-space: nowrap; flex: none; }
 	.v.ph { min-width: 34px; }
-	.note { flex: none; }
-	.err { color: var(--warn); }
+	.err { color: var(--warn); white-space: normal; flex: 0 1 auto; }
 </style>

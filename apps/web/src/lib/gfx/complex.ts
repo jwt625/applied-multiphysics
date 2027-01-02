@@ -5,7 +5,7 @@
 // phi = omega t (time convention exp(+j omega t)). Pure functions on plain arrays (Node tests: test/e6-complex.test.ts).
 
 import type { FieldData } from '@amp/spec/types';
-import { givenName } from '@amp/post/pairs';
+import { aheadOf, givenName } from '@amp/post/pairs';
 
 export type ComplexPart = 're' | 'im' | 'abs' | 'arg' | 'inst';
 export const COMPLEX_PARTS: ComplexPart[] = ['re', 'im', 'abs', 'arg', 'inst'];
@@ -143,6 +143,8 @@ export function partLabel(part: ComplexPart, base: string): string {
 
 /** Name of a stored field for a reader: a part of a wave by the name of the wave. */
 export function partName(fields: readonly FieldData[], f: FieldData): string {
+	// E_z = j (Ez + j EzIm): what is stored as EzIm is the real part with the other sign
+	if (f.name.endsWith('Im') && aheadOf(fields, f)) return `-Re ${f.name.slice(0, -2)}`;
 	const g = givenName(fields, f.name, f.physics);
 	return g.name === f.name ? f.name : partLabel(g.fn === 'imag' ? 'im' : g.fn === 'abs' ? 'abs' : 're', g.name);
 }

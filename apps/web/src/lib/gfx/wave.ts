@@ -5,7 +5,7 @@
 // a length, or von Mises. The length of a rotating vector is not |u| times a cosine, so a stored magnitude is never
 // animated itself: |u| is traced back to u, and von Mises to the stress components. Pure (test/wave.test.ts).
 import type { FieldData } from '@amp/spec/types';
-import { MATERIAL, ownerOf, partnerOf } from '@amp/post/pairs';
+import { aheadOf, MATERIAL, ownerOf, partnerOf } from '@amp/post/pairs';
 import type { WaveMode } from './renderer2d.ts';
 
 export interface WavePart { re: FieldData; im: FieldData | null; /** component of the fields */ k: number }
@@ -15,6 +15,8 @@ export interface Wave {
 	parts: WavePart[];
 	/** phase at which the plot stands still: 0 for Re, -pi/2 for Im */
 	phase0: number;
+	/** the field runs ahead of the stored numbers by this phase; they are its amplitude, which the still plot shows */
+	lead?: number;
 	/** name of the complex field */
 	base: string;
 	/** a formula: its name or text, which stays the label while it moves */
@@ -57,8 +59,8 @@ export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number,
 	// a permittivity, and its loss, turn with no phase
 	if (MATERIAL.test(f.name)) return null;
 	// the real part under the plain name, the imaginary one under another: both are needed to move either
-	const own = ownerOf(fields, f), by = own ? f : partnerOf(fields, f);
-	if (by) return { kind: 'part', parts: partsOf(own ?? f, by, comp), phase0: own ? -Math.PI / 2 : 0, base: (own ?? f).name };
+	const own = ownerOf(fields, f), by = own ? f : partnerOf(fields, f), lead = aheadOf(fields, f) ? { lead: Math.PI / 2 } : {};
+	if (by) return { kind: 'part', parts: partsOf(own ?? f, by, comp), phase0: own ? -Math.PI / 2 : 0, base: (own ?? f).name, ...lead };
 	const m = /^(.*)_(re|im|abs)$/.exec(f.name);
 	if (m) {
 		const re = mate(fields, f, `${m[1]}_re`), im = mate(fields, f, `${m[1]}_im`);
@@ -76,7 +78,7 @@ export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number,
 		}
 	}
 	// von Mises or a length of a real mode has no sign: it goes with |cos|
-	return eigen ? { kind: f.components === 1 && /^(mises|norm)/.test(f.name) ? 'norm' : 'part', parts: partsOf(f, null, comp), phase0: 0, base: f.name } : null;
+	return eigen ? { kind: f.components === 1 && /^(mises|norm)/.test(f.name) ? 'norm' : 'part', parts: partsOf(f, null, comp), phase0: 0, base: f.name, ...lead } : null;
 }
 
 /** `n` is the length of the complex vector re + j im at the nodes (checked on up to 400 of them). */
@@ -109,7 +111,7 @@ const cis = (t: number): [number, number] => [Math.cos(t), Math.sin(t)];
 /** How a wave is drawn: standing still (as the plot names it), at a phase of its period, or scaled by a load factor. */
 export function drawnAs(w: Wave, at: { phase: number } | { load: number } | null): { mode: WaveMode; cs: [number, number] } {
 	const live: WaveMode = w.kind === 'mises' ? 'mises' : w.parts.length > 1 || w.kind === 'norm' ? 'norm' : 'signed';
-	if (at && 'phase' in at) return { mode: live, cs: cis(at.phase + w.phase0) };
+	if (at && 'phase' in at) return { mode: live, cs: cis(at.phase + w.phase0 + (w.lead ?? 0)) };
 	const cs: [number, number] = at ? [at.load, 0] : cis(w.phase0);
 	return { mode: at || w.kind === 'part' || w.kind === 'mises' ? live : w.kind === 'arg' ? 'arg' : 'abs', cs };
 }
@@ -156,7 +158,7 @@ export function wavePeak(re: Float32Array, im: Float32Array | null, nc: number, 
 }
 
 /** Label of the animated quantity. */
-export const waveLabel = (w: Wave): string => (w.label ? (w.kind === 'abs' ? `Re(${/^abs\((.*)\)$/.exec(w.label)?.[1] ?? w.label} e^jφ)` : w.label) : w.kind === 'mises' ? 'von Mises stress of Re(σ e^jφ)' : w.parts.length > 1 ? `|Re(${w.base} e^jφ)|` : `Re(${w.base}${w.parts[0]!.re.components > 1 ? ` component ${w.parts[0]!.k}` : ''} e^jφ)`);
+export const waveLabel = (w: Wave): string => (w.label ? (w.kind === 'abs' ? `Re(${/^abs\((.*)\)$/.exec(w.label)?.[1] ?? w.label} e^jφ)` : w.label) : w.kind === 'mises' ? 'von Mises stress of Re(σ e^jφ)' : w.parts.length > 1 ? `|Re(${w.base} e^jφ)|` : `Re(${w.lead ? 'j ' : ''}${w.base}${w.parts[0]!.re.components > 1 ? ` component ${w.parts[0]!.k}` : ''} e^jφ)`);
 
 /** Largest length of a vector field at the nodes (complex: |u|). */
 export function vectorPeak(re: ArrayLike<number>, im: ArrayLike<number> | null, c: number): number {

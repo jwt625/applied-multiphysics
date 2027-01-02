@@ -23,7 +23,7 @@ import { drawnAs, waveLabel, waveOf, waveOfFormula, wavePeak, waveValue } from '
 
 type O = Record<string, any>;
 const spec = parseYaml(readFileSync(new URL('../../../sims/sapphire-lens-in-water.yaml', import.meta.url), 'utf8')).data as O, study = spec.studies[0];
-const ctx = await prepareRun({ spec, physicsId: study.physics[0], studyId: study.id, hFactor: 3, level: 0 } as never), sol = (await runStudy(ctx, { studyId: study.id } as never)) as Solution, mesh = ctx.mesh as Mesh;
+const ctx = await prepareRun({ spec, physicsId: study.physics[0], studyId: study.id, hFactor: 5, level: 0 } as never), sol = (await runStudy(ctx, { studyId: study.id } as never)) as Solution, mesh = ctx.mesh as Mesh;
 const run: AdapterRun = { key: 'k', solution: sol, mesh, params: resolveParams(spec.params).scope as never, studies: [study.id], label: '' };
 const root = spec.results.datasets.find((d: O) => d.type === 'solution').id as string, MEAN = '-(solid.sxx + solid.syy + solid.szz)/3', field = (n: string) => sol.fields.find((f) => f.name === n && (f.physics ?? 'solid') !== 'ac')!;
 const finite = (a: ArrayLike<number>, b: ArrayLike<number>, tol: number, what: string) => { let n = 0, top = 0; for (let i = 0; i < b.length; i++) if (Number.isFinite(b[i]!)) top = Math.max(top, Math.abs(b[i]!)); for (let i = 0; i < b.length; i++) { assert.equal(Number.isFinite(a[i]!), Number.isFinite(b[i]!), what); if (Number.isFinite(b[i]!)) { n++; assert.ok(Math.abs(a[i]! - b[i]!) <= tol * top, `${what}: ${a[i]} vs ${b[i]}`); } } assert.ok(n > 20 && top > 0, what); };
@@ -148,4 +148,17 @@ test('a mode with loss moves with its stored imaginary part; its permittivity ne
 	const F = (name: string, v: number) => ({ name, unit: 'V/m', space: 'DG0', components: 1, step: 0, data: Float64Array.of(v) }) as never, fields = [F('Ex', 3), F('ExIm', 4), F('eps_r', 2), F('eps_r_im', -1)];
 	const at = (i: number, phase: number | null) => { const w = waveOf(fields, fields[i]!, 0, true); if (!w) return null; const as = drawnAs(w, phase === null ? null : { phase }); return waveValue([w.parts[0]!.re.data[0]!], [w.parts[0]!.im!.data[0]!], as.mode, as.cs); };
 	assert.deepEqual([at(0, null), at(2, 0), at(3, 0)], [3, null, null]); assert.ok(Math.abs(at(0, Math.PI / 2)! + 4) < 1e-12); assert.ok(Math.abs(at(1, null)! - 4) < 1e-12);
+});
+
+test('the field along a guide: the still picture is its amplitude, the moving one a quarter period ahead, and the formula says so', () => {
+	const F = (name: string, v: number) => ({ name, unit: 'V/m', space: 'DG0', components: 1, step: 0, data: Float64Array.from({ length: mesh.cells.domain.length }, () => v) }), six = [F('Ex', 3), F('Ey', 0), F('Ez', 2), F('Hx', 0), F('Hy', 1), F('Hz', 5)], all = [...six, F('EzIm', 0.5)] as never;
+	const draw = (fields: never, i: number, phase: number | null) => { const w = waveOf(fields, (fields as unknown as Parameters<typeof waveOf>[0])[i]!, 0, true)!, as = drawnAs(w, phase === null ? null : { phase }); return waveValue([w.parts[0]!.re.data[0]!], w.parts[0]!.im && [w.parts[0]!.im.data[0]!], as.mode, as.cs); }, near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-12, `${a}, ${b}`);
+	for (const p of [0, 0.7, Math.PI / 2, 4]) { near(draw(six as never, 2, p), -2 * Math.sin(p)); near(draw(all, 2, p), -2 * Math.sin(p) - 0.5 * Math.cos(p)); near(draw(all, 0, p), 3 * Math.cos(p)); }
+	assert.deepEqual([draw(all, 2, null), draw(six as never, 0, null)], [2, 3]); near(draw(all, 2, -Math.PI / 2), 2);
+	assert.equal(waveLabel(waveOf(all, (all as unknown as Parameters<typeof waveOf>[0])[2]!, 0, true)!), 'Re(j Ez e^jφ)');
+	const s = { ...sol, fields: all, scalars: {}, steps: { kind: 'eigen', values: Float64Array.of(1.5), unit: '1' } } as unknown as Solution, say = (e: string) => formulaNotes(e, s, mesh, { physicsId: 'wg', step: 0 }), said = (n: string, x: string) => `${n} runs a quarter period ahead of ${x}; the plain name shows its amplitude.`;
+	assert.deepEqual([say('wg.Ez'), say('real(Ez)'), say('Ex + Ez'), say('Ey*Hz')], [[said('wg.Ez', 'wg.Ex')], [said('Ez', 'Ex')], [said('Ez', 'Ex')], [said('Hz', 'Ex'), DIFFERS]]); assert.deepEqual([say('abs(wg.Ez)'), say('wg.Ex'), say('Ex*Hy')], [[], [], []]);
+	// a formula agrees with the picture of the field alone
+	const at = { key: 'm', solution: s, mesh, params: run.params, studies: run.studies, label: '' } as AdapterRun, m = evalNodal({ ...spec, physics: [{ id: 'wg', type: 'em-modes' }] }, '1*Ez', at, { motion: true });
+	assert.equal(m.values![0], 2); assert.ok(m.motion?.kind === 'linear'); near(m.motion.re[0]!, -0.5); near(m.motion.im![0]!, 2);
 });
