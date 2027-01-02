@@ -26,6 +26,8 @@ export interface TreeNode {
 	group?: string;
 	addable?: boolean;
 	off?: boolean;
+	/** only because its group is: its own switch is on */
+	offByGroup?: boolean;
 	/** a solver step: its study, and the places of its settings in the model (nothing is copied) */
 	study?: string;
 	forms?: Array<{ title: string; pointer: string; keys?: readonly string[] }>;
@@ -97,7 +99,7 @@ export function buildTree(data: unknown, issues: readonly SpecIssue[], steps?: (
 			const kids = items.map((o, i) => {
 				const ptr = `/results/${sec}/${i}`, gid = s(o.id);
 				const sub = sec === 'tables' ? `table of ${s(o.from)}` : sec === 'evaluations' ? 'group' : s(o.type);
-				const ch = grouped ? arr(o.items).map((it, j) => ({ ...node('result', `${ptr}/items/${j}`, s(it.id) || `#${j}`, s(it.type)), section: sec, rid: s(it.id), group: gid, off: offOf(o) || offOf(it), ...reads(it, o) })) : [];
+				const ch = grouped ? arr(o.items).map((it, j) => ({ ...node('result', `${ptr}/items/${j}`, s(it.id) || `#${j}`, s(it.type)), section: sec, rid: s(it.id), group: gid, off: offOf(o) || offOf(it), ...(offOf(o) && !offOf(it) ? { offByGroup: true } : {}), ...reads(it, o) })) : [];
 				return { ...node('result', ptr, gid || `#${i}`, sub, ch, grouped ? ['items', 'view'] : undefined), section: sec, rid: gid, addable: grouped || sec === 'datasets', off: offOf(o), ...(sec !== 'tables' && o.type !== 'solution' && o.type !== 'join' ? reads(o) : {}) };
 			});
 			folders.push({ ...node('rfolder', `/results/${sec}`, label, items.length ? String(items.length) : '', kids), section: sec, addable: true });

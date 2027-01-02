@@ -235,6 +235,7 @@ test('expression vocabulary: names, components, coordinates, t, d(), units', () 
   assert.deepEqual(ex('solid.sxx/sigma_inf', '1'), []);
   assert.deepEqual(ex('sqrt(solid.sxx^2 + solid.syy^2)', 'MPa'), []);
   assert.deepEqual(ex('solid.u.x', 'mm'), []);
+  assert.deepEqual(ex('solid.u.norm', 'mm'), []); assert.match(ex('solid.u.norm.x', 'mm')[0]!, /component must be/);
   assert.match(ex('solid.u.phi', 'mm')[0]!, /component must be one of \.x \.y \.z/);
   assert.match(ex('sxx', 'MPa')[0]!, /unknown name 'sxx'/);
   assert.match(ex('ht.T', 'K')[0]!, /no physics 'ht'/);

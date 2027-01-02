@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The workbench as the builder sees it: clicks and typed values on visible controls, counted one by one; gaps with a
 // picture; and looks at the model that never change it. Used by build.ts.
-import { mkdirSync, readdirSync } from 'node:fs';
-import { chromium, type BrowserContext, type Locator, type Page } from 'playwright-core';
+import { readdirSync } from 'node:fs';
+import { chromium, type Browser, type BrowserContext, type Locator, type Page } from 'playwright-core';
 
 export type O = Record<string, any>;
 /** `detour`: how the script went on all the same; without it the part is missing in the rebuilt model */
@@ -13,29 +13,38 @@ function shell(): string {
 	const root = `${process.env.HOME}/Library/Caches/ms-playwright`, v = readdirSync(root).filter((x) => x.startsWith('chromium_headless_shell-')).sort().at(-1)!;
 	return `${root}/${v}/${readdirSync(`${root}/${v}`).find((x) => x.startsWith('chrome-headless'))!}/chrome-headless-shell`;
 }
+export const launch = (): Promise<Browser> => chromium.launch({ executablePath: process.env.AMP_CHROMIUM || shell(), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disk-cache-size=1'] });
 export const short = (v: unknown, n = 160): string => { const s = typeof v === 'string' ? v : (JSON.stringify(v) ?? ''); return s.length > n ? `${s.slice(0, n)}...` : s; };
 
 export class Bench {
 	steps = { click: 0, typed: 0, code: 0 };
 	/** GB of memory that the browser reports to the page */
-	static memory = 4;
+	static memory = 2;
+	/** GB of the setting "Memory for solving"; '' = as the page has it */
+	static limit = '';
+	/** selections as the names of the file, typed: the detour where the page confuses several names of one part */
+	static names = false;
 	trail: string[] = [];
 	gaps: Gap[] = [];
 	notes: string[] = [];
 	errors: string[] = [];
+	/** how the parts of selections were given */
+	by: Record<string, number> = {};
+	/** selections that are still clicked part by part in the picture; the others take the lists of the field */
+	clicked = 2;
 	private shots = 0;
-	readonly ctx: BrowserContext; readonly p: Page; readonly origin: string; readonly dir: string; readonly id: string; readonly until: number;
+	readonly ctx: BrowserContext; readonly p: Page; readonly origin: string; readonly dir: string; readonly id: string; until: number;
 	private constructor(ctx: BrowserContext, p: Page, origin: string, dir: string, id: string, until: number) {
 		this.ctx = ctx; this.p = p; this.origin = origin; this.dir = dir; this.id = id; this.until = until;
 		p.on('pageerror', (e) => this.errors.push(String(e.stack).slice(0, 400)));
 	}
-	/** `dir`: folder of this run; the browser keeps the model of each id in a profile of its own there, without `keep` nothing stays */
-	static async open(origin: string, dir: string, id: string, minutes: number, keep = true): Promise<Bench> {
-		for (const d of ['pics', 'profiles']) mkdirSync(`${dir}/${d}`, { recursive: true });
-		const ctx = await chromium.launchPersistentContext(keep ? `${dir}/profiles/${id}` : '', { executablePath: process.env.AMP_CHROMIUM || shell(), viewport: { width: 1440, height: 900 }, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disk-cache-size=1'] });
+	/** a page of its own, without anything kept from another model; `dir`: folder of this run */
+	static async open(browser: Browser, origin: string, dir: string, id: string, seconds: number): Promise<Bench> {
+		const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 		// the page sizes its solver pool by what the computer reports: two workers at 4 GB, one at 2
 		await ctx.addInitScript((gb) => { Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => gb }); }, Bench.memory);
-		const b = new Bench(ctx, ctx.pages()[0] ?? (await ctx.newPage()), origin, dir, id, Date.now() + minutes * 60000);
+		if (Bench.limit) await ctx.addInitScript((gb) => { localStorage.setItem('amp.memory-limit', gb); }, Bench.limit);
+		const b = new Bench(ctx, await ctx.newPage(), origin, dir, id, Date.now() + seconds * 1000);
 		b.p.setDefaultTimeout(8000);
 		return b;
 	}
@@ -43,6 +52,7 @@ export class Bench {
 	check(): void { if (Date.now() > this.until) throw new TimeUp('time is up'); }
 
 	async shot(name: string): Promise<string> {
+		if (this.shots >= 6) return ''; // enough to see what is wrong with one model
 		const f = `${this.id}-${String(Date.now() % 1e8)}-${++this.shots}-${name.replace(/[^\w-]+/g, '_').slice(0, 60)}.png`;
 		await this.p.screenshot({ path: `${this.dir}/pics/${f}` }).catch(() => {});
 		return f;
@@ -81,7 +91,8 @@ export class Bench {
 	async drawn(): Promise<boolean> {
 		await this.idle();
 		await this.p.waitForTimeout(250);
-		return this.p.waitForFunction(() => { const w = (window as any).__ampWorkbench, s = w?.session; return s?.mesh && s.status !== 'meshing' && !s.model.waiting; }, null, { timeout: 15000 }).then(() => true, () => false);
+		// a shape that lacks a value is not drawn at all: no use in waiting
+		return this.p.waitForFunction((t0) => { const w = (window as any).__ampWorkbench, s = w?.session; if (!s || s.status === 'meshing' || s.model.waiting) return null; return s.mesh ? 'yes' : Date.now() - t0 > 6000 ? 'no' : null; }, Date.now(), { timeout: 60000 }).then(async (h) => (await h.jsonValue()) === 'yes', () => false);
 	}
 
 	// ---------- the tree
@@ -95,12 +106,12 @@ export class Bench {
 		return this.row(ptr);
 	}
 	/** the entry whose settings show */
-	at(): Promise<string> { return this.p.locator('.set .hdr').getAttribute('data-at', { timeout: 1000 }).then((x) => x ?? '', () => ''); }
+	at(): Promise<string> { return this.p.evaluate(() => { const h = document.querySelector('.set .hdr'); return h?.getAttribute('data-at') ?? h?.querySelector('.ptr')?.textContent?.trim() ?? ''; }); }
 	async node(ptr: string): Promise<void> {
 		if ((await this.at()) === (ptr || '/')) return;
 		const r = await this.show(ptr);
 		await this.click(r.locator('.lab'), `node ${ptr}`);
-		await this.p.waitForFunction((x) => document.querySelector('.set .hdr')?.getAttribute('data-at') === x, ptr || '/', { timeout: 5000 }).catch(() => {});
+		await this.p.waitForFunction((x) => { const h = document.querySelector('.set .hdr'); return (h?.getAttribute('data-at') ?? h?.querySelector('.ptr')?.textContent?.trim()) === x; }, ptr || '/', { timeout: 5000 }).catch(() => {});
 	}
 	/** an entry of the open menu, by what it says; '' = done, else why not */
 	async pick(says: (label: string) => boolean): Promise<string> {

@@ -60,7 +60,7 @@ studies:
   - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
   - {id: spectrum, type: frequency, label: "2 to 6.5 GHz, 19 frequencies, about 7 min", physics: [em], settings: {values: [2.0 GHz, 2.25 GHz, 2.5 GHz, 2.75 GHz, 3.0 GHz, 3.25 GHz, 3.5 GHz, 3.75 GHz, 4.0 GHz, 4.25 GHz, 4.5 GHz, 4.75 GHz, 5.0 GHz, 5.25 GHz, 5.5 GHz, 5.75 GHz, 6.0 GHz, 6.25 GHz, 6.5 GHz]}}
 views:
-  geometry: {camera: {from: [0.4, -1, 1.1], zoom: 1.8}, base: none, show: ["bnd:metal.over.bottom", "bnd:strip.under.top", "bnd:strip.top.plate", "bnd:strip.bottom.plate", "bnd:board.edge.plate"], rest: none}
+  geometry: {camera: {from: [0.4, -1, 1.1], zoom: 1.8}, base: none, show: ["bnd:metal.over.bottom", "bnd:strip.under.top", "bnd:strip.top.plate", "bnd:strip.bottom.plate"], rest: none}
   mesh: {elements: {where: "fz < 0.5"}, color: quality}
 results:
   datasets:

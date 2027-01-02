@@ -3,6 +3,19 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://multiphys.app/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.21 - 2027-01-01
+
+The page no longer hangs on a plot of a value that is the same everywhere. Models that could not be built to the end by hand now can.
+
+- Fixed: a direction, such as the x, y or z of a crystal, can be taken out again by emptying its boxes. An emptied box stays empty and is listed as not filled in; before, it became 0 and the model could not be solved.
+- Fixed: the cut and the propagation of a crystal can be chosen one after the other. Before, each was grey because the other was missing.
+- New: a cut plane through a revolved section can be added from Datasets in axisymmetric models.
+- Fixed: surface, slice, volume and the other plots can be added to a solved vibration mode. They start with the size of the movement.
+- Fixed: the length of a vector, such as `solid.u.norm`, is accepted in plots and evaluations. Before, it was drawn but marked as an error.
+- Fixed: an item in a plot or evaluation group that is switched off can be switched on and off by itself.
+- Fixed: the page no longer hangs on a curve that is constant up to rounding. It is drawn as a flat line.
+- Fixed: the button that opens the 1D plot no longer covers the solver notes under the picture.
+
 ## 0.3.20 - 2027-01-01
 
 The new address https://multiphys.app/ shows the site directly.

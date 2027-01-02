@@ -2,13 +2,14 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// Small plot in the side panel of a Play view: lines from a closed formula, solved points, one marked abscissa.
 	// Data only; what a line or a point is stands in its hover text. A line can be chosen by a click.
+	import { axisRange } from '../gfx/axis-range';
 	import { axisTicks, ZOOM_TIP } from '../results/plot-zoom';
 	import { PlotZoom } from '../results/zoom.svelte';
 	export interface Line { id: string; pts: ReadonlyArray<readonly [number, number]>; on?: boolean; dash?: boolean; label?: string; tip: string }
 	let { lines, points = [], x, y, xName, yName, at = null, band = null, name, onpick }: { lines: readonly Line[]; points?: ReadonlyArray<{ x: number; y: number; on?: boolean; tip: string }>; x: [number, number]; y: [number, number]; xName: string; yName: string; /** marked abscissa */ at?: number | null; /** marked range of y */ band?: [number, number] | null; name: string; onpick?: (id: string) => void } = $props();
 	let w = $state(280);
 	const H = 178, L = 40, R = 8, T = 8, B = 30, uid = $props.id();
-	const zoom: PlotZoom = new PlotZoom(() => ({ x, y }), () => ({ left: L, top: T, w: w - L - R, h: H - B - T, ...zoom.view! }), () => {});
+	const zoom: PlotZoom = new PlotZoom(() => ({ x: axisRange(...x, { room: 0 }), y: axisRange(...y, { room: 0 }) }), () => ({ left: L, top: T, w: w - L - R, h: H - B - T, ...zoom.view! }), () => {});
 	const vx = $derived(zoom.view!.x), vy = $derived(zoom.view!.y);
 	const px = $derived((v: number) => L + ((v - vx[0]) / (vx[1] - vx[0] || 1)) * (w - L - R));
 	const py = $derived((v: number) => H - B - ((v - vy[0]) / (vy[1] - vy[0] || 1)) * (H - B - T));

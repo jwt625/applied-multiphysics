@@ -3,44 +3,46 @@
 // couplings, mesh, studies with sweeps, results. No branch knows a model; each knows the form of its kind of entry.
 import { readFileSync } from 'node:fs';
 import { parseYaml } from '@amp/spec';
+import { physicsInfo } from '../../src/lib/icons/map.ts';
 import { DATASET_LABEL } from '../../src/lib/results/chains.ts';
 import { EVAL_LABEL, GROUP_LABEL, ITEM_LABEL } from '../../src/lib/results/plot-ops.ts';
 import { clear, fill, set, typed } from './controls.ts';
-import { same } from './meaning.ts';
-import { select, endPicking } from './picture.ts';
+import { differ, same } from './meaning.ts';
+import type { Locator } from 'playwright-core';
+import { select, endPicking, partsOf } from './picture.ts';
 import { short, type Bench, type O } from './page.ts';
 
 const isObj = (x: unknown): x is O => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x: unknown): O[] => (Array.isArray(x) ? x : []);
 
-// ---------- start: New, then everything that the start page brought is deleted
-export async function begin(b: Bench, dim: number, axisym: boolean): Promise<void> {
+// ---------- start: the chosen space and physics, without example shapes, materials and values
+export async function begin(b: Bench, t: O): Promise<void> {
 	const { p } = b;
 	await p.goto(`${b.origin}/workbench`);
 	const start = p.locator('main.start');
 	await start.locator('.tile').first().waitFor({ timeout: 60000 });
-	const tile = (n: string) => start.locator('.tile', { hasText: new RegExp(`^\\s*${n}\\s*$`) });
-	await b.act('click', 'space', () => tile(dim === 3 ? '3D' : axisym ? 'Axisymmetric' : '2D').click());
-	for (let i = 0; i < 3; i++) await b.act('click', 'Next', () => start.locator('.foot .go').click());
-	await b.act('click', 'Create model', () => start.locator('.foot .go').click());
+	const tile = (n: string) => start.locator('.tile', { hasText: new RegExp(`^\\s*${n.replace(/[^\w ]/g, '.')}\\s*$`) });
+	await b.act('click', 'space', () => tile(t.geometry.dim === 3 ? '3D' : t.geometry.axisym ? 'Axisymmetric' : '2D').click());
+	await b.act('click', 'Next', () => start.locator('.foot .go').click());
+	await start.locator('.many .tile').first().waitFor({ timeout: 30000 });
+	const main = arr(t.physics).map((x) => physicsInfo(String(x.type)).short);
+	let found = false;
+	for (const n of main) if (await tile(n).count()) { if ((await tile(n).first().getAttribute('aria-pressed')) !== 'true') await b.act('click', `physics ${n}`, () => tile(n).first().click()); found = true; break; }
+	if (!found) b.notes.push(`the start page has no physics of this model: ${main.join(', ')}`);
+	for (const box of await start.locator('.effects input:checked').all()) await b.act('click', 'coupling off', () => box.click());
+	await b.act('click', 'Empty model', () => start.getByRole('button', { name: 'Empty model', exact: true }).click());
 	await p.waitForFunction(() => location.search.startsWith('?own=') && (window as any).__ampWorkbench?.session?.model.parsed, null, { timeout: 90000 });
-	await p.waitForTimeout(800);
-	const before = b.steps.click;
-	for (let guard = 0; guard < 60; guard++) {
-		const d = await b.data(), R = d.results ?? {}, last = (k: string, l: unknown) => (arr(l).length ? `${k}/${arr(l).length - 1}` : '');
-		const next = last('/results/plots', R.plots) || last('/results/tables', R.tables) || last('/results/evaluations', R.evaluations) || last('/results/datasets', R.datasets) || last('/studies', d.studies) || last('/couplings', d.couplings) || last('/physics', d.physics) || last('/materials', d.materials) || last('/mesh/refine', d.mesh?.refine) || (d.mesh?.size ? '/mesh/size' : '') || last('/geometry/features', d.geometry.features) || (Object.keys(d.params ?? {}).length ? `/params/${Object.keys(d.params).at(-1)}` : '');
-		if (!next) break;
-		const no = await b.menu(next, /^Delete/);
-		if (no || (await b.get(next)) !== undefined && JSON.stringify(await b.data()) === JSON.stringify(d)) { await b.gap({ at: next, kind: 'refused', tried: 'to empty the model of the start page with Delete', said: no || (await b.said(next)) }); break; }
-	}
-	b.notes.push(`${b.steps.click - before} clicks to empty the model that the start page makes`);
+	await p.waitForTimeout(500);
 }
 
 // ---------- one more entry of a list
 const LABEL = (parent: string, type: string): string => (parent === '/results/datasets' ? DATASET_LABEL[type] : parent === '/results/evaluations' ? 'Evaluation Group' : parent === '/results/tables' ? 'Table' : parent === '/results/plots' ? GROUP_LABEL[type] : parent.startsWith('/results/evaluations/') ? EVAL_LABEL[type] : parent.startsWith('/results/plots/') ? ITEM_LABEL[type] : parent === '/materials' ? 'Material' : type) ?? type;
 /** adds and returns its place; null = a gap was recorded */
-async function more(b: Bench, parent: string, list: string, want: O): Promise<string | null> {
-	const old = arr(await b.get(list)), label = LABEL(parent, String(want.type ?? '')), no = await b.add(parent, (l) => l === label);
+async function more(b: Bench, parent: string, list: string, want: O, solve?: () => Promise<boolean>): Promise<string | null> {
+	const old = arr(await b.get(list)), label = LABEL(parent, String(want.type ?? '')), says = (l: string) => l === label || (parent === '/couplings' && l === `${want.type} ${want.from} to ${want.to}`);
+	let no = await b.add(parent, says);
+	// greyed until there is a solution: a visitor presses Compute now
+	if (/Compute first/.test(no) && solve && (await solve())) no = await b.add(parent, says);
 	const now = arr(await b.get(list)), i = now.findIndex((x) => !old.some((y) => (x.id !== undefined ? y.id === x.id : same(y, x))));
 	if (i < 0) { await b.gap({ at: `${list}/${want.id ?? '+'}`, kind: no.startsWith('grey') ? 'grey' : no ? 'no entry' : 'refused', want: label, tried: `"+" of ${parent}`, said: no || (await b.said(parent)) }); return null; }
 	return `${list}/${i}`;
@@ -60,12 +62,21 @@ async function param(b: Bench, name: string, q: unknown): Promise<void> {
 	if (o?.range) {
 		await b.click(b.p.locator(`.set [data-param="${name}"] input`).first(), `row ${name}`);
 		for (const [i, n] of ['Smallest', 'Largest'].entries()) await b.type(b.p.getByLabel(`${n} value of the slider`), String(o.range[i]), `range of ${name}`);
+		if (!same((await b.get(ptr))?.range, o.range) && o.value === 0) {
+			// with the value 0 there is no range to begin with, and one end alone is dropped: another value first, the range, then 0
+			const box = b.p.locator(`.set [data-param="${name}"] input`).nth(1);
+			await b.type(box, '1', `${name} for the time being`);
+			for (const [i, n] of ['Smallest', 'Largest'].entries()) await b.type(b.p.getByLabel(`${n} value of the slider`), String(o.range[i]), `range of ${name}`);
+			await b.type(box, '0', name);
+			if (same((await b.get(ptr))?.range, o.range) && (await b.get(ptr))?.value === 0) { await b.gap({ at: `${ptr}/range`, kind: 'refused', want: o.range, tried: 'the two boxes of the range, with the value 0', said: 'nothing', detour: 'another value first, then the range, then 0' }); return; }
+		}
 		if (!same((await b.get(ptr))?.range, o.range)) await b.gap({ at: `${ptr}/range`, kind: 'other value', want: o.range, tried: 'the two boxes of the range', said: `the model has ${short((await b.get(ptr))?.range)}` });
 	}
 }
 
 async function material(b: Bench, ptr: string, m: O): Promise<void> {
-	await fill(b, ptr, m, await b.get(ptr), ['ref', 'override']);
+	await b.node(ptr);
+	await fill(b, ptr, m, await b.get(ptr), ['ref', 'override', 'alternative']);
 	await b.node(ptr);
 	if (m.ref) {
 		const id = String(m.ref).replace(/^materials\//, ''), box = b.p.getByRole('combobox', { name: 'Library material' });
@@ -76,7 +87,11 @@ async function material(b: Bench, ptr: string, m: O): Promise<void> {
 		if (i >= 0) await b.click(opts.nth(i), `material ${name}`);
 		if ((await b.get(`${ptr}/ref`)) !== m.ref) await b.gap({ at: `${ptr}/ref`, kind: 'no entry', want: m.ref, tried: `the search with "${name}"`, said: `found: ${all.join(', ') || 'nothing'}` });
 	}
+	else if (await b.get(`${ptr}/ref`)) await b.click(b.p.getByRole('button', { name: 'No library material' }), 'no library material');
+	if (m.alternative !== undefined) await set(b, `${ptr}/alternative`, m.alternative);
+	for (const k of Object.keys(((await b.get(`${ptr}/override`)) ?? {}) as O)) if (!(k in (m.override ?? {}))) await b.click(b.p.locator(`.set [data-prop="${k}"]`).getByRole('button', { name: 'Remove', exact: true }), `remove ${k}`);
 	for (const [k, v] of Object.entries((m.override ?? {}) as O)) {
+		if (!differ(await b.get(`${ptr}/override/${k}`), v, `${ptr}/override/${k}`).length) continue;
 		const row = b.p.locator(`.set [data-prop="${k}"]`).first(), at = `${ptr}/override/${k}`;
 		if (!(await row.count())) {
 			const add = b.p.getByRole('combobox', { name: 'Add a value' });
@@ -84,6 +99,7 @@ async function material(b: Bench, ptr: string, m: O): Promise<void> {
 			await b.choose(add, k, `add ${k}`);
 			await row.waitFor({ timeout: 4000 }).catch(() => {});
 		}
+		if (isObj(v) && typeof v.symmetry === 'string' && isObj(v.components)) { await tensor(b, row, at, k, v); continue; }
 		const deep = Array.isArray(v) || (isObj(v) && !('expr' in v) && !(['number', 'string'].includes(typeof v.value)));
 		const text = deep ? flow(v) : typed(v);
 		await b.type(row.locator('input').first(), text, `${m.id}.${k}`, deep);
@@ -92,6 +108,21 @@ async function material(b: Bench, ptr: string, m: O): Promise<void> {
 		if (!same(got, v)) await b.gap({ at, kind: 'other value', want: v, tried: `typed ${short(text, 80)}`, said: `${await b.said(at)}; the model has ${short(got)}` });
 		else if (deep) await b.gap({ at, kind: 'typed as code', want: v, tried: 'the field is one line of text', said: (await row.locator('input').first().getAttribute('placeholder')) ?? '', detour: 'code in the line' });
 	}
+}
+/** a value by direction: the symmetry, each component, then the unit of the numbers */
+async function tensor(b: Bench, row: Locator, at: string, k: string, v: O): Promise<void> {
+	const sym = row.locator('select.sym');
+	if (!(await sym.count()) || !(await sym.locator(`option[value="${v.symmetry}"]`).count())) { await b.gap({ at, kind: 'no entry', want: v, tried: 'the list of symmetries', said: `the list has: ${(await sym.locator('option').allInnerTexts().catch(() => [])).join(', ') || 'nothing'}` }); return; }
+	if ((await sym.inputValue()) !== v.symmetry) await b.choose(sym, v.symmetry, `directions of ${k}`);
+	for (const [c, x] of Object.entries(v.components as O)) {
+		const box = row.locator(`[data-component="${c}"] input`).first();
+		if (!(await box.count())) { await b.gap({ at: `${at}/components/${c}`, kind: 'no control', want: x, tried: 'the boxes of the components', said: '' }); continue; }
+		await b.type(box, typed(x), `${k}.${c}`);
+	}
+	if (v.unit !== undefined && v.unit !== '1' && ((await b.get(`${at}/unit`)) ?? '') !== v.unit) await b.type(row.getByLabel(`Unit of ${k}`, { exact: true }), String(v.unit), `unit of ${k}`);
+	await b.p.waitForTimeout(80);
+	const got = await b.get(at);
+	if (differ(got, v, at).length) await b.gap({ at, kind: 'other value', want: v, tried: 'symmetry, components and unit', said: `${await b.said(at)}; the model has ${short(got)}` });
 }
 const flow = (v: unknown): string => (Array.isArray(v) ? `[${v.map(flow).join(', ')}]` : isObj(v) ? `{${Object.entries(v).map(([k, x]) => `${k}: ${flow(x)}`).join(', ')}}` : typeof v === 'string' ? JSON.stringify(v) : String(v));
 
@@ -126,7 +157,9 @@ async function sweep(b: Bench, x: O): Promise<string | null> {
 // ---------- the blocks of a model, as a list of jobs that a later run can go on with
 export interface Job { key: string; run: () => Promise<void> }
 export function setupJobs(b: Bench, t: O): { first: Job[]; then: Job[] } {
-	const entry = async (parent: string, list: string, want: O, skip: string[] = []) => { const ptr = (await place(b, list, want.id)) ?? (await more(b, parent, list, want)); if (ptr) { await b.node(ptr); await fill(b, ptr, want, await b.get(ptr), skip); } return ptr; };
+	/** the physics that the start page brought is the first one of its type */
+	const brought = async (list: string, want: O): Promise<string | null> => { if (list !== '/physics') return null; const i = arr(await b.get(list)).findIndex((x) => x.type === want.type && !arr(t.physics).some((y) => y.id === x.id)); return i < 0 ? null : `${list}/${i}`; };
+	const entry = async (parent: string, list: string, want: O, skip: string[] = []) => { const ptr = (await place(b, list, want.id)) ?? (await brought(list, want)) ?? (await more(b, parent, list, want)); if (ptr) { await b.node(ptr); await fill(b, ptr, want, await b.get(ptr), skip); await enabled(b, ptr, want); } return ptr; };
 	const first: Job[] = [], then: Job[] = [];
 	if (t.title) first.push({ key: 'title', run: async () => { await b.node(''); await set(b, '/title', t.title); } });
 	for (const [k, q] of Object.entries((t.params ?? {}) as O)) first.push({ key: `params/${k}`, run: () => param(b, k, q) });
@@ -157,21 +190,55 @@ export function setupJobs(b: Bench, t: O): { first: Job[]; then: Job[] } {
 	} });
 	return { first, then };
 }
-/** results: after a first solve, because menus and lists follow from what was solved */
-export function resultJobs(b: Bench, t: O): Job[] {
-	const out: Job[] = [], R = (t.results ?? {}) as O;
-	const entry = async (parent: string, list: string, want: O, skip: string[]) => { const ptr = (await place(b, list, want.id)) ?? (await more(b, parent, list, want)); if (ptr) { await b.node(ptr); await fill(b, ptr, want, await b.get(ptr), skip); } return ptr; };
+/** switched off or on with the button of the entry */
+async function enabled(b: Bench, ptr: string, want: O): Promise<void> {
+	const on = (x: O | undefined) => x?.enabled !== false;
+	if (on(await b.get(ptr)) === on(want)) return;
+	const no = await b.menu(ptr, on(want) ? /^Enable/ : /^Disable/);
+	if (on(await b.get(ptr)) !== on(want)) await b.gap({ at: `${ptr}/enabled`, kind: 'refused', want: on(want), tried: 'Enable or Disable in the menu of the row', said: no || (await b.said(ptr)) });
+}
+/** the view saved with the picture of a row: camera and looks typed, hidden and shown parts taken from their lists */
+async function view(b: Bench, node: string, at: string, want: O): Promise<void> {
+	await b.node(node);
+	const box = b.p.locator('.set .gh').filter({ hasText: /^\s*Saved view/ });
+	if (!(await box.count())) { await b.gap({ at, kind: 'no control', want, tried: 'the settings of the row', said: 'no group "Saved view"' }); return; }
+	if ((await box.getAttribute('aria-expanded')) === 'false') await b.click(box, 'open Saved view');
+	await b.drawn();
+	const E = () => b.look((w) => { const e = w.session.mesh?.entities; return e ? JSON.parse(JSON.stringify(e)) : null; });
+	for (const [k, word] of [['hide', 'hidden'], ['show', 'shown'], ['highlight', 'marked']] as const) for (const id of (want[k] ?? []) as string[]) {
+		const now = ((await b.get(`${at}/${k}`)) ?? []) as string[];
+		if (now.includes(id)) continue;
+		const sel = b.p.getByLabel(`Add a part that is ${word}`, { exact: true }), has = async (x: string) => (await sel.locator(`option[value="${x}"]`).count()) > 0;
+		const parts = (await has(id)) ? [id] : (await partsOf(b, [id]));
+		if (!parts.length) { await b.gap({ at: `${at}/${k}`, kind: 'no entry', want: id, tried: `the list "add..." of ${word}`, said: 'the name stands for no drawn part' }); continue; }
+		for (const x of parts) if (!now.includes(x)) { if (await has(x)) { await b.choose(sel, x, `${word}: ${x}`); await b.p.waitForTimeout(60); } else { await b.gap({ at: `${at}/${k}`, kind: 'no entry', want: x, tried: `the list "add..." of ${word}`, said: 'the part is not in the list' }); break; } }
+	}
+	const flat = (o: O, p: string): Array<[string, unknown]> => Object.entries(o).flatMap(([k, v]): Array<[string, unknown]> => (['hide', 'show', 'highlight'].includes(k) ? [] : isObj(v) && !('value' in v) && !('expr' in v) ? flat(v, `${p}/${k}`) : [[`${p}/${k}`, v]]));
+	for (const [p, v] of flat(want, at)) await set(b, p, v);
+	const left = differ(await b.get(at), want, at, await E());
+	if (left.length && !b.gaps.some((g) => g.at.startsWith(at))) await b.gap({ at, kind: 'other value', want, tried: 'the fields of Saved view', said: left.slice(0, 3).join('; ') });
+}
+/** results: menus and lists follow from what the model has; what needs a solution is greyed until Compute */
+export function resultJobs(b: Bench, t: O, compute: (group: O) => Promise<boolean>): Job[] {
+	/** the entry of Results in hand: what is solved for it is its own study */
+	let group: O = {};
+	const solve = () => compute(group);
+	const out: Job[] = [], views: Job[] = [], R = (t.results ?? {}) as O;
+	const entry = async (parent: string, list: string, want: O, skip: string[]) => { const ptr = (await place(b, list, want.id)) ?? (await more(b, parent, list, want, solve)); if (ptr) { await b.node(ptr); await fill(b, ptr, want, await b.get(ptr), skip); if (!want.items) await enabled(b, ptr, want); } return ptr; };
 	for (const k of ['datasets', 'evaluations', 'tables', 'plots']) for (const x of arr(R[k])) {
 		const list = `/results/${k}`;
 		out.push({ key: `results/${k}/${x.id}`, run: async () => {
+			group = x;
 			const old = arr(await b.get(list)).length, ptr = await entry(list, list, x, ['items', 'view', 'enabled']);
 			// an entry of the template that the original does not have
 			if (ptr && arr(await b.get(list)).length > old) { const mine = arr(await b.get(`${ptr}/items`)), want = arr(x.items); for (let i = mine.length - 1; i >= 0; i--) if (!want.some((w) => w.id === mine[i]!.id)) await b.menu(`${ptr}/items/${i}`, /^Delete/); }
-			if (x.view) await b.gap({ at: `${list}/${x.id}/view`, kind: 'no control', want: x.view, tried: 'not tried: the view is set in the picture with the mouse, and no number can be typed', said: '' });
 		} });
-		for (const it of arr(x.items)) out.push({ key: `results/${k}/${x.id}/${it.id}`, run: async () => { const at = await place(b, list, x.id); if (at) await entry(at, `${at}/items`, it, ['enabled']); } });
+		if (x.view) views.push({ key: `view/${x.id}`, run: async () => { const at = await place(b, list, x.id); if (at) await view(b, at, `${at}/view`, x.view); } });
+		for (const it of arr(x.items)) out.push({ key: `results/${k}/${x.id}/${it.id}`, run: async () => { group = x; const at = await place(b, list, x.id); if (at) await entry(at, `${at}/items`, it, ['enabled']); } });
+		// a group is switched off after its items: while it is off, its items offer only "Enable"
+		if (arr(x.items).length && x.enabled === false) out.push({ key: `off/${x.id}`, run: async () => { const at = await place(b, list, x.id); if (at) await enabled(b, at, x); } });
 	}
-	if (t.views) out.push({ key: 'views', run: () => b.gap({ at: '/views', kind: 'no control', want: t.views, tried: 'not tried: views are set in the picture with the mouse', said: '' }) });
-	return out;
+	for (const k of ['geometry', 'mesh']) if (t.views?.[k]) views.push({ key: `views/${k}`, run: () => view(b, `/${k}`, `/views/${k}`, t.views[k]) });
+	return [...out, ...views];
 }
 export { clear, select, endPicking };
