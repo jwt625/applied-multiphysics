@@ -3876,10 +3876,10 @@
    "plot": "u_mode"
   },
   "tapered-slot-antenna": {
-   "hash": "a130ec8d65dabc1c0e46791997ed85d41be26d2cd14522985d9b1ba0e4af43f6",
+   "hash": "6e425ff69f83033ded1eb6ed558d0a45b2cbb044139e053dbd909a985c9b3f6d",
    "materials": "2e6949dd274822671c0130493122da2b66c9012c293d59fc9e3ffaba8ba97b2e",
-   "engine": "bf13bc31fb98",
-   "date": "2026-12-28",
+   "engine": "5d423747dd2e",
+   "date": "2027-01-01",
    "files": {
     "geom": "tapered-slot-antenna-geom.webp",
     "mesh": "tapered-slot-antenna-mesh.webp",
@@ -3887,7 +3887,7 @@
    },
    "status": "solved",
    "cells": 29400,
-   "solveMs": 20234,
+   "solveMs": 8922,
    "plot": "field"
   },
   "tes-chip-pulses": {

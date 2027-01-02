@@ -23,9 +23,9 @@ Release 1.0.0 follows once all 297 models are built on one and the same build, t
 - [x] 3 cut plane
 - [x] 4 first field
 - [x] 5 smaller ones
-- [x] 6 memory and tapered-slot-antenna (proposal only)
-- [ ] five stopped models, six with a detour, half-wave-dipole, 15 others
-- [ ] check, quick tests, screenshots, changelog
+- [x] 6 memory (endless loop) and tapered-slot-antenna
+- [x] five stopped models, six with a detour, half-wave-dipole, 15 others
+- [x] check, quick tests, screenshots, changelog
 
 ## Progress
 - 22:14 Test file `apps/web/test/after-rebuild.test.ts`: 7 tests, all fail on the present code.
@@ -56,3 +56,46 @@ Release 1.0.0 follows once all 297 models are built on one and the same build, t
 - tapered-slot-antenna: the name is out. The picture is equal pixel by pixel at 1440 px, apart from the drawing time written in its corner.
 - New check in `apps/web/test/saved-view.test.ts`: saved views of all models name only parts that the model has. It fails with the former file of tapered-slot-antenna and names it; it finds no other model. It takes 6 s.
 - `pnpm check`: exit 0. 120 tests of the files around the changes pass.
+- 23:08 Model runs ended. All on one build of the code of 0.3.21 before the repair of `.norm` in `packages/spec`: 30 of 30 models passed, the same as their file, equal key, no detour, none unjudged. The numbers are compared with the original file solved on the same build, not with the values stored in the repository.
+- Quick tests: 2244 run, 0 failed, 255 slow ones left out.
+- Pictures at 1440 and 390 px: constant temperature as a flat line at 298.15 K, 0.41 and 0.45 GB; a true variation of 1e-9 of the value is still a slope; colour scale with a constant value. Map over two parameters at 1440 px only.
+- Learned: the test of the added plots did not run `validateSpec` on the result, so it missed that the model check refused `u.norm`. Tests of anything that is added by a menu run it.
+
+| Model | Why built | Class | Numbers compared | Largest relative difference |
+|---|---|---|---|---|
+| die-warpage-3d | reached 4 GB before | 8 | 3 | 0 |
+| glass-panel-buildup-step | reached 4 GB before | 8 | 1 | 0 |
+| egg-in-changing-water | stopped before | 7 | 4 | 0 |
+| ln-silicon-bender | stopped before | 10 | 53 | 0 |
+| transducer-into-silicon-plate | stopped before | 10 | 102 | 0 |
+| rutile-cpw-quarter-wave | stopped before | 5 | 6 | 0 |
+| steel-bar-rectangular | stopped before | 9 | 4 | 0 |
+| tes-chip-pulses | detour before | 7 | 470 | 0 |
+| tes-chip-steady | detour before | 7 | 7 | 0 |
+| heat-plate-fin | detour before | 7 | 1 | 0 |
+| kirsch-plate | detour before | 8 | 1 | 0 |
+| cylinder-cavity | detour before | 4 | 6 | 0 |
+| cylinder-cavity-qd | detour before | 4 | 2 | 0 |
+| half-wave-dipole | not judged before | 3 | 9 | 0 |
+| tfln-rib-oxide | regression | 1 | 3 | 0 |
+| open-ring-resonator | regression | 2 | 5 | 0 |
+| coplanar-line-two-ports | regression | 3 | 5 | 0 |
+| dielectric-disk-cavity | regression | 4 | 9 | 0 |
+| cpw-sapphire | regression | 5 | 2 | 0 |
+| two-disc-magnets | regression | 6 | 5 | 0 |
+| nafems-t3 | regression | 7 | 1 | 0 |
+| package-moisture-warpage | regression | 8 | 35 | 0 |
+| chip-warpage-2d | regression | 8 | 4 | 0 |
+| silicon-cantilever-vibration | regression | 9 | 3 | 0 |
+| steel-bar-round | regression | 9 | 1 | 0 |
+| ln-fbar-2d | regression | 10 | 3 | 0 |
+| clamped-ln-drum | regression | 10 | 16 | 0 |
+| membrane-air | regression | 11 | 4 | 0 |
+| gaas-microdisk-om | regression | 12 | 5 | 0 |
+| tapered-slot-antenna | file repaired | 3 | not solved | N/A |
+
+### Release check of 0.3.21 (2027-01-01 23:11 PST, coordinator)
+- Independent review: ready. It found that new plots of a vibration mode were marked red: the model check refused `.norm`, which the evaluator has always known. Repaired in `packages/spec/src/results.ts`; the tests of added plots run `validateSpec`.
+- Plots and tables of all 297 models at every step, coarse meshes, on the commit before that repair: 0 models with an error.
+- The preview of tapered-slot-antenna was made again: the three pictures are the same, byte for byte; only its record changed.
+- Left for later, from the review: an emptied box of a saved camera direction shows "Invalid option" instead of "no value yet"; in a piezoelectric coupling cut and propagation along one axis stay grey (as in 0.3.20); a new Maximum in undercut-ring-modulator-disk-vibration starts with an empty selection, cause not examined.
