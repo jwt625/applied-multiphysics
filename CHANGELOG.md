@@ -3,6 +3,12 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.16 - 2027-01-01
+
+The first visit after an update shows the new version, and it works.
+
+- Fixed: on the first visit after an update the site showed the page stored from the visit before. For somebody who had been here only once it did not work until it was loaded again. Pages now come from the server, and from the store only without a connection. The very first update to this version can still show the old page once.
+
 ## 0.3.15 - 2027-01-01
 
 Many large models are solved faster and with less memory: single solves of 2D waves, eddy currents and large 3D solids, and antennas in 3D. Frequency sweeps of 3D antennas, launchers and waveguides are 2.1 to 5 times as fast. You can set how much memory the page may use. Powers and gain of sweeps that combine a few solved frequencies were less accurate before and are corrected.

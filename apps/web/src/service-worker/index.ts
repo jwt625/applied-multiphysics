@@ -3,6 +3,9 @@
 // prefix, no on-demand data folders, no redirect workaround (Cloudflare Pages serves pages without redirects).
 // One cache per deploy: pages and static files are precached on install, hashed code is stored on first use; the
 // previous deploy's cache is kept so a page from it can still load its hashed files.
+// Pages come from the network, and from the cache only without a connection. A stored page of the deploy before names
+// code files that the host no longer has: whoever had not stored them all (after one visit, or for a part not used
+// before) got a page that did not work (2027-01-01).
 // Under a base path (BASE_PATH, DevLog-017) every URL comes from resolve / asset, the registration scope is base + '/'
 // and requests outside the scope (other paths of the same origin, e.g. the blog) are not handled.
 /// <reference lib="webworker" />
@@ -54,6 +57,9 @@ sw.addEventListener('activate', (e) => {
 async function respond(e: FetchEvent, url: URL): Promise<Response> {
 	const key = e.request.mode === 'navigate' ? pageKey(url) : url.href;
 	const cache = await caches.open(CACHE).catch(() => null);
+	if (e.request.mode === 'navigate') {
+		try { return await fetch(e.request); } catch (err) { const stored = await cache?.match(key); if (stored) return stored; throw err; }
+	}
 	const hit = await cache?.match(key);
 	if (hit) return hit;
 	if (lasting(url)) {
