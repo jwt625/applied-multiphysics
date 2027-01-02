@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Solves a study of a file of the fixed set (packages/spec/test/old-files/) and reads the evaluations that the file
-// itself asks for, as the workbench does. Used by old-files-solve.test.ts and old-files-store.ts.
+// itself asks for, as the workbench does; the file is brought to the newest format first. Used by old-files-solve.test.ts and old-files-store.ts.
 import { readFileSync } from 'node:fs';
-import { parseYaml, resolveParams } from '@amp/spec';
+import { convertData, NEWEST, parseYaml, resolveParams } from '@amp/spec';
 import type { Mesh, Solution } from '@amp/spec/types';
 import { prepareRun, runStudy } from '@amp/physics';
 import { evalDataset, evalItemValue, evalNodal, type AdapterRun } from '../src/lib/results/adapter.ts';
@@ -16,7 +16,7 @@ export const NUMBERS = JSON.parse(readFileSync(AT, 'utf8')) as Numbers;
 
 interface Data { params?: unknown; studies: Array<{ id: string; physics: string[] }>; results?: { datasets?: Array<{ id: string; type: string; data?: string }>; evaluations?: Array<{ data: string; items?: Array<{ id: string; data?: string }> }>; plots?: Array<{ id: string; data?: string; items?: Array<{ id: string; type: string; data?: string; expr?: unknown }> }> } }
 export async function solveOld({ file, study, hFactor }: Pick<Solve, 'file' | 'study' | 'hFactor'>): Promise<{ /** the evaluations of the file, or the first numbers of the solver where the file has none for this study */ values: Record<string, Value>; /** plot entries whose formula gives nothing */ empty: string[] }> {
-  const spec = parseYaml(readFileSync(new URL(file, SET), 'utf8')).data as Data, st = spec.studies.find((s) => s.id === study);
+  const spec = convertData(parseYaml(readFileSync(new URL(file, SET), 'utf8')).data, NEWEST).data as Data, st = spec.studies.find((s) => s.id === study);
   if (!st) throw new Error(`${file} has no study ${study}`);
   const ctx = await prepareRun({ spec, physicsId: st.physics[0]!, studyId: study, ...(hFactor ? { hFactor, level: 0 } : {}) } as unknown as Record<string, unknown>), solution = await runStudy(ctx as Parameters<typeof runStudy>[0]) as Solution;
   const run: AdapterRun = { key: file, solution, mesh: ctx.mesh as Mesh, params: resolveParams(spec.params).scope, studies: [study], label: '' };

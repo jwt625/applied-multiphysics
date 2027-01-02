@@ -17,7 +17,7 @@ const R = pathToFileURL(`${folder}/`), web = (f: string): URL => new URL(`apps/w
 const spec = (await import(new URL('packages/spec/src/index.ts', R).href)) as any, { physicsRegistry } = (await import(new URL('packages/physics/src/index.ts', R).href)) as any;
 const diff = (await import(web('state/diff.ts').href)) as any, view = (await import(web('gfx/view-link.ts').href)) as any;
 const opt = async (f: string): Promise<any> => (existsSync(web(f)) ? import(web(f).href) : null);
-const origins = await opt('state/origins.ts'), files = await opt('own/files.ts'), models = await opt('state/own-models.ts'), fresh = await opt('state/new-model.ts');
+const link = await opt('state/link.ts'), origins = await opt('state/origins.ts'), files = await opt('own/files.ts'), models = await opt('state/own-models.ts'), fresh = await opt('state/new-model.ts');
 const registry = physicsRegistry(), read = (id: string): string => readFileSync(new URL(`sims/${id}.yaml`, R), 'utf8');
 
 /** edits a visitor makes, each with what it sets, by the names of the entries */
@@ -37,7 +37,7 @@ for (const model of ['heat-plate-fin', 'kirsch-plate', 'cylinder-cavity', 'acous
   const { was, now, sets } = edited(model, [e]), log = await spec.createOpLog(read(model), { registry });
   await log.apply(withOrigins(was, diff.diffPatch(was, now)), { actor: 'user' });
   const no = spec.parseSpecText(log.text, registry).issues.filter((i: any) => i.severity !== 'notice'); if (no.length) throw new Error(`${model}, ${e}: the release itself refuses this edit: ${no[0].message}`);
-  over.push({ model, edit: e, code: diff.encodeShare(diff.diffPatch(was, log.data)), sets });
+  over.push({ model, edit: e, code: link ? link.encodeLink(link.linkEdits(was, log.data), await link.sumOf(was)) : diff.encodeShare(diff.diffPatch(was, log.data)), sets });
 }
 // what the picture shows: v=
 const views = [{ mode: 'results', plot: 'T_map', step: 2, phase: 1.5, cm: 'viridis', reverse: true, rule: 'robust', log: true, axes: 'scale' }, { mode: 'geometry', cam: 'iso' }].map((v) => { const code = view.encodeView(v) as string; return { code, view: view.decodeView(code) }; });

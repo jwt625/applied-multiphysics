@@ -3,6 +3,14 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://multiphys.app/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## Unreleased
+
+- Fixed: a link with changes to an example could put a change on another entry when the example had changed since. New links name the entry itself. An older link is used only when it is certain which entries it means; otherwise the page says so and shows the example without its changes.
+- New: the page says when an example has changed since a link was made, and when a link is not complete. Before, such a link was left out without a word.
+- Fixed: a saved model keeps its Undo when a newer version of the site checks models differently. Before, Undo could start anew.
+- Fixed: changes of an example that do not fit it after an update are kept in the browser until you open them as a model of your own or throw them away. Before, the next change took their place.
+- New: a model from a newer version of the site is refused with a plain message that says what to do.
+
 ## 0.3.21 - 2027-01-01
 
 The page no longer hangs on a plot of a value that is the same everywhere. Models that could not be built to the end by hand now can.

@@ -849,7 +849,7 @@
 			<div class="mob">
 				{#each [['tree', 'Model'], ['settings', 'Settings'], ['graphics', 'Graphics'], ['bottom', bottomTab === 'progress' ? 'Progress' : records !== undefined ? 'Measured' : comparedOf(simId) ? 'Compared' : 'Messages']] as const as [p, l] (p)}<button class:on={mobilePane === p && !agentOpen} aria-pressed={mobilePane === p && !agentOpen} onclick={() => { mobilePane = p; runPane = false; agentOpen = false; }}>{l}</button>{/each}
 			</div>
-		</TopBar><OwnBar ondownload={() => s && own.downloadOpen(s.model)} /></div>
+		</TopBar><OwnBar ondownload={() => s && own.downloadOpen(s.model)} onopen={goOwn} /></div>
 		<div class="main" bind:clientWidth={mainW} style:--left="{stripW}px">
 			<PanelStrip items={hiddenPanels} />
 			<SidePanel name="Examples" side={examples} visit beside={exBeside} room={exBeside ? exRoom : undefined}><ExampleTree groups={exampleGroups(libraryFor(LIB_IDS, LIB_ENTRIES))} start={LIB_ENTRIES.find((e) => e.id === simId)?.category} model={simId} /></SidePanel>

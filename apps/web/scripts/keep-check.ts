@@ -248,6 +248,28 @@ const context = () => browser.newContext({ viewport: { width: 1440, height: 900 
 	await ctx.close();
 }
 
+{ // ---- edits of an example that is another one after the reload: kept until the visitor decides
+	const ctx = await context(), p = await page(ctx, '?sim=kirsch-plate'), at = 'amp-draft-edits:kirsch-plate', left = () => p.evaluate(() => JSON.parse(localStorage.getItem('amp-left:kirsch-plate') ?? '[]').length);
+	await p.locator('[role=tree] [data-row="/params"] .lab').click(); await param(p, 'mine', '1 mm'); await p.waitForTimeout(300);
+	// as if the example had lost the entry that was changed
+	const spoil = (whole: boolean) => p.evaluate(([k, w]) => {
+		const code = sessionStorage.getItem(k as string)!, l = JSON.parse(atob(code.replace(/-/g, '+').replace(/_/g, '/')));
+		l.base = 'aaaaaaaaaaaa'; l.edits.push({ op: 'remove', path: '/physics/@gone' });
+		const now = btoa(JSON.stringify(l)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), t = 'amp-draft-text:kirsch-plate';
+		sessionStorage.setItem(k as string, now); if (w) sessionStorage.setItem(t, JSON.stringify({ ...JSON.parse(sessionStorage.getItem(t)!), code: now })); else sessionStorage.removeItem(t);
+	}, [at, whole] as const);
+	await spoil(true); await p.reload(); await ready(p); await p.waitForTimeout(500);
+	say(!/mine/.test(await text(p)) && /kept in this browser/.test(await bar(p)) && (await left()) === 1, 'changes that do not fit after a reload: said, and kept', await bar(p)); await shot(p, 'left');
+	await p.locator('[role=tree] [data-row="/params"] .lab').click(); await param(p, 'later', '2 mm'); await p.waitForTimeout(300); await p.reload(); await ready(p); await p.waitForTimeout(500);
+	say(/later/.test(await text(p)) && /kept in this browser/.test(await bar(p)) && (await left()) === 1, 'an edit and a second reload: both the new and the old changes are there', await bar(p));
+	await spoil(false); await p.reload(); await ready(p); await p.waitForTimeout(500); say((await left()) === 2 && /2 sets/.test(await bar(p)) && /Save them as a file/.test(await bar(p)), 'a second set beside the first', await bar(p));
+	await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); await shot(p, 'left-390'); await p.setViewportSize({ width: 1440, height: 900 });
+	await p.getByRole('button', { name: 'Throw them away' }).click(); say((await left()) === 2, 'one click does not throw them away'); await p.getByRole('button', { name: 'Throw them away for good' }).click(); await p.waitForTimeout(200); say((await left()) === 1, 'the second does');
+	await p.getByRole('button', { name: 'Open them as your own model' }).click(); await p.waitForFunction(() => location.search.startsWith('?own=')); await ready(p);
+	say(/mine/.test(await text(p)) && (await left()) === 0, 'opened as a model of the visitor: everything is in it');
+	await ctx.close();
+}
+
 { // ---- a bar between two fixed temperatures: names offered, bare numbers, one of them switched off
 	const ctx = await context(), p = await page(ctx, link(`schema: amp-spec/0
 id: bar

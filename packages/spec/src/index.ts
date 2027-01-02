@@ -13,6 +13,7 @@ export * from './yaml.ts';
 export * from './canonical.ts';
 export * from './patch.ts';
 export * from './invalidation.ts';
+export * from './format.ts';
 export * from './oplog.ts';
 export * from './run-record.ts';
 export * from './untrusted.ts';

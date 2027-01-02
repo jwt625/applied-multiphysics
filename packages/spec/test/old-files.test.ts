@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The fixed set of old model files (old-files/README.md): none is changed or missing, and every one opens in this
 // version: it is read, passes the check of the format with the full registry and the library of materials, and gives no
-// fault. Links and browser records of old releases: apps/web/test/old-links.test.ts. Solved again:
+// fault. Each is brought to the format of the site and to the newest one that has a converter. Links and browser records of old releases: apps/web/test/old-links.test.ts. Solved again:
 // apps/web/test/old-files-solve.test.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { parseSpecText, formatIssues } from '../src/yaml.ts';
+import { convertText, NEWEST, SPEC_VERSION } from '../src/format.ts';
 import type { MaterialIndex } from '../src/validate.ts';
 import type { Registry } from '../src/registry.ts';
 import { HERE, listed, present } from './old-files/set.ts';
@@ -32,12 +33,13 @@ const { defaultLibrary } = await import(new URL('../../materials/src/node.ts', i
 const reg = physicsRegistry(), library = defaultLibrary();
 
 // a few files per test: opening stays so short that the list of slow tests never takes it out of the quick run
-const PART = 12, open = (path: string): ReturnType<typeof parseSpecText> => parseSpecText(readFileSync(new URL(path, HERE), 'utf8'), reg, { materials: library });
+const PART = 12, open = (path: string, to = NEWEST): ReturnType<typeof parseSpecText> => parseSpecText(convertText(readFileSync(new URL(path, HERE), 'utf8'), to).text, reg, { materials: library });
+const FORMATS = [...new Set([SPEC_VERSION, NEWEST])];
 for (let i = 0; i < models.length; i += PART) {
   const mine = models.slice(i, i + PART), name = `${mine[0]!.path} to ${mine.at(-1)!.path}`;
   test(`${name}: every file opens without a fault`, () => {
     const bad: string[] = [];
-    for (const f of mine) { const r = open(f.path), faults = r.issues.filter((x) => x.severity !== 'notice'); if (faults.length || !r.ok || !r.spec) bad.push(`${f.path}:\n${formatIssues(faults)}`); }
+    for (const f of mine) for (const to of FORMATS) { const r = open(f.path, to), faults = r.issues.filter((x) => x.severity !== 'notice'); if (faults.length || !r.ok || !r.spec) bad.push(`${f.path} in format ${to}:\n${formatIssues(faults)}`); }
     assert.deepEqual(bad, [], bad.join('\n'));
   });
   test(`${name}: every study can start`, () => {

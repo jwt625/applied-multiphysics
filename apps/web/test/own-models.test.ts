@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createOpLog, parseYaml, replayJSONL, validateSpec } from '@amp/spec';
 import { physicsRegistry } from '@amp/physics';
+import { notAModel } from '../src/lib/own/files.ts';
 import { modelIdOf, newModelText, SPACES } from '../src/lib/state/new-model.ts';
 import { LOG_MAX, OWN_PREFIX, OwnModels, OwnSaver, type Store } from '../src/lib/state/own-models.ts';
 
@@ -136,6 +137,7 @@ test('a record of a newer site or a damaged one is left as it is, with the reaso
 	const store = memory(), a = tab(store), m = made(a, 'One'), key = OWN_PREFIX + m.id, good = store.map.get(key)!;
 	const cases: Array<[string, string, RegExp]> = [
 		[good.replace('amp-own/1', 'amp-own/2'), 'newer', /newer version of the site \(9\.9\.9\)/],
+		[good.replace('amp-spec/0', 'amp-spec/99'), 'newer', /^made with a newer version of the site; reload the page to get it, or save the model as a file$/],
 		[good.slice(0, 40), 'damaged', /cannot be read/],
 		[JSON.stringify({ schema: 'amp-own/1', rev: 1 }), 'damaged', /not complete/],
 		[JSON.stringify({ ...JSON.parse(good), text: 'a: [1' }), 'damaged', /text of the model cannot be read/]
@@ -190,4 +192,11 @@ test('a save reads none of the other models again', () => {
 	assert.equal(b.reads, 21);
 	a.remove(ids[6]!.id);
 	assert.equal(b.list().models.length, 19);
+});
+
+test('a file: why it cannot be opened, in plain words', () => {
+	assert.equal(notAModel(newModelText('2d', 'One')), '');
+	assert.equal(notAModel(newModelText('2d', 'One').replace('amp-spec/0', 'amp-spec/99')), 'made with a newer version of the site; reload the page to get it');
+	for (const t of ['a: 1\n', 'schema: amp-eval/0\n', '- 1\n']) assert.equal(notAModel(t), 'this is not a model file of this site');
+	assert.match(notAModel('schema: amp-spec/0\na: [1'), /^line \d+: /);
 });

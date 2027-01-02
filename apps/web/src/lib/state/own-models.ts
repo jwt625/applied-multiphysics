@@ -9,7 +9,7 @@
 //   storage full: written without the log, else the record of before stays and the state says so; every later edit
 //     tries again. No other record is removed to make room.
 //   a record of a newer site or a damaged one is not touched and not opened: the reason and the raw text are given.
-import { parseYaml } from '@amp/spec';
+import { formatOf, parseYaml, tooNew } from '@amp/spec';
 
 export const OWN_SCHEMA = 'amp-own/1';
 export const OWN_PREFIX = 'amp-own:';
@@ -64,6 +64,8 @@ export function readRecord(id: string, raw: string | null): OwnOpen {
 	if (!v || typeof r.text !== 'string' || typeof r.rev !== 'number') return bad('damaged', 'the saved model is not complete', text);
 	const y = parseYaml(r.text);
 	if (y.issues.length || !isObj(y.data)) return bad('damaged', `the text of the model cannot be read (${y.issues[0]?.message ?? 'not a model'})`, text);
+	const newer = tooNew(formatOf(y.data) ?? 0);
+	if (newer) return bad('newer', `${newer}, or save the model as a file`, text);
 	const s = (k: string) => (typeof r[k] === 'string' ? (r[k] as string) : '');
 	return { state: 'ok', record: { schema: OWN_SCHEMA, id, title: s('title') || id, space: s('space'), created: s('created'), changed: s('changed'), rev: r.rev, tab: s('tab'), site: s('site'), text: r.text, ...(typeof r.log === 'string' ? { log: r.log } : {}), ...(typeof r.file === 'number' ? { file: r.file } : {}), ...(r.copy === true ? { copy: true as const } : {}) } };
 }

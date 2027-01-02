@@ -11,7 +11,8 @@
 	import { loadPhysics, moduleList } from '../engine/physics';
 	import { appRegistry } from '../engine/registry';
 	import { Session } from '../workbench/session.svelte';
-	import { decodeShare } from '../state/diff';
+	import { drafts } from '../own/drafts.svelte';
+	import OwnBar from '../own/OwnBar.svelte';
 	import { paramPatchSI, paramViews, type ParamView } from '../state/params';
 	import { appLog } from '../state/log.svelte';
 	import { fmt, fmtEng, fmtMs } from '../gfx/ticks';
@@ -89,8 +90,10 @@
 				sess.autoCompute = hasPhysics;
 				// full-accuracy sequence after each full run (nested levels of the paired case; not for the 3D cavity solve)
 				if (!solver3d) sess.accuracy = ACCURACY[simId] ?? null;
+				drafts.link = null;
 				if (share) {
-					try { await sess.model.apply(decodeShare(share), 'from share URL'); } catch (e) { appLog.error(`share URL: ${(e as Error).message}`); }
+					const no = await drafts.lay(sess.model, specId, share);
+					if (no) appLog.error(`the edits in the address: ${no}`);
 				}
 				s = sess;
 				if (hasPhysics) { mode = 'results'; sess.requestCompute(); } else void sess.buildMesh();
@@ -325,6 +328,7 @@
 			<ShareButton disabled={!s} link={shareLink} />
 			<Tool icon="agent" name="Agent" tip="edit the model by chat" on={agentOpen} onclick={() => (agentOpen = !agentOpen)} />
 		</TopBar>
+		<OwnBar linkOnly />
 		<div class="main" bind:clientWidth={mainW}>
 		<div class="cv">
 			{#if s}<Graphics {s} bind:headH bind:mode bind:step bind:playing {handles} {onhandle} {focus} compact {highlight} {tags} bars={heatersOn(conditions).flatMap((c) => c.select)} words={FIELD_WORDS[simId]} rangeDefault={ranges[simId] ?? 'full'} contoursDefault={simId !== 'helmholtz-coil'} fieldLinesDefault autoAnimate mirror={specId === 'cylinder-cavity-axisym' ? cavityMirror(now?.sol?.scalars[`m_${step}`]?.value ?? 0) : (MIRROR[simId] ?? null)} band={now && simId === 'helmholtz-coil' && cancels(now.params) ? null : (BAND[simId] ?? null)} padTop={phone ? 100 : 0} />{/if}
