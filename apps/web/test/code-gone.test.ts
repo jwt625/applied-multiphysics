@@ -10,14 +10,21 @@ test('only messages about a script that cannot be loaded count', () => {
   for (const m of ['no 3D mesh', 'unknown name E in the expression', 'worker error']) assert.ok(!isLoadFailure(m), m);
 });
 
+const APP = 'https://x.test/app/';
 test('the page is loaded again after the new service worker is active, and also without one, without connection or when it hangs', async () => {
   const log: string[] = [], worker = Object.assign(new EventTarget(), { state: 'installing' });
   const reg = { update: async () => { log.push('update'); setTimeout(() => { worker.state = 'activated'; log.push('active'); worker.dispatchEvent(new Event('statechange')); }, 20); }, installing: worker, waiting: null };
-  const of = (r: unknown) => ({ getRegistration: async () => r }) as unknown as ServiceWorkerContainer, reload = () => { log.push('reload'); };
-  await loadAgain(of(reg), reload);
+  const of = (r: unknown) => ({ getRegistration: async () => r && { scope: APP, ...r } }) as unknown as ServiceWorkerContainer, reload = () => { log.push('reload'); };
+  await loadAgain(APP, of(reg), reload);
   assert.deepEqual(log.splice(0), ['update', 'active', 'reload']);
-  await loadAgain(of(undefined), reload);
-  await loadAgain(of({ update: async () => { throw new Error('offline'); } }), reload);
-  await loadAgain(of({ update: () => new Promise(() => {}) }), reload, 30);
+  await loadAgain(APP, of(undefined), reload);
+  await loadAgain(APP, of({ update: async () => { throw new Error('offline'); } }), reload);
+  await loadAgain(APP, of({ update: () => new Promise(() => {}) }), reload, 30);
   assert.deepEqual(log, ['reload', 'reload', 'reload']);
+});
+
+test('a worker of another app with a wider scope is left alone when the page is loaded again', async () => {
+  const log: string[] = [], wider = { scope: 'https://x.test/', installing: null, waiting: null, update: async () => { log.push('update'); } };
+  await loadAgain(APP, { getRegistration: async () => wider } as unknown as ServiceWorkerContainer, () => { log.push('reload'); });
+  assert.deepEqual(log, ['reload']);
 });

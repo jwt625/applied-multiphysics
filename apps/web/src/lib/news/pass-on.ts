@@ -13,6 +13,13 @@ export function keyStep(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 
 	return e.key === ' ' ? (e.shiftKey ? -page : page) : e.shiftKey ? 0 : e.key === 'PageDown' ? page : e.key === 'PageUp' ? -page : e.key === 'ArrowDown' ? 40 : e.key === 'ArrowUp' ? -40 : 0;
 }
 
+const SIDES = ['textarea', 'select', 'audio', 'video', 'input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=image], [type=file], [type=color])', '[contenteditable]:not([contenteditable=false])', '[data-side-keys]', ...['textbox', 'searchbox', 'combobox', 'listbox', 'spinbutton', 'slider', 'separator', 'radio', 'radiogroup', 'tablist', 'menu', 'menubar', 'tree', 'treegrid', 'grid'].map((r) => `[role=${r}]`)].join();
+/** What has the key uses the left and right arrows itself: fields, sliders, tabs, menus, trees. Anything else that does so
+ *  without such a role says it with data-side-keys. */
+export const ownSides = (on: EventTarget | null): boolean => !!(on as Partial<Element> | null)?.closest?.(SIDES);
+/** what a key does to the pages of "What is new": 1 = on, -1 = back, 0 = nothing of theirs */
+export const sideKey = (e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey' | 'target'>): -1 | 0 | 1 => (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !/^Arrow(Left|Right)$/.test(e.key) || ownSides(e.target) ? 0 : e.key === 'ArrowRight' ? 1 : -1);
+
 const behind = (x: number, y: number, box: Element | undefined): Element | null => document.elementsFromPoint(x, y).find((e) => !box?.contains(e)) ?? null;
 function scroll(from: Element | null, dx: number, dy: number): void {
 	for (let e = from; e; e = e.parentElement) {
@@ -43,6 +50,26 @@ export function passWheel(first: WheelEvent, box: Element | undefined): void {
 	wheelOn(first, box);
 	addEventListener('wheel', next, { capture: true, passive: false });
 }
+/** One finger that goes sideways over the box: `turn` gets 1 for a movement to the left, which brings what comes after, or -1. */
+export function sideways(start: TouchEvent, turn: (way: 1 | -1) => void): void {
+	const on = start.target, t = start.touches[0];
+	if (!on || !t || start.touches.length > 1) return;
+	const end = () => { on.removeEventListener('touchmove', move as EventListener); on.removeEventListener('touchend', end); on.removeEventListener('touchcancel', end); };
+	const move = (e: TouchEvent) => {
+		const f = [...e.touches].find((q) => q.identifier === t.identifier);
+		if (!f || e.touches.length > 1) { end(); return; }
+		const dx = t.clientX - f.clientX, dy = t.clientY - f.clientY;
+		if (Math.hypot(dx, dy) < 10) return;
+		if (!level(dx, dy)) { end(); return; }
+		if (e.cancelable) e.preventDefault();
+		if (Math.abs(dx) >= 40) { end(); turn(dx > 0 ? 1 : -1); }
+	};
+	on.addEventListener('touchmove', move as EventListener, { passive: false });
+	on.addEventListener('touchend', end);
+	on.addEventListener('touchcancel', end);
+}
+/** a movement is meant sideways */
+export const level = (dx: number, dy: number): boolean => Math.abs(dx) > 1.5 * Math.abs(dy);
 /** Watches one finger from its touch on the box. `begin` is asked once it has moved like a swipe: true = the page gets it. */
 export function passSwipe(start: TouchEvent, box: Element | undefined, begin: (dx: number, dy: number) => boolean): void {
 	const on = start.target, t = start.touches[0];

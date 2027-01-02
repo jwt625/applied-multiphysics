@@ -13,8 +13,8 @@ import { version } from '$app/env';
 import { assets, prerendered } from '$app/manifest';
 import { asset, resolve } from '$app/paths';
 import { self as sw } from '$app/service-worker';
+import { ASK_VERSION, STORE as PREFIX } from '../lib/shell/version.ts';
 
-const PREFIX = 'amp-web-';
 const CACHE = PREFIX + version;
 const SCOPE = new URL(sw.registration.scope).pathname;
 // landing previews (static/previews, DevLog-030) are not precached: stored in this deploy's cache on first view
@@ -74,6 +74,9 @@ async function respond(e: FetchEvent, url: URL): Promise<Response> {
 	if (res.ok && !res.headers.get('content-type')?.startsWith('text/html') && cache && (hashed(url.pathname) || preview(url.pathname))) e.waitUntil(cache.put(key, res.clone()).catch(() => {}));
 	return res;
 }
+
+// a page asks whether this worker is as new as itself (lib/shell/version.ts)
+sw.addEventListener('message', (e) => { if (e.data === ASK_VERSION) e.ports[0]?.postMessage(version); });
 
 sw.addEventListener('fetch', (e) => {
 	const url = new URL(e.request.url);

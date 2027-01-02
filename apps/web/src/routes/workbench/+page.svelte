@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { loadStart, loadWorkbench } from '../../lib/shell/lazy';
 	import { loadAgain } from '../../lib/shell/code-gone';
+	import { appScope } from '../../lib/shell/scope';
 	import Preload from '../../lib/shell/Preload.svelte';
 	import TopBar from '../../lib/ui/TopBar.svelte';
 	import { SIM_IDS } from '../../lib/sims';
@@ -50,7 +51,7 @@
 {:else if Page}
 	<Page {simId} {ownId} {carried} {share} measured={data.measured} studies={data.studies} />
 {:else if failed}
-	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => void loadAgain()}>Reload</button></div>
+	<div class="msg">Failed to load the workbench: {failed} <button onclick={() => void loadAgain(appScope())}>Reload</button></div>
 {:else if start}
 	<div class="none"><TopBar page="workbench" /></div>
 {:else}

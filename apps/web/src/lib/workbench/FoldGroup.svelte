@@ -21,7 +21,7 @@
 </script>
 
 <div class="g">
-	<button class="gh" aria-expanded={open} data-tip={tip} onclick={(e) => ontoggle(!open, e.altKey)} onkeydown={key}>
+	<button class="gh" aria-expanded={open} data-side-keys data-tip={tip} onclick={(e) => ontoggle(!open, e.altKey)} onkeydown={key}>
 		<svg class:open viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 7 5 3 8.5" /></svg>
 		<span class="gt">{title}</span>
 		{#if !open && sum}<span class="gs dim">{sum}</span>{/if}

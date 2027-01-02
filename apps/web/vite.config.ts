@@ -72,6 +72,8 @@ export default defineConfig({
 					'form-action': ['none']
 				}
 			},
+			// shell/NewVersion.svelte asks for the version of the server; SvelteKit would also do so in hidden pages
+			version: { pollInterval: 0 },
 			// CSS in the HTML: first paint needs no second request
 			inlineStyleThreshold: 64 * 1024,
 			// no service worker on the dev server: it would cache code under development

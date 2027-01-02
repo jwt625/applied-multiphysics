@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { aboutOf } from '../src/lib/about/readme.ts';
+import { NEWS_ABOVE, aboutOf } from '../src/lib/about/readme.ts';
 import { pointsOf, type MeasuredRecord } from '../src/lib/measured/record.ts';
 
 registerHooks({ resolve: (s, c, next) => (/^\.\.?\//.test(s) && !/\.\w+$/.test(s) && c.parentURL?.includes('/src/lib/') ? next(`${s}.ts`, c) : next(s, c)) });
@@ -48,6 +48,7 @@ test('README: number of models, cases, papers and measured values', () => {
 test('About page: shows the README sections, links resolved, no Markdown left over', () => {
 	const about = aboutOf(readme), text = JSON.stringify(about);
 	assert.equal(about.intro.length, 1);
+	assert.equal(about.sections.filter((s) => s.title === NEWS_ABOVE).length, 1, `"What is new" stands above the section ${NEWS_ABOVE}`);
 	for (const s of about.sections) assert.ok(s.blocks.length, s.title);
 	assert.deepEqual(about.sections.map((s) => s.blocks[0]!.kind), ['table', 'table', 'list', 'list', 'code', 'p']);
 	assert.ok(!/\*\*|\]\(|`|DevLog/.test(text), 'Markdown or internal names on the About page');

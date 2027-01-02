@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.18 - 2027-01-01
+
+A page left open says when a new version is out and refreshes everything at the press of a button. "What is new" shows the last larger updates you have missed, up to four, and so does the About page.
+
+- New: a page that stays open says when a new version of the site is out, with "Refresh" and "Later". Refresh loads the page, its stored files and the part that works without a connection in the new version; models, settings and what you have seen stay. Results have to be computed again, and the question says so; it waits for the end of a run. "Later" keeps it quiet until the next version or the next visit.
+- New: "What is new" shows the last larger updates you have missed, up to four, each on its own page and from old to new. Two buttons, the arrow keys and a swipe turn the pages, "Newest" goes to the last. Opened from Help it has all four, and the About page shows them too. Films are loaded when their page is opened.
+
 ## 0.3.17 - 2027-01-01
 
 A result of a wave or an oscillation has one name, and plots of formulas move over the period. After an update the site says once what is new.
