@@ -1,0 +1,245 @@
+# Small mirror: a square plate of lithium niobate, 4 um wide and 0.3 um thick, between two folded benders of 4 arms each, clamped at their far ends.
+# The crystal axis stands upright. The field between the two aluminium lines of an arm is strongest at the top, so the top becomes longer or shorter and the arm bends up or down.
+# Study tilt: the voltage of bender 2 is reversed against its mirror image, so both benders bend upwards; the slope at the end of their arms tilts the plate about y.
+# Study opposed: mirrored voltages. Bender 2 then bends down while bender 1 bends up (the crystal has no mirror plane across y), and the plate hardly moves.
+# Geometry and crystal cut are the author's own design.
+# Mesh: 81000 unknowns. With cells of 150 nm in the benders (217000 unknowns): height of the outer edge 5.76 instead of 5.80 nm, tilt 1.434 instead of 1.445 thousandths of a radian from edge to edge.
+# Resonances are those with the piezoelectric coupling and all lines at 0 V. They still fall as the cells get smaller (lowest: 1.756, 1.748, 1.746 MHz with cells of 250, 150, 100 nm in the benders); extrapolated from finer meshes, the listed ones lie up to about 1.5 percent above the converged ones.
+# Other published constants of lithium niobate (sets warner1967 and smith_welsh1971 of materials/linbo3-congruent.yaml) move tilt and height of the outer edge by up to 1.0 percent and the resonances by up to 0.9 percent.
+# Checks of the solver on beams with closed form: packages/physics/test/piezo-bending.test.ts.
+schema: amp-spec/0
+id: ln-tilt-mirror
+title: Lithium niobate tilt mirror
+description: A 4 um plate held by two folded benders of 4 arms. At 1 V on both benders it tilts by 1.4 thousandths of a radian, its outer edge rises by 5.8 nm. With the voltage of one bender reversed they work against each other and the plate hardly moves. The lowest resonance, with all lines at 0 V and the piezoelectric coupling included, is near 1.75 MHz; the listed resonances lie up to about 1.5 percent too high on this mesh. Other published constants of lithium niobate change the tilt by 1 percent. Small motions only; the plate has no reflecting layer, and the air, the stress of a real film and sloped side walls are left out.
+params:
+  L: {value: 4, unit: um, description: length of an arm between its corners}
+  gap: {value: 150, unit: nm, description: gap between neighbouring arms}
+  w_metal: {value: 150, unit: nm, description: width of an aluminium line}
+  d_metal: {value: 150, unit: nm, description: distance between the two lines}
+  t_LN: {value: 300, unit: nm, description: thickness of the lithium niobate}
+  t_metal: {value: 50, unit: nm, description: thickness of the aluminium}
+  w_beam: {value: 2*w_metal + d_metal, description: width of an arm}
+  pitch: {value: w_beam + gap, description: distance from arm to arm}
+  w_mir: {value: 4, unit: um, description: side of the square plate}
+  y_mid: {value: 4*pitch + w_mir/2, description: place of the middle of the plate}
+  V_1: {value: 1, unit: V, description: voltage between the lines of each bender}
+  h: {value: 250, unit: nm, description: mesh cell size of the benders}
+  h_mir: {value: 400, unit: nm, description: mesh cell size of the plate}
+geometry:
+  dim: 3
+  features:
+    # bender 1 below the plate, bender 2 its mirror image above it; each is one crystal line of 4 arms with two aluminium lines on it
+    - id: ln_1
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam, 0 um], [L + w_beam, 0.5*pitch + w_beam/2], [0 um, 0.5*pitch + w_beam/2],
+          [0 um, 1.5*pitch - w_beam/2], [L + w_beam, 1.5*pitch - w_beam/2], [L + w_beam, 2.5*pitch + w_beam/2],
+          [0 um, 2.5*pitch + w_beam/2], [0 um, 3.5*pitch - w_beam/2], [L + w_beam, 3.5*pitch - w_beam/2],
+          [L + w_beam, 4*pitch], [L, 4*pitch], [L, 3.5*pitch + w_beam/2],
+          [-w_beam, 3.5*pitch + w_beam/2], [-w_beam, 2.5*pitch - w_beam/2], [L, 2.5*pitch - w_beam/2],
+          [L, 1.5*pitch + w_beam/2], [-w_beam, 1.5*pitch + w_beam/2], [-w_beam, 0.5*pitch - w_beam/2],
+          [L, 0.5*pitch - w_beam/2], [L, 0 um]]
+    - id: line_1a
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam/2 - d_metal/2, 0 um], [L + w_beam/2 - d_metal/2, 0.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 0.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 1.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 1.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 2.5*pitch - d_metal/2],
+          [-w_beam/2 - d_metal/2, 2.5*pitch - d_metal/2], [-w_beam/2 - d_metal/2, 3.5*pitch + d_metal/2], [L + w_beam/2 - d_metal/2, 3.5*pitch + d_metal/2],
+          [L + w_beam/2 - d_metal/2, 4*pitch], [L, 4*pitch], [L, 3.5*pitch + w_beam/2],
+          [-w_beam, 3.5*pitch + w_beam/2], [-w_beam, 2.5*pitch - w_beam/2], [L, 2.5*pitch - w_beam/2],
+          [L, 1.5*pitch + w_beam/2], [-w_beam, 1.5*pitch + w_beam/2], [-w_beam, 0.5*pitch - w_beam/2],
+          [L, 0.5*pitch - w_beam/2], [L, 0 um]]
+    - id: line_1b
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam, 0 um], [L + w_beam, 0.5*pitch + w_beam/2], [0 um, 0.5*pitch + w_beam/2],
+          [0 um, 1.5*pitch - w_beam/2], [L + w_beam, 1.5*pitch - w_beam/2], [L + w_beam, 2.5*pitch + w_beam/2],
+          [0 um, 2.5*pitch + w_beam/2], [0 um, 3.5*pitch - w_beam/2], [L + w_beam, 3.5*pitch - w_beam/2],
+          [L + w_beam, 4*pitch], [L + w_beam/2 + d_metal/2, 4*pitch], [L + w_beam/2 + d_metal/2, 3.5*pitch - d_metal/2],
+          [-w_beam/2 + d_metal/2, 3.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 2.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 2.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 1.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 1.5*pitch - d_metal/2], [-w_beam/2 + d_metal/2, 0.5*pitch + d_metal/2],
+          [L + w_beam/2 + d_metal/2, 0.5*pitch + d_metal/2], [L + w_beam/2 + d_metal/2, 0 um]]
+    - id: ln_2
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam, 2*y_mid], [L + w_beam, 2*y_mid - (0.5*pitch + w_beam/2)], [0 um, 2*y_mid - (0.5*pitch + w_beam/2)],
+          [0 um, 2*y_mid - (1.5*pitch - w_beam/2)], [L + w_beam, 2*y_mid - (1.5*pitch - w_beam/2)], [L + w_beam, 2*y_mid - (2.5*pitch + w_beam/2)],
+          [0 um, 2*y_mid - (2.5*pitch + w_beam/2)], [0 um, 2*y_mid - (3.5*pitch - w_beam/2)], [L + w_beam, 2*y_mid - (3.5*pitch - w_beam/2)],
+          [L + w_beam, 2*y_mid - (4*pitch)], [L, 2*y_mid - (4*pitch)], [L, 2*y_mid - (3.5*pitch + w_beam/2)],
+          [-w_beam, 2*y_mid - (3.5*pitch + w_beam/2)], [-w_beam, 2*y_mid - (2.5*pitch - w_beam/2)], [L, 2*y_mid - (2.5*pitch - w_beam/2)],
+          [L, 2*y_mid - (1.5*pitch + w_beam/2)], [-w_beam, 2*y_mid - (1.5*pitch + w_beam/2)], [-w_beam, 2*y_mid - (0.5*pitch - w_beam/2)],
+          [L, 2*y_mid - (0.5*pitch - w_beam/2)], [L, 2*y_mid]]
+    - id: line_2a
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam/2 - d_metal/2, 2*y_mid], [L + w_beam/2 - d_metal/2, 2*y_mid - (0.5*pitch - d_metal/2)], [-w_beam/2 - d_metal/2, 2*y_mid - (0.5*pitch - d_metal/2)],
+          [-w_beam/2 - d_metal/2, 2*y_mid - (1.5*pitch + d_metal/2)], [L + w_beam/2 - d_metal/2, 2*y_mid - (1.5*pitch + d_metal/2)], [L + w_beam/2 - d_metal/2, 2*y_mid - (2.5*pitch - d_metal/2)],
+          [-w_beam/2 - d_metal/2, 2*y_mid - (2.5*pitch - d_metal/2)], [-w_beam/2 - d_metal/2, 2*y_mid - (3.5*pitch + d_metal/2)], [L + w_beam/2 - d_metal/2, 2*y_mid - (3.5*pitch + d_metal/2)],
+          [L + w_beam/2 - d_metal/2, 2*y_mid - (4*pitch)], [L, 2*y_mid - (4*pitch)], [L, 2*y_mid - (3.5*pitch + w_beam/2)],
+          [-w_beam, 2*y_mid - (3.5*pitch + w_beam/2)], [-w_beam, 2*y_mid - (2.5*pitch - w_beam/2)], [L, 2*y_mid - (2.5*pitch - w_beam/2)],
+          [L, 2*y_mid - (1.5*pitch + w_beam/2)], [-w_beam, 2*y_mid - (1.5*pitch + w_beam/2)], [-w_beam, 2*y_mid - (0.5*pitch - w_beam/2)],
+          [L, 2*y_mid - (0.5*pitch - w_beam/2)], [L, 2*y_mid]]
+    - id: line_2b
+      type: polygon
+      settings:
+        points: [
+          [L + w_beam, 2*y_mid], [L + w_beam, 2*y_mid - (0.5*pitch + w_beam/2)], [0 um, 2*y_mid - (0.5*pitch + w_beam/2)],
+          [0 um, 2*y_mid - (1.5*pitch - w_beam/2)], [L + w_beam, 2*y_mid - (1.5*pitch - w_beam/2)], [L + w_beam, 2*y_mid - (2.5*pitch + w_beam/2)],
+          [0 um, 2*y_mid - (2.5*pitch + w_beam/2)], [0 um, 2*y_mid - (3.5*pitch - w_beam/2)], [L + w_beam, 2*y_mid - (3.5*pitch - w_beam/2)],
+          [L + w_beam, 2*y_mid - (4*pitch)], [L + w_beam/2 + d_metal/2, 2*y_mid - (4*pitch)], [L + w_beam/2 + d_metal/2, 2*y_mid - (3.5*pitch - d_metal/2)],
+          [-w_beam/2 + d_metal/2, 2*y_mid - (3.5*pitch - d_metal/2)], [-w_beam/2 + d_metal/2, 2*y_mid - (2.5*pitch + d_metal/2)], [L + w_beam/2 + d_metal/2, 2*y_mid - (2.5*pitch + d_metal/2)],
+          [L + w_beam/2 + d_metal/2, 2*y_mid - (1.5*pitch - d_metal/2)], [-w_beam/2 + d_metal/2, 2*y_mid - (1.5*pitch - d_metal/2)], [-w_beam/2 + d_metal/2, 2*y_mid - (0.5*pitch + d_metal/2)],
+          [L + w_beam/2 + d_metal/2, 2*y_mid - (0.5*pitch + d_metal/2)], [L + w_beam/2 + d_metal/2, 2*y_mid]]
+    - {id: plate, type: rect, settings: {size: [w_mir, w_mir], center: [L, y_mid]}}
+    - id: film
+      type: extrude
+      settings:
+        layers:
+          - {id: crystal, sketch: [ln_1, ln_2, plate], thickness: t_LN, nz: 2}
+          - {id: metal, sketch: [line_1a, line_1b, line_2a, line_2b], thickness: t_metal, nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, select: ["dom:ln_1.crystal", "dom:ln_2.crystal", "dom:plate.crystal"]}
+  - {id: Al, ref: materials/aluminum, select: ["dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:ln_1.crystal", "dom:ln_2.crystal", "dom:plate.crystal", "dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]
+    settings: {model: 3d}
+    bcs:
+      - {id: clamps, type: fixed, select: ["bnd:ln_1.e19.crystal", "bnd:line_1a.e19.metal", "bnd:line_1b.e19.metal", "bnd:ln_2.e19.crystal", "bnd:line_2a.e19.metal", "bnd:line_2b.e19.metal"]}
+  - id: es_tilt
+    type: electrostatics
+    select: ["dom:ln_1.crystal", "dom:ln_2.crystal", "dom:plate.crystal"]
+    bcs:
+      - {id: gnd_t, type: ground, select: ["bnd:line_1a.metal.bottom", "bnd:line_2b.metal.bottom"]}
+      - {id: live_t, type: potential, select: ["bnd:line_1b.metal.bottom", "bnd:line_2a.metal.bottom"], settings: {V: V_1}}
+  - id: es_opp
+    type: electrostatics
+    select: ["dom:ln_1.crystal", "dom:ln_2.crystal", "dom:plate.crystal"]
+    bcs:
+      - {id: gnd_o, type: ground, select: ["bnd:line_1a.metal.bottom", "bnd:line_2a.metal.bottom"]}
+      - {id: live_o, type: potential, select: ["bnd:line_1b.metal.bottom", "bnd:line_2b.metal.bottom"], settings: {V: V_1}}
+couplings:
+  - {id: pz_tilt, type: piezoelectric, from: solid, to: es_tilt, settings: {euler: ["0 deg", "0 deg", "0 deg"]}}
+  - {id: pz_opp, type: piezoelectric, from: solid, to: es_opp, settings: {euler: ["0 deg", "0 deg", "0 deg"]}}
+mesh:
+  size: {hmax: h_mir}
+  refine:
+    - {select: ["dom:ln_1", "dom:ln_2"], h: h}
+studies:
+  - {id: tilt, type: stationary, physics: [solid, es_tilt]}
+  - {id: opposed, type: stationary, physics: [solid, es_opp]}
+  - {id: vibration, type: eigen, physics: [solid, es_tilt], settings: {nModes: 10}}
+results:
+  datasets:
+    - {id: sol_t, type: solution, data: tilt}
+    - {id: sol_o, type: solution, data: opposed}
+    - {id: sol_f, type: solution, data: vibration}
+    - {id: mid_t, type: cutpoint, data: sol_t, points: [[L, y_mid, 0 um]]}
+    - {id: mid_o, type: cutpoint, data: sol_o, points: [[L, y_mid, 0 um]]}
+    - {id: left_t, type: cutpoint, data: sol_t, points: [[L - w_mir/2, y_mid, 0 um]]}
+    - {id: right_t, type: cutpoint, data: sol_t, points: [[L + w_mir/2, y_mid, 0 um]]}
+    - {id: line_t, type: cutline, data: sol_t, from: [L - w_mir/2, y_mid, t_LN/2], to: [L + w_mir/2, y_mid, t_LN/2], n: 101}
+    - {id: line_o, type: cutline, data: sol_o, from: [L - w_mir/2, y_mid, t_LN/2], to: [L + w_mir/2, y_mid, t_LN/2], n: 101}
+  evaluations:
+    - id: ev_tilt
+      data: sol_t
+      items:
+        - {id: angle_t, type: point, data: mid_t, expr: "d(solid.u.z, x)*1000", unit: '1', label: 'tilt of the plate about y, thousandths of a radian'}
+        - {id: uz_left, type: point, data: left_t, expr: solid.u.z, unit: nm, label: 'height of the edge above the arms'}
+        - {id: uz_mid, type: point, data: mid_t, expr: solid.u.z, unit: nm, label: 'height of the middle of the plate'}
+        - {id: uz_right, type: point, data: right_t, expr: solid.u.z, unit: nm, label: 'height of the outer edge'}
+        - {id: umax_t, type: global, expr: solid.u_max, unit: nm, label: largest displacement}
+        - {id: charge_t, type: global, expr: abs(solid.Q_live_t), unit: pC, label: charge}
+    - id: ev_opp
+      data: sol_o
+      items:
+        - {id: angle_o, type: point, data: mid_o, expr: "d(solid.u.z, x)*1000", unit: '1', label: 'tilt of the plate about y, thousandths of a radian'}
+        - {id: uz_mid_o, type: point, data: mid_o, expr: solid.u.z, unit: nm, label: 'height of the middle of the plate'}
+        - {id: umax_o, type: global, expr: solid.u_max, unit: nm, label: largest displacement}
+  tables:
+    - {id: tbl_tilt, from: ev_tilt}
+    - {id: tbl_opp, from: ev_opp}
+  plots:
+    - id: tilt_height
+      type: plot3d
+      data: sol_t
+      label: 'Plate tilted at 1 V, colour = height'
+      items:
+        - {id: th_surf, type: surface, expr: solid.u.z, unit: nm}
+        - {id: th_def, type: deformation, expr: solid.u, scale: auto}
+    - id: tilt_potential
+      type: plot3d
+      data: sol_t
+      label: 'Plate tilted at 1 V, colour = potential in the crystal, aluminium lines hidden'
+      view: {hide: ["dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]}
+      items:
+        - {id: tp_surf, type: surface, expr: es_tilt.V, unit: V}
+        - {id: tp_def, type: deformation, expr: solid.u, scale: auto}
+    - id: opp_height
+      type: plot3d
+      data: sol_o
+      label: 'Benders against each other at 1 V, colour = height'
+      items:
+        - {id: oh_surf, type: surface, expr: solid.u.z, unit: nm}
+        - {id: oh_def, type: deformation, expr: solid.u, scale: auto}
+    - id: across
+      type: plot1d
+      label: Height of the plate along x, through its middle
+      items:
+        - {id: ac_t, type: linegraph, data: line_t, x: arc, expr: solid.u.z, unit: nm, label: tilt}
+        - {id: ac_o, type: linegraph, data: line_o, x: arc, expr: solid.u.z, unit: nm, label: benders against each other}
+    - id: mode
+      type: plot3d
+      data: sol_f
+      steps: first
+      label: Lowest resonance
+      items:
+        - {id: mo_surf, type: surface, expr: solid.u.z, unit: m}
+        - {id: mo_def, type: deformation, expr: solid.u, scale: auto}
+    - id: opp_potential
+      type: plot3d
+      data: sol_o
+      label: 'Benders against each other at 1 V, colour = potential in the crystal, aluminium lines hidden'
+      view: {hide: ["dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]}
+      items:
+        - {id: opp_potential_surf, type: surface, expr: es_opp.V, unit: V}
+        - {id: opp_potential_def, type: deformation, expr: solid.u, scale: auto}
+    - id: mode_potential
+      type: plot3d
+      data: sol_f
+      steps: first
+      label: 'Lowest resonance, colour = potential in the crystal, aluminium lines hidden'
+      view: {hide: ["dom:line_1a.metal", "dom:line_1b.metal", "dom:line_2a.metal", "dom:line_2b.metal"]}
+      items:
+        - {id: mode_potential_surf, type: surface, expr: es_tilt.V, unit: V}
+        - {id: mode_potential_def, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.L: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.gap: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.w_metal: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.d_metal: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.t_LN: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.t_metal: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.w_mir: {basis: user, date: 2026-12-28, note: "dimension of the author's design"}
+    params.V_1: {basis: user, date: 2026-12-28, note: "the result is linear in the voltage"}
+    params.h: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    params.h_mir: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    couplings.pz_tilt.settings.euler: {basis: user, date: 2026-12-28, note: "crystal and model axes are the same: c axis upright, crystal x along the arms, crystal y across them"}
+    couplings.pz_opp.settings.euler: {basis: user, date: 2026-12-28, note: "crystal and model axes are the same: c axis upright, crystal x along the arms, crystal y across them"}
+    materials.LN.ref: {basis: measured, source: "materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "Linear and small motions: displacements are proportional to the voltage; no stress left from fabrication and no bending of the released film", paths: [physics.solid]}
+  - {text: "No field outside the crystal: the free faces carry no charge, the air is left out", paths: [physics.es_tilt, physics.es_opp]}
+  - {text: "The aluminium lines are ideal conductors with mass and stiffness; they meet the crystal without a layer between", paths: [physics.solid]}
+  - {text: "Vertical side walls and sharp corners", paths: [geometry]}
+  - {text: "The plate carries no electrode and no reflecting layer", paths: [geometry]}
+missing:
+  - {what: "stress of the released film and the slope of etched side walls", needed_for: [solution]}

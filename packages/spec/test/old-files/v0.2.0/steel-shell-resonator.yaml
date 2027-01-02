@@ -1,0 +1,92 @@
+# Steel spherical shell (inner radius 88.93 mm) with a belt at the equator and a boss on each pole, axisymmetric (r, z), upper half.
+# From M. R. Moldover, J. P. M. Trusler, T. J. Edwards, J. B. Mehl, R. S. Davis, "Measurement of the universal gas
+# constant R using a spherical acoustic resonator", J. Res. NBS 93, 85-144 (1988), doi 10.6028/jres.093.010 (Tables 2, 3, Fig. 2).
+# Study stat: change of the enclosed volume, from the wall motion integrated over the inner surface, for the pressures pin and pout.
+# Study eig: symmetric vibration modes; the mode that changes the enclosed volume most is the third (solid.f_2, 13.03 kHz).
+# Assumed: solid bosses, equal on both poles; sharp corners; bonded joint; isotropic steel (197 GPa, 0.297, 7960 kg/m^3); no ports.
+schema: amp-spec/0
+id: steel-shell-resonator
+title: Steel spherical shell with belt and bosses, pressure response and vibration
+description: 'Upper half section of the steel sphere of an acoustic gas thermometer. Change of the enclosed volume under inside or outside pressure, and the vibration mode that changes the volume most.'
+params:
+  a: {value: 88.93, unit: mm, description: inner radius}
+  b: {value: 108.0, unit: mm, description: outer radius of the sphere}
+  rbelt: {value: 107.96, unit: mm, description: outer radius of the belt}
+  hbelt: {value: 46.0, unit: mm, description: belt half height}
+  rboss: {value: 25.4, unit: mm, description: boss radius}
+  zboss: {value: 160.0, unit: mm, description: boss end above the equator}
+  wide: {value: 120, unit: mm, description: construction width}
+  pin: {value: 1, unit: Pa, description: inside pressure}
+  pout: {value: 0, unit: Pa, description: outside pressure}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: outer, type: circle, settings: {center: ["0 mm", "0 mm"], radius: "b"}}
+    - {id: inner, type: circle, settings: {center: ["0 mm", "0 mm"], radius: "a"}}
+    - {id: belt, type: rect, settings: {size: ["wide", "2*hbelt"], center: ["wide/2", "0 mm"]}}
+    - {id: boss, type: rect, settings: {size: ["rboss", "zboss"], center: ["rboss/2", "zboss/2"]}}
+    - {id: clip, type: rect, settings: {size: ["rbelt", "2*b"], center: ["rbelt/2", "b"]}}
+    - {id: body, type: union, settings: {inputs: [outer, belt, boss]}}
+    - {id: half, type: intersection, settings: {inputs: [body, clip]}}
+    - {id: shell, type: difference, settings: {base: half, tools: [inner]}}
+materials:
+  - {id: steel, override: {E: {value: 197, unit: GPa}, nu: 0.297, rho: {value: 7960, unit: kg/m^3}}, select: ["dom:shell"]}
+physics:
+  - id: solid
+    type: elastic
+    select: ["dom:shell"]
+    settings: {model: axisym}
+    bcs:
+      - {id: equator, type: roller, select: ["bnd:clip.bottom"]}
+      - {id: p_in, type: pressure, select: ["bnd:inner.edge"], settings: {p: "pin"}}
+      - {id: p_out, type: pressure, select: ["bnd:outer.edge", "bnd:belt.top", "bnd:clip.right", "bnd:boss.right", "bnd:boss.top"], settings: {p: "pout"}}
+mesh:
+  size: {hmax: "6 mm"}
+studies:
+  - {id: stat, type: stationary, physics: [solid]}
+  - {id: eig, type: eigen, physics: [solid], settings: {nModes: 16}}
+results:
+  datasets:
+    - {id: sol_stat, type: solution, data: stat}
+    - {id: sol_eig, type: solution, data: eig}
+  evaluations:
+    - id: ev_stat
+      data: sol_stat
+      items:
+        - {id: dV_half, type: integral, expr: '(solid.u.r*r + solid.u.z*z)/sqrt(r^2 + z^2)', unit: mm^3, over: ['bnd:inner.edge'], label: change of the enclosed volume (half section)}
+        - {id: V_half, type: integral, expr: 'sqrt(r^2 + z^2)/3', unit: mm^3, over: ['bnd:inner.edge'], label: enclosed volume (half section)}
+    - id: ev_eig
+      data: sol_eig
+      steps: first
+      items:
+        - {id: f_volume, type: global, expr: solid.f_2, unit: kHz, label: vibration that changes the enclosed volume most}
+    - id: ev_modes
+      data: sol_eig
+      items:
+        - {id: dV_mode, type: integral, expr: '(solid.u.r*r + solid.u.z*z)/sqrt(r^2 + z^2)', unit: mm^3, over: ['bnd:inner.edge'], label: change of the enclosed volume per mode (modes scaled to equal mass)}
+  tables:
+    - {id: tbl_stat, from: ev_stat}
+    - {id: tbl_eig, from: ev_eig}
+    - {id: tbl_modes, from: ev_modes}
+  plots:
+    - id: u_stat
+      type: plot2d
+      data: sol_stat
+      items:
+        - {id: u_surf, type: surface, expr: 'sqrt(solid.u.r^2 + solid.u.z^2)', unit: nm}
+    - id: u_mode
+      type: plot2d
+      data: sol_eig
+      steps: [2]
+      items:
+        - {id: um_surf, type: surface, expr: 'sqrt(solid.u.r^2 + solid.u.z^2)', unit: nm}
+provenance:
+  values:
+    params.a: {basis: measured, source: 'Moldover 1988, Table 2', date: '2026-12-26'}
+    params.b: {basis: paper_model_input, source: 'Moldover 1988, Table 3', date: '2026-12-26'}
+    params.rbelt: {basis: measured, source: 'Moldover 1988, Table 2', date: '2026-12-26'}
+    params.hbelt: {basis: paper_model_input, source: 'Moldover 1988, Fig. 2', date: '2026-12-26'}
+    params.rboss: {basis: paper_model_input, source: 'Moldover 1988, Fig. 2, half of 50.8 mm', date: '2026-12-26'}
+    params.zboss: {basis: paper_model_input, source: 'Moldover 1988, Fig. 2', date: '2026-12-26'}
+# eval: [MEAS-011]

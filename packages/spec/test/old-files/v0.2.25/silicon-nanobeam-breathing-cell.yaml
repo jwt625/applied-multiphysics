@@ -1,0 +1,186 @@
+# A quarter of one period of a hanging silicon beam with straight sides and an elliptical hole. Light and vibrations on one mesh.
+# Mesh error: light 0.03 % (against 100 220 unknowns), vibrations 0.02 to 0.1 % too high (against 28 791 unknowns). Runs of 2026-12-28.
+# With the hole filled the lowest wave lies at 166.03 THz; a mode calculation of the plain strip gives the same within 0.01 %.
+schema: amp-spec/0
+id: silicon-nanobeam-breathing-cell
+title: Silicon nanobeam with elliptical holes, light and breathing vibrations of one cell
+description: "One period of a hanging silicon beam, 205 nm thick, with straight sides and elliptical holes; a quarter is solved and the pictures show all of it. At the edge of the zone light with its field across the beam has two waves, at 173 and 221 THz, and no other of this kind in between: a row of such cells is a mirror for light near 1.5 um. A longer hole widens the gap, from 20 THz at 100 nm to 70 THz at 300 nm. The same cells can also vibrate all alike, the lowest such wave at 5.2 GHz."
+params:
+  a: {value: 0.41, unit: um, description: period along the beam}
+  w: {value: 0.63, unit: um, description: width of the beam}
+  hx: {value: 0.195, unit: um, range: [0.1, 0.3], description: hole along the beam}
+  hy: {value: 0.35, unit: um, range: [0.2, 0.5], description: hole across the beam}
+  t_si: {value: 0.205, unit: um, description: film thickness}
+  r_air: {value: 1.6, unit: um, description: metal wall from the middle of the beam}
+  k_rel: {value: 1, unit: '1', description: 'wavevector along the beam over pi/a, 1 = edge of the zone'}
+  f_s: {value: 193, unit: THz, description: search frequency for light}
+  c_0: {value: 299792458, unit: m/s, description: speed of light}
+  h_si: {value: 0.07, unit: um, description: largest mesh element in the beam}
+  h_air: {value: 0.4, unit: um, description: largest mesh element in the air}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, r_air], center: [0 um, r_air/2]}}
+    - {id: out, type: rect, settings: {size: [a, w/2], center: [0 um, w/4]}}
+    - {id: hole, type: ellipse, settings: {center: [0 um, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: beam, type: difference, settings: {base: out, tools: [hole]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [beam], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: 0 um
+        layers:
+          - {id: si, thickness: t_si/2, sketch: [beam, gap], nz: 2}
+          - {id: air_1, thickness: 0.05*(r_air - t_si/2), sketch: [cell], nz: 1}
+          - {id: air_2, thickness: 0.1*(r_air - t_si/2), sketch: [cell], nz: 1}
+          - {id: air_3, thickness: 0.17*(r_air - t_si/2), sketch: [cell], nz: 1}
+          - {id: air_4, thickness: 0.28*(r_air - t_si/2), sketch: [cell], nz: 1}
+          - {id: air_5, thickness: 0.4*(r_air - t_si/2), sketch: [cell], nz: 1}
+materials:
+  - {id: Si, ref: materials/silicon, T: {value: 300, unit: K}, override: {mu_r: 1}, select: ['dom:beam']}
+  - {id: air, override: {eps_r: 1, mu_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:out.left', 'bnd:out.right'], settings: {k: k_rel/2}}
+      - {id: middle, type: pec, label: "Middle plane along the beam: field straight across", select: ['bnd:cell.bottom', 'bnd:out.bottom']}
+      - {id: half, type: pmc, label: "Middle plane of the film", select: ['bnd:s.bottom']}
+      - {id: box, type: pec, label: "Metal wall far away", select: ['bnd:cell.top', 'bnd:s.top']}
+  - id: solid
+    type: elastic
+    select: ['dom:beam']
+    settings: {model: 3d}
+    bcs:
+      - {id: ends, type: periodic, select: ['bnd:out.left', 'bnd:out.right'], settings: {k: 0}}
+      - {id: mid, type: roller, label: "Mirror plane along the beam", select: ['bnd:out.bottom']}
+      - {id: low, type: roller, label: "Mirror plane of the film", select: ['bnd:beam.si.bottom']}
+mesh:
+  size: {hmax: h_air, grading: 0.5}
+  refine:
+    - {select: ['dom:beam'], h: h_si}
+    - {select: ['bnd:hole.edge'], h: 0.04 um}
+studies:
+  - {id: light_edge, type: eigen, physics: [em], settings: {nModes: 3, shift: f_s}}
+  - {id: light_step, type: eigen, label: step of the sweeps, physics: [em], settings: {nModes: 3, shift: f_s}}
+  - id: light_path
+    type: parametric
+    label: light from 0.7 of the zone to its edge
+    physics: [em]
+    settings: {study: light_step, sweep: [{param: k_rel, values: [0.7, 0.8, 0.9, 1]}]}
+  - id: light_hole
+    type: parametric
+    label: light at the edge for five holes
+    physics: [em]
+    settings: {study: light_step, sweep: [{param: hx, values: [0.1 um, 0.15 um, 0.195 um, 0.25 um, 0.3 um]}]}
+  - {id: sound, type: eigen, label: cells moving alike, physics: [solid], settings: {nModes: 6}}
+  - id: sound_path
+    type: bands
+    physics: [solid]
+    settings: {kPath: [{label: '0', k: [0]}, {label: pi/a, k: [0.5]}], interpolate: 9, nBands: 6}
+views:
+  geometry: {camera: {at: [0.5, 0.1, 0.03], zoom: 4}, hide: ['dom:gap', 'dom:cell']}
+  mesh: {camera: {at: [0.5, 0.15, 0.06], zoom: 2.6}, hide: ['dom:cell']}
+results:
+  datasets:
+    - {id: light_one, type: solution, data: light_edge}
+    - {id: light_k, type: solution, data: light_path}
+    - {id: light_h, type: solution, data: light_hole}
+    - {id: sound_one, type: solution, data: sound}
+    - {id: light_whole, type: mirror, label: whole beam with light, data: light_one, planes: [{normal: [0, 1, 0]}, {normal: [0, 0, 1]}], parity: {em: [-1, 1]}}
+    - {id: sound_whole, type: mirror, label: whole beam in motion, data: sound_one, planes: [{normal: [0, 1, 0]}, {normal: [0, 0, 1]}], parity: {solid: [1, 1]}}
+    - {id: light_row, type: array, label: six periods with light, data: light_whole, copies: [6]}
+    - {id: sound_row, type: array, label: six periods in motion, data: sound_whole, copies: [6]}
+  evaluations:
+    - id: ev_one
+      data: light_one
+      steps: first
+      items:
+        - {id: f_1, type: global, expr: em.f_0, unit: THz, label: 'light at the edge, wave 1'}
+        - {id: f_2, type: global, expr: em.f_1, unit: THz, label: 'light at the edge, wave 2'}
+        - {id: width, type: global, expr: em.f_1 - em.f_0, unit: THz, label: 'gap between them'}
+    - id: ev_light
+      data: light_k
+      steps: all
+      items:
+        - {id: l_1, type: global, expr: em.f_0, unit: THz, label: band 1}
+        - {id: l_2, type: global, expr: em.f_1, unit: THz, label: band 2}
+        - {id: line, type: global, expr: c_0*em.kx/(2*pi), unit: THz, label: light line}
+    - id: ev_hole
+      data: light_h
+      steps: all
+      items:
+        - {id: h_1, type: global, expr: em.f_0, unit: THz, label: band 1}
+        - {id: h_2, type: global, expr: em.f_1, unit: THz, label: band 2}
+    - id: ev_sound
+      data: sound_one
+      steps: first
+      items:
+        - {id: s_1, type: global, expr: solid.f_1, unit: GHz, label: 'motion, wave 1'}
+        - {id: s_2, type: global, expr: solid.f_2, unit: GHz, label: 'motion, wave 2'}
+        - {id: s_3, type: global, expr: solid.f_3, unit: GHz, label: 'motion, wave 3'}
+        - {id: s_4, type: global, expr: solid.f_4, unit: GHz, label: 'motion, wave 4'}
+        - {id: s_5, type: global, expr: solid.f_5, unit: GHz, label: 'motion, wave 5'}
+  tables:
+    - {id: tbl_one, from: ev_one}
+    - {id: tbl_light, from: ev_light}
+    - {id: tbl_hole, from: ev_hole}
+    - {id: tbl_sound, from: ev_sound}
+  plots:
+    - id: light_1
+      type: plot3d
+      label: Light at the edge of the zone, wave 1
+      data: light_row
+      steps: 0
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: light_1_s, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: light_2
+      type: plot3d
+      label: Light at the edge of the zone, wave 2
+      data: light_row
+      steps: 1
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: light_2_s, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: gap_hole
+      type: plot1d
+      label: Two waves of light at the edge of the zone over the length of the hole
+      items: [{id: gap_hole_t, type: tablegraph, table: tbl_hole}]
+    - id: light_bands
+      type: plot1d
+      label: Bands of light along the beam, and the light line
+      items: [{id: light_bands_t, type: tablegraph, table: tbl_light}]
+    - id: breathe
+      type: plot3d
+      label: Motion, all cells alike, wave 1
+      data: sound_row
+      steps: 1
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items:
+        - {id: breathe_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: breathe_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.hx: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.hy: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_si: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_air: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_si: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.h_air: {basis: user, date: 2026-12-28, note: "modelling choice"}
+    params.k_rel: {basis: user, date: 2026-12-28, note: "modelling choice; 1 = zone edge"}
+    params.f_s: {basis: user, date: 2026-12-28, note: "modelling choice; only waves near it are searched, and the index is read there"}
+    params.c_0: {basis: user, date: 2026-12-28, note: "speed of light in vacuum, exact by definition"}
+    materials.Si.T: {basis: user, date: 2026-12-28, note: "room temperature"}
+    materials.Si.override.mu_r: {basis: user, date: 2026-12-28, note: "assumption: silicon is not magnetic"}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum (materials/air.yaml eps_r is N/A)"}
+    materials.air.override.mu_r: {basis: user, date: 2026-12-28, note: "assumption: air as vacuum"}
+    materials.Si.ref: {basis: derived, source: "materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967); index of refraction at the search frequency", date: 2026-12-28}
+assumptions:
+  - {text: "Silicon with the same stiffness in all directions, the average of the crystal", paths: [materials.Si]}
+  - {text: "Only waves of one kind of symmetry: light with its field across the beam, and vibrations that are mirror images on both sides of the two middle planes", paths: [physics.em.bcs.middle, physics.solid.bcs.mid]}
+  - {text: "Metal box around the air. Below the light line the light hardly feels it: a wall at 2.5 instead of 1.6 um moves both waves by less than 0.005 %", paths: [physics.em.bcs.box]}
+  - {text: "Endless row of equal cells, no loss; the air carries light and no sound", paths: [physics]}
+  - {text: "Light and vibrations are solved one after the other; how strongly they act on each other is not calculated", paths: [studies]}
+missing: []

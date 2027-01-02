@@ -1,0 +1,250 @@
+{
+ "release": "v0.2.0",
+ "made": "2027-01-02",
+ "over": [
+  {
+   "model": "heat-plate-fin",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvTHgvdmFsdWUiLCJ2YWx1ZSI6MC41OTR9XQ",
+   "sets": [
+    {
+     "at": "params.Lx.value",
+     "value": 0.594
+    }
+   ]
+  },
+  {
+   "model": "heat-plate-fin",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMi9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.ht.bcs.film.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "heat-plate-fin",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.T_map.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "heat-plate-fin",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJUX0UiLCJ0eXBlIjoicG9pbnQiLCJkYXRhIjoiVF9FX3B0IiwiZXhwciI6Imh0LlQiLCJ1bml0IjoiZGVnQyJ9LHsiaWQiOiJvZl9hX3Zpc2l0b3IiLCJ0eXBlIjoicG9pbnQiLCJkYXRhIjoiVF9FX3B0IiwiZXhwciI6Imh0LlQiLCJ1bml0IjoiZGVnQyJ9XX1d",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_std1.items.of_a_visitor.expr",
+     "value": "ht.T"
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvRC92YWx1ZSIsInZhbHVlIjo5Ljl9XQ",
+   "sets": [
+    {
+     "at": "params.D.value",
+     "value": 9.9
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMy9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.solid.bcs.open.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.sxx.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJrdCIsInR5cGUiOiJtYXgiLCJleHByIjoic29saWQuc3h4L3NpZ21hX2luZiIsInVuaXQiOiIxIiwib3ZlciI6WyJibmQ6aG9sZS5lZGdlIl0sIm1ldGhvZCI6Im5vZGFsIn0seyJpZCI6Im9mX2FfdmlzaXRvciIsInR5cGUiOiJtYXgiLCJleHByIjoic29saWQuc3h4L3NpZ21hX2luZiIsInVuaXQiOiIxIiwib3ZlciI6WyJibmQ6aG9sZS5lZGdlIl0sIm1ldGhvZCI6Im5vZGFsIn1dfV0",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_std1.items.of_a_visitor.expr",
+     "value": "solid.sxx/sigma_inf"
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvYS92YWx1ZSIsInZhbHVlIjoyLjcxMjZ9XQ",
+   "sets": [
+    {
+     "at": "params.a.value",
+     "value": 2.7126
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMC9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.rf.bcs.walls.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.E_mode.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJmX1RNMDEwIiwidHlwZSI6Imdsb2JhbCIsImV4cHIiOiJyZi5mXzAiLCJ1bml0IjoiR0h6IiwibGFiZWwiOiJzb2x2ZXIgaW5kZXggMDsgZGVnZW5lcmF0ZSBwYWlycyAobSA-PSAxKSB0YWtlIHR3byBpbmRpY2VzIn0seyJpZCI6ImZfVEUxMTEiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJmLmZfMSIsInVuaXQiOiJHSHoifSx7ImlkIjoiZl9UTTAxMSIsInR5cGUiOiJnbG9iYWwiLCJleHByIjoicmYuZl8zIiwidW5pdCI6IkdIeiJ9LHsiaWQiOiJmX1RFMjExIiwidHlwZSI6Imdsb2JhbCIsImV4cHIiOiJyZi5mXzQiLCJ1bml0IjoiR0h6In0seyJpZCI6ImZfVE0xMTAiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJmLmZfOCIsInVuaXQiOiJHSHoifSx7ImlkIjoiUV9kIiwidHlwZSI6Imdsb2JhbCIsImV4cHIiOiJyZi5RXzAiLCJ1bml0IjoiMSIsImxhYmVsIjoiZGllbGVjdHJpYyBRIG9mIHRoZSBsb3dlc3QgbW9kZSJ9LHsiaWQiOiJvZl9hX3Zpc2l0b3IiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJmLmZfMCIsInVuaXQiOiJHSHoiLCJsYWJlbCI6InNvbHZlciBpbmRleCAwOyBkZWdlbmVyYXRlIHBhaXJzIChtID49IDEpIHRha2UgdHdvIGluZGljZXMifV19XQ",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_eig.items.of_a_visitor.expr",
+     "value": "rf.f_0"
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvZi92YWx1ZSIsInZhbHVlIjo0OTV9XQ",
+   "sets": [
+    {
+     "at": "params.f.value",
+     "value": 495
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMi9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.ac.bcs.walls.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.p_field.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJwX21heCIsInR5cGUiOiJtYXgiLCJleHByIjoiYWMucF9hYnMiLCJ1bml0IjoiUGEiLCJtZXRob2QiOiJub2RhbCIsIm92ZXIiOlsiZG9tOmR1Y3QiXSwibGFiZWwiOiJsYXJnZXN0IHByZXNzdXJlIG1hZ25pdHVkZSJ9LHsiaWQiOiJwX21pbiIsInR5cGUiOiJtaW4iLCJleHByIjoiYWMucF9hYnMiLCJ1bml0IjoiUGEiLCJtZXRob2QiOiJub2RhbCIsIm92ZXIiOlsiZG9tOmR1Y3QiXSwibGFiZWwiOiJzbWFsbGVzdCBwcmVzc3VyZSBtYWduaXR1ZGUifSx7ImlkIjoicF9yZWYiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJobzAqYzAqdjAiLCJ1bml0IjoiUGEiLCJsYWJlbCI6InBsYW5lLXdhdmUgbWFnbml0dWRlIHJobyBjIHYifSx7ImlkIjoib2ZfYV92aXNpdG9yIiwidHlwZSI6Im1heCIsImV4cHIiOiJhYy5wX2FicyIsInVuaXQiOiJQYSIsIm1ldGhvZCI6Im5vZGFsIiwib3ZlciI6WyJkb206ZHVjdCJdLCJsYWJlbCI6Imxhcmdlc3QgcHJlc3N1cmUgbWFnbml0dWRlIn1dfV0",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_s.items.of_a_visitor.expr",
+     "value": "ac.p_abs"
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvTC92YWx1ZSIsInZhbHVlIjowLjk5fV0",
+   "sets": [
+    {
+     "at": "params.L.value",
+     "value": 0.99
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMS9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.ht.bcs.source.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.u_map.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJ1X21heCIsInR5cGUiOiJnbG9iYWwiLCJleHByIjoiaHQuVF9tYXgiLCJ1bml0IjoiSyJ9LHsiaWQiOiJvZl9hX3Zpc2l0b3IiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6Imh0LlRfbWF4IiwidW5pdCI6IksifV19XQ",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_std1.items.of_a_visitor.expr",
+     "value": "ht.T_max"
+    }
+   ]
+  }
+ ],
+ "views": [
+  {
+   "code": "m%3Aresults~s%3A2~ph%3A1.5~cm%3Aviridis~rv%3A1~r%3Arobust~lg%3A1~ax%3Ascale",
+   "view": {
+    "mode": "results",
+    "step": 2,
+    "phase": 1.5,
+    "cm": "viridis",
+    "reverse": true,
+    "rule": "robust",
+    "log": true,
+    "axes": "scale"
+   }
+  },
+  {
+   "code": "m%3Ageometry~cam%3Aiso",
+   "view": {
+    "mode": "geometry",
+    "cam": "iso"
+   }
+  }
+ ],
+ "carried": [],
+ "records": []
+}

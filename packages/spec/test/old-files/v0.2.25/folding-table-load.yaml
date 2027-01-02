@@ -1,0 +1,141 @@
+# Plastic table on steel tubes with 20 kg on the middle; sizes of the author's choice.
+# Checks (own runs 2026-12-28): a second model of a thin plate (plate bending) and beams with the true section of the tubes, joined over the area of the
+# bars, sags 16.13 mm (steel of 205 GPa) against 16.3 mm here for ever smaller cells; four feet carry the whole load of 196.1 N. Joined at points only it would sag 20.3 mm: the size of the joints matters.
+schema: amp-spec/0
+id: folding-table-load
+title: Folding table on steel tubes with a load in the middle
+description: "A plastic plate, 1.8 m long and 15 mm thick, on legs, bars and braces of thin steel tube. 20 kg stand on the middle. Compute shows how far the plate sags: 16 mm, although the braces carry about half of the load from the middle to the legs. The feet rest on the floor and may slide. Change the thickness of the plate, its material or the tubes."
+params:
+  load: {value: 196.1, unit: N, range: [0, 2000], description: "load on the middle, 196 N = weight of 20 kg"}
+  W: {value: 740, unit: mm, description: "width of the plate"}
+  H: {value: 1800, unit: mm, description: "length of the plate"}
+  t_p: {value: 15, unit: mm, range: [10, 40], description: "thickness of the plate"}
+  S: {value: 228.6, unit: mm, description: "side of the loaded square"}
+  D_l: {value: 25.4, unit: mm, range: [20, 35], description: "diameter of the legs"}
+  D_t: {value: 12.7, unit: mm, range: [10, 16], description: "diameter of bars and braces"}
+  w: {value: 1, unit: mm, range: [0.5, 3], description: "wall of all tubes"}
+  Z_f: {value: 700, unit: mm, description: "height of the plate's middle above the floor"}
+  Z_b: {value: 350, unit: mm, description: "depth of the low bars and of the outer ends of the braces"}
+  X_l: {value: 344.6, unit: mm, description: "distance of the leg axes from the middle, across"}
+  Y_l: {value: 874.6, unit: mm, description: "distance of the leg axes from the middle, along"}
+  Y_b: {value: 900, unit: mm, description: "reach of a brace along the table"}
+  z_top: {value: 8.65, unit: mm, description: "depth of the axis of the top bar"}
+  E_p: {value: 1.0, unit: GPa, range: [0.3, 10], description: "Young's modulus of the plastic"}
+  nu_p: {value: 0.3, unit: "1", description: "Poisson's ratio of the plastic"}
+  E_s: {value: 205.1, unit: GPa, range: [60, 220], description: "Young's modulus of steel"}
+  nu_s: {value: 0.288, unit: "1", description: "Poisson's ratio of steel"}
+  a_l: {value: "sqrt(0.75*(D_l^2 + (D_l - 2*w)^2))", description: "side of the solid square bar that stands for a leg"}
+  a_t: {value: "sqrt(0.75*(D_t^2 + (D_t - 2*w)^2))", description: "side of the solid square bar that stands for a thin tube"}
+  x_e: {value: "W/2 - X_l - a_l/2", description: "plate beside a leg"}
+  E_l: {value: "E_s*pi/4*(D_l^2 - (D_l - 2*w)^2)/a_l^2", description: "modulus of the bar for a leg: same stiffness in length and in bending as the tube"}
+  E_t: {value: "E_s*pi/4*(D_t^2 - (D_t - 2*w)^2)/a_t^2", description: "modulus of the bar for a thin tube"}
+  c_b: {value: "Y_b/sqrt(Y_b^2 + Z_b^2)", description: "cosine of the angle of the braces"}
+  s_b: {value: "Z_b/sqrt(Y_b^2 + Z_b^2)", description: "sine of the angle of the braces"}
+  h: {value: 18, unit: mm, description: "cell size"}
+geometry:
+  dim: 3
+  features:
+    - {id: plate, type: polygon, settings: {points: [[0 m, "-t_p/2"], ["H/2", "-t_p/2"], ["H/2", "t_p/2"], ["S/2", "t_p/2"], [0 m, "t_p/2"]]}}
+    - {id: leg_n, type: rect, settings: {size: [a_l, Z_f], center: [Y_l, "-Z_f/2"]}}
+    - {id: bar_n, type: rect, settings: {size: [a_t, a_t], center: [Y_l, "-Z_b"]}}
+    - {id: bar_top, type: rect, settings: {size: ["a_t/2", a_t], center: ["a_t/4", "-z_top"]}}
+    - {id: brace_n, type: polygon, settings: {points: [[0 m, 0 m], [0 m, "-a_t/2/c_b"], ["Y_b - a_t/2*s_b", "-Z_b - a_t/2*c_b"], ["Y_b + a_t/2*s_b", "-Z_b + a_t/2*c_b"], ["a_t/2*s_b", "a_t/2*c_b"]]}}
+    - {id: truss, type: union, settings: {inputs: [bar_top, brace_n, bar_n]}}
+    - {id: plate_l, type: difference, settings: {base: plate, tools: [leg_n], keepTools: true}}
+    - {id: plate_m, type: difference, settings: {base: plate, tools: [leg_n, bar_top], keepTools: true}}
+    - {id: plate_b, type: difference, settings: {base: plate, tools: [bar_top], keepTools: true}}
+    - {id: plate_t, type: difference, settings: {base: plate, tools: [truss], keepTools: true}}
+    - id: table
+      type: extrude
+      settings:
+        axis: x
+        z0: "-W/2"
+        layers:
+          - {id: edge_w, thickness: "x_e", sketch: [plate], nz: 1}
+          - {id: leg_w1, thickness: "a_l/2", sketch: [plate_l, leg_n], nz: 1}
+          - {id: leg_w2, thickness: "a_l/2", sketch: [plate_m, leg_n, bar_top], nz: 1}
+          - {id: span_w, thickness: "X_l - a_l/2 - S/2", sketch: [plate_b, bar_top, bar_n], nz: 10}
+          - {id: load_w, thickness: "S/2 - a_t/2", sketch: [plate_b, bar_top, bar_n], nz: 7}
+          - {id: mid, thickness: "a_t/2", sketch: [plate_t, truss], nz: 1}
+materials:
+  - {id: plastic, label: "Plastic plate", override: {E: E_p, nu: nu_p}, select: ['dom:plate', 'dom:plate_l', 'dom:plate_m', 'dom:plate_b', 'dom:plate_t']}
+  - {id: legs, label: "Steel legs", override: {E: E_l, nu: nu_s}, select: ['dom:leg_n']}
+  - {id: bars, label: "Steel bars and braces", override: {E: E_t, nu: nu_s}, select: ['dom:bar_top', 'dom:bar_n', 'dom:truss']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:table']
+    settings: {model: 3d, reactions: true}
+    bcs:
+      - {id: weight, type: boundary-load, label: "Load", select: ['bnd:plate.e3.load_w', 'bnd:plate.e3.mid'], settings: {traction: [0 Pa, 0 Pa, "-load/S^2"]}}
+      - {id: foot, type: displacement, label: "Foot: rests on the floor, free to slide", select: ['bnd:leg_n.bottom.leg_w1', 'bnd:leg_n.bottom.leg_w2'], settings: {uz: 0 m}}
+      - {id: sym, type: displacement, label: "Mirror plane across the width", select: ['bnd:truss.mid.top', 'bnd:plate_t.mid.top'], settings: {ux: 0 m}}
+      - {id: sym_y, type: displacement, label: "Mirror plane across the length", select: ['bnd:plate.e4', 'bnd:bar_top.left', 'bnd:brace_n.e0'], settings: {uy: 0 m}}
+mesh: {size: {hmax: h}}
+studies:
+  - {id: sag_study, type: stationary, label: "load on the middle", physics: [solid]}
+views:
+  geometry: {camera: {from: [-1.0, 1.1, -0.35]}}
+  mesh: {camera: {from: [-1.0, 1.1, -0.35]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: sag_study}
+    - {id: whole, type: mirror, label: "whole table", data: sol, planes: [{normal: [1, 0, 0]}, {normal: [0, 1, 0]}]}
+    - {id: middle, type: cutpoint, data: sol, points: [[0 mm, 0 mm, "t_p/2"]]}
+    - {id: side, type: cutpoint, data: sol, points: [["-W/2", 0 mm, "t_p/2"]]}
+    - {id: along, type: cutline, data: sol, from: [0 mm, 0 mm, "t_p/2"], to: [0 mm, "H/2", "t_p/2"], n: 181}
+    - {id: along_side, type: cutline, data: sol, from: ["-W/2", 0 mm, "t_p/2"], to: ["-W/2", "H/2", "t_p/2"], n: 181}
+    - {id: half_brace, type: cutpoint, data: sol, points: [[0 mm, "Y_b/2", "-Z_b/2"]]}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: sag_m, type: point, data: middle, expr: -solid.u.z, unit: mm, label: "sag of the middle"}
+        - {id: sag_s, type: point, data: side, expr: -solid.u.z, unit: mm, label: "sag of the middle of a long edge"}
+        - {id: push, type: point, data: half_brace, expr: "-(c_b^2*solid.syy + s_b^2*solid.szz - 2*c_b*s_b*solid.syz)*a_t^2", unit: N, label: "push along a brace"}
+        - {id: f_foot, type: global, expr: solid.Rz_foot, unit: N, label: "force on each foot"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: sag
+      type: plot3d
+      data: whole
+      label: "Downward motion"
+      view: {camera: {from: [-1.0, 1.1, 0.75]}}
+      items:
+        - {id: sag_u, type: surface, expr: -solid.u.z, unit: mm}
+        - {id: sag_d, type: deformation, expr: solid.u, scale: auto}
+    - id: lines
+      type: plot1d
+      label: "Sag from the middle of the table to its end"
+      items:
+        - {id: line_m, type: linegraph, data: along, x: arc, expr: -solid.u.z, unit: mm, label: "in the middle"}
+        - {id: line_s, type: linegraph, data: along_side, x: arc, expr: -solid.u.z, unit: mm, label: "at a long edge"}
+provenance:
+  values:
+    params.load: {basis: user, date: 2026-12-28, note: "a weight of 20 kg"}
+    params.W: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.H: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.t_p: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.S: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.D_l: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.D_t: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.w: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.Z_f: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.Z_b: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.X_l: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.Y_l: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.Y_b: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.z_top: {basis: user, date: 2026-12-28, note: "size of the author's table"}
+    params.E_p: {basis: user, date: 2026-12-28, note: "typical size for a stiff plastic; set here, not from a data sheet"}
+    params.nu_p: {basis: user, date: 2026-12-28, note: "set here"}
+    params.h: {basis: user, date: 2026-12-28, note: "mesh choice"}
+    params.E_s: {basis: derived, source: "NIST NCSTAR 1-3D (2005), Eq. 2-2 at 20 C", date: 2026-12-28}
+    params.nu_s: {basis: derived, source: "NIST NCSTAR 1-3D (2005), fit of Poisson's ratio at 20 C", date: 2026-12-28}
+assumptions:
+  - {text: "A tube is drawn as a solid square bar with a lower modulus, so that its stiffness in length and in bending is that of the round tube; its stiffness in twist is 84 % of it. The stress in a bar is not the stress in the tube wall", paths: [materials.legs, materials.bars]}
+  - {text: "The bars are wider than the tubes (14.4 against 12.7 mm, 29.9 against 25.4 mm) and hold the plate over a larger area: a model of beams and a thin plate sags 0.6 % less for it", paths: [geometry.features.table]}
+  - {text: "All joints are firm. A quarter of the table; the feet slide, so both middle planes are mirror planes", paths: [physics.solid]}
+  - {text: "Weight of the table left out, small motion", paths: [physics.solid]}
+  - {text: "Sag about 0.8 % below the value for ever smaller cells", paths: [params.h]}
+missing: []

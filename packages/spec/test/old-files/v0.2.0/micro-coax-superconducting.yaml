@@ -1,0 +1,77 @@
+# Micro-coax with superconducting films on both conductors: inductance per metre with the field inside the films and the
+# moving carriers. Inputs of the Palace example docs/src/examples/coaxial.md (Apache-2.0): a = 0.81915 um, b = 2.7305 um
+# (RG-401/U diameters read in um), penetration depth 0.4 um, film thickness 0.1 um, section length 40 um. Each film is a sheet
+# with the inductance mu0 lambda coth(d / lambda) of a flat film, as in the reference.
+schema: amp-spec/0
+id: micro-coax-superconducting
+title: Superconducting micro-coax, inductance
+description: Coaxial line with superconducting films. Inductance per metre in total, and the part stored in the films, against the penetration depth.
+params:
+  a: {value: 0.81915, unit: um, description: inner conductor radius}
+  b: {value: 2.7305, unit: um, description: outer conductor inner radius}
+  lam: {value: 0.4, unit: um, description: penetration depth}
+  d: {value: 0.1, unit: um, description: film thickness}
+geometry:
+  dim: 2
+  features:
+    - {id: outer, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: b}}
+    - {id: inner, type: circle, settings: {center: {value: [0, 0], unit: m}, radius: a}}
+    - {id: gap, type: difference, settings: {base: outer, tools: [inner]}}
+materials:
+  - {id: vacuum, override: {mu_r: 1}, select: ['dom:gap']}
+physics:
+  - id: mf
+    type: magnetostatics
+    select: ['dom:gap']
+    settings: {model: planar}
+    bcs:
+      - {id: core, type: superconducting-film, select: ['bnd:inner.edge'], settings: {london_depth: lam, thickness: d, current: 1 A}}
+      - {id: shield, type: superconducting-film, select: ['bnd:outer.edge'], settings: {london_depth: lam, thickness: d}}
+mesh:
+  size: {hmax: (b - a)/3}
+studies:
+  - {id: std, type: stationary, physics: [mf]}
+  - id: depths
+    type: parametric
+    physics: [mf]
+    settings:
+      study: std
+      sweep:
+        - {param: lam, values: [0.025 um, 0.05 um, 0.1 um, 0.2 um, 0.4 um, 0.8 um, 1.6 um]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: std}
+    - {id: sol_l, type: solution, data: depths}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: L_all, type: global, expr: mf.L_per_m, unit: uH/m, label: inductance per metre}
+        - {id: L_film, type: global, expr: mf.Lfilm_per_m, unit: uH/m, label: part in the films}
+    - id: ev_l
+      data: sol_l
+      items:
+        - {id: L_all_l, type: global, expr: mf.L_per_m, unit: uH/m, label: inductance per metre}
+        - {id: L_film_l, type: global, expr: mf.Lfilm_per_m, unit: uH/m, label: part in the films}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_l, from: ev_l}
+  plots:
+    - id: field
+      type: plot2d
+      data: sol
+      items:
+        - {id: B_surf, type: surface, expr: mf.normB, unit: T}
+    - id: L_depth
+      type: plot1d
+      items:
+        - {id: L_curve, type: tablegraph, table: tbl_l}
+provenance:
+  values:
+    params.a: {basis: derived, source: 'RG-401/U inner diameter 0.0645 in read in um, palace docs/src/examples/coaxial.md', date: '2026-12-26'}
+    params.b: {basis: derived, source: 'RG-401/U outer diameter 0.215 in read in um, palace docs/src/examples/coaxial.md', date: '2026-12-26'}
+    params.lam: {basis: paper_model_input, source: 'palace docs/src/examples/coaxial.md L133-137', date: '2026-12-26'}
+    params.d: {basis: paper_model_input, source: 'palace docs/src/examples/coaxial.md L133-137', date: '2026-12-26'}
+assumptions:
+  - {text: 'Flat-film formula on a curved conductor, as in the reference; the current flows on the side of the film that faces the gap', paths: [physics.mf.bcs.core, physics.mf.bcs.shield]}
+# eval: [EM-61]

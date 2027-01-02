@@ -1,0 +1,84 @@
+# Thin silicon nitride strip in oxide with air on top: the light is held weakly and spreads over several micrometres, so the
+# window has to be large and holds many modes of its own. `guided` returns only the modes that the strip holds: index above
+# the oxide index, also when electric and magnetic walls are exchanged. With too little oxide on top the air pushes the light
+# into the oxide below and nothing is guided; such a point of the sweep stops with that message.
+# Checked against a second formulation, finite differences on a graded grid (validation/optics/thin_strip_fd.py): index 1.452106 at
+# 5 um of oxide on top, 1.447639 at 1 um, 1.445234 at 0.75 um; this model gives 1.452111, 1.447643 and 1.445238.
+schema: amp-spec/0
+id: thin-nitride-strip-top-oxide
+title: Thin nitride strip under a thin oxide
+description: 'Nitride strip 1.5 um x 80 nm in oxide with air on top at 1550 nm: index of the guided TE mode and its power in strip, oxide and air against the oxide thickness above. Below about 0.7 um nothing is guided.'
+params:
+  w_core: {value: 1.5, unit: um, description: strip width}
+  t_core: {value: 80, unit: nm, description: strip thickness}
+  t_top: {value: 3, unit: um, range: [0.2, 6], description: oxide above the strip}
+  t_box: {value: 20, unit: um, description: oxide below the strip in the window}
+  W: {value: 40, unit: um, description: window width}
+  H_air: {value: 6, unit: um, description: air above the oxide in the window}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: below, type: rect, settings: {size: [W, t_box], center: [0 um, -t_box/2]}}
+    - {id: strip, type: rect, settings: {size: [w_core, t_core], center: [0 um, t_core/2]}}
+    - {id: cover, type: rect, settings: {size: [W, t_core + t_top], center: [0 um, (t_core + t_top)/2]}}
+    - {id: above, type: difference, settings: {base: cover, tools: [strip], keepTools: true}}
+    - {id: air, type: rect, settings: {size: [W, H_air], center: [0 um, t_core + t_top + H_air/2]}}
+materials:
+  - {id: SiN, ref: materials/si3n4-lpcvd, select: ['dom:strip']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:below', 'dom:above']}
+  - {id: Air, ref: materials/air, select: ['dom:air']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:below', 'dom:strip', 'dom:above', 'dom:air']
+    settings: {order: 2, guided: true}
+    bcs:
+      - {id: walls, type: pec, select: ['bnd:below.left', 'bnd:below.right', 'bnd:below.bottom', 'bnd:cover.left', 'bnd:cover.right', 'bnd:air.left', 'bnd:air.right', 'bnd:air.top']}
+mesh:
+  size: {hmax: 1 um, grading: 0.3}
+  refine:
+    - {select: ['dom:strip'], h: 0.04 um}
+    - {select: ['bnd:strip.left', 'bnd:strip.right'], h: 0.01 um}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - id: sweep_top
+    type: parametric
+    physics: [ewg]
+    settings:
+      study: modes
+      sweep:
+        - {param: t_top, values: [0.2 um, 0.5 um, 0.7 um, 0.75 um, 0.85 um, 1 um, 1.5 um, 2 um, 3 um, 4 um, 6 um]}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+    - {id: sol_sweep, type: solution, data: sweep_top}
+  evaluations:
+    - id: ev_sweep
+      data: sol_sweep
+      steps: first
+      items:
+        - {id: n_eff, type: global, expr: ewg.neff_0, unit: '1', label: Mode index}
+        - {id: te, type: global, expr: ewg.teFraction_0, unit: '1', label: TE share}
+        - {id: wall, type: global, expr: ewg.neffWallError_0, unit: '1', label: Change of the index with the type of the walls}
+        - {id: p_strip, type: integral, expr: (ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_0), over: ['dom:strip'], unit: '1', label: Power in the strip}
+        - {id: p_air, type: integral, expr: (ewg.Ex*ewg.Hy - ewg.Ey*ewg.Hx)/(2*ewg.powerW_0), over: ['dom:air'], unit: '1', label: Power in the air}
+  tables:
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - {id: E_map, type: plot2d, data: sol_modes, items: [{id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}]}
+provenance:
+  values:
+    params.w_core: {basis: user, date: '2026-12-27', note: 'example dimension'}
+    params.t_core: {basis: user, date: '2026-12-27', note: 'example dimension'}
+    params.t_top: {basis: user, date: '2026-12-27', note: 'example dimension, swept'}
+    params.t_box: {basis: user, date: '2026-12-27', note: 'window; the wall below stands for a thicker oxide'}
+    params.W: {basis: user, date: '2026-12-27', note: 'window, modelling choice'}
+    params.H_air: {basis: user, date: '2026-12-27', note: 'window, modelling choice'}
+    params.lambda0: {basis: user, date: '2026-12-27', note: 'example wavelength'}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.refine.1.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+assumptions:
+  - {text: 'Metal walls around the window. A window 20 um wide instead of 40 um moves the index by 1e-6 at most from 1 um of oxide on top, and by 2e-5 at 0.7 um, close to where the guided mode ends (5e-5 with only 10 um of oxide below as well)', paths: [physics.ewg.bcs.walls]}
+  - {text: 'No silicon below: the leakage into a silicon substrate is a model of its own, Thin nitride strip, leakage into silicon', paths: [geometry]}

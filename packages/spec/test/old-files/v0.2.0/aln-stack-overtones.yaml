@@ -1,0 +1,92 @@
+# Thickness overtones of an aluminium nitride actuator on 5.4 um oxide and 230 um silicon, 1 to 5 GHz. Layers and film data from
+# H. Tian, J. Liu, B. Dong, J. C. Skehan, M. Zervas, T. J. Kippenberg, S. A. Bhave, "Hybrid integrated photonics using bulk acoustic
+# resonators", Nature Communications 11 (2020), doi 10.1038/s41467-020-16812-6, read as arXiv 1907.10177v1 (p.5, Fig. 1b, supplement
+# Table 1). A strip 0.1 um wide with rollers on its sides moves only along the film normal. Molybdenum is grounded, the top of the
+# nitride floats without net charge (parallel resonances). Assumed: film normal along silicon [100], library stiffness of the oxide,
+# no damping. The other elastic constants of molybdenum and aluminium nitride are fillers that cannot enter this motion.
+# f_shift chooses which eight neighbouring overtones are found; they come out in ascending order.
+schema: amp-spec/0
+id: aln-stack-overtones
+title: Aluminium nitride on oxide and silicon, acoustic overtones
+description: 'Narrow strip through aluminium, aluminium nitride, molybdenum, oxide and silicon that moves only along the film normal. Eight neighbouring thickness overtones around f_shift.'
+params:
+  w: {value: 0.1, unit: um, description: strip width; has no effect}
+  t_al: {value: 0.1, unit: um, description: aluminium thickness}
+  t_aln: {value: 1.0, unit: um, description: aluminium nitride thickness}
+  t_mo: {value: 0.1, unit: um, description: molybdenum thickness}
+  t_ox: {value: 5.4, unit: um, description: oxide thickness}
+  t_si: {value: 230, unit: um, description: silicon thickness}
+  f_shift: {value: 2.99743, unit: GHz, description: frequency around which overtones are searched}
+geometry:
+  dim: 2
+  features:
+    - {id: si, type: rect, settings: {size: [w, t_si], center: [0 um, -t_si/2]}}
+    - {id: ox, type: rect, settings: {size: [w, t_ox], center: [0 um, t_ox/2]}}
+    - {id: mo, type: rect, settings: {size: [w, t_mo], center: [0 um, t_ox + t_mo/2]}}
+    - {id: aln, type: rect, settings: {size: [w, t_aln], center: [0 um, t_ox + t_mo + t_aln/2]}}
+    - {id: al, type: rect, settings: {size: [w, t_al], center: [0 um, t_ox + t_mo + t_aln + t_al/2]}}
+materials:
+  - {id: Si, override: {rho: {value: 2329, unit: kg/m^3}, C: {symmetry: cubic, unit: GPa, components: {C11: 165.64, C12: 63.94, C44: 79.51}}}, select: ['dom:si']}
+  - {id: Ox, override: {rho: {value: 2200, unit: kg/m^3}, E: {value: 73, unit: GPa}, nu: 0.16}, select: ['dom:ox']}
+  - {id: Mo, override: {rho: {value: 10200, unit: kg/m^3}, C: {symmetry: cubic, unit: GPa, components: {C11: 449.172, C12: 200, C44: 124.586}}}, select: ['dom:mo']}
+  - id: AlN
+    override:
+      rho: {value: 3300, unit: kg/m^3}
+      C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 376.747, C12: 120, C13: 120, C33: 376.747, C44: 120}}
+      e_piezo: {symmetry: hexagonal-6mm, unit: C/m^2, components: {e15: 0, e31: 0, e33: 1.55}}
+      eps_r: {symmetry: uniaxial, unit: '1', components: {perp: 10.3601, par: 10.3601}}
+    select: ['dom:aln']
+  - {id: Al, override: {rho: {value: 2702, unit: kg/m^3}, E: {value: 68.9, unit: GPa}, nu: 0.3}, select: ['dom:al']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:si', 'dom:ox', 'dom:mo', 'dom:aln', 'dom:al']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: side_l, type: roller, select: ['bnd:si.left', 'bnd:ox.left', 'bnd:mo.left', 'bnd:aln.left', 'bnd:al.left']}
+      - {id: side_r, type: roller, select: ['bnd:si.right', 'bnd:ox.right', 'bnd:mo.right', 'bnd:aln.right', 'bnd:al.right']}
+      - {id: free_faces, type: free, select: ['bnd:si.bottom', 'bnd:al.top']}
+  - id: es
+    type: electrostatics
+    select: ['dom:aln']
+    bcs:
+      - {id: gnd, type: ground, select: ['bnd:aln.bottom']}
+      - {id: top, type: terminal, select: ['bnd:aln.top']}
+      - {id: outer, type: zero-charge, select: ['bnd:aln.left', 'bnd:aln.right']}
+couplings: [{id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: AlN, cut: z, propagation: x}]}}]
+mesh: {size: {hmax: 0.1 um}}
+studies: [{id: eig, type: eigen, physics: [solid, es], settings: {nModes: 8, shift: f_shift}}]
+results:
+  datasets:
+    - {id: sol_eig, type: solution, data: eig}
+    - {id: film_line, type: cutline, data: sol_eig, from: ["0 um", "-6 um"], to: ["0 um", "t_ox + t_mo + t_aln + t_al"], n: 400}
+  evaluations:
+    - id: ev_f
+      data: sol_eig
+      steps: first
+      items:
+        - {id: f_3, type: global, expr: solid.f_3, unit: GHz, label: fourth of the eight overtones}
+        - {id: f_4, type: global, expr: solid.f_4, unit: GHz, label: fifth of the eight overtones}
+        - {id: spacing, type: global, expr: solid.f_4 - solid.f_3, unit: MHz, label: spacing between them}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: u_depth
+      type: plot1d
+      steps: [3]
+      items:
+        - {id: uy_curve, type: linegraph, data: film_line, x: y, expr: solid.u.y, unit: nm}
+    - id: u_mode
+      type: plot2d
+      data: sol_eig
+      steps: [3]
+      items:
+        - {id: uy_surf, type: surface, expr: solid.u.y, unit: nm}
+provenance:
+  values:
+    params.t_aln: {basis: paper_model_input, source: 'Tian 2020, p.5, Fig. 1b', date: '2026-12-26'}
+    params.t_ox: {basis: paper_model_input, source: 'Tian 2020, p.5, Fig. 1b', date: '2026-12-26'}
+    params.t_si: {basis: paper_model_input, source: 'Tian 2020, p.5, Fig. 1b', date: '2026-12-26'}
+    materials.AlN.override.C: {basis: derived, source: 'density and sound velocity (Tian 2020, supplement Table 1), coupling 6.5 % and e33 of the paper', date: '2026-12-26'}
+    materials.Mo.override.C: {basis: derived, source: 'density and sound velocity (Tian 2020, supplement Table 1)', date: '2026-12-26'}
+# eval: [MEAS-008]

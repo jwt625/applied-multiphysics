@@ -1,0 +1,103 @@
+# Slot line on high-resistivity silicon: a slot between two metal sheets on one face of the wafer, the other face bare.
+# R. N. Simons, S. R. Taub, R. Q. Lee, P. G. Young, NASA TM-106058 (1993). Slot 101.6 um, silicon 381 um, eps_r 11.7.
+# Half section x >= 0 with an electric wall in the middle of the slot (the field crosses the slot).
+# Assumed: straight, infinitely long slot (the paper measured a ring), sheets of zero thickness and perfect conductivity,
+# lossless silicon, no oxide; metal box kB free-space wavelengths wide (half) and high (above and below).
+schema: amp-spec/0
+id: silicon-slotline
+title: Slot line on silicon (effective permittivity)
+description: Hybrid mode of a slot in a thin metal sheet on a 381 um silicon wafer, from 4.6 to 40 GHz; effective permittivity from the phase index.
+params:
+  f: {value: 10, unit: GHz, description: frequency}
+  s: {value: 101.6, unit: um, description: slot width}
+  h: {value: 381, unit: um, description: silicon thickness}
+  eps_Si: {value: 11.7, unit: "1", description: relative permittivity of the silicon}
+  kB: {value: 1, unit: "1", description: "box: half width, height above and height below, in free-space wavelengths"}
+  lam0: {value: "299792458[m/s]/f", description: free-space wavelength}
+  B: {value: "kB*lam0", description: box size}
+geometry:
+  dim: 2
+  features:
+    - {id: up_slot, type: rect, settings: {center: ["s/4", "s/2"], size: ["s/2", "s"]}}
+    - {id: up_edge, type: rect, settings: {center: ["s", "s/2"], size: ["s", "s"]}}
+    - {id: dn_slot, type: rect, settings: {center: ["s/4", "-s/2"], size: ["s/2", "s"]}}
+    - {id: dn_edge, type: rect, settings: {center: ["s", "-s/2"], size: ["s", "s"]}}
+    - {id: up_box, type: rect, settings: {center: ["B/2", "B/2"], size: ["B", "B"]}}
+    - {id: si_box, type: rect, settings: {center: ["B/2", "-h/2"], size: ["B", "h"]}}
+    - {id: below, type: rect, settings: {center: ["B/2", "-h - B/2"], size: ["B", "B"]}}
+    - {id: above, type: difference, settings: {base: up_box, tools: [up_slot, up_edge], keepTools: true}}
+    - {id: wafer, type: difference, settings: {base: si_box, tools: [dn_slot, dn_edge], keepTools: true}}
+materials:
+  - {id: air, override: {eps_r: 1}, select: ["dom:up_slot", "dom:up_edge", "dom:above", "dom:below"]}
+  - {id: silicon, override: {eps_r: "eps_Si"}, select: ["dom:dn_slot", "dom:dn_edge", "dom:wafer"]}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ["dom:up_slot", "dom:up_edge", "dom:above", "dom:below", "dom:dn_slot", "dom:dn_edge", "dom:wafer"]
+    settings: {order: 2}
+    bcs:
+      - {id: metal, type: pec, select: ["bnd:up_edge.bottom", "bnd:up_box.bottom"]}
+      - {id: middle, type: pec, select: ["bnd:up_slot.left", "bnd:dn_slot.left", "bnd:up_box.left", "bnd:si_box.left", "bnd:below.left"]}
+      - {id: box, type: pec, select: ["bnd:up_box.top", "bnd:up_box.right", "bnd:si_box.right", "bnd:below.right", "bnd:below.bottom"]}
+mesh:
+  size: {hmax: "lam0/12", grading: 0.3}
+  refine:
+    - {select: ["dom:wafer"], h: "h/2"}
+    - {select: ["dom:up_slot", "dom:up_edge", "dom:dn_slot", "dom:dn_edge"], h: "s/6"}
+    - {select: ["bnd:up_slot.bottom"], h: "s/40"}
+studies:
+  - {id: mode, type: mode, physics: [ewg], settings: {wavelength: "lam0", nModes: 4}}
+  - id: sweep
+    type: parametric
+    physics: [ewg]
+    settings:
+      study: mode
+      sweep:
+        - {param: f, values: ["4.6 GHz", "9 GHz", "14 GHz", "19.6 GHz", "25 GHz", "30.8 GHz", "38.5 GHz"]}
+results:
+  datasets:
+    - {id: sol_mode, type: solution, data: mode}
+    - {id: sol_sweep, type: solution, data: sweep}
+    - {id: across, type: cutline, data: sol_mode, from: ["0 um", "-1 um"], to: ["5*s", "-1 um"], n: 400}
+  evaluations:
+    - id: ev_mode
+      data: sol_mode
+      items:
+        - {id: eps_eff, type: global, expr: "ewg.neff_0^2", unit: "1", label: "effective permittivity"}
+        - {id: n_eff, type: global, expr: ewg.neff_0, unit: "1", label: "phase index"}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: eps_eff_f, type: global, expr: "ewg.neff_0^2", unit: "1", label: "effective permittivity"}
+  tables:
+    - {id: tbl_mode, from: ev_mode}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: eps_curve
+      type: plot1d
+      items:
+        - {id: eps_line, type: tablegraph, table: tbl_sweep}
+    - id: E_line
+      type: plot1d
+      items:
+        - {id: E_across, type: linegraph, data: across, x: arc, expr: ewg.normE, unit: V/m}
+    - id: E_map
+      type: plot2d
+      data: sol_mode
+      items:
+        - {id: E_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.s: {basis: paper_exact, source: "Simons et al., NASA TM-106058 (1993)", locator: "figure captions and text (0.004 in)", date: 2026-12-26}
+    params.h: {basis: paper_exact, source: "Simons et al., NASA TM-106058 (1993)", locator: "figure captions and text (0.015 in)", date: 2026-12-26}
+    params.eps_Si: {basis: paper_exact, source: "Simons et al., NASA TM-106058 (1993)", locator: "text", date: 2026-12-26}
+    params.f: {basis: user, date: 2026-12-26, note: "modelling input"}
+    params.kB: {basis: user, date: 2026-12-26, note: "modelling choice: one free-space wavelength; halved once as a check"}
+    mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.refine.0.h: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.refine.1.h: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    mesh.refine.2.h: {basis: user, date: 2026-12-26, note: "modelling choice: field singularity at the sheet edge"}
+assumptions:
+  - {text: "Assumed: straight slot instead of a ring; zero-thickness perfectly conducting sheets; lossless silicon; oxide and chromium left out", paths: [physics.ewg.bcs, materials]}
+missing: []
+# eval: [MEAS-023]

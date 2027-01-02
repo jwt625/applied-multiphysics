@@ -1,0 +1,126 @@
+# Air cell with four folded channels in a duct, driven by plane waves, and the refractive index retrieved from its
+# reflection and transmission. Y. Xie, B.-I. Popa, L. Zigoneanu, S. A. Cummer, Phys. Rev. Lett. 110, 175501 (2013),
+# doi:10.1103/PhysRevLett.110.175501. Cell side, wall and channel widths are from p. 2 and Fig. 1a; the wall positions
+# were read from Fig. 1a (all walls on a 2.5 mm grid, one quarter turned four times about the cell centre).
+# Assumed: rigid walls, no viscous or thermal loss in the 1.5 mm channels, 343 m/s (20 degC), 2D.
+# Retrieval, lossless and symmetric cell, time factor exp(+j omega t): cos(n k a) = cos(theta)/|S21|, theta = phase of
+# S21 between the cell faces, sign of n from sin(theta) and a positive impedance, branch closest to zero.
+schema: amp-spec/0
+id: folded-channel-acoustic-cell
+title: Folded-channel acoustic cell (index from reflection and transmission)
+description: A 26 mm cell of folded air channels in a duct as wide as the cell; two-port S-parameters from 2000 to 3000 Hz and the refractive index retrieved from them.
+params:
+  f: {value: 2000, unit: Hz, description: frequency of the single-frequency study}
+  a: {value: 26, unit: mm, description: cell side and duct width}
+  tw: {value: 1, unit: mm, description: "wall thickness at fixed wall centres; the channels are 2.5 mm - tw wide"}
+  g: {value: "(tw - 1[mm])/2", description: shift of each wall face against the 1 mm wall}
+  La: {value: 100, unit: mm, description: duct length between the cell and each port}
+  c0: {value: 343, unit: m/s, description: speed of sound}
+  rho0: {value: 1.2046, unit: kg/m^3, description: air density}
+  hc: {value: 0.75, unit: mm, description: mesh size in the cell}
+  hd: {value: 4, unit: mm, description: mesh size in the duct}
+geometry:
+  dim: 2
+  features:
+    - {id: duct_in, type: rect, settings: {center: ["-La/2", "a/2"], size: ["La", "a"]}}
+    - {id: duct_out, type: rect, settings: {center: ["a + La/2", "a/2"], size: ["La", "a"]}}
+    - {id: box, type: rect, settings: {center: ["a/2", "a/2"], size: ["a", "a"]}}
+    - {id: w1, type: rect, settings: {center: ["((2.5[mm] - g) + (23.5[mm] + g))/2", "((25[mm] - g) + (a))/2"], size: ["(23.5[mm] + g) - (2.5[mm] - g)", "(a) - (25[mm] - g)"]}}
+    - {id: w2, type: rect, settings: {center: ["((25[mm] - g) + (a))/2", "((2.5[mm] - g) + (23.5[mm] + g))/2"], size: ["(a) - (25[mm] - g)", "(23.5[mm] + g) - (2.5[mm] - g)"]}}
+    - {id: w3, type: rect, settings: {center: ["((2.5[mm] - g) + (23.5[mm] + g))/2", "((0[mm]) + (1[mm] + g))/2"], size: ["(23.5[mm] + g) - (2.5[mm] - g)", "(1[mm] + g) - (0[mm])"]}}
+    - {id: w4, type: rect, settings: {center: ["((0[mm]) + (1[mm] + g))/2", "((2.5[mm] - g) + (23.5[mm] + g))/2"], size: ["(1[mm] + g) - (0[mm])", "(23.5[mm] + g) - (2.5[mm] - g)"]}}
+    - {id: w5, type: rect, settings: {center: ["((2.5[mm] - g) + (3.5[mm] + g))/2", "((15[mm] - g) + (a))/2"], size: ["(3.5[mm] + g) - (2.5[mm] - g)", "(a) - (15[mm] - g)"]}}
+    - {id: w6, type: rect, settings: {center: ["((15[mm] - g) + (a))/2", "((22.5[mm] - g) + (23.5[mm] + g))/2"], size: ["(a) - (15[mm] - g)", "(23.5[mm] + g) - (22.5[mm] - g)"]}}
+    - {id: w7, type: rect, settings: {center: ["((22.5[mm] - g) + (23.5[mm] + g))/2", "((0[mm]) + (11[mm] + g))/2"], size: ["(23.5[mm] + g) - (22.5[mm] - g)", "(11[mm] + g) - (0[mm])"]}}
+    - {id: w8, type: rect, settings: {center: ["((0[mm]) + (11[mm] + g))/2", "((2.5[mm] - g) + (3.5[mm] + g))/2"], size: ["(11[mm] + g) - (0[mm])", "(3.5[mm] + g) - (2.5[mm] - g)"]}}
+    - {id: w9, type: rect, settings: {center: ["((5[mm] - g) + (6[mm] + g))/2", "((12.5[mm] - g) + (23.5[mm] + g))/2"], size: ["(6[mm] + g) - (5[mm] - g)", "(23.5[mm] + g) - (12.5[mm] - g)"]}}
+    - {id: w10, type: rect, settings: {center: ["((12.5[mm] - g) + (23.5[mm] + g))/2", "((20[mm] - g) + (21[mm] + g))/2"], size: ["(23.5[mm] + g) - (12.5[mm] - g)", "(21[mm] + g) - (20[mm] - g)"]}}
+    - {id: w11, type: rect, settings: {center: ["((20[mm] - g) + (21[mm] + g))/2", "((2.5[mm] - g) + (13.5[mm] + g))/2"], size: ["(21[mm] + g) - (20[mm] - g)", "(13.5[mm] + g) - (2.5[mm] - g)"]}}
+    - {id: w12, type: rect, settings: {center: ["((2.5[mm] - g) + (13.5[mm] + g))/2", "((5[mm] - g) + (6[mm] + g))/2"], size: ["(13.5[mm] + g) - (2.5[mm] - g)", "(6[mm] + g) - (5[mm] - g)"]}}
+    - {id: w13, type: rect, settings: {center: ["((7.5[mm] - g) + (8.5[mm] + g))/2", "((15[mm] - g) + (a))/2"], size: ["(8.5[mm] + g) - (7.5[mm] - g)", "(a) - (15[mm] - g)"]}}
+    - {id: w14, type: rect, settings: {center: ["((15[mm] - g) + (a))/2", "((17.5[mm] - g) + (18.5[mm] + g))/2"], size: ["(a) - (15[mm] - g)", "(18.5[mm] + g) - (17.5[mm] - g)"]}}
+    - {id: w15, type: rect, settings: {center: ["((17.5[mm] - g) + (18.5[mm] + g))/2", "((0[mm]) + (11[mm] + g))/2"], size: ["(18.5[mm] + g) - (17.5[mm] - g)", "(11[mm] + g) - (0[mm])"]}}
+    - {id: w16, type: rect, settings: {center: ["((0[mm]) + (11[mm] + g))/2", "((7.5[mm] - g) + (8.5[mm] + g))/2"], size: ["(11[mm] + g) - (0[mm])", "(8.5[mm] + g) - (7.5[mm] - g)"]}}
+    - {id: w17, type: rect, settings: {center: ["((10[mm] - g) + (11[mm] + g))/2", "((12.5[mm] - g) + (23.5[mm] + g))/2"], size: ["(11[mm] + g) - (10[mm] - g)", "(23.5[mm] + g) - (12.5[mm] - g)"]}}
+    - {id: w18, type: rect, settings: {center: ["((12.5[mm] - g) + (23.5[mm] + g))/2", "((15[mm] - g) + (16[mm] + g))/2"], size: ["(23.5[mm] + g) - (12.5[mm] - g)", "(16[mm] + g) - (15[mm] - g)"]}}
+    - {id: w19, type: rect, settings: {center: ["((15[mm] - g) + (16[mm] + g))/2", "((2.5[mm] - g) + (13.5[mm] + g))/2"], size: ["(16[mm] + g) - (15[mm] - g)", "(13.5[mm] + g) - (2.5[mm] - g)"]}}
+    - {id: w20, type: rect, settings: {center: ["((2.5[mm] - g) + (13.5[mm] + g))/2", "((10[mm] - g) + (11[mm] + g))/2"], size: ["(13.5[mm] + g) - (2.5[mm] - g)", "(11[mm] + g) - (10[mm] - g)"]}}
+    - {id: w21, type: rect, settings: {center: ["((0[mm]) + (11[mm] + g))/2", "((12.5[mm] - g) + (13.5[mm] + g))/2"], size: ["(11[mm] + g) - (0[mm])", "(13.5[mm] + g) - (12.5[mm] - g)"]}}
+    - {id: w22, type: rect, settings: {center: ["((12.5[mm] - g) + (13.5[mm] + g))/2", "((15[mm] - g) + (a))/2"], size: ["(13.5[mm] + g) - (12.5[mm] - g)", "(a) - (15[mm] - g)"]}}
+    - {id: w23, type: rect, settings: {center: ["((15[mm] - g) + (a))/2", "((12.5[mm] - g) + (13.5[mm] + g))/2"], size: ["(a) - (15[mm] - g)", "(13.5[mm] + g) - (12.5[mm] - g)"]}}
+    - {id: w24, type: rect, settings: {center: ["((12.5[mm] - g) + (13.5[mm] + g))/2", "((0[mm]) + (11[mm] + g))/2"], size: ["(13.5[mm] + g) - (12.5[mm] - g)", "(11[mm] + g) - (0[mm])"]}}
+    - {id: channels, type: difference, settings: {base: box, tools: [w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12, w13, w14, w15, w16, w17, w18, w19, w20, w21, w22, w23, w24]}}
+materials:
+  - {id: air, override: {c: "c0", rho: "rho0"}, select: ["dom:duct_in", "dom:duct_out", "dom:channels"]}
+physics:
+  - id: ac
+    type: acoustics
+    select: ["dom:duct_in", "dom:duct_out", "dom:channels"]
+    bcs:
+      - {id: p1, type: port, select: ["bnd:duct_in.left"], settings: {excite: true}}
+      - {id: p2, type: port, select: ["bnd:duct_out.right"]}
+mesh:
+  size: {hmax: "hd"}
+  refine:
+    - {select: ["dom:channels"], h: "hc"}
+studies:
+  - {id: s, type: frequency, physics: [ac], settings: {values: ["f"]}}
+  - {id: band, type: frequency, physics: [ac], settings: {values: ["2000 Hz", "2025 Hz", "2050 Hz", "2075 Hz", "2100 Hz", "2125 Hz", "2150 Hz", "2175 Hz", "2200 Hz", "2225 Hz", "2250 Hz", "2275 Hz", "2300 Hz", "2325 Hz", "2350 Hz", "2375 Hz", "2400 Hz", "2425 Hz", "2450 Hz", "2475 Hz", "2500 Hz", "2525 Hz", "2550 Hz", "2575 Hz", "2600 Hz", "2625 Hz", "2650 Hz", "2675 Hz", "2700 Hz", "2725 Hz", "2750 Hz", "2775 Hz", "2800 Hz", "2825 Hz", "2850 Hz", "2875 Hz", "2900 Hz", "2925 Hz", "2950 Hz", "2975 Hz", "3000 Hz"]}}
+  - id: sweep
+    type: parametric
+    physics: [ac]
+    settings:
+      study: s
+      sweep:
+        - {param: f, values: ["2000 Hz", "2025 Hz", "2050 Hz", "2075 Hz", "2100 Hz", "2125 Hz", "2150 Hz", "2175 Hz", "2200 Hz", "2225 Hz", "2250 Hz", "2275 Hz", "2300 Hz", "2325 Hz", "2350 Hz", "2375 Hz", "2400 Hz", "2425 Hz", "2450 Hz", "2475 Hz", "2500 Hz", "2525 Hz", "2550 Hz", "2575 Hz", "2600 Hz", "2625 Hz", "2650 Hz", "2675 Hz", "2700 Hz", "2725 Hz", "2750 Hz", "2775 Hz", "2800 Hz", "2825 Hz", "2850 Hz", "2875 Hz", "2900 Hz", "2925 Hz", "2950 Hz", "2975 Hz", "3000 Hz"]}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: R, type: global, expr: "ac.S11_abs^2", unit: "1", label: "reflected power"}
+        - {id: T, type: global, expr: "ac.S21_abs^2", unit: "1", label: "transmitted power"}
+    - id: ev_index
+      data: sol_sweep
+      items:
+        - {id: n_re, type: global, expr: "if(sin(ac.S21_phase + 4*pi*f*La/c0) > 0, -1, 1)*2*atan2(sqrt(max(1 - cos(ac.S21_phase + 4*pi*f*La/c0)/ac.S21_abs, 0)), sqrt(max(1 + cos(ac.S21_phase + 4*pi*f*La/c0)/ac.S21_abs, 0)))/(2*pi*f*a/c0)", unit: "1", label: "refractive index, real part"}
+    - id: ev_power
+      data: sol_sweep
+      items:
+        - {id: R_f, type: global, expr: "ac.S11_abs^2", unit: "1", label: "reflected power"}
+        - {id: T_f, type: global, expr: "ac.S21_abs^2", unit: "1", label: "transmitted power"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_index, from: ev_index}
+    - {id: tbl_power, from: ev_power}
+  plots:
+    - id: p_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: p_re_surf, type: surface, expr: ac.p_re, unit: Pa, colormap: balance}
+    - id: index_spectrum
+      type: plot1d
+      items:
+        - {id: n_curve, type: tablegraph, table: tbl_index}
+    - id: power_spectrum
+      type: plot1d
+      items:
+        - {id: P_curve, type: tablegraph, table: tbl_power}
+provenance:
+  values:
+    params.a: {basis: paper_exact, source: "Xie et al. 2013", locator: "p. 2, Fig. 1a", date: 2026-12-26}
+    params.tw: {basis: paper_exact, source: "Xie et al. 2013", locator: "p. 2, Fig. 1a (wall 1.0 mm, channel 1.5 mm)", date: 2026-12-26}
+    params.c0: {basis: user, date: 2026-12-26, note: "20 degC; the air temperature is not given in the paper"}
+    params.rho0: {basis: derived, source: "materials/air.yaml rho (Lemmon 2000) at 293.15 K, linear between 290 and 300 K", date: 2026-12-26, note: "cancels for rigid walls and one fluid"}
+    params.f: {basis: user, date: 2026-12-26, note: "modelling input"}
+    params.La: {basis: user, date: 2026-12-26, note: "modelling choice: the first cross mode of the duct decays by about exp(-11)"}
+    params.hc: {basis: user, date: 2026-12-26, note: "modelling choice: two elements across a channel"}
+    params.hd: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - {text: "Assumed: rigid walls, no viscous or thermal loss, 343 m/s; wall positions read from a figure on a 2.5 mm grid", paths: [physics.ac.bcs, params.c0, geometry]}
+missing: []
+# eval: [MEAS-031]

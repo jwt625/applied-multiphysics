@@ -1,0 +1,137 @@
+# Silicon photonic crystal beam for millimetre waves: one period, a quarter of the section, bands along the beam.
+# Symmetry: the middle plane across the beam is an electric wall and the middle plane of the thickness a magnetic wall, so only
+# waves with an even Ey about both planes are found. This is the class of the lowest wave with its field across the beam.
+# Above the light line a band belongs to the air in the metal box and depends on the size of the box.
+# Mesh error: the elements in the beam (0.35 to 0.13 mm), the layers in the silicon (1 to 3) and in the air (1 to 3 each) and the
+# elements in the air (1.2 to 0.5 mm) were refined one after the other. The changes, added up without their signs, stay below
+# 0.15 percent for each of the seven bands at the zone edge and below 0.05 percent at 0 and 0.6 of the zone.
+# Box: 1 mm more air, sideways or above, moves the bands at the zone edge by at most 0.09 percent.
+schema: amp-spec/0
+id: silicon-beam-crystal-cell
+title: Silicon photonic crystal beam for millimetre waves, one cell
+description: One period of a silicon beam with elliptical holes, held in air by thin side arms. Bands from the zone centre to its edge and the light line; a wave stays in the silicon only where its band lies below that line. At the zone edge band 1 ends at 86.0 GHz, and band 6, the next wave that does not depend on the side arms, lies at 155.7 GHz. Bands 2 to 5 and 7 reach out along the arms and move with their length.
+params:
+  a: {value: 0.95, unit: mm, description: period along the beam}
+  w: {value: 1.45, unit: mm, description: width of the beam}
+  hx: {value: 0.65, unit: mm, description: hole along the beam}
+  hy: {value: 0.95, unit: mm, description: hole across the beam}
+  w_t: {value: 0.12, unit: mm, description: width of the tethers}
+  l_t: {value: 4, unit: mm, description: end of the tethers from the middle of the beam}
+  t_si: {value: 0.38, unit: mm, description: thickness of the silicon}
+  y_air: {value: 5, unit: mm, description: metal wall from the middle of the beam}
+  z_air: {value: 3, unit: mm, description: air above the silicon}
+  k_rel: {value: 1, unit: '1', description: 'wavevector along the beam over pi/a, 1 = edge of the zone'}
+  c_0: {value: 299792458, unit: m/s, description: speed of light}
+  h_si: {value: 0.35, unit: mm, description: largest mesh element in the beam}
+  h_air: {value: 1.2, unit: mm, description: largest mesh element in the air}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: rect, settings: {size: [a, y_air], center: [0 mm, y_air/2]}}
+    - {id: beam, type: rect, settings: {size: [a, w/2], center: [0 mm, w/4]}}
+    - {id: tether, type: rect, settings: {size: [w_t, l_t], center: [0 mm, l_t/2]}}
+    - {id: hole, type: ellipse, settings: {center: [0 mm, 0 mm], semiAxes: [hx/2, hy/2]}}
+    - {id: both, type: union, settings: {inputs: [beam, tether]}}
+    - {id: chip, type: difference, settings: {base: both, tools: [hole]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [chip], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: 0 mm
+        layers:
+          - {id: si, thickness: t_si/2, sketch: [chip, gap], nz: 1}
+          - {id: air_1, thickness: z_air/15, sketch: [cell], nz: 1}
+          - {id: air_2, thickness: z_air*7/60, sketch: [cell], nz: 1}
+          - {id: air_3, thickness: z_air/5, sketch: [cell], nz: 1}
+          - {id: air_4, thickness: z_air*37/60, sketch: [cell], nz: 2}
+materials:
+  - {id: silicon, ref: materials/silicon, T: {value: 300, unit: K}, override: {mu_r: 1}, select: ['dom:chip']}
+  - {id: air, override: {eps_r: 1, mu_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    settings: {permittivity: low-frequency}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:cell.left', 'bnd:cell.right', 'bnd:beam.left', 'bnd:beam.right'], settings: {k: k_rel/2}}
+      - {id: middle, type: pec, select: ['bnd:cell.bottom', 'bnd:beam.bottom']}
+      - {id: half, type: pmc, select: ['bnd:s.bottom']}
+      - {id: box, type: pec, select: ['bnd:cell.top', 'bnd:s.top']}
+mesh:
+  size: {hmax: h_air, grading: 0.6}
+  refine:
+    - {select: ['dom:beam'], h: h_si}
+studies:
+  - {id: edge, type: eigen, physics: [em], settings: {nModes: 7}}
+  - id: diagram
+    type: parametric
+    physics: [em]
+    settings:
+      study: edge
+      sweep:
+        - {param: k_rel, values: [0, 0.2, 0.4, 0.6, 0.8, 0.9, 1]}
+results:
+  datasets:
+    - {id: sol_k, type: solution, data: diagram}
+    - {id: whole, type: mirror, label: whole beam, data: sol_k, planes: [{normal: [0, 1, 0]}, {normal: [0, 0, 1]}], parity: {em: [-1, 1]}}
+    - {id: row, type: array, label: five cells, data: whole, copies: [5]}
+  evaluations:
+    - id: ev_k
+      data: sol_k
+      steps: all
+      items:
+        - {id: b_1, type: global, expr: em.f_0, unit: GHz, label: band 1}
+        - {id: b_2, type: global, expr: em.f_1, unit: GHz, label: band 2}
+        - {id: b_3, type: global, expr: em.f_2, unit: GHz, label: band 3}
+        - {id: b_4, type: global, expr: em.f_3, unit: GHz, label: band 4}
+        - {id: b_5, type: global, expr: em.f_4, unit: GHz, label: band 5}
+        - {id: b_6, type: global, expr: em.f_5, unit: GHz, label: band 6}
+        - {id: b_7, type: global, expr: em.f_6, unit: GHz, label: band 7}
+        - {id: light, type: global, expr: c_0*em.kx/(2*pi), unit: GHz, label: light line}
+  tables:
+    - {id: tbl_k, from: ev_k}
+  plots:
+    - id: mode_1
+      type: plot3d
+      label: Band 1, five cells
+      data: row
+      steps: 0
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: m1, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: bands
+      type: plot1d
+      label: Bands along the beam, and the light line
+      items: [{id: b, type: tablegraph, table: tbl_k}]
+    - id: mode_6
+      type: plot3d
+      label: Band 6, five cells
+      data: row
+      steps: 5
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: m6, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.w: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.hx: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.hy: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.w_t: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.l_t: {basis: user, date: '2026-12-28', note: 'modelling choice; the tethers end free in air'}
+    params.t_si: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.y_air: {basis: user, date: '2026-12-28', note: 'modelling choice; 1 mm of air beyond the end of the tethers'}
+    params.z_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.k_rel: {basis: user, date: '2026-12-28', note: 'modelling choice; 1 = zone edge'}
+    params.c_0: {basis: user, date: '2026-12-28', note: 'speed of light in vacuum, exact by definition'}
+    params.h_si: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    params.h_air: {basis: user, date: '2026-12-28', note: 'mesh choice'}
+    materials.silicon.T: {basis: user, date: '2026-12-28', note: 'room temperature; relative permittivity 11.665, measured by Krupka et al. 2006 (materials/silicon.yaml)'}
+    materials.silicon.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: silicon is not magnetic'}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
+    materials.air.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum'}
+    mesh.size.hmax: {basis: user, date: '2026-12-28', note: mesh choice}
+    mesh.refine.0.h: {basis: user, date: '2026-12-28', note: mesh choice}
+assumptions:
+  - {text: "Mesh error below 0.2 percent of each frequency, from finer elements in the beam, in the air and over the height", paths: [mesh]}
+  - {text: "Silicon without loss; its permittivity was measured from 6.6 to 11.5 GHz and is used here up to 160 GHz", paths: [materials.silicon]}
+  - {text: "Only waves with an even Ey about both middle planes of the beam", paths: [physics.em.bcs.middle, physics.em.bcs.half]}
+  - {text: "Metal box around the air. Bands below the light line hardly feel it; those above are waves of the air in the box and move with its size", paths: [physics.em.bcs.box]}

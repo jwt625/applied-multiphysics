@@ -1,0 +1,137 @@
+# Mesh (own runs 2026-12-29): with 0.1 and 0.05 mm inside the ring and 0.06 to 0.0075 mm at its surface, the force on the lid at 0.2 mm is 600.92 to 601.13 N/m, the friction force along the lid 89.8 to 90.0 N/m, the largest pressure 1.072 MPa. At 0.05 mm the force is 99.95 to 100.11 N/m.
+# The first step of 0.001 mm is not resolved: the contact is one or two cells wide, the force there changes by 15 % with the mesh. It only starts the contact.
+# Single points of the pressure on the surface scatter by up to 2 %, because short and long cells alternate on the circle.
+# Steps: twice as many change the force by 0.01 %, the friction force by 0.08 %. Without friction the force is 538 N/m.
+# Bulk modulus: 1.7 GPa instead of 184 MPa raises the force at 0.2 mm by 1.3 % and the friction force by 2.9 %.
+# Section of a rubber ring (O-ring) in a groove with round corners. A flat lid presses it by up to 0.2 mm, 8 % of its thickness.
+# The ring touches bottom, right side and lid in one point each at the start. Such a drawing cannot be meshed, so ring, groove and lid are drawn 0.1 mm apart; the setting `start` of the two contacts closes these gaps before the first step.
+schema: amp-spec/0
+id: rubber-ring-in-groove
+title: Rubber ring pressed into a groove
+description: "A round rubber ring lies in a groove with round corners, against the right side. A lid presses it down by 0.2 mm, 8 % of its thickness. The rubber sticks or slides on the walls (friction 0.3) and bulges into the free space on the left. At the end the lid carries 601 N per metre of ring and the pressure under it reaches 1.07 MPa. The ring deforms strongly and its contact grows with the load, so force and travel are not in proportion: twice the travel needs 2.5 times the force."
+params:
+  press: {value: 0.2, unit: mm, range: [0.05, 0.4], description: "how far the lid goes down in the last step"}
+  travel: {value: 0.2, unit: mm, description: "way of the lid in a step; the study takes it from 0.001 mm to `press`"}
+  mu: {value: 0.3, unit: "1", range: [0, 0.6], description: "coefficient of friction between rubber and walls"}
+  r_ring: {value: 1.25, unit: mm, description: "radius of the ring"}
+  w_groove: {value: 3.4, unit: mm, range: [3.4, 4], description: "width of the groove"}
+  d_groove: {value: 1.9, unit: mm, description: "depth of the groove"}
+  r_corner: {value: 0.4, unit: mm, description: "radius of the four corners"}
+  gap: {value: 0.1, unit: mm, description: "distance of the drawn bodies, closed at the start"}
+geometry:
+  dim: 2
+  features:
+    - {id: ring, type: circle, settings: {center: [w_groove/2 - r_ring - gap, r_ring - d_groove + gap], radius: r_ring}}
+    - {id: block, type: rect, settings: {size: ["9 mm", d_groove + 0.5 mm], center: ["0 mm", -(d_groove + 0.5 mm)/2]}}
+    - {id: open, type: rect, settings: {size: [w_groove, d_groove - r_corner + 0.1 mm], center: ["0 mm", (0.1 mm - d_groove + r_corner)/2]}}
+    - {id: low, type: rect, settings: {size: [w_groove - 2*r_corner, r_corner + 0.1 mm], center: ["0 mm", -d_groove + (r_corner + 0.1 mm)/2]}}
+    - {id: c1, type: circle, settings: {center: [-w_groove/2 + r_corner, -d_groove + r_corner], radius: r_corner}}
+    - {id: c2, type: circle, settings: {center: [w_groove/2 - r_corner, -d_groove + r_corner], radius: r_corner}}
+    - {id: q1, type: rect, settings: {size: [r_corner + 0.1 mm, r_corner + 0.1 mm], center: [-w_groove/2 - r_corner/2 + 0.05 mm, -r_corner/2 + 0.05 mm]}}
+    - {id: q2, type: rect, settings: {size: [r_corner + 0.1 mm, r_corner + 0.1 mm], center: [w_groove/2 + r_corner/2 - 0.05 mm, -r_corner/2 + 0.05 mm]}}
+    - {id: cut, type: union, settings: {inputs: [open, low, c1, c2, q1, q2]}}
+    - {id: rough, type: difference, settings: {base: block, tools: [cut]}}
+    - {id: l1, type: circle, settings: {center: [-w_groove/2 - r_corner, -r_corner], radius: r_corner}}
+    - {id: l2, type: circle, settings: {center: [w_groove/2 + r_corner, -r_corner], radius: r_corner}}
+    - {id: base, type: union, settings: {inputs: [rough, l1, l2]}}
+    - {id: cover, type: rect, settings: {size: ["9 mm", "0.4 mm"], center: ["0 mm", 2*r_ring - d_groove + 2*gap + 0.2 mm]}}
+materials:
+  - id: rubber
+    select: ["dom:ring"]
+    override: {C10: 0.736 MPa, C01: 0.184 MPa, bulk_modulus: 184 MPa}
+physics:
+  - id: solid
+    type: hyperelastic
+    select: ["dom:ring"]
+    settings: {model: plane-strain}
+    bcs:
+      - id: groove
+        type: contact
+        select: ["bnd:ring.edge"]
+        settings:
+          wall: ["bnd:block.top", "bnd:open.left", "bnd:open.right", "bnd:low.bottom", "bnd:c1.edge", "bnd:c2.edge", "bnd:l1.edge", "bnd:l2.edge"]
+          friction: mu
+          start: [-gap, gap]
+      - id: lid
+        type: contact
+        select: ["bnd:ring.edge"]
+        settings: {wall: ["bnd:cover.bottom"], friction: mu, start: ["0 mm", -gap], move: ["0 mm", -travel]}
+mesh:
+  size: {hmax: 0.3 mm}
+  refine:
+    - {select: ["dom:ring"], h: 0.1 mm}
+    - {select: ["bnd:ring.edge"], h: 0.03 mm}
+studies:
+  - id: press
+    type: stationary
+    label: "lid goes down"
+    physics: [solid]
+    settings:
+      path: {param: travel, values: [0.001 mm, 0.05*press, 0.1*press, 0.15*press, 0.2*press, 0.25*press, 0.3*press, 0.35*press, 0.4*press, 0.45*press, 0.5*press, 0.55*press, 0.6*press, 0.65*press, 0.7*press, 0.75*press, 0.8*press, 0.85*press, 0.9*press, 0.95*press, press]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: press}
+    - {id: rim, type: edge, label: "surface of the ring", data: sol, select: ["bnd:ring.edge"]}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: [1, 5, 10, 15, 20]
+      items:
+        - {id: f, type: global, expr: solid.Fy_lid, unit: N/m, label: "force that lifts the lid, per length of ring"}
+        - {id: fx, type: global, expr: solid.Fx_lid, unit: N/m, label: "friction force on the lid along x, per length of ring"}
+        - {id: w, type: global, expr: solid.width_lid, unit: mm, label: "width of the contact with the lid"}
+        - {id: p, type: global, expr: solid.pmax_lid, unit: MPa, label: "largest pressure on the lid"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: shape
+      type: plot2d
+      label: "Stress in the pressed ring (von Mises)"
+      data: sol
+      steps: last
+      items:
+        - {id: shape_s, type: surface, expr: solid.mises, unit: MPa}
+        - {id: shape_d, type: deformation, expr: solid.u, scale: 1}
+    - id: squeeze
+      type: plot2d
+      label: "Mean pressure inside the ring"
+      data: sol
+      steps: last
+      items:
+        - {id: squeeze_s, type: surface, expr: solid.pressure, unit: MPa, colormap: viridis}
+        - {id: squeeze_d, type: deformation, expr: solid.u, scale: 1}
+    - id: force
+      type: plot1d
+      label: "Force on the lid per length of ring, against its travel"
+      items:
+        - {id: force_l, type: global, data: sol, expr: solid.Fy_lid, unit: N/m}
+    - id: around
+      type: plot1d
+      label: "Pressure on the surface of the ring over the angle: 0 at the right side, 90 at the lid, -90 at the bottom"
+      items:
+        - {id: around_l, type: linegraph, data: rim, steps: [5, 10, 15, 20], x: "atan2(y + d_groove - r_ring - gap, x - w_groove/2 + r_ring + gap)*180/pi", expr: solid.contact_pressure, unit: MPa}
+    - id: peak
+      type: plot1d
+      label: "Largest pressure on the lid against its travel"
+      items:
+        - {id: peak_l, type: global, data: sol, expr: solid.pmax_lid, unit: MPa}
+provenance:
+  values:
+    params.press: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.travel: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.mu: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.r_ring: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.w_groove: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.d_groove: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.r_corner: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    params.gap: {basis: user, date: 2026-12-29, note: "modelling choice; see the head of this file"}
+    materials.rubber.override.C10: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    materials.rubber.override.C01: {basis: user, date: 2026-12-29, note: "design value of the author"}
+    materials.rubber.override.bulk_modulus: {basis: user, date: 2026-12-29, note: "design value of the author, 100 times the shear modulus 2 (C10 + C01)"}
+    mesh.size.hmax: {basis: user, date: 2026-12-29, note: "modelling choice; see the head of this file"}
+assumptions:
+  - {text: "A long straight piece of ring: the section keeps its length along the depth (plane strain). The bend of a closed ring is left out", paths: [physics.solid.settings.model]}
+  - {text: "Groove and lid are rigid", paths: [physics.solid.bcs.groove, physics.solid.bcs.lid]}
+  - {text: "Rubber without creep, without warming and without softening after the first load; the lid moves slowly", paths: [materials.rubber]}
+  - {text: "Nothing holds the ring but its contacts", paths: [physics.solid]}
+missing: []

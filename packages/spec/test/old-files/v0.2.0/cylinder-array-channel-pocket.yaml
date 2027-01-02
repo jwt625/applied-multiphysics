@@ -1,0 +1,177 @@
+# Sound from a line source through a channel in an array of hard cylinders, with one cylinder next to the channel removed (top view).
+# Structure: V. Romero-Garcia, J. O. Vasseur, L. M. Garcia-Raffi, A. C. Hladky-Hennion, "Theoretical and experimental evidence of level repulsion states and
+# evanescent modes in sonic crystal stubbed waveguides", New J. Phys. 14, 023049 (2012), doi 10.1088/1367-2630/14/2/023049, arXiv:1107.4525, p.4-5 and Fig. 6.
+# Seven by seven cylinders without the middle row (the channel), and without the fourth cylinder of the row above it (the pocket). x = 0 is at the centre of the
+# first cylinders. The straight channel is the same model with the disc 'plug' taken out of the air: remove dom:plug from the selections.
+# Assumed: line source 1 m before the front edge of the array, hard walls, no loss in the air, place of the pocket read from a drawing, endless height.
+schema: amp-spec/0
+id: cylinder-array-channel-pocket
+title: Channel with a side pocket in an array of hard cylinders
+description: "Line source 1 m in front of a 7 x 7 array of hard cylinders (9 cm radius, 19 cm grid) with a channel and a side pocket: pressure field, and pressure at the end of the channel against frequency."
+params:
+  rc: {value: 9, unit: cm, description: "cylinder radius"}
+  a: {value: 19, unit: cm, description: "distance between cylinder centres"}
+  c0: {value: 340, unit: m/s, description: "speed of sound"}
+  rho0: {value: 1.29, unit: kg/m^3, description: "air density"}
+  nu: {value: 0.484, description: "reduced frequency f a / c of the field plot"}
+  d_src: {value: 1, unit: m, description: "distance from the source to the front edge of the array"}
+  r_src: {value: 1, unit: cm, description: "radius of the line source"}
+  v_src: {value: 1, unit: m/s, description: "normal velocity of its surface"}
+  xs: {value: "-a/2 - d_src", description: "place of the source"}
+  x_end: {value: "6.5*a", description: "place where the attenuation is read"}
+  margin: {value: 0.3, unit: m, description: "air between source or array and the absorbing layer"}
+  t_pml: {value: 0.3, unit: m, description: "absorbing layer"}
+  x0: {value: "xs - margin", description: "left end of the air region"}
+  x1: {value: "6.5*a + margin", description: "right end of the air region"}
+  Ly: {value: "3.5*a + margin", description: "half width of the air region"}
+  h0: {value: 30, unit: mm, description: "mesh size in the open air"}
+  hc: {value: 2.5, unit: mm, description: "mesh size at the cylinders: four elements across the gaps"}
+geometry:
+  dim: 2
+  features:
+    - {id: outer, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0 + 2*t_pml", "2*(Ly + t_pml)"]}}
+    - {id: inner, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+    - {id: inner2, type: rect, settings: {center: ["(x0 + x1)/2", "0 m"], size: ["x1 - x0", "2*Ly"]}}
+    - {id: b3c1, type: circle, settings: {center: ["0*a", "-3*a"], radius: "rc"}}
+    - {id: b3c2, type: circle, settings: {center: ["1*a", "-3*a"], radius: "rc"}}
+    - {id: b3c3, type: circle, settings: {center: ["2*a", "-3*a"], radius: "rc"}}
+    - {id: b3c4, type: circle, settings: {center: ["3*a", "-3*a"], radius: "rc"}}
+    - {id: b3c5, type: circle, settings: {center: ["4*a", "-3*a"], radius: "rc"}}
+    - {id: b3c6, type: circle, settings: {center: ["5*a", "-3*a"], radius: "rc"}}
+    - {id: b3c7, type: circle, settings: {center: ["6*a", "-3*a"], radius: "rc"}}
+    - {id: b2c1, type: circle, settings: {center: ["0*a", "-2*a"], radius: "rc"}}
+    - {id: b2c2, type: circle, settings: {center: ["1*a", "-2*a"], radius: "rc"}}
+    - {id: b2c3, type: circle, settings: {center: ["2*a", "-2*a"], radius: "rc"}}
+    - {id: b2c4, type: circle, settings: {center: ["3*a", "-2*a"], radius: "rc"}}
+    - {id: b2c5, type: circle, settings: {center: ["4*a", "-2*a"], radius: "rc"}}
+    - {id: b2c6, type: circle, settings: {center: ["5*a", "-2*a"], radius: "rc"}}
+    - {id: b2c7, type: circle, settings: {center: ["6*a", "-2*a"], radius: "rc"}}
+    - {id: b1c1, type: circle, settings: {center: ["0*a", "-1*a"], radius: "rc"}}
+    - {id: b1c2, type: circle, settings: {center: ["1*a", "-1*a"], radius: "rc"}}
+    - {id: b1c3, type: circle, settings: {center: ["2*a", "-1*a"], radius: "rc"}}
+    - {id: b1c4, type: circle, settings: {center: ["3*a", "-1*a"], radius: "rc"}}
+    - {id: b1c5, type: circle, settings: {center: ["4*a", "-1*a"], radius: "rc"}}
+    - {id: b1c6, type: circle, settings: {center: ["5*a", "-1*a"], radius: "rc"}}
+    - {id: b1c7, type: circle, settings: {center: ["6*a", "-1*a"], radius: "rc"}}
+    - {id: t1c1, type: circle, settings: {center: ["0*a", "1*a"], radius: "rc"}}
+    - {id: t1c2, type: circle, settings: {center: ["1*a", "1*a"], radius: "rc"}}
+    - {id: t1c3, type: circle, settings: {center: ["2*a", "1*a"], radius: "rc"}}
+    - {id: plug, type: circle, settings: {center: ["3*a", "1*a"], radius: "rc"}}
+    - {id: plug2, type: circle, settings: {center: ["3*a", "1*a"], radius: "rc"}}
+    - {id: t1c5, type: circle, settings: {center: ["4*a", "1*a"], radius: "rc"}}
+    - {id: t1c6, type: circle, settings: {center: ["5*a", "1*a"], radius: "rc"}}
+    - {id: t1c7, type: circle, settings: {center: ["6*a", "1*a"], radius: "rc"}}
+    - {id: t2c1, type: circle, settings: {center: ["0*a", "2*a"], radius: "rc"}}
+    - {id: t2c2, type: circle, settings: {center: ["1*a", "2*a"], radius: "rc"}}
+    - {id: t2c3, type: circle, settings: {center: ["2*a", "2*a"], radius: "rc"}}
+    - {id: t2c4, type: circle, settings: {center: ["3*a", "2*a"], radius: "rc"}}
+    - {id: t2c5, type: circle, settings: {center: ["4*a", "2*a"], radius: "rc"}}
+    - {id: t2c6, type: circle, settings: {center: ["5*a", "2*a"], radius: "rc"}}
+    - {id: t2c7, type: circle, settings: {center: ["6*a", "2*a"], radius: "rc"}}
+    - {id: t3c1, type: circle, settings: {center: ["0*a", "3*a"], radius: "rc"}}
+    - {id: t3c2, type: circle, settings: {center: ["1*a", "3*a"], radius: "rc"}}
+    - {id: t3c3, type: circle, settings: {center: ["2*a", "3*a"], radius: "rc"}}
+    - {id: t3c4, type: circle, settings: {center: ["3*a", "3*a"], radius: "rc"}}
+    - {id: t3c5, type: circle, settings: {center: ["4*a", "3*a"], radius: "rc"}}
+    - {id: t3c6, type: circle, settings: {center: ["5*a", "3*a"], radius: "rc"}}
+    - {id: t3c7, type: circle, settings: {center: ["6*a", "3*a"], radius: "rc"}}
+    - {id: src, type: circle, settings: {center: ["xs", "0 m"], radius: "r_src"}}
+    - {id: pml, type: difference, settings: {base: outer, tools: [inner2]}}
+    - id: air
+      type: difference
+      settings:
+        base: inner
+        tools: [src, plug2, b3c1, b3c2, b3c3, b3c4, b3c5, b3c6, b3c7,
+          b2c1, b2c2, b2c3, b2c4, b2c5, b2c6, b2c7,
+          b1c1, b1c2, b1c3, b1c4, b1c5, b1c6, b1c7,
+          t1c1, t1c2, t1c3, t1c5, t1c6, t1c7, t2c1,
+          t2c2, t2c3, t2c4, t2c5, t2c6, t2c7, t3c1,
+          t3c2, t3c3, t3c4, t3c5, t3c6, t3c7]
+materials:
+  - {id: gas, override: {c: "c0", rho: "rho0"}, select: ["dom:air", "dom:plug", "dom:pml"]}
+physics:
+  - id: ac
+    type: acoustics
+    select: ["dom:air", "dom:plug", "dom:pml"]
+    bcs:
+      - {id: absorb, type: pml, select: ["dom:pml"]}
+      - {id: drive, type: normal-velocity, select: ["bnd:src.edge"], settings: {v: "v_src"}}
+      - id: walls
+        type: sound-hard
+        select: ["bnd:b3c1.edge", "bnd:b3c2.edge", "bnd:b3c3.edge", "bnd:b3c4.edge", "bnd:b3c5.edge", "bnd:b3c6.edge", "bnd:b3c7.edge",
+          "bnd:b2c1.edge", "bnd:b2c2.edge", "bnd:b2c3.edge", "bnd:b2c4.edge", "bnd:b2c5.edge", "bnd:b2c6.edge", "bnd:b2c7.edge",
+          "bnd:b1c1.edge", "bnd:b1c2.edge", "bnd:b1c3.edge", "bnd:b1c4.edge", "bnd:b1c5.edge", "bnd:b1c6.edge", "bnd:b1c7.edge",
+          "bnd:t1c1.edge", "bnd:t1c2.edge", "bnd:t1c3.edge", "bnd:t1c5.edge", "bnd:t1c6.edge", "bnd:t1c7.edge", "bnd:t2c1.edge",
+          "bnd:t2c2.edge", "bnd:t2c3.edge", "bnd:t2c4.edge", "bnd:t2c5.edge", "bnd:t2c6.edge", "bnd:t2c7.edge", "bnd:t3c1.edge",
+          "bnd:t3c2.edge", "bnd:t3c3.edge", "bnd:t3c4.edge", "bnd:t3c5.edge", "bnd:t3c6.edge", "bnd:t3c7.edge"]
+mesh:
+  size: {hmax: "h0", grading: 0.8}
+  refine:
+    - {select: ["bnd:src.edge"], h: {value: 4, unit: mm}}
+    - select: ["bnd:b3c1.edge", "bnd:b3c2.edge", "bnd:b3c3.edge", "bnd:b3c4.edge", "bnd:b3c5.edge", "bnd:b3c6.edge", "bnd:b3c7.edge",
+          "bnd:b2c1.edge", "bnd:b2c2.edge", "bnd:b2c3.edge", "bnd:b2c4.edge", "bnd:b2c5.edge", "bnd:b2c6.edge", "bnd:b2c7.edge",
+          "bnd:b1c1.edge", "bnd:b1c2.edge", "bnd:b1c3.edge", "bnd:b1c4.edge", "bnd:b1c5.edge", "bnd:b1c6.edge", "bnd:b1c7.edge",
+          "bnd:t1c1.edge", "bnd:t1c2.edge", "bnd:t1c3.edge", "bnd:t1c5.edge", "bnd:t1c6.edge", "bnd:t1c7.edge", "bnd:t2c1.edge",
+          "bnd:t2c2.edge", "bnd:t2c3.edge", "bnd:t2c4.edge", "bnd:t2c5.edge", "bnd:t2c6.edge", "bnd:t2c7.edge", "bnd:t3c1.edge",
+          "bnd:t3c2.edge", "bnd:t3c3.edge", "bnd:t3c4.edge", "bnd:t3c5.edge", "bnd:t3c6.edge", "bnd:t3c7.edge", "bnd:plug.edge"]
+      h: "hc"
+studies:
+  - {id: s, type: frequency, physics: [ac], settings: {values: ["nu*c0/a"]}}
+  - id: band
+    label: "23 frequencies, needs about 2 GB of memory in the browser"
+    type: frequency
+    physics: [ac]
+    settings: {values: ["0.35*c0/a", "0.37*c0/a", "0.39*c0/a", "0.41*c0/a", "0.43*c0/a", "0.45*c0/a", "0.47*c0/a", "0.49*c0/a",
+      "0.51*c0/a", "0.53*c0/a", "0.55*c0/a", "0.57*c0/a", "0.59*c0/a", "0.61*c0/a", "0.63*c0/a", "0.65*c0/a",
+      "0.67*c0/a", "0.69*c0/a", "0.71*c0/a", "0.73*c0/a", "0.75*c0/a", "0.77*c0/a", "0.79*c0/a"]}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_band, type: solution, data: band}
+    - {id: axis, type: cutline, data: sol_s, from: ["-a/2", "0 m"], to: ["6.5*a", "0 m"], n: 300}
+    - {id: end, type: cutpoint, data: sol_band, points: [["x_end", "0 m"]]}
+    - {id: end_s, type: cutpoint, data: sol_s, points: [["x_end", "0 m"]]}
+  evaluations:
+    - id: ev_band
+      data: sol_band
+      items:
+        - {id: p_end, type: point, data: end, expr: ac.p_abs, unit: Pa, label: "pressure at the end of the channel"}
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: p_end_s, type: point, data: end_s, expr: ac.p_abs, unit: Pa, label: "pressure at the end of the channel, field plot"}
+  tables:
+    - {id: tbl_band, from: ev_band}
+  plots:
+    - id: p_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: p_abs_surf, type: surface, expr: ac.p_abs, unit: Pa}
+    - id: end_pressure
+      type: plot1d
+      items:
+        - {id: end_curve, type: tablegraph, table: tbl_band}
+    - id: p_axis
+      type: plot1d
+      items:
+        - {id: p_line, type: linegraph, data: axis, x: arc, expr: ac.p_abs, unit: Pa}
+provenance:
+  values:
+    params.rc: {basis: paper, source: "p.5 (the stated filling 0.717 would need 9.08 cm)", date: 2026-12-26}
+    params.a: {basis: paper, source: "p.5", date: 2026-12-26}
+    params.c0: {basis: paper, source: "p.5", date: 2026-12-26}
+    params.rho0: {basis: paper, source: "p.5", date: 2026-12-26}
+    params.d_src: {basis: paper, source: "p.5", date: 2026-12-26}
+    params.nu: {basis: paper, source: "Fig. 5a", date: 2026-12-26}
+    params.r_src: {basis: user, date: 2026-12-26, note: "assumption: small circle stands for the loudspeaker"}
+    params.v_src: {basis: user, date: 2026-12-26, note: "modelling input; cancels in the attenuation"}
+    params.margin: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.h0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - {text: "The loudspeaker is a line source on the channel axis, 1 m before the front edge of the array", paths: [physics.ac]}
+  - {text: "Attenuation is read half a spacing behind the centres of the last cylinders; the paper says only 'at the end of the channel'", paths: [params.x_end]}
+missing: []
+# eval: [MEAS-055]

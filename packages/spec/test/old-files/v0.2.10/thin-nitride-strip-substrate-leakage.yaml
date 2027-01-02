@@ -1,0 +1,93 @@
+# Thin silicon nitride strip on oxide over silicon: the weakly held light reaches the silicon below and leaks into it. The silicon
+# ends in an absorbing layer; pmlCheck changes that layer and reports what is left of its influence on the loss.
+# The mode is found from its index without silicon (model thin-nitride-strip-top-oxide): the search starts just above it.
+# Half section: x = 0 is the mirror plane of the TE mode (metal wall).
+# Checked against a second formulation, finite differences on a graded grid (validation/optics/thin_strip_fd.py): 1094.6, 261.9 and
+# 18.18 dB/m at 3, 4 and 6 um of oxide below; this model gives 1094.1, 261.8 and 18.15 dB/m.
+schema: amp-spec/0
+id: thin-nitride-strip-substrate-leakage
+title: Thin nitride strip, leakage into silicon
+description: 'Nitride strip 1.5 um x 80 nm with 5 um of oxide on top and silicon below at 1550 nm: index and leakage loss of the TE mode against the oxide thickness between strip and silicon.'
+params:
+  w_core: {value: 1.5, unit: um, description: strip width}
+  t_core: {value: 80, unit: nm, description: strip thickness}
+  t_top: {value: 5, unit: um, description: oxide above the strip}
+  t_box: {value: 4, unit: um, range: [2, 8], description: oxide between strip and silicon}
+  t_si: {value: 0.5, unit: um, description: silicon before the absorbing layer}
+  t_pml: {value: 1.5, unit: um, description: absorbing layer in the silicon}
+  Wx: {value: 20, unit: um, description: half width of the window}
+  H_air: {value: 3, unit: um, description: air above the oxide}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  n_start: {value: 1.4525, unit: '1', description: start value of the mode search (selection only)}
+geometry:
+  dim: 2
+  features:
+    - {id: below, type: rect, settings: {size: [Wx, t_box], center: [Wx/2, -t_box/2]}}
+    - {id: strip, type: rect, settings: {size: [w_core/2, t_core], center: [w_core/4, t_core/2]}}
+    - {id: cover, type: rect, settings: {size: [Wx, t_core + t_top], center: [Wx/2, (t_core + t_top)/2]}}
+    - {id: above, type: difference, settings: {base: cover, tools: [strip], keepTools: true}}
+    - {id: air, type: rect, settings: {size: [Wx, H_air], center: [Wx/2, t_core + t_top + H_air/2]}}
+    - {id: si, type: rect, settings: {size: [Wx, t_si], center: [Wx/2, -t_box - t_si/2]}}
+    - {id: p_si, type: rect, settings: {size: [Wx, t_pml], center: [Wx/2, -t_box - t_si - t_pml/2]}}
+materials:
+  - {id: SiN, ref: materials/si3n4-lpcvd, select: ['dom:strip']}
+  - {id: SiO2, ref: materials/sio2-thermal-oxide, T: {value: 293.15, unit: K}, select: ['dom:below', 'dom:above']}
+  - {id: Si, ref: materials/silicon, T: {value: 293.15, unit: K}, select: ['dom:si', 'dom:p_si']}
+  - {id: Air, ref: materials/air, select: ['dom:air']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:below', 'dom:strip', 'dom:above', 'dom:air', 'dom:si', 'dom:p_si']
+    settings: {order: 2, pml: [{select: ['dom:p_si'], strength: 2, power: 2}], pmlCheck: true}
+    bcs:
+      - {id: walls, type: pec, select: ['bnd:below.right', 'bnd:cover.right', 'bnd:air.right', 'bnd:air.top', 'bnd:si.right', 'bnd:p_si.right', 'bnd:p_si.bottom']}
+      - {id: mirror, type: pec, select: ['bnd:below.left', 'bnd:strip.left', 'bnd:cover.left', 'bnd:air.left', 'bnd:si.left', 'bnd:p_si.left']}
+mesh:
+  size: {hmax: 1 um, grading: 0.3}
+  refine:
+    - {select: ['dom:strip'], h: 0.04 um}
+    - {select: ['bnd:strip.right'], h: 0.01 um}
+    - {select: ['dom:si', 'dom:p_si'], h: 0.12 um}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 1, neffShift: n_start}}
+  - id: sweep_box
+    type: parametric
+    physics: [ewg]
+    settings:
+      study: modes
+      sweep:
+        - {param: t_box, values: [2 um, 3 um, 4 um, 5 um, 6 um, 8 um]}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+    - {id: sol_sweep, type: solution, data: sweep_box}
+  evaluations:
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: n_eff, type: global, expr: ewg.neff_0, unit: '1', label: Mode index}
+        - {id: loss, type: global, expr: ewg.lossDbPerM_0, unit: dB/m, label: Leakage loss}
+        - {id: loss_error, type: global, expr: ewg.lossErrorDbPerM_0, unit: dB/m, label: Change of the loss with the absorbing layer}
+  tables:
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - {id: E_map, type: plot2d, data: sol_modes, items: [{id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}]}
+provenance:
+  values:
+    params.w_core: {basis: user, date: '2026-12-27', note: 'example dimension'}
+    params.t_core: {basis: user, date: '2026-12-27', note: 'example dimension'}
+    params.t_top: {basis: user, date: '2026-12-27', note: 'example dimension'}
+    params.t_box: {basis: user, date: '2026-12-27', note: 'example dimension, swept'}
+    params.t_si: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.t_pml: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    params.Wx: {basis: user, date: '2026-12-27', note: 'window, modelling choice'}
+    params.H_air: {basis: user, date: '2026-12-27', note: 'window, modelling choice'}
+    params.lambda0: {basis: user, date: '2026-12-27', note: 'example wavelength'}
+    params.n_start: {basis: user, date: '2026-12-27', note: 'start of the search only, just above the index without silicon'}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.refine.0.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.refine.1.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+    mesh.refine.2.h: {basis: user, date: '2026-12-27', note: 'modelling choice'}
+assumptions:
+  - {text: 'Silicon without absorption and without a back face: light that enters it does not return', paths: [geometry]}
+  - {text: 'Metal walls at the side and above the air; 30 um instead of 20 um of half width moves the loss by 0.01 %', paths: [physics.ewg.bcs.walls]}

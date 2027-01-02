@@ -1,0 +1,292 @@
+{
+ "release": "v0.2.10",
+ "made": "2027-01-02",
+ "over": [
+  {
+   "model": "heat-plate-fin",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvTHgvdmFsdWUiLCJ2YWx1ZSI6MC41OTR9LHsib3AiOiJyZW1vdmUiLCJwYXRoIjoiL3Byb3ZlbmFuY2UvdmFsdWVzL3BhcmFtcy5MeCJ9XQ",
+   "sets": [
+    {
+     "at": "params.Lx.value",
+     "value": 0.594
+    }
+   ]
+  },
+  {
+   "model": "heat-plate-fin",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMi9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.ht.bcs.film.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "heat-plate-fin",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.T_map.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "heat-plate-fin",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJUX0UiLCJ0eXBlIjoicG9pbnQiLCJkYXRhIjoiVF9FX3B0IiwiZXhwciI6Imh0LlQiLCJ1bml0IjoiZGVnQyJ9LHsiaWQiOiJvZl9hX3Zpc2l0b3IiLCJ0eXBlIjoicG9pbnQiLCJkYXRhIjoiVF9FX3B0IiwiZXhwciI6Imh0LlQiLCJ1bml0IjoiZGVnQyJ9XX1d",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_std1.items.of_a_visitor.expr",
+     "value": "ht.T"
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvRC92YWx1ZSIsInZhbHVlIjo5Ljl9XQ",
+   "sets": [
+    {
+     "at": "params.D.value",
+     "value": 9.9
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMy9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.solid.bcs.open.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.sxx.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "kirsch-plate",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJrdCIsInR5cGUiOiJtYXgiLCJleHByIjoic29saWQuc3h4L3NpZ21hX2luZiIsInVuaXQiOiIxIiwib3ZlciI6WyJibmQ6aG9sZS5lZGdlIl0sIm1ldGhvZCI6Im5vZGFsIn0seyJpZCI6Im9mX2FfdmlzaXRvciIsInR5cGUiOiJtYXgiLCJleHByIjoic29saWQuc3h4L3NpZ21hX2luZiIsInVuaXQiOiIxIiwib3ZlciI6WyJibmQ6aG9sZS5lZGdlIl0sIm1ldGhvZCI6Im5vZGFsIn1dfV0",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_std1.items.of_a_visitor.expr",
+     "value": "solid.sxx/sigma_inf"
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvYS92YWx1ZSIsInZhbHVlIjoyLjcxMjZ9LHsib3AiOiJyZW1vdmUiLCJwYXRoIjoiL3Byb3ZlbmFuY2UvdmFsdWVzL3BhcmFtcy5hIn1d",
+   "sets": [
+    {
+     "at": "params.a.value",
+     "value": 2.7126
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMC9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.rf.bcs.walls.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.E_mode.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "cylinder-cavity",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJmX1RNMDEwIiwidHlwZSI6Imdsb2JhbCIsImV4cHIiOiJyZi5mXzAiLCJ1bml0IjoiR0h6IiwibGFiZWwiOiJzb2x2ZXIgaW5kZXggMDsgZGVnZW5lcmF0ZSBwYWlycyAobSA-PSAxKSB0YWtlIHR3byBpbmRpY2VzIn0seyJpZCI6ImZfVEUxMTEiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJmLmZfMSIsInVuaXQiOiJHSHoifSx7ImlkIjoiZl9UTTAxMSIsInR5cGUiOiJnbG9iYWwiLCJleHByIjoicmYuZl8zIiwidW5pdCI6IkdIeiJ9LHsiaWQiOiJmX1RFMjExIiwidHlwZSI6Imdsb2JhbCIsImV4cHIiOiJyZi5mXzQiLCJ1bml0IjoiR0h6In0seyJpZCI6ImZfVE0xMTAiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJmLmZfOCIsInVuaXQiOiJHSHoifSx7ImlkIjoiUV9kIiwidHlwZSI6Imdsb2JhbCIsImV4cHIiOiJyZi5RXzAiLCJ1bml0IjoiMSIsImxhYmVsIjoiZGllbGVjdHJpYyBRIG9mIHRoZSBsb3dlc3QgbW9kZSJ9LHsiaWQiOiJvZl9hX3Zpc2l0b3IiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJmLmZfMCIsInVuaXQiOiJHSHoiLCJsYWJlbCI6InNvbHZlciBpbmRleCAwOyBkZWdlbmVyYXRlIHBhaXJzIChtID49IDEpIHRha2UgdHdvIGluZGljZXMifV19XQ",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_eig.items.of_a_visitor.expr",
+     "value": "rf.f_0"
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvZi92YWx1ZSIsInZhbHVlIjo0OTV9XQ",
+   "sets": [
+    {
+     "at": "params.f.value",
+     "value": 495
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMi9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.ac.bcs.walls.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.p_field.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "acoustic-duct",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJwX21heCIsInR5cGUiOiJtYXgiLCJleHByIjoiYWMucF9hYnMiLCJ1bml0IjoiUGEiLCJtZXRob2QiOiJub2RhbCIsIm92ZXIiOlsiZG9tOmR1Y3QiXSwibGFiZWwiOiJsYXJnZXN0IHByZXNzdXJlIG1hZ25pdHVkZSJ9LHsiaWQiOiJwX21pbiIsInR5cGUiOiJtaW4iLCJleHByIjoiYWMucF9hYnMiLCJ1bml0IjoiUGEiLCJtZXRob2QiOiJub2RhbCIsIm92ZXIiOlsiZG9tOmR1Y3QiXSwibGFiZWwiOiJzbWFsbGVzdCBwcmVzc3VyZSBtYWduaXR1ZGUifSx7ImlkIjoicF9yZWYiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6InJobzAqYzAqdjAiLCJ1bml0IjoiUGEiLCJsYWJlbCI6InBsYW5lLXdhdmUgbWFnbml0dWRlIHJobyBjIHYifSx7ImlkIjoib2ZfYV92aXNpdG9yIiwidHlwZSI6Im1heCIsImV4cHIiOiJhYy5wX2FicyIsInVuaXQiOiJQYSIsIm1ldGhvZCI6Im5vZGFsIiwib3ZlciI6WyJkb206ZHVjdCJdLCJsYWJlbCI6Imxhcmdlc3QgcHJlc3N1cmUgbWFnbml0dWRlIn1dfV0",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_s.items.of_a_visitor.expr",
+     "value": "ac.p_abs"
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "a number",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9wYXJhbXMvTC92YWx1ZSIsInZhbHVlIjowLjk5fSx7Im9wIjoicmVtb3ZlIiwicGF0aCI6Ii9wcm92ZW5hbmNlL3ZhbHVlcy9wYXJhbXMuTCJ9XQ",
+   "sets": [
+    {
+     "at": "params.L.value",
+     "value": 0.99
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "a condition",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3BoeXNpY3MvMC9iY3MvMS9sYWJlbCIsInZhbHVlIjoiUmVuYW1lZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "physics.ht.bcs.source.label",
+     "value": "Renamed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "a plot",
+   "code": "W3sib3AiOiJhZGQiLCJwYXRoIjoiL3Jlc3VsdHMvcGxvdHMvMC9sYWJlbCIsInZhbHVlIjoiQ2hhbmdlZCBieSBhIHZpc2l0b3IifV0",
+   "sets": [
+    {
+     "at": "results.plots.u_map.label",
+     "value": "Changed by a visitor"
+    }
+   ]
+  },
+  {
+   "model": "poisson-square",
+   "edit": "one more evaluation",
+   "code": "W3sib3AiOiJyZXBsYWNlIiwicGF0aCI6Ii9yZXN1bHRzL2V2YWx1YXRpb25zLzAvaXRlbXMiLCJ2YWx1ZSI6W3siaWQiOiJ1X21heCIsInR5cGUiOiJnbG9iYWwiLCJleHByIjoiaHQuVF9tYXgiLCJ1bml0IjoiSyJ9LHsiaWQiOiJvZl9hX3Zpc2l0b3IiLCJ0eXBlIjoiZ2xvYmFsIiwiZXhwciI6Imh0LlRfbWF4IiwidW5pdCI6IksifV19XQ",
+   "sets": [
+    {
+     "at": "results.evaluations.ev_std1.items.of_a_visitor.expr",
+     "value": "ht.T_max"
+    }
+   ]
+  }
+ ],
+ "views": [
+  {
+   "code": "m%3Aresults~g%3AT_map~s%3A2~ph%3A1.5~cm%3Aviridis~rv%3A1~r%3Arobust~lg%3A1~ax%3Ascale",
+   "view": {
+    "mode": "results",
+    "plot": "T_map",
+    "step": 2,
+    "phase": 1.5,
+    "cm": "viridis",
+    "reverse": true,
+    "rule": "robust",
+    "log": true,
+    "axes": "scale"
+   }
+  },
+  {
+   "code": "m%3Ageometry~cam%3Aiso",
+   "view": {
+    "mode": "geometry",
+    "cam": "iso"
+   }
+  }
+ ],
+ "carried": [
+  {
+   "title": "Empty model of a visitor",
+   "code": "c2NoZW1hOiBhbXAtc3BlYy8wCmlkOiBlbXB0eS1tb2RlbC1vZi1hLXZpc2l0b3IKdGl0bGU6ICJFbXB0eSBtb2RlbCBvZiBhIHZpc2l0b3IiCmdlb21ldHJ5OgogIGRpbTogMgogIGZlYXR1cmVzOiBbXQptYXRlcmlhbHM6IFtdCnBoeXNpY3M6IFtdCnBhcmFtczoKICB3OiB7dmFsdWU6IDIsIHVuaXQ6IG1tfQo",
+   "text": "16fdf264d42f35c4495de32cd410bc056301f86db8d90022e9c8c59567ce61e8"
+  },
+  {
+   "title": "Poisson on the unit square",
+   "code": "IyBIVC02MSAoZXZhbC9jYXNlcy9jL0hULTYxLnlhbWw7IHNjaWtpdC1mZW0gZXgwMSwgQlNELTMtQ2xhdXNlKTogUG9pc3NvbiAtbGFwIHUgPSAxIG9uIHRoZSB1bml0IHNxdWFyZSwgdSA9IDAgb24gdGhlCiMgYm91bmRhcnk7IHRhcmdldCBtYXggdSA9IDAuMDczNjcxMzUzMjgzNSAoZG91YmxlIEZvdXJpZXIgc2luZSBzZXJpZXMsIGV2YWwvZXhwZWN0ZWQvSFQtNjEuanNvbikuIFRoZSBkaW1lbnNpb25sZXNzIHByb2JsZW0KIyBpcyB3cml0dGVuIGFzIHN0ZWFkeSBoZWF0IGNvbmR1Y3Rpb24gd2l0aCBrID0gMSBXLyhtIEspLCBRID0gMSBXL21eMywgVCA9IDAgSyBvbiBhbGwgZWRnZXMsIHNvIFQgW0tdID0gdS4KIyBSaWdodHM6IEJTRC0zLUNsYXVzZSAoc2Npa2l0LWZlbSksIGNpdGVfdmFsdWVzICsgcmVfZGVyaXZlX3NldHVwICsgY29weV93aXRoX2F0dHJpYnV0aW9uOyBubyBzb3VyY2UgZmlsZSBpcyBjb3BpZWQuCnNjaGVtYTogYW1wLXNwZWMvMAppZDogcG9pc3Nvbi1zcXVhcmUKdGl0bGU6IFBvaXNzb24gb24gdGhlIHVuaXQgc3F1YXJlCmRlc2NyaXB0aW9uOiAtbGFwIHUgPSAxIG9uIFswLCAxXV4yIHdpdGggdSA9IDAgb24gdGhlIGJvdW5kYXJ5LCBhcyBzdGVhZHkgaGVhdCBjb25kdWN0aW9uIChrIDEsIFEgMSwgVCAwKTsgbWF4aW11bSBvZiB1LgpwYXJhbXM6CiAgTDoge3ZhbHVlOiAwLjk5LCB1bml0OiBtLCBkZXNjcmlwdGlvbjogc3F1YXJlIHNpZGV9Cmdlb21ldHJ5OgogIGRpbTogMgogIGZlYXR1cmVzOgogICAgLSB7aWQ6IHNxLCB0eXBlOiByZWN0LCBzZXR0aW5nczoge3NpemU6IFsiTCIsICJMIl0sIGNlbnRlcjogWyJMLzIiLCAiTC8yIl19fQptYXRlcmlhbHM6CiAgLSB7aWQ6IHVuaXQsIG92ZXJyaWRlOiB7azoge3ZhbHVlOiAxLCB1bml0OiBXLyhtKkspfX0sIHNlbGVjdDogWyJkb206c3EiXX0KcGh5c2ljczoKICAtIGlkOiBodAogICAgdHlwZTogaGVhdAogICAgc2VsZWN0OiBbImRvbTpzcSJdCiAgICBiY3M6CiAgICAgIC0ge2lkOiBkaXJpY2hsZXQsIHR5cGU6IHRlbXBlcmF0dXJlLCBzZWxlY3Q6IFsiYm5kOnNxLmxlZnQiLCAiYm5kOnNxLnJpZ2h0IiwgImJuZDpzcS50b3AiLCAiYm5kOnNxLmJvdHRvbSJdLCBzZXR0aW5nczoge1Q6ICIwIEsifX0KICAgICAgLSB7aWQ6IHNvdXJjZSwgdHlwZTogaGVhdC1zb3VyY2UsIHNlbGVjdDogWyJkb206c3EiXSwgc2V0dGluZ3M6IHtROiAiMSBXL21eMyJ9fQptZXNoOgogIHNpemU6IHtobWF4OiAiTC84In0Kc3R1ZGllczoKICAtIHtpZDogc3RkMSwgdHlwZTogc3RhdGlvbmFyeSwgcGh5c2ljczogW2h0XX0KcmVzdWx0czoKICBkYXRhc2V0czoKICAgIC0ge2lkOiBzb2xfc3RkMSwgdHlwZTogc29sdXRpb24sIGRhdGE6IHN0ZDF9CiAgZXZhbHVhdGlvbnM6CiAgICAtIGlkOiBldl9zdGQxCiAgICAgIGRhdGE6IHNvbF9zdGQxCiAgICAgIGl0ZW1zOgogICAgICAgIC0ge2lkOiB1X21heCwgdHlwZTogZ2xvYmFsLCBleHByOiBodC5UX21heCwgdW5pdDogS30KICB0YWJsZXM6CiAgICAtIHtpZDogdGJsX3N0ZDEsIGZyb206IGV2X3N0ZDF9CiAgcGxvdHM6CiAgICAtIGlkOiB1X21hcAogICAgICB0eXBlOiBwbG90MmQKICAgICAgZGF0YTogc29sX3N0ZDEKICAgICAgaXRlbXM6CiAgICAgICAgLSB7aWQ6IHVfbWFwX3N1cmYsIHR5cGU6IHN1cmZhY2UsIGV4cHI6IGh0LlQsIHVuaXQ6IEt9CnByb3ZlbmFuY2U6CiAgdmFsdWVzOgogICAgbWF0ZXJpYWxzLnVuaXQub3ZlcnJpZGUuazoge2Jhc2lzOiBiZW5jaG1hcmssIHNvdXJjZTogImV2YWwvY2FzZXMvYy9IVC02MS55YW1sIChvcGVyYXRvciAtbGFwIHU6IHVuaXQgY29lZmZpY2llbnQpIiwgZGF0ZTogMjAyNi0xMS0wNn0KICAgIHBoeXNpY3MuaHQuYmNzLmRpcmljaGxldC5zZXR0aW5ncy5UOiB7YmFzaXM6IGJlbmNobWFyaywgc291cmNlOiAiZXZhbC9jYXNlcy9jL0hULTYxLnlhbWwgYmNzWzBdIGRpcmljaGxldCB2YWx1ZSAwIiwgZGF0ZTogMjAyNi0xMS0wNn0KICAgIHBoeXNpY3MuaHQuYmNzLnNvdXJjZS5zZXR0aW5ncy5ROiB7YmFzaXM6IGJlbmNobWFyaywgc291cmNlOiAiZXZhbC9jYXNlcy9jL0hULTYxLnlhbWwgYmNzWzFdIHNvdXJjZSB2YWx1ZSAxLjAiLCBkYXRlOiAyMDI2LTExLTA2fQogICAgbWVzaC5zaXplLmhtYXg6IHtiYXNpczogdXNlciwgZGF0ZTogMjAyNi0xMS0wNiwgbm90ZTogIm1vZGVsbGluZyBjaG9pY2UifQphc3N1bXB0aW9uczoKICAtIHt0ZXh0OiAiRGltZW5zaW9ubGVzcyBQb2lzc29uIHByb2JsZW0gbWFwcGVkIG9udG8gaGVhdCB1bml0cyAoayAxIFcvKG0gSyksIFEgMSBXL21eMywgVCBpbiBLKTsgdSA9IFQiLCBwYXRoczogW3BoeXNpY3MuaHQsIG1hdGVyaWFsc119CiMgZXZhbDogW0hULTYxXQo",
+   "text": "05b22b020e7093f6a827ef7f95b579a1ff15ba7b4cafabe0e7677fd901c6ee94"
+  },
+  {
+   "title": "Heat-spreading plate",
+   "code": "IyBIZWF0LXNwcmVhZGluZyBwbGF0ZS4gQmFzZSBtb2RlbCA9IE5BRkVNUyBUNCBhcyBkZWZpbmVkIGluIGV2YWwgY2FzZSBIVC0wMTogMC42IHggMS4wIG0gcGxhdGUsCiMgYm90dG9tIDEwMCBDLCBsZWZ0IGluc3VsYXRlZCwgcmlnaHQgKyB0b3AgY29udmVjdGlvbiBoIDc1MCBXL20yIEsgdG8gMCBDOyB0YXJnZXQgVChFID0gMC42LCAwLjIgbSkgPSAxOC4zIEMuCiMgVGhlIGZpbiBhbmQgdGhlIHRyYW5zaWVudCB2YXJpYW50IGFyZSBub3QgZGVmaW5lZCBieSBhIHNvdXJjZWQgY2FzZSB5ZXQgKHNlZSBtaXNzaW5nKS4Kc2NoZW1hOiBhbXAtc3BlYy8wCmlkOiBoZWF0LXBsYXRlLWZpbgp0aXRsZTogSGVhdC1zcHJlYWRpbmcgcGxhdGUKZGVzY3JpcHRpb246IFN0ZWFkeSBjb25kdWN0aW9uIGluIGEgcGxhdGUgd2l0aCBhIGZpeGVkLXRlbXBlcmF0dXJlIGJhc2UgYW5kIGNvbnZlY3RpdmUgZWRnZXMgKE5BRkVNUyBUNCBnZW9tZXRyeSBhbmQgbG9hZHMpLgpwYXJhbXM6CiAgTHg6IHt2YWx1ZTogMC41OTQsIHVuaXQ6IG0sIGRlc2NyaXB0aW9uOiBwbGF0ZSB3aWR0aH0KICBMeToge3ZhbHVlOiAxLjAsIHVuaXQ6IG0sIGRlc2NyaXB0aW9uOiBwbGF0ZSBoZWlnaHR9Cmdlb21ldHJ5OgogIGRpbTogMgogIGZlYXR1cmVzOgogICAgLSB7aWQ6IHBsYXRlLCB0eXBlOiByZWN0LCBzZXR0aW5nczoge3NpemU6IFsiTHgiLCAiTHkiXSwgY2VudGVyOiBbIkx4LzIiLCAiTHkvMiJdfX0KbWF0ZXJpYWxzOgogIC0ge2lkOiBzb2xpZCwgb3ZlcnJpZGU6IHtrOiB7dmFsdWU6IDUyLjAsIHVuaXQ6IFcvKG0qSyl9fSwgc2VsZWN0OiBbImRvbTpwbGF0ZSJdfQpwaHlzaWNzOgogIC0gaWQ6IGh0CiAgICB0eXBlOiBoZWF0CiAgICBzZWxlY3Q6IFsiZG9tOnBsYXRlIl0KICAgIGJjczoKICAgICAgLSB7aWQ6IGJhc2UsIHR5cGU6IHRlbXBlcmF0dXJlLCBzZWxlY3Q6IFsiYm5kOnBsYXRlLmJvdHRvbSJdLCBzZXR0aW5nczoge1Q6ICIxMDAgZGVnQyJ9fQogICAgICAtIHtpZDogYWRpYWJhdGljLCB0eXBlOiBpbnN1bGF0aW9uLCBzZWxlY3Q6IFsiYm5kOnBsYXRlLmxlZnQiXX0KICAgICAgLSB7aWQ6IGZpbG0sIHR5cGU6IGNvbnZlY3Rpb24sIHNlbGVjdDogWyJibmQ6cGxhdGUucmlnaHQiLCAiYm5kOnBsYXRlLnRvcCJdLCBzZXR0aW5nczoge2g6ICI3NTAgVy8obV4yKkspIiwgVF9leHQ6ICIwIGRlZ0MifX0KbWVzaDoKICBzaXplOiB7aG1heDogIkx5LzUwIn0Kc3R1ZGllczoKICAtIHtpZDogc3RkMSwgdHlwZTogc3RhdGlvbmFyeSwgcGh5c2ljczogW2h0XX0KcmVzdWx0czoKICBkYXRhc2V0czoKICAgIC0ge2lkOiBzb2xfc3RkMSwgdHlwZTogc29sdXRpb24sIGRhdGE6IHN0ZDF9CiAgICAtIHtpZDogVF9FX3B0LCB0eXBlOiBjdXRwb2ludCwgZGF0YTogc29sX3N0ZDEsIHBvaW50czogW1siMC42IG0iLCAiMC4yIG0iXV19CiAgZXZhbHVhdGlvbnM6CiAgICAtIGlkOiBldl9zdGQxCiAgICAgIGRhdGE6IHNvbF9zdGQxCiAgICAgIGl0ZW1zOgogICAgICAgIC0ge2lkOiBUX0UsIHR5cGU6IHBvaW50LCBkYXRhOiBUX0VfcHQsIGV4cHI6IGh0LlQsIHVuaXQ6IGRlZ0N9CiAgcGxvdHM6CiAgICAtIGlkOiBUX21hcAogICAgICB0eXBlOiBwbG90MmQKICAgICAgZGF0YTogc29sX3N0ZDEKICAgICAgaXRlbXM6CiAgICAgICAgLSB7aWQ6IFRfbWFwX3N1cmYsIHR5cGU6IHN1cmZhY2UsIGV4cHI6IGh0LlQsIHVuaXQ6IGRlZ0N9CnByb3ZlbmFuY2U6CiAgdmFsdWVzOgogICAgcGFyYW1zLkx5OiB7YmFzaXM6IGJlbmNobWFyaywgc291cmNlOiAiTkFGRU1TIFQ0IHZpYSBBbHRhaXIgT1MtViAwMTIwIChldmFsIGNhc2UgSFQtMDEpIiwgZGF0ZTogMjAyNi0xMS0wNn0KICAgIHBoeXNpY3MuaHQuYmNzLmJhc2Uuc2V0dGluZ3MuVDoge2Jhc2lzOiBiZW5jaG1hcmssIHNvdXJjZTogIk5BRkVNUyBUNCB2aWEgQWx0YWlyIE9TLVYgMDEyMCAoZXZhbCBjYXNlIEhULTAxKSIsIGRhdGU6IDIwMjYtMTEtMDZ9CiAgICBwaHlzaWNzLmh0LmJjcy5maWxtLnNldHRpbmdzLmg6IHtiYXNpczogYmVuY2htYXJrLCBzb3VyY2U6ICJOQUZFTVMgVDQgdmlhIEFsdGFpciBPUy1WIDAxMjAgKGV2YWwgY2FzZSBIVC0wMSkiLCBkYXRlOiAyMDI2LTExLTA2fQogICAgcGh5c2ljcy5odC5iY3MuZmlsbS5zZXR0aW5ncy5UX2V4dDoge2Jhc2lzOiBiZW5jaG1hcmssIHNvdXJjZTogIk5BRkVNUyBUNCB2aWEgQWx0YWlyIE9TLVYgMDEyMCAoZXZhbCBjYXNlIEhULTAxKSIsIGRhdGU6IDIwMjYtMTEtMDZ9CiAgICByZXN1bHRzLmRhdGFzZXRzLlRfRV9wdC5wb2ludHMuMDoge2Jhc2lzOiBiZW5jaG1hcmssIHNvdXJjZTogIk5BRkVNUyBUNCBwb2ludCBFIHZpYSBBbHRhaXIgT1MtViAwMTIwIChldmFsIGNhc2UgSFQtMDEpIiwgZGF0ZTogMjAyNi0xMS0wNn0KICAgIG1hdGVyaWFscy5zb2xpZC5vdmVycmlkZS5rOiB7YmFzaXM6IGJlbmNobWFyaywgc291cmNlOiAiZXZhbC9jYXNlcy9hL0hULTAxLnlhbWwgbWF0ZXJpYWxzLnBsYXRlLmsgKE5BRkVNUyBUNCB2aWEgQWx0YWlyIE9TLVYgMDEyMCAvIEZFQVRvb2wgZXhfaGVhdHRyYW5zZmVyNCkiLCBkYXRlOiAyMDI2LTExLTA2fQogICAgbWVzaC5zaXplLmhtYXg6IHtiYXNpczogdXNlciwgZGF0ZTogMjAyNi0xMS0wNiwgbm90ZTogIm1vZGVsbGluZyBjaG9pY2UsIHRvIGJlIHNldCBieSB0aGUgY29udmVyZ2VuY2Ugc3R1ZHkifQphc3N1bXB0aW9uczoKICAtIHt0ZXh0OiAiMkQgY29uZHVjdGlvbiBwZXIgdW5pdCBkZXB0aDsgbm8gaW50ZXJuYWwgaGVhdCBzb3VyY2UiLCBwYXRoczogW3BoeXNpY3MuaHRdfQptaXNzaW5nOgogIC0ge3doYXQ6ICJmaW4gZ2VvbWV0cnkgb2YgdGhlIHBsYXRlLWFuZC1maW4gbW9kZWw6IG5vIHNvdXJjZWQgY2FzZSBkZWZpbmVzIGl0IiwgbmVlZGVkX2ZvcjogW2dlb21ldHJ5XX0KICAtIHt3aGF0OiAidHJhbnNpZW50IHZhcmlhbnQgKHJobywgY3AsIGluaXRpYWwgc3RhdGUsIHRpbWUgd2luZG93KTogbm90IGRlZmluZWQ7IE5BRkVNUyBUMyBpcyBhIHNlcGFyYXRlIDFEIGNhc2UiLCBuZWVkZWRfZm9yOiBbc29sdXRpb25dfQojIGV2YWw6IFtIVC0wMV0gICAoaW5mb3JtYXRpdmUgcGFpcmluZzogdGhlIEhULTAxIGNhc2Ugc3BlYyBydW5zIG9uIG5hZmVtcy10NCkK",
+   "text": "61f38561a3c83291e6eda98ca720d4c8689725141b4cbe50cf619d226e073d08"
+  }
+ ],
+ "records": [
+  {
+   "key": "amp-own:m-empty",
+   "raw": "{\"schema\":\"amp-own/1\",\"id\":\"m-empty\",\"title\":\"Empty model of a visitor\",\"space\":\"2d\",\"created\":\"2027-01-02T07:35:41.223Z\",\"changed\":\"2027-01-02T07:35:41.224Z\",\"rev\":2,\"tab\":\"tab\",\"site\":\"0.2.10\",\"text\":\"schema: amp-spec/0\\nid: empty-model-of-a-visitor\\ntitle: \\\"Empty model of a visitor\\\"\\ngeometry:\\n  dim: 2\\n  features: []\\nmaterials: []\\nphysics: []\\nparams:\\n  w: {value: 2, unit: mm}\\n\",\"log\":\"{\\\"hash\\\":\\\"983fb85fc88fc7f0d18798c222ecde61f8c57b7c2bc15701a274bda6619d96dc\\\",\\\"kind\\\":\\\"genesis\\\",\\\"schema\\\":\\\"amp-oplog/1\\\",\\\"specHash\\\":\\\"29aad430bc557d4e95d66a25cf1b50e7dface8e7e54e4b066faa086aa28aa9e1\\\",\\\"text\\\":\\\"schema: amp-spec/0\\\\nid: empty-model-of-a-visitor\\\\ntitle: \\\\\\\"Empty model of a visitor\\\\\\\"\\\\ngeometry:\\\\n  dim: 2\\\\n  features: []\\\\nmaterials: []\\\\nphysics: []\\\\n\\\",\\\"textHash\\\":\\\"901ca2b09b3cb0a1c37c31a5c4077323aa79fad7d8a19c32efedbedc10311f3d\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.223-08:00\\\"}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"01fa9ef9c72b4fff477e7963fc10f7f67ec6b579b982d537d5e04cb5019fbf69\\\",\\\"before\\\":\\\"29aad430bc557d4e95d66a25cf1b50e7dface8e7e54e4b066faa086aa28aa9e1\\\",\\\"hash\\\":\\\"4c23b10e8748516e3509e3098693de8185d164e52cc175eabab2724ca495496a\\\",\\\"invalidates\\\":[],\\\"inverse\\\":[{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/params\\\",\\\"value\\\":{\\\"w\\\":{\\\"unit\\\":\\\"mm\\\",\\\"value\\\":2}}},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/params\\\"}],\\\"kind\\\":\\\"edit\\\",\\\"patch\\\":[{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/params\\\",\\\"value\\\":{\\\"w\\\":{\\\"unit\\\":\\\"mm\\\",\\\"value\\\":2}}}],\\\"prev\\\":\\\"983fb85fc88fc7f0d18798c222ecde61f8c57b7c2bc15701a274bda6619d96dc\\\",\\\"seq\\\":1,\\\"text\\\":{\\\"at\\\":142,\\\"del\\\":\\\"\\\",\\\"ins\\\":\\\"params:\\\\n  w: {value: 2, unit: mm}\\\\n\\\"},\\\"textHash\\\":\\\"16fdf264d42f35c4495de32cd410bc056301f86db8d90022e9c8c59567ce61e8\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.223-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n\"}",
+   "title": "Empty model of a visitor",
+   "operations": 1,
+   "before": "901ca2b09b3cb0a1c37c31a5c4077323aa79fad7d8a19c32efedbedc10311f3d",
+   "text": "16fdf264d42f35c4495de32cd410bc056301f86db8d90022e9c8c59567ce61e8"
+  },
+  {
+   "key": "amp-own:m-poisson-square",
+   "raw": "{\"schema\":\"amp-own/1\",\"id\":\"m-poisson-square\",\"title\":\"Poisson on the unit square\",\"space\":\"2d\",\"created\":\"2027-01-02T07:35:41.237Z\",\"changed\":\"2027-01-02T07:35:41.238Z\",\"rev\":2,\"tab\":\"tab\",\"site\":\"0.2.10\",\"text\":\"# HT-61 (eval/cases/c/HT-61.yaml; scikit-fem ex01, BSD-3-Clause): Poisson -lap u = 1 on the unit square, u = 0 on the\\n# boundary; target max u = 0.0736713532835 (double Fourier sine series, eval/expected/HT-61.json). The dimensionless problem\\n# is written as steady heat conduction with k = 1 W/(m K), Q = 1 W/m^3, T = 0 K on all edges, so T [K] = u.\\n# Rights: BSD-3-Clause (scikit-fem), cite_values + re_derive_setup + copy_with_attribution; no source file is copied.\\nschema: amp-spec/0\\nid: poisson-square\\ntitle: Poisson on the unit square\\ndescription: -lap u = 1 on [0, 1]^2 with u = 0 on the boundary, as steady heat conduction (k 1, Q 1, T 0); maximum of u.\\nparams:\\n  L: {value: 0.99, unit: m, description: square side}\\ngeometry:\\n  dim: 2\\n  features:\\n    - {id: sq, type: rect, settings: {size: [\\\"L\\\", \\\"L\\\"], center: [\\\"L/2\\\", \\\"L/2\\\"]}}\\nmaterials:\\n  - {id: unit, override: {k: {value: 1, unit: W/(m*K)}}, select: [\\\"dom:sq\\\"]}\\nphysics:\\n  - id: ht\\n    type: heat\\n    select: [\\\"dom:sq\\\"]\\n    bcs:\\n      - {id: dirichlet, type: temperature, select: [\\\"bnd:sq.left\\\", \\\"bnd:sq.right\\\", \\\"bnd:sq.top\\\", \\\"bnd:sq.bottom\\\"], settings: {T: \\\"0 K\\\"}}\\n      - {id: source, type: heat-source, select: [\\\"dom:sq\\\"], settings: {Q: \\\"1 W/m^3\\\"}}\\nmesh:\\n  size: {hmax: \\\"L/8\\\"}\\nstudies:\\n  - {id: std1, type: stationary, physics: [ht]}\\nresults:\\n  datasets:\\n    - {id: sol_std1, type: solution, data: std1}\\n  evaluations:\\n    - id: ev_std1\\n      data: sol_std1\\n      items:\\n        - {id: u_max, type: global, expr: ht.T_max, unit: K}\\n  tables:\\n    - {id: tbl_std1, from: ev_std1}\\n  plots:\\n    - id: u_map\\n      type: plot2d\\n      data: sol_std1\\n      items:\\n        - {id: u_map_surf, type: surface, expr: ht.T, unit: K}\\nprovenance:\\n  values:\\n    materials.unit.override.k: {basis: benchmark, source: \\\"eval/cases/c/HT-61.yaml (operator -lap u: unit coefficient)\\\", date: 2026-11-06}\\n    physics.ht.bcs.dirichlet.settings.T: {basis: benchmark, source: \\\"eval/cases/c/HT-61.yaml bcs[0] dirichlet value 0\\\", date: 2026-11-06}\\n    physics.ht.bcs.source.settings.Q: {basis: benchmark, source: \\\"eval/cases/c/HT-61.yaml bcs[1] source value 1.0\\\", date: 2026-11-06}\\n    mesh.size.hmax: {basis: user, date: 2026-11-06, note: \\\"modelling choice\\\"}\\nassumptions:\\n  - {text: \\\"Dimensionless Poisson problem mapped onto heat units (k 1 W/(m K), Q 1 W/m^3, T in K); u = T\\\", paths: [physics.ht, materials]}\\n# eval: [HT-61]\\n\",\"log\":\"{\\\"hash\\\":\\\"0e0d701a263c60a32455713861e42d0dd3e9ce29624a69cd9561e0844acc0031\\\",\\\"kind\\\":\\\"genesis\\\",\\\"schema\\\":\\\"amp-oplog/1\\\",\\\"specHash\\\":\\\"fa04c822cbe4e454cb3febca8389cd72e41ba4b92da3e16a31b2efe94145805e\\\",\\\"text\\\":\\\"# HT-61 (eval/cases/c/HT-61.yaml; scikit-fem ex01, BSD-3-Clause): Poisson -lap u = 1 on the unit square, u = 0 on the\\\\n# boundary; target max u = 0.0736713532835 (double Fourier sine series, eval/expected/HT-61.json). The dimensionless problem\\\\n# is written as steady heat conduction with k = 1 W/(m K), Q = 1 W/m^3, T = 0 K on all edges, so T [K] = u.\\\\n# Rights: BSD-3-Clause (scikit-fem), cite_values + re_derive_setup + copy_with_attribution; no source file is copied.\\\\nschema: amp-spec/0\\\\nid: poisson-square\\\\ntitle: Poisson on the unit square\\\\ndescription: -lap u = 1 on [0, 1]^2 with u = 0 on the boundary, as steady heat conduction (k 1, Q 1, T 0); maximum of u.\\\\nparams:\\\\n  L: {value: 1, unit: m, description: square side}\\\\ngeometry:\\\\n  dim: 2\\\\n  features:\\\\n    - {id: sq, type: rect, settings: {size: [\\\\\\\"L\\\\\\\", \\\\\\\"L\\\\\\\"], center: [\\\\\\\"L/2\\\\\\\", \\\\\\\"L/2\\\\\\\"]}}\\\\nmaterials:\\\\n  - {id: unit, override: {k: {value: 1, unit: W/(m*K)}}, select: [\\\\\\\"dom:sq\\\\\\\"]}\\\\nphysics:\\\\n  - id: ht\\\\n    type: heat\\\\n    select: [\\\\\\\"dom:sq\\\\\\\"]\\\\n    bcs:\\\\n      - {id: dirichlet, type: temperature, select: [\\\\\\\"bnd:sq.left\\\\\\\", \\\\\\\"bnd:sq.right\\\\\\\", \\\\\\\"bnd:sq.top\\\\\\\", \\\\\\\"bnd:sq.bottom\\\\\\\"], settings: {T: \\\\\\\"0 K\\\\\\\"}}\\\\n      - {id: source, type: heat-source, select: [\\\\\\\"dom:sq\\\\\\\"], settings: {Q: \\\\\\\"1 W/m^3\\\\\\\"}}\\\\nmesh:\\\\n  size: {hmax: \\\\\\\"L/8\\\\\\\"}\\\\nstudies:\\\\n  - {id: std1, type: stationary, physics: [ht]}\\\\nresults:\\\\n  datasets:\\\\n    - {id: sol_std1, type: solution, data: std1}\\\\n  evaluations:\\\\n    - id: ev_std1\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: u_max, type: global, expr: ht.T_max, unit: K}\\\\n  tables:\\\\n    - {id: tbl_std1, from: ev_std1}\\\\n  plots:\\\\n    - id: u_map\\\\n      type: plot2d\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: u_map_surf, type: surface, expr: ht.T, unit: K}\\\\nprovenance:\\\\n  values:\\\\n    params.L: {basis: benchmark, source: \\\\\\\"eval/cases/c/HT-61.yaml geometry.spec.domain [0, 1] x [0, 1]\\\\\\\", date: 2026-11-06}\\\\n    materials.unit.override.k: {basis: benchmark, source: \\\\\\\"eval/cases/c/HT-61.yaml (operator -lap u: unit coefficient)\\\\\\\", date: 2026-11-06}\\\\n    physics.ht.bcs.dirichlet.settings.T: {basis: benchmark, source: \\\\\\\"eval/cases/c/HT-61.yaml bcs[0] dirichlet value 0\\\\\\\", date: 2026-11-06}\\\\n    physics.ht.bcs.source.settings.Q: {basis: benchmark, source: \\\\\\\"eval/cases/c/HT-61.yaml bcs[1] source value 1.0\\\\\\\", date: 2026-11-06}\\\\n    mesh.size.hmax: {basis: user, date: 2026-11-06, note: \\\\\\\"modelling choice\\\\\\\"}\\\\nassumptions:\\\\n  - {text: \\\\\\\"Dimensionless Poisson problem mapped onto heat units (k 1 W/(m K), Q 1 W/m^3, T in K); u = T\\\\\\\", paths: [physics.ht, materials]}\\\\n# eval: [HT-61]\\\\n\\\",\\\"textHash\\\":\\\"a39ddd1de6fc49523c65106477a182f3ff672746a1894d121bbc1b38f44b1ee3\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.225-08:00\\\"}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"c1ef6cf34c66e69898e2a4c76cfa22beca653495c8fbdccc48ea87841bdcd66f\\\",\\\"before\\\":\\\"fa04c822cbe4e454cb3febca8389cd72e41ba4b92da3e16a31b2efe94145805e\\\",\\\"hash\\\":\\\"1b1bfee5256c6c61ebd44a3cd9e5dd3cd2a23549017405d82d49770ce45b03a6\\\",\\\"invalidates\\\":[\\\"geometry\\\",\\\"mesh\\\",\\\"solution\\\",\\\"plots\\\"],\\\"inverse\\\":[{\\\"op\\\":\\\"absent\\\",\\\"path\\\":\\\"/provenance/values/params.L\\\"},{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/provenance/values/params.L\\\",\\\"value\\\":{\\\"basis\\\":\\\"benchmark\\\",\\\"date\\\":\\\"2026-11-06\\\",\\\"source\\\":\\\"eval/cases/c/HT-61.yaml geometry.spec.domain [0, 1] x [0, 1]\\\"}},{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/params/L/value\\\",\\\"value\\\":0.99},{\\\"op\\\":\\\"replace\\\",\\\"path\\\":\\\"/params/L/value\\\",\\\"value\\\":1}],\\\"kind\\\":\\\"edit\\\",\\\"patch\\\":[{\\\"op\\\":\\\"replace\\\",\\\"path\\\":\\\"/params/L/value\\\",\\\"value\\\":0.99},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/provenance/values/params.L\\\"}],\\\"prev\\\":\\\"0e0d701a263c60a32455713861e42d0dd3e9ce29624a69cd9561e0844acc0031\\\",\\\"reason\\\":\\\"params\\\",\\\"seq\\\":1,\\\"text\\\":{\\\"at\\\":683,\\\"del\\\":\\\"1, unit: m, description: square side}\\\\ngeometry:\\\\n  dim: 2\\\\n  features:\\\\n    - {id: sq, type: rect, settings: {size: [\\\\\\\"L\\\\\\\", \\\\\\\"L\\\\\\\"], center: [\\\\\\\"L/2\\\\\\\", \\\\\\\"L/2\\\\\\\"]}}\\\\nmaterials:\\\\n  - {id: unit, override: {k: {value: 1, unit: W/(m*K)}}, select: [\\\\\\\"dom:sq\\\\\\\"]}\\\\nphysics:\\\\n  - id: ht\\\\n    type: heat\\\\n    select: [\\\\\\\"dom:sq\\\\\\\"]\\\\n    bcs:\\\\n      - {id: dirichlet, type: temperature, select: [\\\\\\\"bnd:sq.left\\\\\\\", \\\\\\\"bnd:sq.right\\\\\\\", \\\\\\\"bnd:sq.top\\\\\\\", \\\\\\\"bnd:sq.bottom\\\\\\\"], settings: {T: \\\\\\\"0 K\\\\\\\"}}\\\\n      - {id: source, type: heat-source, select: [\\\\\\\"dom:sq\\\\\\\"], settings: {Q: \\\\\\\"1 W/m^3\\\\\\\"}}\\\\nmesh:\\\\n  size: {hmax: \\\\\\\"L/8\\\\\\\"}\\\\nstudies:\\\\n  - {id: std1, type: stationary, physics: [ht]}\\\\nresults:\\\\n  datasets:\\\\n    - {id: sol_std1, type: solution, data: std1}\\\\n  evaluations:\\\\n    - id: ev_std1\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: u_max, type: global, expr: ht.T_max, unit: K}\\\\n  tables:\\\\n    - {id: tbl_std1, from: ev_std1}\\\\n  plots:\\\\n    - id: u_map\\\\n      type: plot2d\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: u_map_surf, type: surface, expr: ht.T, unit: K}\\\\nprovenance:\\\\n  values:\\\\n    params.L: {basis: benchmark, source: \\\\\\\"eval/cases/c/HT-61.yaml geometry.spec.domain [0, 1] x [0, 1]\\\\\\\", date: 2026-11-06}\\\",\\\"ins\\\":\\\"0.99, unit: m, description: square side}\\\\ngeometry:\\\\n  dim: 2\\\\n  features:\\\\n    - {id: sq, type: rect, settings: {size: [\\\\\\\"L\\\\\\\", \\\\\\\"L\\\\\\\"], center: [\\\\\\\"L/2\\\\\\\", \\\\\\\"L/2\\\\\\\"]}}\\\\nmaterials:\\\\n  - {id: unit, override: {k: {value: 1, unit: W/(m*K)}}, select: [\\\\\\\"dom:sq\\\\\\\"]}\\\\nphysics:\\\\n  - id: ht\\\\n    type: heat\\\\n    select: [\\\\\\\"dom:sq\\\\\\\"]\\\\n    bcs:\\\\n      - {id: dirichlet, type: temperature, select: [\\\\\\\"bnd:sq.left\\\\\\\", \\\\\\\"bnd:sq.right\\\\\\\", \\\\\\\"bnd:sq.top\\\\\\\", \\\\\\\"bnd:sq.bottom\\\\\\\"], settings: {T: \\\\\\\"0 K\\\\\\\"}}\\\\n      - {id: source, type: heat-source, select: [\\\\\\\"dom:sq\\\\\\\"], settings: {Q: \\\\\\\"1 W/m^3\\\\\\\"}}\\\\nmesh:\\\\n  size: {hmax: \\\\\\\"L/8\\\\\\\"}\\\\nstudies:\\\\n  - {id: std1, type: stationary, physics: [ht]}\\\\nresults:\\\\n  datasets:\\\\n    - {id: sol_std1, type: solution, data: std1}\\\\n  evaluations:\\\\n    - id: ev_std1\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: u_max, type: global, expr: ht.T_max, unit: K}\\\\n  tables:\\\\n    - {id: tbl_std1, from: ev_std1}\\\\n  plots:\\\\n    - id: u_map\\\\n      type: plot2d\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: u_map_surf, type: surface, expr: ht.T, unit: K}\\\\nprovenance:\\\\n  values:\\\"},\\\"textHash\\\":\\\"05b22b020e7093f6a827ef7f95b579a1ff15ba7b4cafabe0e7677fd901c6ee94\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.226-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"6a254e5eb056f56c57d683fa3d8a2883d881116da18d3f39c0e02b18ee902fda\\\",\\\"before\\\":\\\"c1ef6cf34c66e69898e2a4c76cfa22beca653495c8fbdccc48ea87841bdcd66f\\\",\\\"hash\\\":\\\"b781f82f94b1ab4898b703651d198bd994d321d94f2b47885389692a757de667\\\",\\\"invalidates\\\":[\\\"solution\\\",\\\"plots\\\"],\\\"inverse\\\":[{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@source/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@source/label\\\"}],\\\"kind\\\":\\\"edit\\\",\\\"patch\\\":[{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/physics/0/bcs/1/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"}],\\\"prev\\\":\\\"1b1bfee5256c6c61ebd44a3cd9e5dd3cd2a23549017405d82d49770ce45b03a6\\\",\\\"seq\\\":2,\\\"text\\\":{\\\"at\\\":1212,\\\"del\\\":\\\"\\\",\\\"ins\\\":\\\", label: Renamed by a visitor\\\"},\\\"textHash\\\":\\\"0051ad05c87bba7ae7a8d156e1acd11ec2e0872075d3834f68fe3bea97919e59\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.231-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"c1ef6cf34c66e69898e2a4c76cfa22beca653495c8fbdccc48ea87841bdcd66f\\\",\\\"before\\\":\\\"6a254e5eb056f56c57d683fa3d8a2883d881116da18d3f39c0e02b18ee902fda\\\",\\\"hash\\\":\\\"39507a9bfd48a4db0abc9ad67aeb43aa09db2aefc4b33d6d8387cc61f833dfbe\\\",\\\"invalidates\\\":[\\\"solution\\\",\\\"plots\\\"],\\\"inverse\\\":[{\\\"op\\\":\\\"absent\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@source/label\\\"},{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@source/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"}],\\\"kind\\\":\\\"undo\\\",\\\"patch\\\":[{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@source/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@source/label\\\"}],\\\"prev\\\":\\\"b781f82f94b1ab4898b703651d198bd994d321d94f2b47885389692a757de667\\\",\\\"seq\\\":3,\\\"target\\\":2,\\\"text\\\":{\\\"at\\\":1212,\\\"del\\\":\\\", label: Renamed by a visitor\\\",\\\"ins\\\":\\\"\\\"},\\\"textHash\\\":\\\"05b22b020e7093f6a827ef7f95b579a1ff15ba7b4cafabe0e7677fd901c6ee94\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.237-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n\"}",
+   "title": "Poisson on the unit square",
+   "operations": 3,
+   "before": "a39ddd1de6fc49523c65106477a182f3ff672746a1894d121bbc1b38f44b1ee3",
+   "text": "05b22b020e7093f6a827ef7f95b579a1ff15ba7b4cafabe0e7677fd901c6ee94"
+  },
+  {
+   "key": "amp-own:m-heat-plate-fin",
+   "raw": "{\"schema\":\"amp-own/1\",\"id\":\"m-heat-plate-fin\",\"title\":\"Heat-spreading plate\",\"space\":\"2d\",\"created\":\"2027-01-02T07:35:41.254Z\",\"changed\":\"2027-01-02T07:35:41.257Z\",\"rev\":2,\"tab\":\"tab\",\"site\":\"0.2.10\",\"text\":\"# Heat-spreading plate. Base model = NAFEMS T4 as defined in eval case HT-01: 0.6 x 1.0 m plate,\\n# bottom 100 C, left insulated, right + top convection h 750 W/m2 K to 0 C; target T(E = 0.6, 0.2 m) = 18.3 C.\\n# The fin and the transient variant are not defined by a sourced case yet (see missing).\\nschema: amp-spec/0\\nid: heat-plate-fin\\ntitle: Heat-spreading plate\\ndescription: Steady conduction in a plate with a fixed-temperature base and convective edges (NAFEMS T4 geometry and loads).\\nparams:\\n  Lx: {value: 0.594, unit: m, description: plate width}\\n  Ly: {value: 1.0, unit: m, description: plate height}\\ngeometry:\\n  dim: 2\\n  features:\\n    - {id: plate, type: rect, settings: {size: [\\\"Lx\\\", \\\"Ly\\\"], center: [\\\"Lx/2\\\", \\\"Ly/2\\\"]}}\\nmaterials:\\n  - {id: solid, override: {k: {value: 52.0, unit: W/(m*K)}}, select: [\\\"dom:plate\\\"]}\\nphysics:\\n  - id: ht\\n    type: heat\\n    select: [\\\"dom:plate\\\"]\\n    bcs:\\n      - {id: base, type: temperature, select: [\\\"bnd:plate.bottom\\\"], settings: {T: \\\"100 degC\\\"}}\\n      - {id: adiabatic, type: insulation, select: [\\\"bnd:plate.left\\\"]}\\n      - {id: film, type: convection, select: [\\\"bnd:plate.right\\\", \\\"bnd:plate.top\\\"], settings: {h: \\\"750 W/(m^2*K)\\\", T_ext: \\\"0 degC\\\"}}\\nmesh:\\n  size: {hmax: \\\"Ly/50\\\"}\\nstudies:\\n  - {id: std1, type: stationary, physics: [ht]}\\nresults:\\n  datasets:\\n    - {id: sol_std1, type: solution, data: std1}\\n    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [[\\\"0.6 m\\\", \\\"0.2 m\\\"]]}\\n  evaluations:\\n    - id: ev_std1\\n      data: sol_std1\\n      items:\\n        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC}\\n  plots:\\n    - id: T_map\\n      type: plot2d\\n      data: sol_std1\\n      items:\\n        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}\\nprovenance:\\n  values:\\n    params.Ly: {basis: benchmark, source: \\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\", date: 2026-11-06}\\n    physics.ht.bcs.base.settings.T: {basis: benchmark, source: \\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\", date: 2026-11-06}\\n    physics.ht.bcs.film.settings.h: {basis: benchmark, source: \\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\", date: 2026-11-06}\\n    physics.ht.bcs.film.settings.T_ext: {basis: benchmark, source: \\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\", date: 2026-11-06}\\n    results.datasets.T_E_pt.points.0: {basis: benchmark, source: \\\"NAFEMS T4 point E via Altair OS-V 0120 (eval case HT-01)\\\", date: 2026-11-06}\\n    materials.solid.override.k: {basis: benchmark, source: \\\"eval/cases/a/HT-01.yaml materials.plate.k (NAFEMS T4 via Altair OS-V 0120 / FEATool ex_heattransfer4)\\\", date: 2026-11-06}\\n    mesh.size.hmax: {basis: user, date: 2026-11-06, note: \\\"modelling choice, to be set by the convergence study\\\"}\\nassumptions:\\n  - {text: \\\"2D conduction per unit depth; no internal heat source\\\", paths: [physics.ht]}\\nmissing:\\n  - {what: \\\"fin geometry of the plate-and-fin model: no sourced case defines it\\\", needed_for: [geometry]}\\n  - {what: \\\"transient variant (rho, cp, initial state, time window): not defined; NAFEMS T3 is a separate 1D case\\\", needed_for: [solution]}\\n# eval: [HT-01]   (informative pairing: the HT-01 case spec runs on nafems-t4)\\n\",\"log\":\"{\\\"hash\\\":\\\"0ce95c3ed1a080fd9cd712c0e9d2615e7770fd270ca3e970248079eab14a3ece\\\",\\\"kind\\\":\\\"genesis\\\",\\\"schema\\\":\\\"amp-oplog/1\\\",\\\"specHash\\\":\\\"27606cccb18e8be56263e307ad1eef25ac7bbd4693723012f08d8556f76acefe\\\",\\\"text\\\":\\\"# Heat-spreading plate. Base model = NAFEMS T4 as defined in eval case HT-01: 0.6 x 1.0 m plate,\\\\n# bottom 100 C, left insulated, right + top convection h 750 W/m2 K to 0 C; target T(E = 0.6, 0.2 m) = 18.3 C.\\\\n# The fin and the transient variant are not defined by a sourced case yet (see missing).\\\\nschema: amp-spec/0\\\\nid: heat-plate-fin\\\\ntitle: Heat-spreading plate\\\\ndescription: Steady conduction in a plate with a fixed-temperature base and convective edges (NAFEMS T4 geometry and loads).\\\\nparams:\\\\n  Lx: {value: 0.6, unit: m, description: plate width}\\\\n  Ly: {value: 1.0, unit: m, description: plate height}\\\\ngeometry:\\\\n  dim: 2\\\\n  features:\\\\n    - {id: plate, type: rect, settings: {size: [\\\\\\\"Lx\\\\\\\", \\\\\\\"Ly\\\\\\\"], center: [\\\\\\\"Lx/2\\\\\\\", \\\\\\\"Ly/2\\\\\\\"]}}\\\\nmaterials:\\\\n  - {id: solid, override: {k: {value: 52.0, unit: W/(m*K)}}, select: [\\\\\\\"dom:plate\\\\\\\"]}\\\\nphysics:\\\\n  - id: ht\\\\n    type: heat\\\\n    select: [\\\\\\\"dom:plate\\\\\\\"]\\\\n    bcs:\\\\n      - {id: base, type: temperature, select: [\\\\\\\"bnd:plate.bottom\\\\\\\"], settings: {T: \\\\\\\"100 degC\\\\\\\"}}\\\\n      - {id: adiabatic, type: insulation, select: [\\\\\\\"bnd:plate.left\\\\\\\"]}\\\\n      - {id: film, type: convection, select: [\\\\\\\"bnd:plate.right\\\\\\\", \\\\\\\"bnd:plate.top\\\\\\\"], settings: {h: \\\\\\\"750 W/(m^2*K)\\\\\\\", T_ext: \\\\\\\"0 degC\\\\\\\"}}\\\\nmesh:\\\\n  size: {hmax: \\\\\\\"Ly/50\\\\\\\"}\\\\nstudies:\\\\n  - {id: std1, type: stationary, physics: [ht]}\\\\nresults:\\\\n  datasets:\\\\n    - {id: sol_std1, type: solution, data: std1}\\\\n    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [[\\\\\\\"0.6 m\\\\\\\", \\\\\\\"0.2 m\\\\\\\"]]}\\\\n  evaluations:\\\\n    - id: ev_std1\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC}\\\\n  plots:\\\\n    - id: T_map\\\\n      type: plot2d\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}\\\\nprovenance:\\\\n  values:\\\\n    params.Lx: {basis: benchmark, source: \\\\\\\"NAFEMS T4 as given in Altair OptiStruct verification OS-V 0120 and FEATool ex_heattransfer4.m line 127 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\\n    params.Ly: {basis: benchmark, source: \\\\\\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\\n    physics.ht.bcs.base.settings.T: {basis: benchmark, source: \\\\\\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\\n    physics.ht.bcs.film.settings.h: {basis: benchmark, source: \\\\\\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\\n    physics.ht.bcs.film.settings.T_ext: {basis: benchmark, source: \\\\\\\"NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\\n    results.datasets.T_E_pt.points.0: {basis: benchmark, source: \\\\\\\"NAFEMS T4 point E via Altair OS-V 0120 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\\n    materials.solid.override.k: {basis: benchmark, source: \\\\\\\"eval/cases/a/HT-01.yaml materials.plate.k (NAFEMS T4 via Altair OS-V 0120 / FEATool ex_heattransfer4)\\\\\\\", date: 2026-11-06}\\\\n    mesh.size.hmax: {basis: user, date: 2026-11-06, note: \\\\\\\"modelling choice, to be set by the convergence study\\\\\\\"}\\\\nassumptions:\\\\n  - {text: \\\\\\\"2D conduction per unit depth; no internal heat source\\\\\\\", paths: [physics.ht]}\\\\nmissing:\\\\n  - {what: \\\\\\\"fin geometry of the plate-and-fin model: no sourced case defines it\\\\\\\", needed_for: [geometry]}\\\\n  - {what: \\\\\\\"transient variant (rho, cp, initial state, time window): not defined; NAFEMS T3 is a separate 1D case\\\\\\\", needed_for: [solution]}\\\\n# eval: [HT-01]   (informative pairing: the HT-01 case spec runs on nafems-t4)\\\\n\\\",\\\"textHash\\\":\\\"f5fe632edef2936d54cd68d7c3d3695ef5f891e9396e67582bc1b2a503fbace0\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.241-08:00\\\"}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"6402b6efea3a8a5e911e37903c695b3a5466217f261698dd977bc3bb0e31d303\\\",\\\"before\\\":\\\"27606cccb18e8be56263e307ad1eef25ac7bbd4693723012f08d8556f76acefe\\\",\\\"hash\\\":\\\"5657ba46ff1ad4abe62c29ee880abacf2d0142bbdd88902e58afab4c9715284e\\\",\\\"invalidates\\\":[\\\"geometry\\\",\\\"mesh\\\",\\\"solution\\\",\\\"plots\\\"],\\\"inverse\\\":[{\\\"op\\\":\\\"absent\\\",\\\"path\\\":\\\"/provenance/values/params.Lx\\\"},{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/provenance/values/params.Lx\\\",\\\"value\\\":{\\\"basis\\\":\\\"benchmark\\\",\\\"date\\\":\\\"2026-11-06\\\",\\\"source\\\":\\\"NAFEMS T4 as given in Altair OptiStruct verification OS-V 0120 and FEATool ex_heattransfer4.m line 127 (eval case HT-01)\\\"}},{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/params/Lx/value\\\",\\\"value\\\":0.594},{\\\"op\\\":\\\"replace\\\",\\\"path\\\":\\\"/params/Lx/value\\\",\\\"value\\\":0.6}],\\\"kind\\\":\\\"edit\\\",\\\"patch\\\":[{\\\"op\\\":\\\"replace\\\",\\\"path\\\":\\\"/params/Lx/value\\\",\\\"value\\\":0.594},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/provenance/values/params.Lx\\\"}],\\\"prev\\\":\\\"0ce95c3ed1a080fd9cd712c0e9d2615e7770fd270ca3e970248079eab14a3ece\\\",\\\"reason\\\":\\\"params\\\",\\\"seq\\\":1,\\\"text\\\":{\\\"at\\\":512,\\\"del\\\":\\\"6, unit: m, description: plate width}\\\\n  Ly: {value: 1.0, unit: m, description: plate height}\\\\ngeometry:\\\\n  dim: 2\\\\n  features:\\\\n    - {id: plate, type: rect, settings: {size: [\\\\\\\"Lx\\\\\\\", \\\\\\\"Ly\\\\\\\"], center: [\\\\\\\"Lx/2\\\\\\\", \\\\\\\"Ly/2\\\\\\\"]}}\\\\nmaterials:\\\\n  - {id: solid, override: {k: {value: 52.0, unit: W/(m*K)}}, select: [\\\\\\\"dom:plate\\\\\\\"]}\\\\nphysics:\\\\n  - id: ht\\\\n    type: heat\\\\n    select: [\\\\\\\"dom:plate\\\\\\\"]\\\\n    bcs:\\\\n      - {id: base, type: temperature, select: [\\\\\\\"bnd:plate.bottom\\\\\\\"], settings: {T: \\\\\\\"100 degC\\\\\\\"}}\\\\n      - {id: adiabatic, type: insulation, select: [\\\\\\\"bnd:plate.left\\\\\\\"]}\\\\n      - {id: film, type: convection, select: [\\\\\\\"bnd:plate.right\\\\\\\", \\\\\\\"bnd:plate.top\\\\\\\"], settings: {h: \\\\\\\"750 W/(m^2*K)\\\\\\\", T_ext: \\\\\\\"0 degC\\\\\\\"}}\\\\nmesh:\\\\n  size: {hmax: \\\\\\\"Ly/50\\\\\\\"}\\\\nstudies:\\\\n  - {id: std1, type: stationary, physics: [ht]}\\\\nresults:\\\\n  datasets:\\\\n    - {id: sol_std1, type: solution, data: std1}\\\\n    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [[\\\\\\\"0.6 m\\\\\\\", \\\\\\\"0.2 m\\\\\\\"]]}\\\\n  evaluations:\\\\n    - id: ev_std1\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC}\\\\n  plots:\\\\n    - id: T_map\\\\n      type: plot2d\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}\\\\nprovenance:\\\\n  values:\\\\n    params.Lx: {basis: benchmark, source: \\\\\\\"NAFEMS T4 as given in Altair OptiStruct verification OS-V 0120 and FEATool ex_heattransfer4.m line 127 (eval case HT-01)\\\\\\\", date: 2026-11-06}\\\",\\\"ins\\\":\\\"594, unit: m, description: plate width}\\\\n  Ly: {value: 1.0, unit: m, description: plate height}\\\\ngeometry:\\\\n  dim: 2\\\\n  features:\\\\n    - {id: plate, type: rect, settings: {size: [\\\\\\\"Lx\\\\\\\", \\\\\\\"Ly\\\\\\\"], center: [\\\\\\\"Lx/2\\\\\\\", \\\\\\\"Ly/2\\\\\\\"]}}\\\\nmaterials:\\\\n  - {id: solid, override: {k: {value: 52.0, unit: W/(m*K)}}, select: [\\\\\\\"dom:plate\\\\\\\"]}\\\\nphysics:\\\\n  - id: ht\\\\n    type: heat\\\\n    select: [\\\\\\\"dom:plate\\\\\\\"]\\\\n    bcs:\\\\n      - {id: base, type: temperature, select: [\\\\\\\"bnd:plate.bottom\\\\\\\"], settings: {T: \\\\\\\"100 degC\\\\\\\"}}\\\\n      - {id: adiabatic, type: insulation, select: [\\\\\\\"bnd:plate.left\\\\\\\"]}\\\\n      - {id: film, type: convection, select: [\\\\\\\"bnd:plate.right\\\\\\\", \\\\\\\"bnd:plate.top\\\\\\\"], settings: {h: \\\\\\\"750 W/(m^2*K)\\\\\\\", T_ext: \\\\\\\"0 degC\\\\\\\"}}\\\\nmesh:\\\\n  size: {hmax: \\\\\\\"Ly/50\\\\\\\"}\\\\nstudies:\\\\n  - {id: std1, type: stationary, physics: [ht]}\\\\nresults:\\\\n  datasets:\\\\n    - {id: sol_std1, type: solution, data: std1}\\\\n    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [[\\\\\\\"0.6 m\\\\\\\", \\\\\\\"0.2 m\\\\\\\"]]}\\\\n  evaluations:\\\\n    - id: ev_std1\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC}\\\\n  plots:\\\\n    - id: T_map\\\\n      type: plot2d\\\\n      data: sol_std1\\\\n      items:\\\\n        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}\\\\nprovenance:\\\\n  values:\\\"},\\\"textHash\\\":\\\"61f38561a3c83291e6eda98ca720d4c8689725141b4cbe50cf619d226e073d08\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.243-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"c8882b6e1009a599f52636550175a9879cab8a03c2a7a6dcf049254b5a9c9ec0\\\",\\\"before\\\":\\\"6402b6efea3a8a5e911e37903c695b3a5466217f261698dd977bc3bb0e31d303\\\",\\\"hash\\\":\\\"413cfaf88ffab631e9f91ecfec6b8a952b6466ac5de48e388ad4588ceaeb282b\\\",\\\"invalidates\\\":[\\\"solution\\\",\\\"plots\\\"],\\\"inverse\\\":[{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@film/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@film/label\\\"}],\\\"kind\\\":\\\"edit\\\",\\\"patch\\\":[{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/physics/0/bcs/2/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"}],\\\"prev\\\":\\\"5657ba46ff1ad4abe62c29ee880abacf2d0142bbdd88902e58afab4c9715284e\\\",\\\"seq\\\":2,\\\"text\\\":{\\\"at\\\":1186,\\\"del\\\":\\\"\\\",\\\"ins\\\":\\\", label: Renamed by a visitor\\\"},\\\"textHash\\\":\\\"e463b96d40d75c6eddbdd0240a6f018710b43da64cbb093a388d235ca181eace\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.248-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n{\\\"actor\\\":\\\"user\\\",\\\"after\\\":\\\"6402b6efea3a8a5e911e37903c695b3a5466217f261698dd977bc3bb0e31d303\\\",\\\"before\\\":\\\"c8882b6e1009a599f52636550175a9879cab8a03c2a7a6dcf049254b5a9c9ec0\\\",\\\"hash\\\":\\\"ea61385a36b19c7edb158f3df0e006e117b06dfd07f9852690051613732de642\\\",\\\"invalidates\\\":[\\\"solution\\\",\\\"plots\\\"],\\\"inverse\\\":[{\\\"op\\\":\\\"absent\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@film/label\\\"},{\\\"op\\\":\\\"add\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@film/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"}],\\\"kind\\\":\\\"undo\\\",\\\"patch\\\":[{\\\"op\\\":\\\"test\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@film/label\\\",\\\"value\\\":\\\"Renamed by a visitor\\\"},{\\\"op\\\":\\\"remove\\\",\\\"path\\\":\\\"/physics/@ht/bcs/@film/label\\\"}],\\\"prev\\\":\\\"413cfaf88ffab631e9f91ecfec6b8a952b6466ac5de48e388ad4588ceaeb282b\\\",\\\"seq\\\":3,\\\"target\\\":2,\\\"text\\\":{\\\"at\\\":1186,\\\"del\\\":\\\", label: Renamed by a visitor\\\",\\\"ins\\\":\\\"\\\"},\\\"textHash\\\":\\\"61f38561a3c83291e6eda98ca720d4c8689725141b4cbe50cf619d226e073d08\\\",\\\"ts\\\":\\\"2027-01-01T23:35:41.254-08:00\\\",\\\"validation\\\":{\\\"errors\\\":[],\\\"ok\\\":true}}\\n\"}",
+   "title": "Heat-spreading plate",
+   "operations": 3,
+   "before": "f5fe632edef2936d54cd68d7c3d3695ef5f891e9396e67582bc1b2a503fbace0",
+   "text": "61f38561a3c83291e6eda98ca720d4c8689725141b4cbe50cf619d226e073d08"
+  }
+ ]
+}

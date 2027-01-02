@@ -1,0 +1,118 @@
+# One cell of a row of aluminium strips on sapphire, at the edge of the zone: neighbouring strips move against each other. A force along the normal of
+# the surface drives the strips; the wave that answers stays at the surface.
+# Shape, force and frequency are the author's own design.
+# Checks (own runs 2026-12-28, isotropic sapphire): the bare surface gives the speed of the Rayleigh equation to 1e-5; four meshes with cells of 50 to
+# 6 nm at the strip; depths of 5, 20 and 30 um. On the mesh of this file the first two frequencies are 0.2 % and 0.05 % above the limit of fine meshes, the motion at 4.9 GHz 0.8 % below it.
+schema: amp-spec/0
+id: strips-on-sapphire-normal-drive
+title: Aluminium strips on sapphire, driven along the normal
+description: "Aluminium strips of 250 nm width, 500 nm apart, on sapphire. Neighbouring strips are pushed up and down in turn. Waves this short and slow cannot leave into the sapphire, so the motion stays within half a wavelength of the surface and grows to a sharp peak near 5.48 GHz. A second wave, with the strips moving sideways near 4.94 GHz, is not driven by this force."
+params:
+  a: {value: 500, unit: nm, description: "distance from strip to strip"}
+  w_m: {value: 250, unit: nm, description: "strip width"}
+  t_m: {value: 100, unit: nm, description: "strip thickness"}
+  depth: {value: 2, unit: um, description: "depth of the sapphire in the model"}
+  F_l: {value: 4, unit: mN/m, description: "force on a strip per metre of its length, along the normal (peak)"}
+  kr: {value: 1, unit: '1', description: "wavevector along the row over pi/a; 1 = neighbours move oppositely"}
+  eta: {value: 0.002, unit: '1', description: "mechanical loss factor (driven study only)"}
+  E_s: {value: 400, unit: GPa, description: "Young's modulus of sapphire"}
+  nu_s: {value: 0.29, unit: '1', description: "Poisson ratio of sapphire"}
+  rho_s: {value: 4000, unit: kg/m^3, description: "density of sapphire"}
+  h_m: {value: 25, unit: nm, description: "cell size at the strip"}
+geometry:
+  dim: 2
+  features:
+    - {id: sapphire, type: rect, settings: {size: [a, depth], center: [0 nm, -depth/2]}}
+    - {id: strip, type: rect, settings: {size: [w_m, t_m], center: [0 nm, t_m/2]}}
+materials:
+  - {id: Sapphire, override: {E: E_s, nu: nu_s, rho: rho_s, loss_factor: eta}, select: ['dom:sapphire']}
+  - {id: Al, ref: materials/aluminum, override: {loss_factor: eta}, select: ['dom:strip']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:sapphire', 'dom:strip']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: sides, type: periodic, select: ['bnd:sapphire.left', 'bnd:sapphire.right'], settings: {k: kr/2}}
+      - {id: bottom, type: fixed, select: ['bnd:sapphire.bottom']}
+      - {id: push, type: boundary-load, select: ['bnd:strip.left', 'bnd:strip.right', 'bnd:strip.top', 'bnd:strip.bottom'], settings: {traction: [0 Pa, F_l/(2*(w_m + t_m))]}}
+mesh:
+  size: {hmax: 0.2 um, grading: 0.25}
+  refine:
+    - {select: ['bnd:strip.left', 'bnd:strip.right', 'bnd:strip.top', 'bnd:strip.bottom'], h: h_m}
+studies:
+  - {id: driven, type: frequency, physics: [solid], settings: {values: [4.5 GHz, 4.6 GHz, 4.7 GHz, 4.8 GHz, 4.9 GHz, 5 GHz, 5.1 GHz, 5.2 GHz, 5.3 GHz, 5.4 GHz, 5.44 GHz, 5.46 GHz, 5.47 GHz, 5.475 GHz, 5.48 GHz, 5.485 GHz, 5.49 GHz, 5.5 GHz, 5.52 GHz, 5.56 GHz, 5.6 GHz, 5.7 GHz, 5.8 GHz, 5.9 GHz, 6 GHz]}}
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 2}}
+views:
+  mesh: {color: domain}
+results:
+  datasets:
+    - {id: sol_f, type: solution, data: driven}
+    - {id: sol_m, type: solution, data: modes}
+    - {id: row_f, type: array, label: "eight strips", data: sol_f, copies: [8]}
+    - {id: row_m, type: array, label: "eight strips", data: sol_m, copies: [8]}
+  evaluations:
+    - id: ev_m
+      data: sol_m
+      steps: first
+      items:
+        - {id: f_side, type: global, expr: solid.f_0, unit: GHz, label: "strips move sideways"}
+        - {id: f_up, type: global, expr: solid.f_1, unit: GHz, label: "strips move up and down"}
+    - id: ev_f
+      data: sol_f
+      steps: all
+      items:
+        - {id: uy, type: average, expr: "sqrt(solid.u_re.y^2 + solid.u_im.y^2)", unit: pm, over: ['dom:strip'], label: "motion of the strip along the normal"}
+  tables:
+    - {id: tbl_m, from: ev_m}
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: motion
+      type: plot2d
+      label: "Motion at 4.9 GHz, driven along the normal"
+      data: row_f
+      steps: {values: [4.9], unit: GHz}
+      items:
+        - {id: motion_s, type: surface, expr: solid.normu, unit: pm}
+        - {id: motion_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: response
+      type: plot1d
+      label: "Motion of the strip along the normal"
+      items: [{id: response_t, type: tablegraph, table: tbl_f}]
+    - id: mode_side
+      type: plot2d
+      label: "Free wave with the strips moving sideways"
+      data: row_m
+      steps: 0
+      items:
+        - {id: side_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: side_d, type: deformation, expr: solid.u_re, scale: auto}
+    - id: mode_up
+      type: plot2d
+      label: "Free wave with the strips moving up and down"
+      data: row_m
+      steps: 1
+      items:
+        - {id: up_s, type: surface, expr: solid.normU, unit: nm}
+        - {id: up_d, type: deformation, expr: solid.u_re, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.w_m: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_m: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.depth: {basis: user, date: 2026-12-28, note: "modelling choice; 5 um instead changes the two frequencies by less than 1e-4 and the motion at 4.9 GHz by 0.5 %"}
+    params.F_l: {basis: user, date: 2026-12-28, note: "design value of the author; the motion is proportional to it"}
+    params.kr: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.eta: {basis: user, date: 2026-12-28, note: "example value, not measured: it makes the peak finite"}
+    params.E_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
+    params.nu_s: {basis: paper_model_input, source: "B. Bracco et al. 2026, doi 10.1103/fmrf-dys9, arXiv 2605.06282, appendix on the film modulus: sapphire substrate 400 GPa, Poisson ratio 0.29", date: 2026-12-28}
+    params.rho_s: {basis: user, date: 2026-12-28, note: "round number of the model; the material library gives 3986 kg/m^3"}
+    params.h_m: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml: rho, E, nu", date: 2026-12-28}
+assumptions:
+  - {text: "Sapphire is treated as equal in all directions; the real crystal is not, which moves the frequencies by some percent", paths: [materials.Sapphire]}
+  - {text: "The sapphire ends 2 um below the surface, where it is held. The motion has died out there", paths: [params.depth]}
+  - {text: "Endless row of endless strips, plane strain", paths: [physics.solid]}
+  - {text: "The force is spread evenly over the outline of the strip. What produces it is not modelled", paths: [physics.solid.bcs.push]}
+missing:
+  - {what: "measured loss of the strips and the surface", needed_for: [solution]}

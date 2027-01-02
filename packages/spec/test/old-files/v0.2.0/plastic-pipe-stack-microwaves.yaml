@@ -1,0 +1,207 @@
+# Microwaves through a stack of plastic pipes glued together in a close-packed pattern: fall of the transmitted power with every row.
+# From J. M. Hickmann, D. Solli, C. F. McCormick, R. Plambeck, R. Y. Chiao, "Microwave measurements of the photonic bandgap in a
+# two-dimensional photonic crystal slab", arXiv physics/0209059 (2002), doi 10.1063/1.1518162: outer and inner diameter 1/2 in and
+# 3/8 in, relative permittivity 2.59 at 10 GHz (text). One period across the beam, plane wave from the top at right angles to the
+# rows of touching pipes; periodic sides, absorbing layers above and below. Rows beyond the number n lie on top of an earlier row.
+# Assumed: wave direction; outer diameter 12.6 mm on a grid of 12.7 mm, so that the pipes do not touch; no loss; stack without end
+# across the beam. Physics `along`: electric field along the pipes; `across`: electric field across the pipes.
+schema: amp-spec/0
+id: plastic-pipe-stack-microwaves
+title: Microwaves through a stack of plastic pipes
+description: One period of a stack of hollow plastic pipes under a plane wave. Inside the stop band the transmitted power falls with every added row.
+params:
+  n: {value: 6, description: number of rows from 1 to 15}
+  a: {value: 12.7, unit: mm, description: distance between neighbouring pipes}
+  d_out: {value: 12.6, unit: mm, description: outer diameter of a pipe}
+  d_in: {value: 9.525, unit: mm, description: inner diameter of a pipe}
+  eps: {value: 2.59, description: relative permittivity of the plastic}
+  per: {value: 'a', description: period across the beam}
+  dy: {value: 'a*sqrt(3)/2', description: distance between rows}
+  d_air: {value: 25, unit: mm, description: air in front and behind measured from the outermost row centres}
+  d_pml: {value: 25, unit: mm, description: absorbing layer}
+  m3: {value: 'if(3 <= n, 3, 1)', description: row number of pipe row 3 (rows beyond n lie on an earlier one)}
+  m4: {value: 'if(4 <= n, 4, 2)', description: row number of pipe row 4 (rows beyond n lie on an earlier one)}
+  m5: {value: 'if(5 <= n, 5, m3)', description: row number of pipe row 5 (rows beyond n lie on an earlier one)}
+  m6: {value: 'if(6 <= n, 6, m4)', description: row number of pipe row 6 (rows beyond n lie on an earlier one)}
+  m7: {value: 'if(7 <= n, 7, m5)', description: row number of pipe row 7 (rows beyond n lie on an earlier one)}
+  m8: {value: 'if(8 <= n, 8, m6)', description: row number of pipe row 8 (rows beyond n lie on an earlier one)}
+  m9: {value: 'if(9 <= n, 9, m7)', description: row number of pipe row 9 (rows beyond n lie on an earlier one)}
+  m10: {value: 'if(10 <= n, 10, m8)', description: row number of pipe row 10 (rows beyond n lie on an earlier one)}
+  m11: {value: 'if(11 <= n, 11, m9)', description: row number of pipe row 11 (rows beyond n lie on an earlier one)}
+  m12: {value: 'if(12 <= n, 12, m10)', description: row number of pipe row 12 (rows beyond n lie on an earlier one)}
+  m13: {value: 'if(13 <= n, 13, m11)', description: row number of pipe row 13 (rows beyond n lie on an earlier one)}
+  m14: {value: 'if(14 <= n, 14, m12)', description: row number of pipe row 14 (rows beyond n lie on an earlier one)}
+  m15: {value: 'if(15 <= n, 15, m13)', description: row number of pipe row 15 (rows beyond n lie on an earlier one)}
+geometry:
+  dim: 2
+  features:
+    - {id: pml_top, type: rect, settings: {size: [per, d_pml], center: [per/2, d_air + d_pml/2]}}
+    - {id: pml_bot, type: rect, settings: {size: [per, d_pml], center: [per/2, -(n - 1)*dy - d_air - d_pml/2]}}
+    - {id: oa1, type: circle, settings: {center: [per/2, '-(1 - 1)*dy'], radius: d_out/2}}
+    - {id: oa2l, type: circle, settings: {center: [0 mm, '-(2 - 1)*dy'], radius: d_out/2}}
+    - {id: oa2r, type: circle, settings: {center: [per, '-(2 - 1)*dy'], radius: d_out/2}}
+    - {id: oa3, type: circle, settings: {center: [per/2, '-(m3 - 1)*dy'], radius: d_out/2}}
+    - {id: oa4l, type: circle, settings: {center: [0 mm, '-(m4 - 1)*dy'], radius: d_out/2}}
+    - {id: oa4r, type: circle, settings: {center: [per, '-(m4 - 1)*dy'], radius: d_out/2}}
+    - {id: oa5, type: circle, settings: {center: [per/2, '-(m5 - 1)*dy'], radius: d_out/2}}
+    - {id: oa6l, type: circle, settings: {center: [0 mm, '-(m6 - 1)*dy'], radius: d_out/2}}
+    - {id: oa6r, type: circle, settings: {center: [per, '-(m6 - 1)*dy'], radius: d_out/2}}
+    - {id: oa7, type: circle, settings: {center: [per/2, '-(m7 - 1)*dy'], radius: d_out/2}}
+    - {id: oa8l, type: circle, settings: {center: [0 mm, '-(m8 - 1)*dy'], radius: d_out/2}}
+    - {id: oa8r, type: circle, settings: {center: [per, '-(m8 - 1)*dy'], radius: d_out/2}}
+    - {id: oa9, type: circle, settings: {center: [per/2, '-(m9 - 1)*dy'], radius: d_out/2}}
+    - {id: oa10l, type: circle, settings: {center: [0 mm, '-(m10 - 1)*dy'], radius: d_out/2}}
+    - {id: oa10r, type: circle, settings: {center: [per, '-(m10 - 1)*dy'], radius: d_out/2}}
+    - {id: oa11, type: circle, settings: {center: [per/2, '-(m11 - 1)*dy'], radius: d_out/2}}
+    - {id: oa12l, type: circle, settings: {center: [0 mm, '-(m12 - 1)*dy'], radius: d_out/2}}
+    - {id: oa12r, type: circle, settings: {center: [per, '-(m12 - 1)*dy'], radius: d_out/2}}
+    - {id: oa13, type: circle, settings: {center: [per/2, '-(m13 - 1)*dy'], radius: d_out/2}}
+    - {id: oa14l, type: circle, settings: {center: [0 mm, '-(m14 - 1)*dy'], radius: d_out/2}}
+    - {id: oa14r, type: circle, settings: {center: [per, '-(m14 - 1)*dy'], radius: d_out/2}}
+    - {id: oa15, type: circle, settings: {center: [per/2, '-(m15 - 1)*dy'], radius: d_out/2}}
+    - {id: outs_a, type: union, settings: {inputs: [oa1, oa2l, oa2r, oa3, oa4l, oa4r, oa5, oa6l, oa6r, oa7, oa8l, oa8r, oa9, oa10l, oa10r, oa11, oa12l, oa12r, oa13, oa14l, oa14r, oa15]}}
+    - {id: ob1, type: circle, settings: {center: [per/2, '-(1 - 1)*dy'], radius: d_out/2}}
+    - {id: ob2l, type: circle, settings: {center: [0 mm, '-(2 - 1)*dy'], radius: d_out/2}}
+    - {id: ob2r, type: circle, settings: {center: [per, '-(2 - 1)*dy'], radius: d_out/2}}
+    - {id: ob3, type: circle, settings: {center: [per/2, '-(m3 - 1)*dy'], radius: d_out/2}}
+    - {id: ob4l, type: circle, settings: {center: [0 mm, '-(m4 - 1)*dy'], radius: d_out/2}}
+    - {id: ob4r, type: circle, settings: {center: [per, '-(m4 - 1)*dy'], radius: d_out/2}}
+    - {id: ob5, type: circle, settings: {center: [per/2, '-(m5 - 1)*dy'], radius: d_out/2}}
+    - {id: ob6l, type: circle, settings: {center: [0 mm, '-(m6 - 1)*dy'], radius: d_out/2}}
+    - {id: ob6r, type: circle, settings: {center: [per, '-(m6 - 1)*dy'], radius: d_out/2}}
+    - {id: ob7, type: circle, settings: {center: [per/2, '-(m7 - 1)*dy'], radius: d_out/2}}
+    - {id: ob8l, type: circle, settings: {center: [0 mm, '-(m8 - 1)*dy'], radius: d_out/2}}
+    - {id: ob8r, type: circle, settings: {center: [per, '-(m8 - 1)*dy'], radius: d_out/2}}
+    - {id: ob9, type: circle, settings: {center: [per/2, '-(m9 - 1)*dy'], radius: d_out/2}}
+    - {id: ob10l, type: circle, settings: {center: [0 mm, '-(m10 - 1)*dy'], radius: d_out/2}}
+    - {id: ob10r, type: circle, settings: {center: [per, '-(m10 - 1)*dy'], radius: d_out/2}}
+    - {id: ob11, type: circle, settings: {center: [per/2, '-(m11 - 1)*dy'], radius: d_out/2}}
+    - {id: ob12l, type: circle, settings: {center: [0 mm, '-(m12 - 1)*dy'], radius: d_out/2}}
+    - {id: ob12r, type: circle, settings: {center: [per, '-(m12 - 1)*dy'], radius: d_out/2}}
+    - {id: ob13, type: circle, settings: {center: [per/2, '-(m13 - 1)*dy'], radius: d_out/2}}
+    - {id: ob14l, type: circle, settings: {center: [0 mm, '-(m14 - 1)*dy'], radius: d_out/2}}
+    - {id: ob14r, type: circle, settings: {center: [per, '-(m14 - 1)*dy'], radius: d_out/2}}
+    - {id: ob15, type: circle, settings: {center: [per/2, '-(m15 - 1)*dy'], radius: d_out/2}}
+    - {id: outs_b, type: union, settings: {inputs: [ob1, ob2l, ob2r, ob3, ob4l, ob4r, ob5, ob6l, ob6r, ob7, ob8l, ob8r, ob9, ob10l, ob10r, ob11, ob12l, ob12r, ob13, ob14l, ob14r, ob15]}}
+    - {id: ia1, type: circle, settings: {center: [per/2, '-(1 - 1)*dy'], radius: d_in/2}}
+    - {id: ia2l, type: circle, settings: {center: [0 mm, '-(2 - 1)*dy'], radius: d_in/2}}
+    - {id: ia2r, type: circle, settings: {center: [per, '-(2 - 1)*dy'], radius: d_in/2}}
+    - {id: ia3, type: circle, settings: {center: [per/2, '-(m3 - 1)*dy'], radius: d_in/2}}
+    - {id: ia4l, type: circle, settings: {center: [0 mm, '-(m4 - 1)*dy'], radius: d_in/2}}
+    - {id: ia4r, type: circle, settings: {center: [per, '-(m4 - 1)*dy'], radius: d_in/2}}
+    - {id: ia5, type: circle, settings: {center: [per/2, '-(m5 - 1)*dy'], radius: d_in/2}}
+    - {id: ia6l, type: circle, settings: {center: [0 mm, '-(m6 - 1)*dy'], radius: d_in/2}}
+    - {id: ia6r, type: circle, settings: {center: [per, '-(m6 - 1)*dy'], radius: d_in/2}}
+    - {id: ia7, type: circle, settings: {center: [per/2, '-(m7 - 1)*dy'], radius: d_in/2}}
+    - {id: ia8l, type: circle, settings: {center: [0 mm, '-(m8 - 1)*dy'], radius: d_in/2}}
+    - {id: ia8r, type: circle, settings: {center: [per, '-(m8 - 1)*dy'], radius: d_in/2}}
+    - {id: ia9, type: circle, settings: {center: [per/2, '-(m9 - 1)*dy'], radius: d_in/2}}
+    - {id: ia10l, type: circle, settings: {center: [0 mm, '-(m10 - 1)*dy'], radius: d_in/2}}
+    - {id: ia10r, type: circle, settings: {center: [per, '-(m10 - 1)*dy'], radius: d_in/2}}
+    - {id: ia11, type: circle, settings: {center: [per/2, '-(m11 - 1)*dy'], radius: d_in/2}}
+    - {id: ia12l, type: circle, settings: {center: [0 mm, '-(m12 - 1)*dy'], radius: d_in/2}}
+    - {id: ia12r, type: circle, settings: {center: [per, '-(m12 - 1)*dy'], radius: d_in/2}}
+    - {id: ia13, type: circle, settings: {center: [per/2, '-(m13 - 1)*dy'], radius: d_in/2}}
+    - {id: ia14l, type: circle, settings: {center: [0 mm, '-(m14 - 1)*dy'], radius: d_in/2}}
+    - {id: ia14r, type: circle, settings: {center: [per, '-(m14 - 1)*dy'], radius: d_in/2}}
+    - {id: ia15, type: circle, settings: {center: [per/2, '-(m15 - 1)*dy'], radius: d_in/2}}
+    - {id: ins_a, type: union, settings: {inputs: [ia1, ia2l, ia2r, ia3, ia4l, ia4r, ia5, ia6l, ia6r, ia7, ia8l, ia8r, ia9, ia10l, ia10r, ia11, ia12l, ia12r, ia13, ia14l, ia14r, ia15]}}
+    - {id: ib1, type: circle, settings: {center: [per/2, '-(1 - 1)*dy'], radius: d_in/2}}
+    - {id: ib2l, type: circle, settings: {center: [0 mm, '-(2 - 1)*dy'], radius: d_in/2}}
+    - {id: ib2r, type: circle, settings: {center: [per, '-(2 - 1)*dy'], radius: d_in/2}}
+    - {id: ib3, type: circle, settings: {center: [per/2, '-(m3 - 1)*dy'], radius: d_in/2}}
+    - {id: ib4l, type: circle, settings: {center: [0 mm, '-(m4 - 1)*dy'], radius: d_in/2}}
+    - {id: ib4r, type: circle, settings: {center: [per, '-(m4 - 1)*dy'], radius: d_in/2}}
+    - {id: ib5, type: circle, settings: {center: [per/2, '-(m5 - 1)*dy'], radius: d_in/2}}
+    - {id: ib6l, type: circle, settings: {center: [0 mm, '-(m6 - 1)*dy'], radius: d_in/2}}
+    - {id: ib6r, type: circle, settings: {center: [per, '-(m6 - 1)*dy'], radius: d_in/2}}
+    - {id: ib7, type: circle, settings: {center: [per/2, '-(m7 - 1)*dy'], radius: d_in/2}}
+    - {id: ib8l, type: circle, settings: {center: [0 mm, '-(m8 - 1)*dy'], radius: d_in/2}}
+    - {id: ib8r, type: circle, settings: {center: [per, '-(m8 - 1)*dy'], radius: d_in/2}}
+    - {id: ib9, type: circle, settings: {center: [per/2, '-(m9 - 1)*dy'], radius: d_in/2}}
+    - {id: ib10l, type: circle, settings: {center: [0 mm, '-(m10 - 1)*dy'], radius: d_in/2}}
+    - {id: ib10r, type: circle, settings: {center: [per, '-(m10 - 1)*dy'], radius: d_in/2}}
+    - {id: ib11, type: circle, settings: {center: [per/2, '-(m11 - 1)*dy'], radius: d_in/2}}
+    - {id: ib12l, type: circle, settings: {center: [0 mm, '-(m12 - 1)*dy'], radius: d_in/2}}
+    - {id: ib12r, type: circle, settings: {center: [per, '-(m12 - 1)*dy'], radius: d_in/2}}
+    - {id: ib13, type: circle, settings: {center: [per/2, '-(m13 - 1)*dy'], radius: d_in/2}}
+    - {id: ib14l, type: circle, settings: {center: [0 mm, '-(m14 - 1)*dy'], radius: d_in/2}}
+    - {id: ib14r, type: circle, settings: {center: [per, '-(m14 - 1)*dy'], radius: d_in/2}}
+    - {id: ib15, type: circle, settings: {center: [per/2, '-(m15 - 1)*dy'], radius: d_in/2}}
+    - {id: ins_b, type: union, settings: {inputs: [ib1, ib2l, ib2r, ib3, ib4l, ib4r, ib5, ib6l, ib6r, ib7, ib8l, ib8r, ib9, ib10l, ib10r, ib11, ib12l, ib12r, ib13, ib14l, ib14r, ib15]}}
+    - {id: cell_a, type: rect, settings: {size: [per, 2*d_air + (n - 1)*dy], center: [per/2, -(n - 1)*dy/2]}}
+    - {id: air, type: difference, settings: {base: cell_a, tools: [outs_a]}}
+    - {id: walls, type: difference, settings: {base: outs_b, tools: [ins_a]}}
+    - {id: cell_b, type: rect, settings: {size: [per, 2*d_air + (n - 1)*dy], center: [per/2, -(n - 1)*dy/2]}}
+    - {id: pipes, type: intersection, settings: {inputs: [cell_b, walls]}}
+    - {id: cell_c, type: rect, settings: {size: [per, 2*d_air + (n - 1)*dy], center: [per/2, -(n - 1)*dy/2]}}
+    - {id: bores, type: intersection, settings: {inputs: [cell_c, ins_b]}}
+materials:
+  - {id: air_mat, override: {eps_r: 1, mu_r: 1}, select: ['dom:pml_top', 'dom:air', 'dom:bores', 'dom:pml_bot']}
+  - {id: acrylic, override: {eps_r: eps, mu_r: 1}, select: ['dom:pipes']}
+physics:
+  - id: along
+    type: emw-2d
+    select: ['dom:pml_top', 'dom:air', 'dom:bores', 'dom:pipes', 'dom:pml_bot']
+    settings: {polarization: TM}
+    bcs:
+      - {id: along_absorb, type: pml, select: ['dom:pml_top', 'dom:pml_bot'], settings: {R0: 1.0e-10, order: 2}}
+      - {id: along_inc, type: plane-wave, select: ['dom:air', 'dom:bores'], settings: {direction: -pi/2, amplitude: {value: 1, unit: V/m}}}
+      - {id: along_cell, type: periodic, select: ['bnd:pml_top.left', 'bnd:cell_a.left', 'bnd:cell_b.left', 'bnd:cell_c.left', 'bnd:pml_bot.left', 'bnd:pml_top.right', 'bnd:cell_a.right', 'bnd:cell_b.right', 'bnd:cell_c.right', 'bnd:pml_bot.right']}
+  - id: across
+    type: emw-2d
+    select: ['dom:pml_top', 'dom:air', 'dom:bores', 'dom:pipes', 'dom:pml_bot']
+    settings: {polarization: TE}
+    bcs:
+      - {id: across_absorb, type: pml, select: ['dom:pml_top', 'dom:pml_bot'], settings: {R0: 1.0e-10, order: 2}}
+      - {id: across_inc, type: plane-wave, select: ['dom:air', 'dom:bores'], settings: {direction: -pi/2, amplitude: {value: 1, unit: A/m}}}
+      - {id: across_cell, type: periodic, select: ['bnd:pml_top.left', 'bnd:cell_a.left', 'bnd:cell_b.left', 'bnd:cell_c.left', 'bnd:pml_bot.left', 'bnd:pml_top.right', 'bnd:cell_a.right', 'bnd:cell_b.right', 'bnd:cell_c.right', 'bnd:pml_bot.right']}
+mesh:
+  size: {hmax: 1.6 mm, grading: 0.4}
+studies:
+  - {id: view, type: frequency, physics: [along], settings: {values: [10.5 GHz]}}
+  - {id: band_along, type: frequency, physics: [along], settings: {values: [10.25 GHz, 10.3 GHz, 10.35 GHz, 10.4 GHz, 10.45 GHz, 10.5 GHz, 10.55 GHz, 10.6 GHz, 10.65 GHz, 10.7 GHz, 10.75 GHz]}}
+  - {id: band_across, type: frequency, physics: [across], settings: {values: [10.5 GHz, 10.55 GHz, 10.6 GHz, 10.65 GHz, 10.7 GHz, 10.75 GHz, 10.8 GHz, 10.85 GHz, 10.9 GHz, 10.95 GHz, 11.0 GHz, 11.05 GHz, 11.1 GHz, 11.15 GHz, 11.2 GHz, 11.25 GHz, 11.3 GHz, 11.35 GHz, 11.4 GHz, 11.45 GHz, 11.5 GHz]}}
+  - {id: full_along, type: frequency, physics: [along], settings: {values: [7.0 GHz, 7.05 GHz, 7.1 GHz, 7.15 GHz, 7.2 GHz, 7.25 GHz, 7.3 GHz, 7.35 GHz, 7.4 GHz, 7.45 GHz, 7.5 GHz, 7.55 GHz, 7.6 GHz, 7.65 GHz, 7.7 GHz, 7.75 GHz, 7.8 GHz, 7.85 GHz, 7.9 GHz, 7.95 GHz, 8.0 GHz, 8.05 GHz, 8.1 GHz, 8.15 GHz, 8.2 GHz, 8.25 GHz, 8.3 GHz, 8.35 GHz, 8.4 GHz, 8.45 GHz, 8.5 GHz, 8.55 GHz, 8.6 GHz, 8.65 GHz, 8.7 GHz, 8.75 GHz, 8.8 GHz, 8.85 GHz, 8.9 GHz, 8.95 GHz, 9.0 GHz, 9.05 GHz, 9.1 GHz, 9.15 GHz, 9.2 GHz, 9.25 GHz, 9.3 GHz, 9.35 GHz, 9.4 GHz, 9.45 GHz, 9.5 GHz, 9.55 GHz, 9.6 GHz, 9.65 GHz, 9.7 GHz, 9.75 GHz, 9.8 GHz, 9.85 GHz, 9.9 GHz, 9.95 GHz, 10.0 GHz, 10.05 GHz, 10.1 GHz, 10.15 GHz, 10.2 GHz, 10.25 GHz, 10.3 GHz, 10.35 GHz, 10.4 GHz, 10.45 GHz, 10.5 GHz, 10.55 GHz, 10.6 GHz, 10.65 GHz, 10.7 GHz, 10.75 GHz, 10.8 GHz, 10.85 GHz, 10.9 GHz, 10.95 GHz, 11.0 GHz, 11.05 GHz, 11.1 GHz, 11.15 GHz, 11.2 GHz, 11.25 GHz, 11.3 GHz, 11.35 GHz, 11.4 GHz, 11.45 GHz, 11.5 GHz, 11.55 GHz, 11.6 GHz, 11.65 GHz, 11.7 GHz, 11.75 GHz, 11.8 GHz, 11.85 GHz, 11.9 GHz, 11.95 GHz, 12.0 GHz, 12.05 GHz, 12.1 GHz, 12.15 GHz, 12.2 GHz, 12.25 GHz, 12.3 GHz, 12.35 GHz, 12.4 GHz, 12.45 GHz, 12.5 GHz, 12.55 GHz, 12.6 GHz, 12.65 GHz, 12.7 GHz, 12.75 GHz, 12.8 GHz, 12.85 GHz, 12.9 GHz, 12.95 GHz, 13.0 GHz, 13.05 GHz, 13.1 GHz, 13.15 GHz, 13.2 GHz, 13.25 GHz, 13.3 GHz, 13.35 GHz, 13.4 GHz, 13.45 GHz, 13.5 GHz, 13.55 GHz, 13.6 GHz, 13.65 GHz, 13.7 GHz, 13.75 GHz, 13.8 GHz, 13.85 GHz, 13.9 GHz, 13.95 GHz, 14.0 GHz, 14.05 GHz, 14.1 GHz, 14.15 GHz, 14.2 GHz, 14.25 GHz, 14.3 GHz, 14.35 GHz, 14.4 GHz, 14.45 GHz, 14.5 GHz, 14.55 GHz, 14.6 GHz, 14.65 GHz, 14.7 GHz, 14.75 GHz, 14.8 GHz, 14.85 GHz, 14.9 GHz, 14.95 GHz, 15.0 GHz, 15.05 GHz, 15.1 GHz, 15.15 GHz, 15.2 GHz, 15.25 GHz, 15.3 GHz, 15.35 GHz, 15.4 GHz, 15.45 GHz, 15.5 GHz, 15.55 GHz, 15.6 GHz, 15.65 GHz, 15.7 GHz, 15.75 GHz, 15.8 GHz, 15.85 GHz, 15.9 GHz, 15.95 GHz, 16.0 GHz]}}
+  - {id: full_across, type: frequency, physics: [across], settings: {values: [7.0 GHz, 7.05 GHz, 7.1 GHz, 7.15 GHz, 7.2 GHz, 7.25 GHz, 7.3 GHz, 7.35 GHz, 7.4 GHz, 7.45 GHz, 7.5 GHz, 7.55 GHz, 7.6 GHz, 7.65 GHz, 7.7 GHz, 7.75 GHz, 7.8 GHz, 7.85 GHz, 7.9 GHz, 7.95 GHz, 8.0 GHz, 8.05 GHz, 8.1 GHz, 8.15 GHz, 8.2 GHz, 8.25 GHz, 8.3 GHz, 8.35 GHz, 8.4 GHz, 8.45 GHz, 8.5 GHz, 8.55 GHz, 8.6 GHz, 8.65 GHz, 8.7 GHz, 8.75 GHz, 8.8 GHz, 8.85 GHz, 8.9 GHz, 8.95 GHz, 9.0 GHz, 9.05 GHz, 9.1 GHz, 9.15 GHz, 9.2 GHz, 9.25 GHz, 9.3 GHz, 9.35 GHz, 9.4 GHz, 9.45 GHz, 9.5 GHz, 9.55 GHz, 9.6 GHz, 9.65 GHz, 9.7 GHz, 9.75 GHz, 9.8 GHz, 9.85 GHz, 9.9 GHz, 9.95 GHz, 10.0 GHz, 10.05 GHz, 10.1 GHz, 10.15 GHz, 10.2 GHz, 10.25 GHz, 10.3 GHz, 10.35 GHz, 10.4 GHz, 10.45 GHz, 10.5 GHz, 10.55 GHz, 10.6 GHz, 10.65 GHz, 10.7 GHz, 10.75 GHz, 10.8 GHz, 10.85 GHz, 10.9 GHz, 10.95 GHz, 11.0 GHz, 11.05 GHz, 11.1 GHz, 11.15 GHz, 11.2 GHz, 11.25 GHz, 11.3 GHz, 11.35 GHz, 11.4 GHz, 11.45 GHz, 11.5 GHz, 11.55 GHz, 11.6 GHz, 11.65 GHz, 11.7 GHz, 11.75 GHz, 11.8 GHz, 11.85 GHz, 11.9 GHz, 11.95 GHz, 12.0 GHz, 12.05 GHz, 12.1 GHz, 12.15 GHz, 12.2 GHz, 12.25 GHz, 12.3 GHz, 12.35 GHz, 12.4 GHz, 12.45 GHz, 12.5 GHz, 12.55 GHz, 12.6 GHz, 12.65 GHz, 12.7 GHz, 12.75 GHz, 12.8 GHz, 12.85 GHz, 12.9 GHz, 12.95 GHz, 13.0 GHz, 13.05 GHz, 13.1 GHz, 13.15 GHz, 13.2 GHz, 13.25 GHz, 13.3 GHz, 13.35 GHz, 13.4 GHz, 13.45 GHz, 13.5 GHz, 13.55 GHz, 13.6 GHz, 13.65 GHz, 13.7 GHz, 13.75 GHz, 13.8 GHz, 13.85 GHz, 13.9 GHz, 13.95 GHz, 14.0 GHz, 14.05 GHz, 14.1 GHz, 14.15 GHz, 14.2 GHz, 14.25 GHz, 14.3 GHz, 14.35 GHz, 14.4 GHz, 14.45 GHz, 14.5 GHz, 14.55 GHz, 14.6 GHz, 14.65 GHz, 14.7 GHz, 14.75 GHz, 14.8 GHz, 14.85 GHz, 14.9 GHz, 14.95 GHz, 15.0 GHz, 15.05 GHz, 15.1 GHz, 15.15 GHz, 15.2 GHz, 15.25 GHz, 15.3 GHz, 15.35 GHz, 15.4 GHz, 15.45 GHz, 15.5 GHz, 15.55 GHz, 15.6 GHz, 15.65 GHz, 15.7 GHz, 15.75 GHz, 15.8 GHz, 15.85 GHz, 15.9 GHz, 15.95 GHz, 16.0 GHz]}}
+results:
+  datasets:
+    - {id: sol_v, type: solution, data: view}
+    - {id: sol_al, type: solution, data: band_along}
+    - {id: sol_ac, type: solution, data: band_across}
+    - {id: line_al, type: cutline, data: sol_al, from: [0 mm, '-(n - 1)*dy - 0.8*d_air'], to: [per, '-(n - 1)*dy - 0.8*d_air'], n: 65}
+    - {id: line_ac, type: cutline, data: sol_ac, from: [0 mm, '-(n - 1)*dy - 0.8*d_air'], to: [per, '-(n - 1)*dy - 0.8*d_air'], n: 65}
+    - {id: behind, type: cutpoint, data: sol_v, points: [[per/2, '-(n - 1)*dy - 0.8*d_air']]}
+  evaluations:
+    - id: ev
+      data: sol_v
+      items: [{id: t, type: point, data: behind, expr: along.Ez_abs, unit: V/m, label: electric field behind the stack for 1 V/m in front}]
+    - id: ev_along
+      data: line_al
+      steps: all
+      items:
+        - {id: al_re, type: average, data: line_al, expr: along.Ez_re, unit: V/m}
+        - {id: al_im, type: average, data: line_al, expr: along.Ez_im, unit: V/m}
+    - id: ev_across
+      data: line_ac
+      steps: all
+      items:
+        - {id: ac_re, type: average, data: line_ac, expr: across.Hz_re, unit: A/m}
+        - {id: ac_im, type: average, data: line_ac, expr: across.Hz_im, unit: A/m}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: e_map
+      type: plot2d
+      label: Electric field strength
+      data: sol_v
+      items: [{id: e_surf, type: surface, expr: along.Ez_abs, unit: V/m}]
+provenance:
+  values:
+    params.a: {basis: paper_model_input, source: 'Hickmann 2002, text: pipes of 1/2 in that touch', date: '2026-12-26'}
+    params.d_out: {basis: user, date: '2026-12-26', note: '0.1 mm less than 1/2 in, so that no point contacts arise'}
+    params.d_in: {basis: paper_model_input, source: 'Hickmann 2002, text: 3/8 in', date: '2026-12-26'}
+    params.eps: {basis: paper_model_input, source: 'Hickmann 2002, text: 2.59 at 10 GHz', date: '2026-12-26'}
+    params.d_air: {basis: user, date: '2026-12-26', note: modelling choice}
+    params.d_pml: {basis: user, date: '2026-12-26', note: modelling choice}
+# eval: [MEAS-068]

@@ -1,0 +1,185 @@
+# Side view of a fibre coupler with silicon nitride teeth above shifted silicon teeth (x along the guide, y up; field along the teeth). Light is launched
+# from the nitride guide on the left and leaves upward, tilted away from the guide; coupling from the fibre is the same by reciprocity.
+# Structure: W. D. Sacher, Y. Huang, L. Ding, B. J. F. Taylor, H. Jayatilleka, G.-Q. Lo, J. K. S. Poon, Opt. Express 22(9), 10938 (2014),
+# doi 10.1364/OE.22.010938, Fig. 2 and p.10942. Teeth widths, gaps and shifts are listed one by one from the guide outward; the last period repeats five times.
+# Assumed: indices of the material library (Si, Si3N4, SiO2), index-matching fluid with the index of the oxide, 21 degrees measured in the fluid,
+# fibre mode diameter 10.4 um at the reading line. fibre_real and fibre_imag are the field in the fibre mode at the fixed place x_fib: coupling = fibre_real^2 + fibre_imag^2.
+schema: amp-spec/0
+id: nitride-on-silicon-dual-grating
+title: Two-layer grating coupler, nitride teeth above silicon teeth
+description: "Nitride teeth (400 nm) above silicon teeth (65 nm) in oxide on a silicon wafer: light sent upward and field in a fibre mode tilted by 21 degrees, for 1 W/m launched."
+params:
+  t_sin: {value: 400, unit: nm, description: "nitride thickness"}
+  t_si: {value: 65, unit: nm, description: "silicon tooth thickness"}
+  t_gap: {value: 135, unit: nm, description: "oxide between silicon and nitride"}
+  w_si: {value: 400, unit: nm, description: "silicon tooth width"}
+  t_box: {value: 2, unit: um, description: "buried oxide"}
+  tilt: {value: 0.3665191429188092, description: "fibre tilt, 21 degrees in radians"}
+  mfd: {value: 10.4, unit: um, description: "fibre mode diameter"}
+  x_fib: {value: "xg0 + 3.82[um]", description: "place of the fibre on the reading line, best at 1530 nm"}
+  h_air: {value: 2.2, unit: um, description: "distance from the guide to the absorbing layer above"}
+  t_pml: {value: 1, unit: um, description: "absorbing layer"}
+  t_sub: {value: 0.6, unit: um, description: "silicon above the lower absorbing layer"}
+  xs0: {value: 1, unit: um, description: "silicon set back from each port"}
+  xg0: {value: 6, unit: um, description: "guide in front of the grating"}
+  L_out: {value: 8, unit: um, description: "length behind the grating"}
+  X: {value: "xg0 + 19475[nm] + L_out", description: "length of the section"}
+  y_line: {value: "t_si + t_gap + t_sin + 1[um]", description: "height of the line where the upward light is read"}
+  y_down: {value: "-t_box - t_sub/2", description: "height of the line in the silicon"}
+  lambda0: {value: 1.55, unit: um, description: "vacuum wavelength"}
+  dn_sin: {value: 0, description: "added to the nitride index"}
+  n_sin: {value: "dn_sin + sqrt(1 + 3.0249*lambda0^2/(lambda0^2 - (0.1353406[um])^2) + 40314*lambda0^2/(lambda0^2 - (1239.842[um])^2))", description: "index of the nitride"}
+  n_ox: {value: "sqrt(1 + 0.6961663*lambda0^2/(lambda0^2 - (0.0684043[um])^2) + 0.4079426*lambda0^2/(lambda0^2 - (0.1162414[um])^2) + 0.8974794*lambda0^2/(lambda0^2 - (9.896161[um])^2))", description: "index of the oxide"}
+  n_si: {value: "sqrt(11.651686 + 1.029992[um^2]/lambda0^2)", description: "index of silicon"}
+  n_top: {value: "n_ox", description: "index of the fluid"}
+  c0: {value: 299792458, unit: m/s, description: "speed of light in vacuum"}
+  mu0: {value: 0.00000125663706212, unit: H/m, description: "vacuum permeability"}
+  omega: {value: "2*pi*c0/lambda0", description: "angular frequency"}
+  hc: {value: 70, unit: nm, description: "mesh size in the guide"}
+  ho: {value: 0.15, unit: um, description: "mesh size in the oxide"}
+  hs: {value: 0.09, unit: um, description: "mesh size in the silicon substrate"}
+geometry:
+  dim: 2
+  features:
+    - {id: wg, type: rect, settings: {size: ["xg0", "t_sin"], center: ["xg0/2", "t_si + t_gap + t_sin/2"]}}
+    - {id: n1, type: rect, settings: {size: ["950 nm", "t_sin"], center: ["xg0 + 750[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s1, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 225[nm] + w_si/2", "t_si/2"]}}
+    - {id: n2, type: rect, settings: {size: ["825 nm", "t_sin"], center: ["xg0 + 2187.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s2, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 1650[nm] + w_si/2", "t_si/2"]}}
+    - {id: n3, type: rect, settings: {size: ["700 nm", "t_sin"], center: ["xg0 + 3675[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s3, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 3100[nm] + w_si/2", "t_si/2"]}}
+    - {id: n4, type: rect, settings: {size: ["700 nm", "t_sin"], center: ["xg0 + 5100[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s4, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 4475[nm] + w_si/2", "t_si/2"]}}
+    - {id: n5, type: rect, settings: {size: ["725 nm", "t_sin"], center: ["xg0 + 6512.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s5, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 5825[nm] + w_si/2", "t_si/2"]}}
+    - {id: n6, type: rect, settings: {size: ["700 nm", "t_sin"], center: ["xg0 + 7925[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s6, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 7225[nm] + w_si/2", "t_si/2"]}}
+    - {id: n7, type: rect, settings: {size: ["700 nm", "t_sin"], center: ["xg0 + 9325[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s7, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 8625[nm] + w_si/2", "t_si/2"]}}
+    - {id: n8, type: rect, settings: {size: ["700 nm", "t_sin"], center: ["xg0 + 10725[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s8, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 10050[nm] + w_si/2", "t_si/2"]}}
+    - {id: n9, type: rect, settings: {size: ["675 nm", "t_sin"], center: ["xg0 + 12137.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s9, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 11450[nm] + w_si/2", "t_si/2"]}}
+    - {id: n10, type: rect, settings: {size: ["675 nm", "t_sin"], center: ["xg0 + 13537.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s10, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 12850[nm] + w_si/2", "t_si/2"]}}
+    - {id: n11, type: rect, settings: {size: ["675 nm", "t_sin"], center: ["xg0 + 14937.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s11, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 14250[nm] + w_si/2", "t_si/2"]}}
+    - {id: n12, type: rect, settings: {size: ["675 nm", "t_sin"], center: ["xg0 + 16337.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s12, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 15650[nm] + w_si/2", "t_si/2"]}}
+    - {id: n13, type: rect, settings: {size: ["675 nm", "t_sin"], center: ["xg0 + 17737.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s13, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 17050[nm] + w_si/2", "t_si/2"]}}
+    - {id: n14, type: rect, settings: {size: ["675 nm", "t_sin"], center: ["xg0 + 19137.5[nm]", "t_si + t_gap + t_sin/2"]}}
+    - {id: s14, type: rect, settings: {size: ["w_si", "t_si"], center: ["xg0 + 18450[nm] + w_si/2", "t_si/2"]}}
+    - {id: s_a, type: rect, settings: {size: ["425 nm", "t_si"], center: ["xg0 - 987.5[nm]", "t_si/2"]}}
+    - {id: s_b, type: rect, settings: {size: ["200 nm", "t_si"], center: ["xg0 - 2175[nm]", "t_si/2"]}}
+    - {id: cladr, type: rect, settings: {size: ["X", "t_si + t_gap + t_sin + h_air"], center: ["X/2", "(t_si + t_gap + t_sin + h_air)/2"]}}
+    - {id: clad, type: difference, settings: {base: cladr, tools: [wg, n1, n2, n3, n4, n5, n6, n7, n8, n9, n10, n11, n12, n13, n14, s_a, s_b, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14], keepTools: true}}
+    - {id: pmlt, type: rect, settings: {size: ["X", "t_pml"], center: ["X/2", "t_si + t_gap + t_sin + h_air + t_pml/2"]}}
+    - {id: box, type: rect, settings: {size: ["X", "t_box"], center: ["X/2", "-t_box/2"]}}
+    - {id: lowl, type: rect, settings: {size: ["xs0", "t_sub"], center: ["xs0/2", "-t_box - t_sub/2"]}}
+    - {id: sub, type: rect, settings: {size: ["X - 2*xs0", "t_sub"], center: ["X/2", "-t_box - t_sub/2"]}}
+    - {id: lowr, type: rect, settings: {size: ["xs0", "t_sub"], center: ["X - xs0/2", "-t_box - t_sub/2"]}}
+    - {id: pmlbl, type: rect, settings: {size: ["xs0", "t_pml"], center: ["xs0/2", "-t_box - t_sub - t_pml/2"]}}
+    - {id: pmlbs, type: rect, settings: {size: ["X - 2*xs0", "t_pml"], center: ["X/2", "-t_box - t_sub - t_pml/2"]}}
+    - {id: pmlbr, type: rect, settings: {size: ["xs0", "t_pml"], center: ["X - xs0/2", "-t_box - t_sub - t_pml/2"]}}
+materials:
+  - {id: SiN, override: {n: "n_sin"}, select: ["dom:wg", "dom:n1", "dom:n2", "dom:n3", "dom:n4", "dom:n5", "dom:n6", "dom:n7", "dom:n8", "dom:n9", "dom:n10", "dom:n11", "dom:n12", "dom:n13", "dom:n14"]}
+  - {id: Si, override: {n: "n_si"}, select: ["dom:s_a", "dom:s_b", "dom:s1", "dom:s2", "dom:s3", "dom:s4", "dom:s5", "dom:s6", "dom:s7", "dom:s8", "dom:s9", "dom:s10", "dom:s11", "dom:s12", "dom:s13", "dom:s14", "dom:sub", "dom:pmlbs"]}
+  - {id: SiO2, override: {n: "n_ox"}, select: ["dom:box", "dom:lowl", "dom:lowr", "dom:pmlbl", "dom:pmlbr"]}
+  - {id: Fluid, override: {n: "n_top"}, select: ["dom:clad", "dom:pmlt"]}
+physics:
+  - id: w
+    type: emw-2d
+    select: ["dom:wg", "dom:n1", "dom:n2", "dom:n3", "dom:n4", "dom:n5", "dom:n6", "dom:n7", "dom:n8", "dom:n9", "dom:n10", "dom:n11", "dom:n12", "dom:n13", "dom:n14", "dom:s_a", "dom:s_b", "dom:s1", "dom:s2", "dom:s3", "dom:s4", "dom:s5", "dom:s6", "dom:s7", "dom:s8", "dom:s9", "dom:s10", "dom:s11", "dom:s12", "dom:s13", "dom:s14", "dom:clad", "dom:pmlt", "dom:box", "dom:lowl", "dom:sub", "dom:lowr", "dom:pmlbl", "dom:pmlbs", "dom:pmlbr"]
+    settings: {polarization: TM}
+    bcs:
+      - {id: pin, type: port, select: ["bnd:lowl.left", "bnd:box.left", "bnd:wg.left", "bnd:cladr.left"], settings: {nModes: 1, excite: true, power: "1 W/m"}}
+      - {id: pout, type: port, select: ["bnd:lowr.right", "bnd:box.right", "bnd:cladr.right"], settings: {nModes: 1}}
+      - {id: absorb, type: pml, select: ["dom:pmlt", "dom:pmlbl", "dom:pmlbs", "dom:pmlbr"]}
+mesh:
+  size: {hmax: "0.2 um", grading: 0.3}
+  refine:
+    - {select: ["dom:wg", "dom:n1", "dom:n2", "dom:n3", "dom:n4", "dom:n5", "dom:n6", "dom:n7", "dom:n8", "dom:n9", "dom:n10", "dom:n11", "dom:n12", "dom:n13", "dom:n14"], h: "hc"}
+    - {select: ["dom:s_a", "dom:s_b", "dom:s1", "dom:s2", "dom:s3", "dom:s4", "dom:s5", "dom:s6", "dom:s7", "dom:s8", "dom:s9", "dom:s10", "dom:s11", "dom:s12", "dom:s13", "dom:s14"], h: "0.6*hc"}
+    - {select: ["dom:clad"], h: "ho"}
+    - {select: ["dom:sub", "dom:pmlbs"], h: "hs"}
+    - {select: ["dom:box", "dom:lowl", "dom:lowr", "dom:pmlbl", "dom:pmlbr"], h: "ho"}
+studies:
+  - {id: s, type: frequency, physics: [w], settings: {wavelengths: ["lambda0"]}}
+  - id: sweep
+    label: "21 wavelengths, needs about 3 to 4.5 GB of memory in the browser"
+    type: parametric
+    physics: [w]
+    settings: {study: s, sweep: [{param: lambda0, values: ["1.45 um", "1.46 um", "1.47 um", "1.48 um", "1.49 um", "1.5 um", "1.51 um", "1.52 um", "1.53 um", "1.54 um", "1.55 um", "1.56 um", "1.57 um", "1.58 um", "1.59 um", "1.6 um", "1.61 um", "1.62 um", "1.63 um", "1.64 um", "1.65 um"]}]}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+    - {id: up_line, type: cutline, data: sol_s, from: ["0 um", "y_line"], to: ["X", "y_line"]}
+    - {id: down_line, type: cutline, data: sol_s, from: ["xs0", "y_down"], to: ["X - xs0", "y_down"]}
+    - {id: up_sweep, type: cutline, data: sol_sweep, from: ["0 um", "y_line"], to: ["X", "y_line"]}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: P_up, type: integral, data: up_line, expr: "(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light sent upward (1 W/m launched)"}
+        - {id: P_down, type: integral, data: down_line, expr: "-(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light lost into the silicon"}
+        - {id: R, type: global, expr: "w.S11_abs^2", unit: "1", label: "light sent back"}
+        - {id: T, type: global, expr: "w.S21_abs^2", unit: "1", label: "light passed on"}
+        - {id: Fs_re, type: integral, data: up_line, expr: "sqrt(n_top*cos(tilt)^2/(2*mu0*c0*mfd/2*sqrt(pi/2)))*exp(-((x - x_fib)*cos(tilt)/(mfd/2))^2)*(w.Ez_re*cos(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0) - w.Ez_im*sin(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0))", unit: "W^0.5/m^0.5", label: "field in the fibre mode, real part. The coupling itself, real part squared plus imaginary part squared, is not plotted"}
+        - {id: Fs_im, type: integral, data: up_line, expr: "sqrt(n_top*cos(tilt)^2/(2*mu0*c0*mfd/2*sqrt(pi/2)))*exp(-((x - x_fib)*cos(tilt)/(mfd/2))^2)*(w.Ez_re*sin(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0) + w.Ez_im*cos(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0))", unit: "W^0.5/m^0.5", label: "field in the fibre mode, imaginary part. The coupling itself, real part squared plus imaginary part squared, is not plotted"}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: P_up_l, type: integral, data: up_sweep, expr: "(w.Ez_im*d(w.Ez_re, y) - w.Ez_re*d(w.Ez_im, y))/(2*omega*mu0)", unit: W/m, label: "light sent upward (1 W/m launched)"}
+        - {id: fibre_real, type: integral, data: up_sweep, expr: "sqrt(n_top*cos(tilt)^2/(2*mu0*c0*mfd/2*sqrt(pi/2)))*exp(-((x - x_fib)*cos(tilt)/(mfd/2))^2)*(w.Ez_re*cos(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0) - w.Ez_im*sin(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0))", unit: "W^0.5/m^0.5", label: "field in the fibre mode, real part. The coupling itself, real part squared plus imaginary part squared, is not plotted"}
+        - {id: fibre_imag, type: integral, data: up_sweep, expr: "sqrt(n_top*cos(tilt)^2/(2*mu0*c0*mfd/2*sqrt(pi/2)))*exp(-((x - x_fib)*cos(tilt)/(mfd/2))^2)*(w.Ez_re*sin(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0) + w.Ez_im*cos(2*pi*n_top*sin(tilt)*(x - x_fib)/lambda0))", unit: "W^0.5/m^0.5", label: "field in the fibre mode, imaginary part. The coupling itself, real part squared plus imaginary part squared, is not plotted"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: Ez_field
+      type: plot2d
+      data: sol_s
+      items:
+        - {id: Ez_re_surf, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+    - id: spectrum
+      type: plot1d
+      items:
+        - {id: spectrum_curve, type: tablegraph, table: tbl_sweep, columns: [P_up_l, fibre_real, fibre_imag]}
+provenance:
+  values:
+    params.t_sin: {basis: paper_exact, source: "W. D. Sacher et al., Opt. Express 22(9), 10938 (2014)", locator: "Fig. 2(b), p.10942", date: 2026-12-26}
+    params.t_si: {basis: paper_exact, source: "W. D. Sacher et al., Opt. Express 22(9), 10938 (2014)", locator: "Fig. 2(b), p.10942", date: 2026-12-26}
+    params.t_gap: {basis: paper_exact, source: "W. D. Sacher et al., Opt. Express 22(9), 10938 (2014)", locator: "p.10942", date: 2026-12-26}
+    params.w_si: {basis: paper_exact, source: "W. D. Sacher et al., Opt. Express 22(9), 10938 (2014)", locator: "Fig. 2(c), p.10941", date: 2026-12-26}
+    params.t_box: {basis: paper_exact, source: "W. D. Sacher et al., Opt. Express 22(9), 10938 (2014)", locator: "Fig. 2(b), p.10942", date: 2026-12-26}
+    params.tilt: {basis: paper_exact, source: "W. D. Sacher et al., Opt. Express 22(9), 10938 (2014)", locator: "p.10942", date: 2026-12-26}
+    params.mfd: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.x_fib: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.h_air: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_pml: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.t_sub: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.xs0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.xg0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.L_out: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.X: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.y_line: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.y_down: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.lambda0: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.dn_sin: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.n_sin: {basis: derived, source: "K. Luke et al., Opt. Lett. 40, 4823 (2015)", locator: "materials/si3n4-lpcvd.yaml", date: 2026-12-26}
+    params.n_ox: {basis: derived, source: "I. H. Malitson, J. Opt. Soc. Am. 55, 1205 (1965), fused silica", locator: "materials/sio2-thermal-oxide.yaml", date: 2026-12-26}
+    params.n_si: {basis: derived, source: "H. H. Li, J. Phys. Chem. Ref. Data 9, 561 (1980), eq. (22) at 293 K", locator: "materials/silicon.yaml", date: 2026-12-26}
+    params.n_top: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.c0: {basis: standard, source: "SI definition", date: 2026-12-26}
+    params.mu0: {basis: standard, source: "CODATA 2018", date: 2026-12-26}
+    params.omega: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hc: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.ho: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hs: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - "Oxide and fluid have one index and no surface between them"
+  - "Sharp vertical tooth walls, designed sizes"
+  - "The section holds the direction along the guide; the 10.4 um width across is taken as matched by the wide grating"
+# eval: [MEAS-061]

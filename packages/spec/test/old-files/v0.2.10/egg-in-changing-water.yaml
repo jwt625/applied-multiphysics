@@ -1,0 +1,133 @@
+# Egg in water whose temperature goes up and down as a sine: how far the change reaches into white and yolk.
+# Axisymmetric (r, z): an oval of white, long axis (30 mm half) on the symmetry axis, 20 mm half width, around a round yolk of
+# 15 mm radius. The water temperature is imposed on the surface: no shell and no film between water and white. Heat conduction
+# only: no motion of the liquid, no change of the egg by cooking. Frequency study about a constant mean: at every point
+# T = T_mean + Re(A exp(j 2 pi f t)); results are the amplitude |A| and the lag behind the water.
+# Mesh: quadratic triangles, 1 mm inside and 0.6 mm at the surface, 5086 cells. Thermal depth sqrt(k/(pi f rho cp)) of the white:
+# 67 mm at 0.01 mHz, 3.3 mm at 4 mHz (yolk 3.3 mm); 3.3 cells per depth at 4 mHz, 6.6 at 1 mHz.
+# Error, always the largest at any point sampled every 0.1 mm, as a share of the 20 K of the water. Against a mesh four times finer,
+# on the long axis and across the middle: 1.8e-4 at 4 mHz (3.7 mm below the tip), 2.6e-5 at 1 mHz, 1.5e-6 at 0.2 mHz; with a mesh
+# twice finer 2.9e-5 at 4 mHz.
+# Checks through the same model with a_white = b_white, against closed forms (sinh(s r)/r in each layer), on three radii (axis,
+# middle, 45 degrees between): sphere of white alone 1.8e-4, yolk in white 1.8e-4 at 4 mHz; 4.1e-5 and 4.2e-5 with a mesh twice
+# finer (test with coarser sampling: apps/web/test/egg-model.test.ts).
+# Material values: materials/egg-white, materials/egg-yolk at 40 degC. Density measured; conductivity a fit quoted second hand;
+# heat capacity calculated from composition. Conductivity: other values of stated origin lie 8 % below to 7 % above for the white; for
+# the yolk the value used is the highest found, the others lie down to 21 % below (an input of another simulation 27 %). Heat capacity
+# of the yolk: others 15 % below to 16 % above.
+schema: amp-spec/0
+id: egg-in-changing-water
+title: Egg in water of changing temperature
+description: "An egg, a round yolk in an oval of white, lies in water that swings between 20 and 60 degC. Slow swings reach the centre, fast ones stay near the surface. The water temperature is imposed on the surface of the white (no shell, no film of water); heat conduction only, no cooking."
+params:
+  r_yolk: {value: 15, unit: mm, description: yolk radius}
+  a_white: {value: 30, unit: mm, description: "half length of the egg, along the symmetry axis"}
+  b_white: {value: 20, unit: mm, description: "half width of the egg"}
+  T_w: {value: 313.15, unit: K, description: "mean water temperature (40 degC)"}
+  dT: {value: 20, unit: K, description: "amplitude of the water temperature: 20 degC to 60 degC"}
+  h_in: {value: 1, unit: mm, description: mesh size inside}
+  h_s: {value: 0.6, unit: mm, description: mesh size at the surface}
+geometry:
+  dim: 2
+  axisym: true
+  features:
+    - {id: ball, type: circle, settings: {center: ["0 mm", "0 mm"], radius: "r_yolk"}}
+    - {id: half1, type: rect, settings: {size: ["2*a_white", "4*a_white"], center: ["a_white", "0 mm"]}}
+    - {id: yolk, type: intersection, settings: {inputs: [ball, half1]}}
+    - {id: oval, type: ellipse, settings: {center: ["0 mm", "0 mm"], semiAxes: ["b_white", "a_white"]}}
+    - {id: half2, type: rect, settings: {size: ["2*a_white", "4*a_white"], center: ["a_white", "0 mm"]}}
+    - {id: egg, type: intersection, settings: {inputs: [oval, half2]}}
+    - {id: white, type: difference, settings: {base: egg, tools: [yolk], keepTools: true}}
+materials:
+  - {id: egg_white, ref: materials/egg-white, T: "T_w", select: ["dom:white"]}
+  - {id: egg_yolk, ref: materials/egg-yolk, T: "T_w", select: ["dom:yolk"]}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:white", "dom:yolk"]
+    bcs:
+      - {id: water, type: temperature, select: ["bnd:oval.edge"], settings: {T: "T_w", amplitude: "dT"}}
+mesh:
+  size: {hmax: "h_in"}
+  refine:
+    - {select: ["bnd:oval.edge"], h: "h_s"}
+studies:
+  - {id: periodic, type: frequency, physics: [ht], settings: {values: ["0.01 mHz", "0.02 mHz", "0.05 mHz", "0.1 mHz", "0.2 mHz", "0.5 mHz", "1 mHz", "2 mHz", "4 mHz"]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: periodic}
+    - {id: long_axis, type: cutline, data: sol, from: ["0 mm", "0 mm"], to: ["0 mm", "a_white"], n: 151}
+    - {id: whole, type: revolve, label: "the whole egg", data: sol, sweep: 360 deg, layers: 64}
+    - {id: slice, type: cutplane, label: "6 mm beside the axis", data: whole, point: ["0 mm", "6 mm", "0 mm"], normal: [0, 1, 0]}
+    - {id: centre, type: cutpoint, data: sol, points: [["0 mm", "0 mm"]]}
+    - {id: yolk_side, type: cutpoint, data: sol, points: [["r_yolk", "0 mm"]]}
+  evaluations:
+    - id: ev
+      label: "Values at 1 mHz"
+      data: centre
+      steps: 6
+      items:
+        - {id: centre_amplitude_1mHz, type: point, expr: ht.T_abs, unit: K, label: "amplitude at the centre, 1 mHz"}
+        - {id: centre_lag_1mHz, type: point, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1", label: "lag at the centre, periods, 1 mHz"}
+        - {id: yolk_edge_amplitude_1mHz, type: point, data: yolk_side, expr: ht.T_abs, unit: K, label: "amplitude at the edge of the yolk, middle of the egg, 1 mHz"}
+        - {id: yolk_edge_lag_1mHz, type: point, data: yolk_side, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1", label: "lag at the edge of the yolk, periods, 1 mHz"}
+  tables:
+    - {id: tbl, from: ev, label: "Amplitude and lag at 1 mHz"}
+  plots:
+    - id: amplitude_map
+      type: plot2d
+      label: "Amplitude at 1 mHz"
+      data: sol
+      steps: [6]
+      items: [{id: amp_surf, type: surface, expr: ht.T_abs, unit: K}]
+    - id: amplitude_egg
+      type: plot3d
+      label: "Amplitude at 1 mHz, whole egg"
+      data: whole
+      steps: [6]
+      items: [{id: amp_body, type: surface, expr: ht.T_abs, unit: K}]
+    - id: amplitude_slice
+      type: plot2d
+      label: "Amplitude at 1 mHz, cut 6 mm beside the axis"
+      data: slice
+      steps: [6]
+      items: [{id: amp_cut, type: surface, expr: ht.T_abs, unit: K}, {id: amp_lines, type: contour, expr: ht.T_abs, unit: K}]
+    - id: lag_map
+      type: plot2d
+      label: "Lag behind the water at 1 mHz, periods"
+      data: sol
+      steps: [6]
+      items: [{id: lag_surf, type: surface, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1"}]
+    - id: amplitude_axis
+      type: plot1d
+      label: "Amplitude from the centre to the tip"
+      data: long_axis
+      items:
+        - {id: f_0p1, type: linegraph, label: "0.1 mHz", steps: 3, expr: ht.T_abs, x: arc, unit: K}
+        - {id: f_0p5, type: linegraph, label: "0.5 mHz", steps: 5, expr: ht.T_abs, x: arc, unit: K}
+        - {id: f_1, type: linegraph, label: "1 mHz", steps: 6, expr: ht.T_abs, x: arc, unit: K}
+        - {id: f_2, type: linegraph, label: "2 mHz", steps: 7, expr: ht.T_abs, x: arc, unit: K}
+        - {id: f_4, type: linegraph, label: "4 mHz", steps: 8, expr: ht.T_abs, x: arc, unit: K}
+    - id: amplitude_frequency
+      type: plot1d
+      label: "Amplitude at the centre"
+      data: centre
+      items: [{id: amp_point, type: pointgraph, expr: ht.T_abs, unit: K}]
+    - id: lag_frequency
+      type: plot1d
+      label: "Lag at the centre, periods"
+      data: centre
+      items: [{id: lag_point, type: pointgraph, label: lag, expr: "(if(ht.T_im/dT > 0, 2*pi, 0) - atan2(ht.T_im, ht.T_re))/(2*pi)", unit: "1"}]
+provenance:
+  values:
+    params.r_yolk: {basis: user, date: 2026-12-27, note: "example dimension"}
+    params.a_white: {basis: user, date: 2026-12-27, note: "example dimension"}
+    params.b_white: {basis: user, date: 2026-12-27, note: "example dimension"}
+    params.T_w: {basis: user, date: 2026-12-27, note: "example condition"}
+    params.dT: {basis: user, date: 2026-12-27, note: "example condition; the problem is linear, so all amplitudes scale with it"}
+    params.h_in: {basis: user, date: 2026-12-27, note: "modelling choice; three levels checked"}
+    params.h_s: {basis: user, date: 2026-12-27, note: "modelling choice; three levels checked"}
+assumptions:
+  - {text: "The surface of the white has the water temperature: no shell, no membrane, no film between water and egg", paths: [physics.ht.bcs.water]}
+  - {text: "Conductivity, density and heat capacity stay at their values at 40 degC while the temperature swings; the liquids do not move and do not set", paths: [materials]}
+missing: []
