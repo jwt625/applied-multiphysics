@@ -14,8 +14,9 @@ Date: 2027-01-01. Owner's request: the site moves from outside5sigma.com/applied
 - [x] Root build, base check
 - [x] Returning visitor of 0.3.18 and of 0.3.15
 - [x] Rebase on 0.3.18, version 0.3.19
-- [ ] Live check of both addresses and the blog
-- [ ] Homepage link of the repository; project link of the blog
+- [x] Live check of both addresses and the blog
+- [x] Homepage link of the repository
+- [ ] Project link of the blog (other repository)
 - [ ] 301 instead of 302, about a week after the release
 
 ## Progress
@@ -23,3 +24,4 @@ Date: 2027-01-01. Owner's request: the site moves from outside5sigma.com/applied
 - 2027-01-01 21:13: returning visitors, with real builds: 0.3.18 gets to the new address on the first visit, 0.3.15 on the second; old worker and files gone in both.
 - 2027-01-01 21:22: on 0.3.18 as 0.3.19: types, 2230 quick tests and 27 browser checks passed.
 - 2027-01-01 21:45: 0.3.19 live, but with the files below /applied-multiphysics: the build command in wrangler.toml ran from the repository root at Cloudflare, went one folder too far up, and pnpm ended there without an error. Repaired in 0.3.20: goes to the root by name and stops without an index.html; tried with Cloudflare's own two commands in order.
+- 2027-01-01 21:58: 0.3.20 live. Both addresses, headers, 404, video ranges and the blog are right; two models solved on the live site; an old link with query and # arrives at the same page; page isolated after a reload from its service worker.
