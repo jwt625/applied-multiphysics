@@ -2,8 +2,9 @@
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// What the project is, its version and its source: the parts of README.md that matter to a visitor.
 	import { resolve } from '$app/paths';
-	import { REPO_URL, type Inline } from '../../lib/about/readme';
+	import { NEWS_ABOVE, REPO_URL, type Inline } from '../../lib/about/readme';
 	import GitHubMark from '../../lib/ui/GitHubMark.svelte';
+	import Panel from '../../lib/news/Panel.svelte';
 	import TopBar from '../../lib/ui/TopBar.svelte';
 	import mark from '../../lib/ui/mark.svg?raw';
 	let { data } = $props();
@@ -43,6 +44,7 @@
 		{@render body(data.about.intro)}
 		<p class="dim">State of {data.about.date}</p>
 		{#each data.about.sections as s (s.title)}
+			{#if s.title === NEWS_ABOVE}<Panel />{/if}
 			<h2 class="sect">{s.title}</h2>
 			{@render body(s.blocks)}
 		{/each}

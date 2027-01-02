@@ -11,6 +11,8 @@ export type Block =
 	| { kind: 'list'; items: Inline[][] }
 	| { kind: 'table'; head: Inline[][]; rows: Inline[][][] }
 	| { kind: 'code'; text: string };
+/** "What is new" stands above this section (routes/about/+page.svelte) */
+export const NEWS_ABOVE = 'Pages';
 export interface About { intro: Block[]; /** date of the state that README.md describes */ date: string; sections: { title: string; blocks: Block[] }[] }
 
 function target(href: string): string {

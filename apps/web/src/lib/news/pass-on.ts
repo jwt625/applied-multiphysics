@@ -17,6 +17,8 @@ const SIDES = ['textarea', 'select', 'audio', 'video', 'input:not([type=button],
 /** What has the key uses the left and right arrows itself: fields, sliders, tabs, menus, trees. Anything else that does so
  *  without such a role says it with data-side-keys. */
 export const ownSides = (on: EventTarget | null): boolean => !!(on as Partial<Element> | null)?.closest?.(SIDES);
+/** what a key does to the pages of "What is new": 1 = on, -1 = back, 0 = nothing of theirs */
+export const sideKey = (e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey' | 'target'>): -1 | 0 | 1 => (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !/^Arrow(Left|Right)$/.test(e.key) || ownSides(e.target) ? 0 : e.key === 'ArrowRight' ? 1 : -1);
 
 const behind = (x: number, y: number, box: Element | undefined): Element | null => document.elementsFromPoint(x, y).find((e) => !box?.contains(e)) ?? null;
 function scroll(from: Element | null, dx: number, dy: number): void {

@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { ENTRIES } from '../src/lib/news/entries.ts';
-import { BEFORE, NEWS_KEY, calmPage, later, missed, parseSeen, seenAfter } from '../src/lib/news/seen.ts';
-import { keyStep } from '../src/lib/news/pass-on.ts';
+import { BEFORE, NEWS_KEY, calmPage, later, missed, pagesOf, parseSeen, seenAfter } from '../src/lib/news/seen.ts';
+import { keyStep, sideKey } from '../src/lib/news/pass-on.ts';
 import { isKnown } from '../src/lib/guide/steps.ts';
 
 const at = (f: string) => new URL(f, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
@@ -34,8 +34,9 @@ test('every entry belongs to a release and is short', () => {
 		}
 	}
 	for (let i = 1; i < ENTRIES.length; i++) assert.ok(later(ENTRIES[i - 1]!.version, ENTRIES[i]!.version), 'newest first');
-	const own = new Set(ENTRIES.map((e) => e.version));
-	for (const v of released.keys()) if (later(v, BEFORE)) assert.ok(own.has(v) !== WITHOUT.includes(v), `${v}: an entry in entries.ts, or its place in WITHOUT, and not both`);
+	assert.ok(ENTRIES.length <= 4, 'at most four: a fifth takes the oldest out, with its films (owner, 2027-01-01)');
+	const own = new Set(ENTRIES.map((e) => e.version)), oldest = ENTRIES.at(-1)!.version;
+	for (const v of released.keys()) if (later(v, ENTRIES.length < 4 ? BEFORE : oldest)) assert.ok(own.has(v) !== WITHOUT.includes(v), `${v}: an entry in entries.ts, or its place in WITHOUT, and not both`);
 	for (const v of WITHOUT) assert.ok(released.has(v), `${v} is a release`);
 });
 
@@ -79,13 +80,20 @@ test('a release without an entry: no box, none repeated, and the next entry stil
 	assert.deepEqual(['0.3.14', '0.3.15', '0.3.16', '0.3.17'].map((s) => gets(list, s).length), [3, 2, 2, 1]);
 });
 
+test('the pages go from old to new: page 1 is the oldest one missed', () => {
+	const list = ['0.3.18', '0.3.17', '0.3.15', '0.3.14'].map((version) => ({ ...ENTRIES[0]!, version })), pages = (seen: string) => pagesOf(missed(list, seen, { at: 'done' }, true, false)).map((e) => e.version);
+	assert.deepEqual(['0.3.13', '0.3.16', '0.3.17', '0.3.18'].map(pages), [['0.3.14', '0.3.15', '0.3.17', '0.3.18'], ['0.3.17', '0.3.18'], ['0.3.18'], []]);
+	// the list itself stays newest first: others read its first entry as the newest
+	assert.equal(list[0]!.version, '0.3.18'); assert.equal(pagesOf(ENTRIES).at(-1), ENTRIES[0]);
+});
+
 test('versions, stored text, pages', () => {
 	assert.ok(later('0.3.15', '0.3.9') && later('1.0.0', '0.99.9') && !later('0.3.15', '0.3.15') && !later('0.3.9', '0.3.10'));
 	assert.equal(parseSeen('0.3.15'), '0.3.15');
 	for (const t of [null, '', '0.3', 'x', '{"a":1}']) assert.equal(parseSeen(t), null);
 	// the seen version alone does not take the guide from a first visitor
 	assert.equal(isKnown([NEWS_KEY, 'amp-guide']), false);
-	assert.deepEqual(['/', '/about', '/materials/[id]', '/workbench', '/play/[sim]', '/play/rt/[kernel]', null].map(calmPage), [true, true, true, true, false, false, false]);
+	assert.deepEqual(['/', '/about', '/materials/[id]', '/workbench', '/play/[sim]', '/play/rt/[kernel]', null].map(calmPage), [true, false, true, true, false, false, false]);
 });
 
 test('keys scroll the box', () => {
@@ -93,9 +101,14 @@ test('keys scroll the box', () => {
 	assert.deepEqual([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'a'].map((k) => key(k)), [170, 170, -170, 40, -40, 0]);
 	assert.equal(key(' ', { shiftKey: true }), -170);
 	assert.equal(key('ArrowDown', { metaKey: true }), 0);
+	const side = (key: string, more = {}) => sideKey({ key, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, target: null, ...more });
+	assert.deepEqual([side('ArrowRight'), side('ArrowLeft'), side('ArrowDown'), side('ArrowLeft', { altKey: true }), side('ArrowRight', { target: { closest: () => ({}) } })], [1, -1, 0, 0, 0]);
 });
 
 test('films and box are fetched only when it is shown', () => {
+	// one component for the pages, in the box and on the About page
+	for (const f of ['News', 'Panel']) { const t = read(`../src/lib/news/${f}.svelte`); assert.match(t, /<Pages /, f); assert.doesNotMatch(t, /Films\.svelte|>Newest</, f); }
+	assert.doesNotMatch(read('../src/lib/news/Panel.svelte'), /markSeen|notRead|hover\./);
 	for (const f of ['news/NewsHost.svelte', 'news/store.ts', 'guide/GuideHost.svelte']) assert.doesNotMatch(read(`../src/lib/${f}`), /import (?!type)[^(\n]*(News|Card|Films)\.svelte|previews\/guide/, f);
 	assert.match(read('../src/lib/guide/Help.svelte'), /What is new/);
 });

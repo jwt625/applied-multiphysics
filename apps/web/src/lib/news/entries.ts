@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What is new, for visitors: one entry per version that brought something they can use, newest first, and one page each in
-// News.svelte. A small update, such as a single repair, gets none: it is left out here and named in test/news.test.ts, or its line
-// joins the next larger one.
+// News.svelte, which shows them from old to new. A small update, such as a single repair, gets none: it is left out here and named in test/news.test.ts, or its line
+// joins the next larger one. At most four: a fifth takes the oldest out, with the films no other page uses (owner, 2027-01-01).
 // Films: static/previews/new/<film>.mp4 with its still <film>.webp, 640 x 480, up to three where there is something to see. They
 // are loaded when the page of their version is opened. test/news.test.ts holds the limits.
 
@@ -28,10 +28,10 @@ export interface Entry {
 export const ENTRIES: readonly Entry[] = [
 	{
 		version: '0.3.18', date: '2027-01-01', title: 'Refresh when a new version is out',
-		short: 'The page says when a new version is out. What is new shows all you have missed.',
+		short: 'The page says when a new version is out. What is new shows the updates you have missed.',
 		items: [
 			{ title: 'Refresh to the new version', text: 'A page left open says when a new version is out. Refresh brings all of it; models and settings stay.', log: 'a page that stays open says when a new version of the site is out', film: 'refresh' },
-			{ title: 'Every update you missed', text: 'After several updates, each larger one has its own page here. Help, What is new shows them all.', log: '"What is new" has a page for every larger update you have missed', film: 'pages' },
+			{ title: 'Updates you missed', text: 'The last larger updates you missed, up to four, each on its own page. Help and About show them too.', log: '"What is new" shows the last larger updates you have missed, up to four', film: 'pages' },
 		],
 	},
 	{
