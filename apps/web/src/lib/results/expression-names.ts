@@ -6,7 +6,7 @@
 //   parameter formulas   parameters that resolve, without the one being written and those made from it; functions
 import { RESULT_FUNCTIONS, symbolsFor, units, type ParamInfo } from '@amp/spec';
 import { EXPRESSION_FUNCTIONS } from '@amp/core/expr';
-import { azimuthalOrder, compileFieldExpr, oneName, scalarPerStep } from '@amp/post';
+import { azimuthalOrder, compileFieldExpr, oneName, ownerOf, partnerOf, scalarPerStep } from '@amp/post';
 import type { FieldData, Mesh, Solution } from '@amp/spec/types';
 import type { PhysicsExports } from '../engine/physics.ts';
 import { physicsInfo } from '../icons/map.ts';
@@ -48,6 +48,8 @@ export const FUNCTION_WORDS: Record<string, string> = {
 };
 /** A wave has one name; what it is made of comes with functions. */
 const WAVE = '; complex: real(), imag(), abs() and arg() give its parts';
+/** the plain name of a real part whose imaginary part is stored under another name */
+const REAL_PART = '; the real part: imag(), abs() and arg() give the rest';
 const functionsOf = (names: readonly string[]): ExprGroup => ({
 	id: 'functions', title: 'Functions and constants',
 	names: [...names.map((n): ExprName => ({ insert: `${n}()`, back: 1, text: FUNCTION_WORDS[n] ?? '', unit: '' })), { insert: 'pi', text: 'circle constant', unit: '', value: '3.14159' }],
@@ -131,7 +133,7 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 		const fields = new Map<string, FieldData>(), count = sol!.steps?.values.length ?? 1;
 		/** a field that not every step has: said in the list, as the other steps give no value */
 		const when = (n: string): string => {
-			const at = count > 1 ? [...new Set(sol!.fields.filter((f) => (f.name === n || f.name === `${n}_im`) && (f.physics ?? (one ? id : '')) === id).map((f) => f.step ?? (f.physics === undefined ? 0 : -1)))] : [];
+			const at = count > 1 ? [...new Set(sol!.fields.filter((f) => (f.name === n || f.name === `${n}_im`) && (f.physics ?? (one ? id : '')) === id).map((f) => f.step ?? (f.physics === undefined && sol!.fields.some((x) => x.name === `${n}_im`) ? 0 : -1)))] : [];
 			// without a step: a steady field next to the steps of another physics holds for all of them
 			if (!at.length || at.length === count || at.includes(-1)) return '';
 			const k = at.map((x) => x + 1).sort((a, b) => a - b), run = k.at(-1)! - k[0]! === k.length - 1;
@@ -143,7 +145,7 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 		const wave = oneName([...fields.values()].filter((f) => !fields.has(`${f.name}_im`) || !apart(f)).map((f) => f.name)), done = new Set<string>();
 		if (!global) for (const f of fields.values()) {
 			const name = wave.get(f.name) ?? f.name;
-			if (done.has(name)) continue;
+			if (done.has(name) || ownerOf(sol!.fields, f)) continue;
 			// values on the edges of the mesh have no value at a point
 			if (f.space.startsWith('NED') || !readable(f.name) || (f.name !== 'E_rphiz' && winds(f))) continue;
 			done.add(name);
@@ -151,7 +153,7 @@ export function resultNames(o: ResultNamesIn): ExprGroup[] {
 			if (f.components > 1) {
 				if (moves && !(f.unit === 'm' && f.space.startsWith('H1'))) continue;
 				vector(name, text, f.unit, whole ? [] : axes.filter((c) => compiles(`${id}.${name}.${c}`) !== null), some);
-			} else if (!whole && compiles(`${id}.${name}`) !== null) names.push({ insert: `${id}.${name}`, text: text + some, unit: f.unit });
+			} else if (!whole && compiles(`${id}.${name}`) !== null) names.push({ insert: `${id}.${name}`, text: text + some + (partnerOf(sol!.fields, f) ? REAL_PART : ''), unit: f.unit });
 		}
 		if (!whole) {
 			const all = Object.entries(sol!.scalars), pre = `${id}.`, tagged = all.filter(([k]) => k.startsWith(pre));

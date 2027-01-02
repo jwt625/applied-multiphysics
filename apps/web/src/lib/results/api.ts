@@ -132,10 +132,12 @@ export interface DatasetBody {
 
 /** How a formula moves over a period of the waves in it. */
 export type Moving = { /** stored sizes in the formula, which stand still */ still: string[] } & (
-	/** value = re cos(phi) - im sin(phi) of the formula, or of what stands in the abs() around it (`of`); SI. im null: a real mode */
+	/** value = re cos(phi) - im sin(phi) of the formula, or of the name in the abs() around it (`of`); SI. im null: a real mode */
 	| { kind: 'linear'; of: 'part' | 'abs'; re: Float64Array; im: Float64Array | null }
 	/** not linear in the fields: computed at each instant (`phase` of the request) */
-	| { kind: 'formula' });
+	| { kind: 'formula'; /** the still picture comes from complex products: another number than that of an instant */ differs: boolean }
+	/** it stands still, for this reason */
+	| { kind: 'none'; why: string });
 
 /** An expression on the points of a dataset, for line graphs, point graphs and plot markers. */
 export interface DatasetValues {

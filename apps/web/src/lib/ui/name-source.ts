@@ -8,6 +8,7 @@ import type { Field } from '../schema/form.ts';
 export type Names = () => ExprGroup[] | Promise<ExprGroup[]>;
 export interface NameSource {
 	/** for the field of a results item at this place */ results(pointer: string): Names;
+	/** what to know about the picture of this formula of a plot */ notes?(pointer: string, text: string): string[];
 	/** for a parameter formula; without one parameter and those made from it */ formula(but?: string): Names;
 }
 const KEY = Symbol('names for expressions');

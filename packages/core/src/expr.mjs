@@ -1,5 +1,5 @@
 // Ported from eo-modulator-atlas/engine/src/postproc/expr.mjs at 0546007 (GPL-3.0-or-later). Changes: its import ./units.mjs resolves to the APA units superset with K; 2026-11-06 (DevLog-002 s.10): sin, cos, tan, atan2, exp, log (and log10) and real ^ with a non-constant or non-integer exponent evaluate through ./detmath.ts (IEEE + - * / and sqrt only, identical bits in every engine) instead of Math.*, so spec expressions that feed geometry are engine independent; the complex-argument sin / cos still use Math.cosh / Math.sinh for the imaginary part.
-// 2027-01-01 (DevLog-102): arg(); product and quotient with a real operand work part by part (the same bits as on the real and imaginary part alone); scope.resolve is told whether a name stands inside real(), imag() or arg().
+// 2027-01-01 (DevLog-102): arg(); product and quotient with a real operand work part by part (the same bits as on the real and imaginary part alone); scope.resolve is told whether a name stands inside real(), imag(), abs(), arg() or conj().
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Expression language of the postprocessing engine (DevLog-030 P2, DevLog-031): own recursive-descent parser (no
 // eval, no Function, no property access), unit inference over SI dimension vectors, complex-aware evaluation over
@@ -401,6 +401,8 @@ const K = {
     return K.exp([K.mul([b, K.log([a], n)], n)], n);
   },
 };
+/** Functions whose argument is the complex quantity. */
+const PARTS = new Set(['real', 'imag', 'abs', 'arg', 'conj']);
 /** Operators and functions that need real operands (checked at compile time and at run time). */
 const REAL_ONLY = new Set(['<', '<=', '>', '>=', '==', '!=', '&&', '||', 'not', 'atan2', 'min', 'max']);
 const CMP = {
@@ -416,7 +418,7 @@ function cmpKernel(op) {
 
 /**
  * Compile an expression against a scope.
- * scope.resolve(name, part) -> null (unknown); part: the name stands inside real(), imag() or arg()
+ * scope.resolve(name, part) -> null (unknown); part: the name stands inside real(), imag(), abs(), arg() or conj()
  *   | {kind: 'const', re, im?, dim, global?: boolean}
  *   | {kind: 'field', key, dim, complex, continuous, mesh?: string|null}
  * scope.describe?(name) -> string used in the unknown-name error (suggestions).
@@ -484,7 +486,7 @@ export function compileExpression(src, scope) {
         }
       }
       case 'call': {
-        const inner = part || node.name === 'real' || node.name === 'imag' || node.name === 'arg', args = node.args.map((x) => build(x, inner));
+        const inner = part || PARTS.has(node.name), args = node.args.map((x) => build(x, inner));
         const [a] = args;
         switch (node.name) {
           case 'abs': case 'real': case 'imag': return combine(node, node.name, args, a.dim, undefined, false);

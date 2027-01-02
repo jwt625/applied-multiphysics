@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Complex results (DevLog-102). The solvers store the field f of a wave as two real fields, `f_re` and `f_im` (and often its
 // size `f_abs`), a single value likewise. In a formula and in the lists there is one name, f, with a complex value. This file
-// says what is stored behind a name. A stored plain field of the same name wins: the real permittivity `eps_r` beside
-// `eps_r_im`, the current density at 0 Hz; only values on the edges of the mesh, which no point has, give way.
+// says what is stored behind a name. A stored plain field of the same name wins: the current density at 0 Hz; only values on
+// the edges of the mesh, which no point has, give way. Some results keep their real part under the plain name and the imaginary
+// one under a partner name (`eps_r`, `eps_r_im`; `Ex`, `ExIm`; `f_0`, `fIm_0`): there the plain name is the real part, and
+// the functions real(), imag(), abs(), arg() and conj() work on the complex quantity.
 
 import type { FieldData, Solution } from '@amp/spec/types';
 
@@ -25,9 +27,22 @@ export function pairOf(fields: Fields, name: string, at: Where = {}): Pair | nul
   return { re, im };
 }
 
+/** The stored imaginary part of a field whose plain name holds the real one: `eps_r_im` of `eps_r`, `ExIm` of `Ex`. */
+export function partnerOf(fields: Fields, f: FieldData): FieldData | null {
+  return f.space.startsWith('NED') ? null : (fields.find((x) => (x.name === `${f.name}Im` || x.name === `${f.name}_im`) && x.step === f.step && x.physics === f.physics && x.space === f.space && x.components === f.components) ?? null);
+}
+const IM = /^(.+?)(?:_im|Im)$/;
+/** The same seen from the imaginary part: the field that it belongs to. */
+export function ownerOf(fields: Fields, f: FieldData): FieldData | null {
+  const m = IM.exec(f.name), re = m && fields.find((x) => x.name === m[1] && x.step === f.step && x.physics === f.physics);
+  return re && partnerOf(fields, re) === f ? re : null;
+}
+
 const PART = /^(.+)_(re|im|abs)$/;
 /** What an old name says: the field and which part of it; null when there is no such pair (`sigma_abs`). */
 export function partOf(fields: Fields, f: FieldData): { base: string; part: 're' | 'im' | 'abs'; pair: Pair } | null {
+  const re = ownerOf(fields, f);
+  if (re) return { base: re.name, part: 'im', pair: { re, im: f } };
   const m = PART.exec(f.name);
   const pair = m ? pairOf(fields.filter((x) => x.physics === f.physics), m[1]!, { step: f.step ?? 0 }) : null;
   return pair ? { base: m![1]!, part: m![2] as 're' | 'im' | 'abs', pair } : null;
@@ -47,6 +62,20 @@ export function oneName(names: Iterable<string>): Map<string, string> {
 }
 
 type Scalars = Solution['scalars'];
+/** Imaginary part of a single value whose plain name holds the real one: `fIm_0` of the frequency `f_0`, -`kappaEff_0` of the
+ *  index `neff_0` (n = neff - j kappaEff), -`alpha_1_0` of the propagation constant `beta_1_0` at a port, and of the index there. */
+export function scalarPartner(scalars: Scalars, name: string): number | null {
+  const m = /^(.*\.)?(f|neff|beta)((?:_\w+)?)$/.exec(name);
+  if (!m) return null;
+  const get = (k: string): number | null => { const n = `${m[1] ?? ''}${k}${m[3]}`; return Object.hasOwn(scalars, n) ? scalars[n]!.value : null; };
+  const neg = (x: number | null) => (x === null ? null : -x);
+  if (m[2] === 'f') return get('fIm');
+  const a = get('alpha'), b = get('beta'), n = get('neff');
+  return m[2] === 'beta' ? neg(a) : (neg(get('kappaEff')) ?? (a !== null && b && n !== null ? (-a * n) / b : null));
+}
+/** One of the functions that need the complex value of such a name in the whole formula, not only inside: a product with a conjugate. */
+export const wantsBoth = (expr: string): boolean => /(?<![\w.])conj\s*\(/.test(expr);
+
 /** Both parts of a single value: `S11`, at a step `S11_re_3`; the number of a mode stands behind the part too (`E_0` is `E_re_0`, `E_im_0`). */
 export function scalarPair(scalars: Scalars, name: string, step?: number): { re: { value: number; unit: string }; im: { value: number; unit: string } } | null {
   const m = /^(.+)_(\d+)$/.exec(name), get = (k: string) => (Object.hasOwn(scalars, k) ? scalars[k]! : null);
@@ -74,8 +103,9 @@ export function storedName(expr: string, fields: Fields, step?: number): string 
     const physics = k ? segs[0] : undefined, name = segs[k]!, own = fields.filter((f) => ofPhysics(f, physics));
     const plain = own.filter((f) => f.name === name && !f.space.startsWith('NED'));
     if (plain.length && (step === undefined || plain.some((f) => f.step === undefined || f.step === step))) {
-      // real() of a real field is the field
-      return fn === 'real' ? segs.join('.') : expr;
+      // real() of a real field is the field, imag() the partner that holds the other part
+      const here = plain.find((f) => f.step === undefined || f.step === step) ?? plain[0]!, im = fn === 'imag' ? partnerOf(own, here) : null;
+      return fn === 'real' ? segs.join('.') : im ? [...segs.slice(0, k), im.name, ...segs.slice(k + 1)].join('.') : expr;
     }
     const pair = pairOf(own, name, { step }) ?? pairOf(own, name);
     if (!pair) continue;
@@ -90,6 +120,7 @@ export function storedName(expr: string, fields: Fields, step?: number): string 
 /** The name for a stored field in a formula: the wave itself for its real part, imag() or abs() of it for the others; any other field keeps its name. */
 export function givenName(fields: Fields, name: string, physics?: string): { name: string; fn: 'imag' | 'abs' | null } {
   const f = fields.find((x) => x.name === name && ofPhysics(x, physics)), p = f && partOf(fields, f);
+  if (p?.pair.re?.name === p?.base && p) return { name: p.base, fn: 'imag' };
   return !p || fields.some((x) => x.name === p.base && x.physics === f.physics && !x.space.startsWith('NED')) ? { name, fn: null } : { name: p.base, fn: p.part === 're' ? null : p.part === 'im' ? 'imag' : 'abs' };
 }
 /** The same for a single value: `em.S11_abs` is abs(em.S11), `w.E_re_2` real(w.E_2). */
@@ -99,17 +130,12 @@ export function givenScalar(scalars: Scalars, name: string): string {
   return `${{ re: 'real', im: 'imag', abs: 'abs' }[m[2] as 're' | 'im' | 'abs']}(${one})`;
 }
 
-/** abs() or arg() around a whole expression: the function and what stands in it. */
-export function outermost(expr: string): { fn: 'abs' | 'arg' | null; inner: string } {
-  const s = expr.trim(), m = /^(abs|arg)\s*\(/.exec(s);
-  if (!m || !s.endsWith(')')) return { fn: null, inner: expr };
-  let d = 0;
-  for (let i = m[0].length - 1; i < s.length; i++) { if (s[i] === '(') d++; else if (s[i] === ')' && --d === 0) return i === s.length - 1 ? { fn: m[1] as 'abs' | 'arg', inner: s.slice(m[0].length, -1) } : { fn: null, inner: expr }; }
-  return { fn: null, inner: expr };
-}
-
 /** Size of something that swings: a length, von Mises. Of a real mode it goes with |cos|. */
 export const SIZE = /^(norm|mises)/;
+/** One name, or real(), imag(), abs() around one name: it means a stored part and moves as that one does. */
+export const oneNameOnly = (expr: string): { fn: 'real' | 'imag' | 'abs' | null; name: string } | null => { const m = REF.exec(expr); return m ? { fn: (m[1] as 'real' | 'imag' | 'abs' | undefined) ?? null, name: m[2] ?? m[3]! } : null; };
+/** A material: no wave, it never turns with the phase. */
+export const MATERIAL = /^eps_/;
 /** Stored results that are no waves: sizes, energies and heat as means over time, principal stresses, materials. */
 const NO_WAVE = /^(norm|mises|We$|Wm$|Q$|s[123]$|eps_)|_abs$/;
 /** A real field that is the shape of a mode: it swings with the cosine of the phase. */

@@ -5,6 +5,7 @@
 // a length, or von Mises. The length of a rotating vector is not |u| times a cosine, so a stored magnitude is never
 // animated itself: |u| is traced back to u, and von Mises to the stress components. Pure (test/wave.test.ts).
 import type { FieldData } from '@amp/spec/types';
+import { MATERIAL, ownerOf, partnerOf } from '@amp/post/pairs';
 import type { WaveMode } from './renderer2d.ts';
 
 export interface WavePart { re: FieldData; im: FieldData | null; /** component of the fields */ k: number }
@@ -53,6 +54,11 @@ export function driven(fields: readonly FieldData[]): FieldData[] {
 
 /** The wave behind a stored field: a part `<u>_re`, `<u>_im`, `<u>_abs`, the length `norm<U>` of a stored vector, `mises`, or a real mode shape. null: a real quantity. */
 export function waveOf(fields: readonly FieldData[], f: FieldData, comp: number, eigen: boolean): Wave | null {
+	// a permittivity, and its loss, turn with no phase
+	if (MATERIAL.test(f.name)) return null;
+	// the real part under the plain name, the imaginary one under another: both are needed to move either
+	const own = ownerOf(fields, f), by = own ? f : partnerOf(fields, f);
+	if (by) return { kind: 'part', parts: partsOf(own ?? f, by, comp), phase0: own ? -Math.PI / 2 : 0, base: (own ?? f).name };
 	const m = /^(.*)_(re|im|abs)$/.exec(f.name);
 	if (m) {
 		const re = mate(fields, f, `${m[1]}_re`), im = mate(fields, f, `${m[1]}_im`);

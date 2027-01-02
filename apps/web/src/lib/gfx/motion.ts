@@ -5,6 +5,7 @@
 import type { FieldData } from '@amp/spec/types';
 import { complexPart } from './complex.ts';
 import { pickStep } from './step-pick.ts';
+import { vectorPeak } from './wave.ts';
 
 /** Amplitudes of a real mode at the phase phi: its shape swings to both sides with cos phi; a component goes with it, a
  *  magnitude (a length, von Mises) has no sign and goes with |cos phi|. */
@@ -39,6 +40,15 @@ export function displacement(fields: readonly FieldData[], step: number, shown?:
 	if (shown?.endsWith('_im')) return { field: im, phase: -Math.PI / 2, re, im };
 	const phase = shown === base && inst !== undefined ? inst : largestPhase(re.data, im.data);
 	return { field: { ...rest, name: base, data: complexPart(re.data, im.data, 'inst', phase) }, phase, re, im };
+}
+
+/** The drawn vector field at the phase `at`, and the largest length it has over the period: arrows of a picture that is computed instant by instant. `shape`: a real field is the shape of a mode. */
+export function vectorAt(fields: readonly FieldData[], f: FieldData, at: number, shape: boolean): { data: Float64Array; peak: number } {
+	const m = /^(.*)_(re|im)$/.exec(f.name), of = (part: string) => (m ? (fields.find((x) => x.name === `${m[1]}_${part}` && x.physics === f.physics && x.step === f.step && x.components === f.components) ?? null) : null);
+	const im = of('im'), re = m && im ? of('re') : f, c = f.components;
+	if (!im && !shape) return { data: f.data, peak: vectorPeak(f.data, null, c) };
+	const turn = at - (m?.[2] === 'im' ? Math.PI / 2 : 0), a = Math.cos(turn), b = Math.sin(turn);
+	return { data: Float64Array.from(f.data, (_, i) => a * (re?.data[i] ?? 0) - b * (im?.data[i] ?? 0)), peak: vectorPeak(re?.data ?? im!.data, re ? (im?.data ?? null) : null, c) };
 }
 
 /** Whether a 3D result is drawn on the bent shape: a plot (`item` not null) when it has a deformation item, a field shown without one when it is the displacement itself, a part of it or its length. */

@@ -11,12 +11,15 @@ import { evalDataset, evalNodal, evalTable, type AdapterRun } from '../src/lib/r
 import { datasetShape } from '../src/lib/results/chains.ts';
 import { exprOfLabel } from '../src/lib/results/eval-pin.ts';
 import { fitting, resultNames } from '../src/lib/results/expression-names.ts';
+import { formulaNotes } from '../src/lib/results/formula-notes.ts';
+import { COUNTS, DIFFERS, NO_VALUE } from '../src/lib/results/moving.ts';
 import { componentExpr } from '../src/lib/results/plot-ops.ts';
 import { baseField, overlay2d, storedGroup } from '../src/lib/results/plot-data.ts';
 import { pictureAsk, pictureOf } from '../src/lib/gfx/dataset-picture.ts';
-import { displacement } from '../src/lib/gfx/motion.ts';
+import { atInstant } from '../src/lib/gfx/cut-values.ts';
+import { displacement, vectorAt } from '../src/lib/gfx/motion.ts';
 import { exprSteps } from '../src/lib/gfx/step-list.ts';
-import { drawnAs, waveLabel, waveOfFormula, wavePeak, waveValue } from '../src/lib/gfx/wave.ts';
+import { drawnAs, waveLabel, waveOf, waveOfFormula, wavePeak, waveValue } from '../src/lib/gfx/wave.ts';
 
 type O = Record<string, any>;
 const spec = parseYaml(readFileSync(new URL('../../../sims/sapphire-lens-in-water.yaml', import.meta.url), 'utf8')).data as O, study = spec.studies[0];
@@ -50,11 +53,38 @@ test('a formula that is not linear is computed at each instant; the phase and st
 		const c = Math.cos(phase), s = Math.sin(phase), part = (n: string) => `(${c}*solid.${n}_re - (${s})*solid.${n}_im)`;
 		finite(evalNodal(spec, e, run, { dataset: root, phase }).values!, evalNodal(spec, `${part('sxx')}*${part('syy')}`, run, { dataset: root }).values!, 1e-12, `phase ${phase}`);
 	}
-	assert.equal(evalNodal(spec, 'arg(solid.sxx)', run, { dataset: root, motion: true }).motion, null);
 	assert.equal(evalNodal(spec, 'x', run, { dataset: root, motion: true }).motion, null);
-	const size = evalNodal(spec, 'abs(solid.sxx + solid.syy)', run, { dataset: root, motion: true }).motion;
+	const size = evalNodal(spec, 'abs(solid.sxx)', run, { dataset: root, motion: true }).motion;
 	assert.ok(size?.kind === 'linear' && size.of === 'abs');
 	assert.deepEqual(evalNodal(spec, 'solid.sxx + solid.normu*(1[Pa/m])', run, { dataset: root, motion: true }).motion?.still, ['solid.normu']);
+});
+
+test('what does not move says why: amplitudes, and a root without a real value at some instant', () => {
+	const data = { ...spec, results: { ...spec.results, datasets: [...spec.results.datasets, { id: 'both', type: 'mirror', data: root, normal: [1, 0] }] } };
+	// the mirrored body with the first formula of each group: it asks the same question of its own values
+	const why = (e: string, i: number) => [evalNodal(spec, e, run, { dataset: root, motion: true }), ...(i ? [] : [evalDataset(data, 'both', e, run, { motion: true })])].map((v) => { assert.equal(v.error, undefined, e); assert.ok(v.values!.some(Number.isFinite)); return v.motion?.kind === 'none' ? v.motion.why : v.motion?.kind; });
+	for (const [i, e] of ['ac.p*conj(ac.p)/2', 'real(ac.p*conj(ac.p))/2', '(ac.p_re^2 + ac.p_im^2)/2', 'real(solid.sxx)*2', 'arg(solid.sxx)', 'abs(solid.sxx + solid.syy)'].entries()) assert.deepEqual(why(e, i), i ? [COUNTS] : [COUNTS, COUNTS], e);
+	for (const [i, e] of ['sqrt(ac.p/(1[Pa]))', 'log(ac.p/(1[Pa]))', '(ac.p/(1[Pa]))^0.5', 'log10(solid.sxx*solid.syy/(1[Pa^2]))'].entries()) assert.deepEqual(why(e, i), i ? [NO_VALUE] : [NO_VALUE, NO_VALUE], e);
+	for (const [i, e] of ['sqrt(solid.u.x^2 + solid.u.y^2)', 'solid.u.norm', 'sqrt(1 + (ac.p/(1[Pa]))^2)'].entries()) assert.deepEqual(why(e, i), i ? ['formula'] : ['formula', 'formula'], e);
+});
+
+test('slices, isosurfaces and arrows take the instant of the frame; another quantity without a value there stands still', async () => {
+	const ask = (e: string) => async (at: unknown, phase: number | null) => evalNodal(spec, e, run, { dataset: root, ...(at ? { at } : {}), ...(phase !== null ? { phase } : {}) } as never);
+	const nc = mesh.cells.domain.length, points = { cell: Int32Array.from({ length: nc }, (_, i) => i), ref: Float64Array.from({ length: 3 * nc }, (_, i) => [0.2, 0.3, 0][i % 3]!) };
+	for (const at of [undefined, points]) finite((await atInstant(ask('solid.sxx^2'), 2, true)(at)).values!, (await ask(`(cos(2)*solid.sxx_re - sin(2)*solid.sxx_im)^2`)(at, null)).values!, 1e-12, 'slice');
+	const root1 = 'sqrt(ac.p/(1[Pa]))'; assert.ok((await atInstant(ask(root1), 2, true)()).error); assert.deepEqual((await atInstant(ask(root1), 2, false)()).values, (await ask(root1)(undefined, null)).values);
+	const re = { ...field('u_re'), components: 3 as const, data: Float64Array.of(1, 0, 2), step: 0 }, im = { ...re, name: 'u_im', data: Float64Array.of(0, 1, 2) }, near = (a: Float64Array, b: number[]) => b.forEach((x, i) => assert.ok(Math.abs(a[i]! - x) < 1e-15));
+	near(vectorAt([re, im], re, 0.8, false).data, [Math.cos(0.8), -Math.sin(0.8), 2 * (Math.cos(0.8) - Math.sin(0.8))]); near(vectorAt([re, im], im, 0.8, false).data, [Math.sin(0.8), Math.cos(0.8), 2 * (Math.cos(0.8) + Math.sin(0.8))]);
+	assert.equal(vectorAt([re, im], re, 0.8, false).peak, Math.sqrt(10));
+	const real = { ...re, name: 'u' }; assert.deepEqual([...vectorAt([real], real, Math.PI, true).data], [-1, -0, -2]); assert.deepEqual([...vectorAt([real], real, 1, false).data], [1, 0, 2]);
+});
+
+test('notes under a formula, only where they apply', () => {
+	const say = (e: string) => formulaNotes(e, sol, mesh, { params: run.params });
+	assert.deepEqual(say('solid.sxx*solid.syy'), [DIFFERS]); assert.match(say('sqrt(solid.u.x^2 + solid.u.y^2)').join(), /length of the vector is solid\.u\.norm/);
+	for (const e of ['solid.sxx', MEAN, 'solid.u.norm', 'abs(solid.sxx)^2', 'sqrt(real(solid.u.x)^2 + real(solid.u.y)^2)', 'x', 'nothing', 'solid.normu', 'solid.sxx + 1[Pa]']) assert.deepEqual(say(e), [], e);
+	const half = { ...sol, fields: sol.fields.filter((f) => f.name !== 'sxx_re') };
+	assert.match(formulaNotes('2*solid.sxx', half, mesh).join(), /solid\.sxx is drawn as zero.*Write imag\(solid\.sxx\)/); assert.deepEqual(formulaNotes('imag(solid.sxx)', half, mesh), []);
 });
 
 test('the displacement goes with the instant of a frame', () => {
@@ -112,4 +142,10 @@ test('what the program writes itself uses the one name, and passes the check of 
 	const items = ['solid.sxx', 'arg(ac.p)', 'imag(solid.u.x)', 'real(ac.p*conj(ac.p))', MEAN].map((expr, i) => ({ id: `n${i}`, type: 'surface', expr }));
 	const check = validateSpec({ ...spec, results: { datasets: [{ id: 'd', type: 'solution', data: study.id }], plots: items.map((it, i) => ({ id: `p${i}`, type: 'plot2d', data: 'd', items: [it] })) } }, physicsRegistry());
 	assert.deepEqual(check.issues.filter((x) => x.pointer.startsWith('/results')).map((x) => x.message), []);
+});
+
+test('a mode with loss moves with its stored imaginary part; its permittivity never moves', () => {
+	const F = (name: string, v: number) => ({ name, unit: 'V/m', space: 'DG0', components: 1, step: 0, data: Float64Array.of(v) }) as never, fields = [F('Ex', 3), F('ExIm', 4), F('eps_r', 2), F('eps_r_im', -1)];
+	const at = (i: number, phase: number | null) => { const w = waveOf(fields, fields[i]!, 0, true); if (!w) return null; const as = drawnAs(w, phase === null ? null : { phase }); return waveValue([w.parts[0]!.re.data[0]!], [w.parts[0]!.im!.data[0]!], as.mode, as.cs); };
+	assert.deepEqual([at(0, null), at(2, 0), at(3, 0)], [3, null, null]); assert.ok(Math.abs(at(0, Math.PI / 2)! + 4) < 1e-12); assert.ok(Math.abs(at(1, null)! - 4) < 1e-12);
 });

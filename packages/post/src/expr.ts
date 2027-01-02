@@ -27,7 +27,7 @@ import { fieldOf, meshOf } from './store.ts';
 import { elementNodalOf, interpolate, locatePoints, type DerivedMode, type PointSet } from './points.ts';
 import { compNamesIn, mappedDerivative, mappedValues, sameInCopies } from './mapped.ts';
 import type { MappedSet, Space } from './space.ts';
-import { isShape, isSizeOfWave, oneName, pairOf, partOf, scalarPair, SIZE, storedName, type Pair } from './pairs.ts';
+import { isShape, isSizeOfWave, MATERIAL, oneName, pairOf, partnerOf, partOf, scalarPair, scalarPartner, SIZE, storedName, wantsBoth, type Pair } from './pairs.ts';
 import { FRESH } from '@amp/spec/fresh';
 
 const M: Dim = [1, 0, 0, 0, 0];
@@ -61,13 +61,14 @@ export interface ExprOptions {
   space?: Space | null;
   /** plots: a complex expression gives its real part instead of an error */
   real?: boolean;
-  /** the waves are turned by this phase first, f e^(j phase). `instant`: a name outside real(), imag() and arg() is the
-   *  real value at this instant, Re(f e^(j phase)), for a formula that is not linear in the fields */
+  /** the waves are turned by this phase first, f e^(j phase). `instant`: a name outside real(), imag(), abs(), arg() and conj() is
+   *  the real value at this instant, Re(f e^(j phase)), for a formula that is not linear in the fields */
   wave?: { phase: number; instant?: boolean };
 }
 
-/** How the value changes with the phase of the waves: it does not; as the fields do (linear in them); in another way. */
-export type Motion = 'none' | 'linear' | 'formula';
+/** How the value changes with the phase of the waves (DevLog-102): nothing in it moves; as the fields do (linear in them); as the
+ *  formula of the real fields at each instant; not at all, because it counts with amplitudes, as a mean over the period does. */
+export type Motion = 'none' | 'linear' | 'formula' | 'amplitudes';
 
 export interface FieldExpr {
   src: string;
@@ -81,6 +82,8 @@ export interface FieldExpr {
   /** the value has a real and an imaginary part; `evaluate` gives the real one */
   complex: boolean;
   motion: Motion;
+  /** a formula of complex products: its real part, as it stands, is another number than the formula of the real fields at phase 0 */
+  differs: boolean;
   /** a field with an imaginary part is read (without: only shapes of real modes move) */
   waves: boolean;
   /** stored sizes and means of waves: they stand still while the waves turn */
@@ -107,8 +110,9 @@ type Source =
   | { k: 'grad'; field: FieldData; comp: number; v: number | 'rho'; by: string; w?: Wave }
   | { k: 'def'; name: string };
 
-/** A wave behind a name: both stored parts, and what the name takes of it. `shape`: a real mode shape; `size`: a stored size of one. */
-type Wave = { re: FieldData | null; im: FieldData | null; as: 'both' | 're' | 'im' | 'abs' | 'size'; /** inside real(), imag(), arg() */ part: boolean };
+/** A wave behind a name: both stored parts, and what the name takes of it. `size`: a stored size of a real mode shape; `plain`: the plain name of a real part ("both" inside the
+ *  functions of a complex value). `old`: a part by its old name; `fixed`: a material, it never turns. */
+type Wave = { re: FieldData | null; im: FieldData | null; as: 'both' | 're' | 'im' | 'abs' | 'size' | 'plain'; old?: boolean; fixed?: boolean; /** inside real(), imag(), abs(), arg(), conj() */ part: boolean };
 type Values = { re: Float64Array; im: Float64Array | null };
 
 const ABS_CALL = /(?<![A-Za-z0-9_.\]])abs\s*\(\s*([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\s*\)/g;
@@ -143,26 +147,24 @@ const both = new WeakMap<FieldExpr, (ps: PointSet) => Values>();
 /** What a complex value is answered with where a number is needed. */
 export const refused = (src: string): string => { const s = src.length <= 60 ? src.trim() : '...'; return `expression "${src}" is complex, it has a real and an imaginary part: write abs(${s}) for its size or real(${s}) for its real part`; };
 
-/** Degree of an expression in the waves: 0 they do not occur, 1 linear, 2 anything else. `of`: degree of a name. */
-function degreeOf(n: ExprAst, of: (name: string) => 0 | 1 | 2): 0 | 1 | 2 {
-  const at = (x: unknown) => degreeOf(x as ExprAst, of), top = (a: number, b: number) => Math.max(a, b) as 0 | 1 | 2;
+/** Degree of an expression in the waves: 0 they do not occur, 1 linear, 2 linear plus something that stands still, 3 any other
+ *  formula of the real fields, 4 one that counts with amplitudes: a function of the complex value. `of`: degree of a name. */
+type Degree = 0 | 1 | 2 | 3 | 4;
+const AMPLITUDE = new Set(['real', 'imag', 'abs', 'arg', 'conj']);
+function degreeOf(n: ExprAst, of: (name: string) => Degree): Degree {
+  const at = (x: unknown) => degreeOf(x as ExprAst, of);
   if (n.k === 'ref') return of(n.name as string);
   if (n.k === 'neg' || n.k === 'unit') return at(n.a);
-  if (n.k === 'not') return at(n.a) ? 2 : 0;
+  const d = (n.k === 'not' ? [n.a] : n.k === 'bin' ? [n.a, n.b] : n.k === 'call' ? (n.args as ExprAst[]) : []).map(at), most = d.reduce<Degree>((a, b) => (b > a ? b : a), 0);
+  if (!most || most === 4) return most;
+  const [a, b] = d as [Degree, Degree];
   if (n.k === 'bin') {
-    const a = at(n.a), b = at(n.b);
-    if (!a && !b) return 0;
-    if (n.op === '+' || n.op === '-') return a === b ? a : 2;
-    if (n.op === '*') return a && b ? 2 : top(a, b);
-    return n.op === '/' && !b ? a : 2;
+    if (n.op === '+' || n.op === '-') return a === b || most === 3 ? most : 2;
+    if (n.op === '*') return a && b ? 3 : most;
+    return n.op === '/' && !b ? a : 3;
   }
-  if (n.k === 'call') {
-    const d = (n.args as ExprAst[]).map(at), most = d.reduce<0 | 1 | 2>(top, 0);
-    if (!most) return 0;
-    if (n.name === 'real' || n.name === 'imag' || n.name === 'conj') return most;
-    return n.name === 'if' && !d[0] && d[1] === d[2] ? d[1]! : 2;
-  }
-  return 0;
+  if (n.k === 'call') return AMPLITUDE.has(n.name as string) ? 4 : n.name === 'if' && !a ? (b === d[2] ? b : most === 3 ? 3 : 2) : 3;
+  return 3;
 }
 
 function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defsDone: Map<string, FieldExpr>, chain: string[]): FieldExpr {
@@ -177,8 +179,8 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
   const fieldsRead = new Set<string>();
   let elementValued = false;
   const partial = new Map<string, { field: string } & SolvedCells>();
-  const degree = new Map<string, 0 | 1 | 2>(), still = new Set<string>();
-  let waves = false;
+  const degree = new Map<string, Degree>(), still = new Set<string>();
+  let waves = false, old = false;
   const solvedIn = (f: FieldData): Uint8Array | null => {
     const s = o.solved?.(f);
     if (s) partial.set(`${f.physics ?? ''}.${f.name}`, { field: f.name, ...s });
@@ -217,7 +219,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     if (j < 0) throw new ExpressionError(`expression "${src0}": '${name}': component '${c}' unknown (have: ${names.map((x) => `.${x}`).join(', ') || 'none, scalar field'}${axisym ? '; axisymmetric mesh' : ''})`);
     return j;
   };
-  const anyPair = sol.fields.some((f) => f.name.endsWith('_im'));
+  const anyPair = sol.fields.some((f) => f.name.endsWith('_im')), anyPartner = sol.fields.some((f) => /(_im|Im)$/.test(f.name)), conj = wantsBoth(src0);
   /** a wave stored in two parts under `<name>_re`, `<name>_im` */
   const pairRef = (name: string): { pair: Pair; comp: number | 'norm' } | null => {
     if (!anyPair) return null;
@@ -242,21 +244,28 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     }
     if (!own) return null;
     // the parts of old names and the shapes of real modes matter only for a picture that moves, or to know that it can
-    const p = anyPair ? partOf(sol.fields, own.field) : null;
-    if (p) return { ...own, w: { ...p.pair, as: p.part } };
+    const p = anyPartner ? partOf(sol.fields, own.field) : null, fixed = MATERIAL.test(own.field.name);
+    if (p) return { ...own, w: { ...p.pair, as: p.part, old: true, fixed } };
+    const im = anyPartner ? partnerOf(sol.fields, own.field) : null;
+    if (im) return { ...own, w: { re: own.field, im, as: 'plain', fixed } };
     if (isShape(sol, own.field)) return { ...own, w: { re: own.field, im: null, as: 're' } };
     if (SIZE.test(own.field.name) && sol.steps?.kind === 'eigen' && own.field.step !== undefined && !anyPair) return { ...own, w: { re: own.field, im: null, as: 'size' } };
     return own;
   };
-  const noted = (name: string, r: { field: FieldData; comp: number | 'norm'; w?: Omit<Wave, 'part'> }, part: boolean): { w?: Wave; complex: boolean } => {
-    if (r.w?.im) waves = true;
-    degree.set(name, !r.w ? 0 : r.w.as === 'abs' || r.w.as === 'size' || r.comp === 'norm' ? 2 : 1);
+  const noted = (name: string, r0: { field: FieldData; comp: number | 'norm'; w?: Omit<Wave, 'part'> }, part: boolean): { w?: Wave; complex: boolean } => {
+    const r = r0.w?.as === 'plain' ? { ...r0, w: { ...r0.w, as: wholeOf(part) ? 'both' as const : 're' as const } } : r0;
+    const turns = !!r.w && !r.w.fixed;
+    if (turns && r.w!.im) waves = true;
+    if (turns && r.w!.old) old = true;
+    degree.set(name, !turns ? 0 : r.w!.as === 'abs' ? 4 : r.w!.as === 'size' || r.comp === 'norm' ? 3 : 1);
     if (!r.w && isSizeOfWave(r.field) && (anyPair || sol.steps?.kind === 'eigen')) still.add(name);
     const complex = r.w?.as === 'both' && r.comp !== 'norm' && (part || !o.wave?.instant);
     // the solved cells of both parts
     if (r.w?.as === 'both') for (const f of [r.w.re, r.w.im]) if (f) solvedIn(f);
     return { ...(r.w && (o.wave || r.w.as === 'both') ? { w: { ...r.w, part } } : {}), complex };
   };
+  /** the plain name of a real part is the complex quantity here */
+  const wholeOf = (part: boolean): boolean => part || conj;
 
   /** field (+ component) for a name without the d() wrapper, or null */
   const fieldRef = (name: string): { field: FieldData; comp: number | 'norm' } | null => {
@@ -276,11 +285,11 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     }
     return null;
   };
-  const scalarRef = (name: string): { value: number; unit: string; im?: number } | null => {
+  const scalarRef = (name: string, part: boolean): { value: number; unit: string; im?: number } | null => {
     const segs = name.split('.');
     const keys = [name];
     if (segs.length > 1 && (!o.physicsId || segs[0] === o.physicsId)) keys.push(segs.slice(1).join('.'));
-    for (const k of keys) if (Object.hasOwn(sol.scalars, k)) return sol.scalars[k]!;
+    for (const k of keys) if (Object.hasOwn(sol.scalars, k)) { const im = wholeOf(part) ? scalarPartner(sol.scalars, k) : null; return im === null ? sol.scalars[k]! : { ...FRESH, ...sol.scalars[k]!, im }; }
     for (const k of keys) { const p = scalarPair(sol.scalars, k); if (p) return { ...p.re, im: p.im.value }; }
     return null;
   };
@@ -288,8 +297,8 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
 
   const scope = {
     resolve: (name: string, part = false): ScopeEntry | null => {
-      // in a moving formula a name inside real(), imag(), arg() is another quantity than the same name outside
-      const key = o.wave?.instant && part ? `${name}#` : name;
+      // a name inside real(), imag(), abs(), arg(), conj() can be another quantity than the same name outside
+      const key = part && (o.wave?.instant || anyPartner) ? `${name}#` : name;
       const dm = /^__d(\d+)$/.exec(name);
       if (dm) {
         const { f, v } = dcalls[Number(dm[1])]!;
@@ -318,7 +327,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         if (!c.same) same = false;
         if (c.elementValued) elementValued = true;
         for (const x of c.partial) partial.set(`def ${name}.${x.field}`, x);
-        degree.set(name, c.motion === 'none' ? 0 : c.motion === 'linear' ? 1 : 2);
+        degree.set(name, c.motion === 'none' ? 0 : c.motion === 'linear' ? 1 : c.motion === 'formula' ? 3 : 4);
         if (c.waves) waves = true;
         for (const x of c.still) still.add(x);
         if (c.constant !== null) return { ...FRESH, kind: 'const', re: c.constant, dim: c.dim };
@@ -342,8 +351,8 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
         sources.set(key, { k: 'field', field: fr.field, comp: fr.comp, ...(w ? { w } : {}) });
         return { kind: 'field', key, dim: fieldDim(fr.field), complex, continuous: fr.field.space === 'DG0' ? !!o.smooth : !byElement(fr.field) };
       }
-      const sc = scalarRef(name);
-      if (sc && !(userParam && sc.im !== undefined)) { clash('module scalar'); const u = parseUnit(sc.unit || '1'); return { ...FRESH, kind: 'const', re: sc.value * u.factor, ...(sc.im !== undefined ? { im: sc.im * u.factor } : {}), dim: u.dim, global: true }; }
+      const sc = scalarRef(name, part);
+      if (sc && !(userParam && sc.im !== undefined)) { clash('module scalar'); const u = parseUnit(sc.unit || '1'); return { ...FRESH, kind: 'const', re: sc.value * u.factor, ...(sc.im !== undefined ? { ...FRESH, im: sc.im * u.factor } : {}), dim: u.dim, global: true }; }
       const pv = paramLookup(o.params, name);
       if (pv) return { ...FRESH, kind: 'const', re: pv.si, dim: pv.dim, global: true };
       return null;
@@ -401,7 +410,7 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     };
     /** the parts of a wave that the name asks for, turned by the phase of a moving picture */
     const waveValues = (s: Source & { k: 'field' | 'grad' }, w: Wave): Values => {
-      const phi = o.wave?.phase ?? 0, [c, d] = phi === 0 ? [1, 0] : phi === Math.PI / 2 ? [0, 1] : [Math.cos(phi), Math.sin(phi)];
+      const phi = w.fixed ? 0 : (o.wave?.phase ?? 0), [c, d] = phi === 0 ? [1, 0] : phi === Math.PI / 2 ? [0, 1] : [Math.cos(phi), Math.sin(phi)];
       const read = (f: FieldData | null, comp: number | 'norm'): Float64Array => (f ? sourceValues({ ...s, field: f, comp } as Source, '') : new Float64Array(n));
       const size = (f: (i: number) => number) => { const a = new Float64Array(n); for (let i = 0; i < n; i++) a[i] = f(i); return a; };
       if (w.as === 'size') { const a = read(w.re, s.comp); return { re: size((i) => Math.abs(c) * a[i]!), im: null }; }
@@ -478,9 +487,9 @@ function compileOn(mesh: Mesh, sol: Solution, src0: string, o: ExprOptions, defs
     return { re, im: null };
   };
   const evaluate = (ps: PointSet): Float64Array => evaluateBoth(ps).re;
-  const d = ce.constant ? 0 : degreeOf(ce.ast, (x) => degree.get(x) ?? 0);
+  const d0 = ce.constant ? 0 : degreeOf(ce.ast, (x) => degree.get(x) ?? 0), d = d0 === 3 && old ? 4 : d0;   // a product of parts by their old names counts with amplitudes too
   const out: FieldExpr = {
-    complex: ce.complex, motion: d === 0 ? 'none' : d === 1 ? 'linear' : 'formula', waves, still: [...still],
+    complex: ce.complex, differs: ce.complex && d === 3, motion: d === 0 ? 'none' : d === 1 ? 'linear' : d === 4 ? 'amplitudes' : 'formula', waves, still: [...still],
     src: src0, unit: ce.unit, dim: ce.dim, continuous: ce.continuous,
     constant: ce.constant && !ce.complex ? ce.constant.re : null, fields: [...fieldsRead], elementValued, same, evaluate, partial: [...partial.values()],
     unsolvedAt: (ps) => {

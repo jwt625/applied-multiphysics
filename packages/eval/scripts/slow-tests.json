@@ -1471,7 +1471,7 @@
   "apps/web/test/e6-camera.test.ts": 0.1,
   "apps/web/test/e6-colormap.test.ts": 0.1,
   "apps/web/test/e6-complex.test.ts": 0.1,
-  "apps/web/test/complex-names.test.ts": 1,
+  "apps/web/test/complex-names.test.ts": 1.2,
   "apps/web/test/e6-driven.test.ts": 0.1,
   "apps/web/test/e6-link.test.ts": 0.1,
   "apps/web/test/e7-providers.test.ts": 0.1,

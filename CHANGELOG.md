@@ -9,7 +9,11 @@ A result of a wave or an oscillation has one name, and plots of formulas move ov
 
 - Changed: a complex result is one quantity, such as `solid.sxx`, `solid.u.x` or `ac.p`, and no longer two entries for its real and imaginary part. A plot draws the real part. `real()`, `imag()`, `abs()`, `arg()` and `conj()` give the others. The list of names has one entry for each quantity and says so.
 - New: `arg()` in formulas, the phase in radians.
-- New: the animation over the phase works for formulas, such as the pressure in a solid `-(solid.sxx + solid.syy + solid.szz)/3`. Sums of fields turn with the phase. Products, squares and ratios are computed from the fields at 32 instants of the period, with one colour range as soon as all are computed.
+- New: the animation over the phase works for formulas, such as the pressure in a solid `-(solid.sxx + solid.syy + solid.szz)/3`. Sums of fields turn with the phase. Products, squares and ratios are computed from the real fields at 32 instants of the period, with one colour range as soon as all are computed; slices, isosurfaces and arrows go along.
+- A formula that counts with amplitudes, such as the mean over a period `ac.p*conj(ac.p)/2`, stands still. So does a root or logarithm of something that turns negative during the period. The Animate button gives the reason.
+- New: a short note under the formula of a plot where its picture is easily misread: a product, a root of squares in place of `.norm`, and a field that has an imaginary part only.
+- Fixed: `imag()`, `abs()` and `arg()` of the fields, the permittivity and the index of a mode with loss, and of a frequency with decay, use the imaginary part that is stored under another name (`eps_r_im`, `ExIm`, `fIm_0`). Before, `imag(eps_r)` gave 0. The plain name stays the real part, and the field of such a mode now moves with both parts.
+- Fixed: the mean temperature beside a periodic one can be used at every frequency, as in `ht.T + ht.T_mean`. Before, it was there at the first one only.
 - Changed: a maximum, an integral, a value at a point or a table of a complex result ends with a message that names `abs()` and `real()`.
 - Fixed: two plots of "Sound that changes from a lithium niobate strip into a silicon strip" show the bent shape. Before, they could not read the displacement.
 - Names that end in `_re`, `_im` or `_abs` keep working in model files and links, with the same numbers.

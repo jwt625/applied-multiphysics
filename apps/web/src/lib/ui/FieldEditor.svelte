@@ -22,6 +22,8 @@
 	const from = nameSource();
 	/** the names that the field takes: of results, or those of a parameter formula */
 	const results = $derived(from && takesResults(f) ? from.results(f.pointer) : undefined), formula = from?.formula();
+	/** how the picture of this formula is to be read, when that is easily taken wrongly */
+	const notes = $derived(results && typeof f.value === 'string' ? (from?.notes?.(f.pointer, f.value) ?? []) : []);
 	/** the formula has a dimension of its own, such as `2*w` with a length w */
 	const withUnit = (t: string) => { const u = /^= \S+ ?(.*) \(SI\)$/.exec(resolve(t))?.[1]; return !!u && u !== '1'; };
 	const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
@@ -116,12 +118,14 @@
 			<TextCommit mono names={results ?? (list ? formula : undefined)} quiet={!results} value={shownText(f.value, isList, list)} tip={`${f.description ?? f.key}\n${hint ? hint : isList ? list?.point ? `points such as [1 mm, 2 mm], [3 mm, 4 mm]${list.dim === 'm' ? '; a bare number is in m' : ''}` : list && !['1', '*'].includes(list.dim) ? `a list such as 1, 2, 5 ${list.dim}; bare numbers alone are in ${list.dim}` : 'a list such as 1, 2, 5 or [a, 2*a]' : isObj(f.schema.additionalProperties) && f.schema.additionalProperties.type === 'array' ? 'such as {name: [1, -1]}' : isObj(f.schema.additionalProperties) ? 'such as {name: value}' : 'a word, or a list such as [a, b]'}${issue ? `\n${issue}` : ''}`} invalid={!!issue} oncommit={(s) => onset(f.pointer, structureFromText(s, isList, list))} />
 		{/if}
 	</span>
+	{#each notes as t}<span class="about">{t}</span>{/each}
 </div>
 {/if}
 
 <style>
 	.row { display: grid; grid-template-columns: var(--lab, 112px) minmax(0, 1fr); gap: 6px; align-items: center; min-height: 24px; }
 	.k { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.about { grid-column: 2; font-size: 11px; color: var(--ink-2); }
 	/* not filled in yet is no error */
 	.open { --crit: var(--warn); }
 	.bad .k { color: var(--crit); }

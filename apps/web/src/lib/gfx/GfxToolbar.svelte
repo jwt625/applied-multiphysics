@@ -30,7 +30,7 @@
 		drawing = null, drawNo = '', ondraw,
 		s, v, m2, rev, compact, low, is3d, other, has3d, camNow, roi, mirrorNo, mirrored, mirrorTip, wire, onmirror, active, onlevel, onlist, saved, onsavecam, onresetcam, ondropcam,
 		words = {}, cb, g2, grp, plots, plotText, stored = '', onplot, cmUser, map, shownExpr, sol, field, drawable, exprName, fieldLabel, saveQuick, names, cx, entryKey, pair, onpart, stepWord, stepsHere, stepShown, stepsNamed, stepLabel, onstep, onsetting,
-		scaleUser, ruleShown, ownRange, compShown, canAnimate, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
+		scaleUser, ruleShown, ownRange, compShown, canAnimate, animNo, animOn, ontoggle, contours, band, bandNo, lines, hasS, hasBands, hasFF, rawNo, rawHelp,
 		turn, onturn, dirs, arr, onarr, nodal, isoNo, hasDisp, dispPhase, deform, autoScale, parallel, onparallel, grid, ongrid, undeformed, onundeformed,
 		mode = $bindable(), frameAll = $bindable(), wireUser = $bindable(), fit = $bindable(), cmPick = $bindable(), cmRev = $bindable(), axes = $bindable(), tool = $bindable(),
 		fieldKey = $bindable(), part = $bindable(), phase = $bindable(), playing = $bindable(), compUser = $bindable(), ruleUser = $bindable(), scalePick = $bindable(),
@@ -47,7 +47,7 @@
 		exprName: string | null; fieldLabel: string; /** plain names of the fields */ words?: Readonly<Record<string, string>>; saveQuick: () => void; names: string[]; cx: { entries: string[]; groups: Map<string, unknown> }; entryKey: string; pair: unknown; onpart: () => void;
 		/** what the steps are called */ stepWord: string; /** steps the picture can show */ stepsHere: number[]; /** step that is drawn */ stepShown: number; /** steps the plot names */ stepsNamed: number[]; stepLabel: (i: number) => string; onstep: (i: number) => void;
 		/** lead to the setting of the drawn plot: a field of the item with the colours, 'contour' */ onsetting: (key: string) => void; scaleUser: ScaleMode; ruleShown: RangeRule; /** the plot states the ends of its range */ ownRange: boolean; compShown: number;
-		canAnimate: boolean; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
+		canAnimate: boolean; /** why the shown quantity does not move over a period */ animNo: string; animOn: boolean; ontoggle: () => void; contours: boolean; band: { rel: number; tip: string } | null; bandNo: string; /** field lines the shown field has */ lines: { name: string; help: string } | null;
 		hasS: boolean; hasBands: boolean; hasFF: boolean; rawNo: string; rawHelp: string;
 		/** the section turned about the axis, and why it is not possible */ turn: { on: boolean; no: string }; onturn: () => void;
 		/** periodic directions of the model, and the copies that are drawn */ dirs: number; arr: { on: boolean; counts: number[]; phase: ArrayPhase; stated: boolean; tip: string; error: string }; onarr: (v: { on: boolean; counts: number[]; phase: ArrayPhase }) => void;
@@ -225,7 +225,7 @@
 					{/if}
 				</select></span>
 			{/if}
-			<Tool icon="animate" name={animOn ? 'End the animation' : 'Animate'} key={animOn ? '' : 'Space'} no={none || (canAnimate ? '' : 'nothing moves here')} on={animOn} onclick={ontoggle} />
+			<Tool icon="animate" name={animOn ? 'End the animation' : 'Animate'} key={animOn ? '' : 'Space'} tip={animNo ? `no movement over a period: ${animNo}` : ''} no={none || (canAnimate ? '' : animNo || 'nothing moves here')} on={animOn} onclick={ontoggle} />
 			<PopTool icon="linegraph" name="Curves" tip="S-parameters, bands, far field" no={none || (hasS || hasBands || hasFF ? '' : 'none in this model')} on={inset !== 'none'} help="S-parameters of the ports against frequency, in dB or as a phase. Band diagram: frequencies of the modes along the path of wave vectors. Far field: scattering width in 2D against the angle, at the shown frequency.">
 				{#snippet children(close)}{#each curves as [k, t, has] (k)}<button disabled={!has} class:on={inset === k} onclick={() => { inset = inset === k ? 'none' : k; close(); }}>{t}</button>{/each}{/snippet}
 			</PopTool>

@@ -25,7 +25,7 @@ import { refinePattern } from './refine.mjs';
 import { facetSides, notDefinedText } from './defined.ts';
 import type { PlaneDataset } from './plane.ts';
 import { azimuthalOrder } from './mapped.ts';
-import { scalarPair } from './pairs.ts';
+import { scalarPair, scalarPartner, wantsBoth } from './pairs.ts';
 import { imageOf, sweepRule, type Space } from './space.ts';
 import { FRESH } from '@amp/spec/fresh';
 
@@ -321,13 +321,16 @@ export function evalGlobal(sol: Solution | null, expr: string, o: Pick<ExprOptio
   const scalars = sol?.scalars ?? {};
   const pv = (name: string) => paramLookup(o.params, name);
   const stepped = o.step !== undefined && !!sol && scalarPerStep(sol);
+  const both = wantsBoth(expr);
   const c = compileExpression(expr, {
-    resolve: (name: string) => {
+    resolve: (name: string, part = false) => {
+      // the partner that holds the imaginary part of a plain name counts inside real(), imag(), abs(), arg() and conj()
+      const im = (k: string, factor: number) => { const q = part || both ? scalarPartner(scalars, k) : null; return q === null ? {} : { im: q * factor }; };
       const segs = name.split('.');
       for (const k of [name, ...(segs.length > 1 && (!o.physicsId || segs[0] === o.physicsId) ? [segs.slice(1).join('.')] : [])]) {
         const ks = stepped ? `${k}_${o.step}` : null;
-        if (ks && Object.hasOwn(scalars, ks)) { const s = scalars[ks]!, u = parseUnit(s.unit || '1'); return { kind: 'const', re: s.value * u.factor, dim: u.dim, global: true }; }
-        if (Object.hasOwn(scalars, k)) { const s = scalars[k]!, u = parseUnit(s.unit || '1'); return { kind: 'const', re: s.value * u.factor, dim: u.dim, global: true }; }
+        if (ks && Object.hasOwn(scalars, ks)) { const s = scalars[ks]!, u = parseUnit(s.unit || '1'); return { ...FRESH, kind: 'const', re: s.value * u.factor, ...im(ks, u.factor), dim: u.dim, global: true }; }
+        if (Object.hasOwn(scalars, k)) { const s = scalars[k]!, u = parseUnit(s.unit || '1'); return { ...FRESH, kind: 'const', re: s.value * u.factor, ...im(k, u.factor), dim: u.dim, global: true }; }
       }
       const p = pv(name);
       // a value stored in two parts; a parameter of that bare name keeps it

@@ -12,7 +12,7 @@
 import type { Mesh, Solution } from '@amp/spec/types';
 import { parseEntityId, resolveQuantity, resultsOf, singleStep, units, type DatasetNode, type EvalGroup, type EvalItem, type ScopeValue, type TableNode } from '@amp/spec';
 import {
-	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, outermost, type ExprOptions, solutionSteps, NODE_REF, mapToPhysical,
+	cutLine, cutPoints, edgeDataset, evalAverage, evalGlobal, evalIntegral, evalMax, evalMeasure, evalMin, evalPoint, scalarPerStep, compileFieldExpr, oneNameOnly, type ExprOptions, solutionSteps, NODE_REF, mapToPhysical,
 	sideNotes, bodySurface, phaseSlope, buildSpace, spaceBox, cellPeriods, flatBody, lineIn, locateIn, planeIn,
 	facetSides, facetsOfBoundaries, notDefinedText, solvedCells,
 	type CutPointsDataset, type EdgeDataset, type LineDataset, type PointSet, type Region, type EvalResult, type SolvedOf, type SolvedUse,
@@ -22,6 +22,7 @@ import { NPC, nCells } from '@amp/physics/common/mesh';
 import { NOT_SELECTED, notSolvedText, type AdhocRequest, type CellMeta, type CellPoints, type DatasetValues, type Moving, type NodalValues, type ParamMap, type ResultTable, type TableColumn, type TableRow } from './api.ts';
 export { NOT_SELECTED };
 import { FRESH } from '@amp/spec/fresh';
+import { COUNTS, NO_VALUE } from './moving.ts';
 
 /** A run as the adapter sees it (the worker and Node hosts hold the arrays). */
 export interface AdapterRun { key: string; solution: Solution; mesh: Mesh; params: ParamMap; studies: string[]; label: string }
@@ -590,19 +591,47 @@ function cellsWith(f: { unsolvedAt(ps: PointSet): Uint8Array | null }, mesh: Mes
 	return off ? off.map((x) => 1 - x) : null;
 }
 
+/** Instants of one period that a formula is computed at. */
+export const INSTANTS = 32;
+
+/** At most `max` points of a set, spread over it. */
+function some(ps: PointSet, max: number): PointSet {
+	const st = Math.ceil(ps.n / max);
+	if (st <= 1) return ps;
+	const n = Math.floor((ps.n - 1) / st) + 1, d = ps.mesh.dim;
+	const take = <T extends Float64Array | Int32Array>(a: T, w: number): T => { const out = new (a.constructor as new (n: number) => T)(w * n); for (let i = 0; i < n; i++) for (let k = 0; k < w; k++) out[w * i + k] = a[w * st * i + k]!; return out; };
+	const D = ps.map?.space.dim ?? d, M = ps.map;
+	return {
+		...FRESH, mesh: ps.mesh, n, x: take(ps.x, d), cell: take(ps.cell, 1), ref: take(ps.ref, 3), ...(ps.facets ? { facets: take(ps.facets, 2) } : {}), ...(ps.normal ? { normal: take(ps.normal, D) } : {}), ...(ps.tangent ? { tangent: take(ps.tangent, D) } : {}),
+		...(M ? { map: { space: M.space, X: take(M.X, D), outer: take(M.outer, 1), inner: take(M.inner, 1), phi: M.phi && take(M.phi, 1) } } : {}),
+	};
+}
+
 /**
  * How the value of a formula moves with the phase of the waves in it (DevLog-102). Linear in the fields: its parts at the
  * points (SI), value = re cos(phi) - im sin(phi); they are the formula at phase 0 and, with the sign turned, a quarter period on.
- * Otherwise it has to be computed at each instant. null: nothing in it moves.
+ * A product or ratio of fields has to be computed at each instant, where it has a real value at all of them. A formula that
+ * counts with amplitudes stands still. null: nothing in it moves.
  */
 export function movingOf(sol: Solution, expr: string, ps: PointSet, o: ExprOptions & { mesh: Mesh }): Moving | null {
-	const how = { ...o, real: true, space: ps.map?.space ?? null }, out = outermost(expr), whole = compileFieldExpr(sol, expr, how);
-	// the phase itself is a number of the whole wave, not a value at an instant
-	if (whole.motion === 'none' || out.fn === 'arg') return null;
-	const inner = out.fn ? compileFieldExpr(sol, out.inner, how) : whole, by = inner.complex || !out.fn ? inner : whole;
-	if (by.motion !== 'linear') return { kind: 'formula', still: whole.still };
-	const src = by === inner ? out.inner : expr, at = (phase: number) => compileFieldExpr(sol, src, { ...how, wave: { phase } }).evaluate(ps);
-	return { kind: 'linear', of: by === inner && out.fn ? 'abs' : 'part', re: Float64Array.from(at(0)), im: by.waves ? at(Math.PI / 2).map((x) => -x) : null, still: whole.still };
+	const how = { ...o, real: true, space: ps.map?.space ?? null }, whole = compileFieldExpr(sol, expr, how), still = whole.still;
+	if (whole.motion === 'none') return null;
+	// a part or the size of one field means that field in motion, as the stored part of the old names does
+	const one = oneNameOnly(expr), size = one?.fn === 'abs', src = size ? one.name : expr, by = one?.fn ? compileFieldExpr(sol, one.name, how) : whole;
+	if (by.motion === 'linear') {
+		const at = (phase: number) => compileFieldExpr(sol, src, { ...how, wave: { ...FRESH, phase } }).evaluate(ps);
+		return { kind: 'linear', of: size ? 'abs' : 'part', re: Float64Array.from(at(0)), im: by.waves ? at(Math.PI / 2).map((x) => -x) : null, still };
+	}
+	if (whole.motion === 'amplitudes') return { kind: 'none', why: COUNTS, still };
+	const few = some(ps, 4000), now = whole.evaluate(few);
+	try {
+		// the opposite phase first: there a root fails at once
+		for (let k = 0; k < INSTANTS; k++) {
+			const v = compileFieldExpr(sol, expr, { ...how, wave: { ...FRESH, phase: (2 * Math.PI * ((k * 9 + 16) % INSTANTS)) / INSTANTS, instant: true } }).evaluate(few);
+			if (v.some((x, i) => !Number.isFinite(x) && Number.isFinite(now[i]!))) return { kind: 'none', why: NO_VALUE, still };
+		}
+	} catch { return { kind: 'none', why: NO_VALUE, still }; }
+	return { kind: 'formula', differs: whole.differs, still };
 }
 
 export function evalDataset(spec: unknown, id: string, expr: string | null, run: AdapterRun, o: { step?: number | 'last' | 'first'; unit?: string; memo?: DatasetMemo; more?: readonly string[]; open?: boolean; bodies?: Uint8Array; motion?: boolean; phase?: number } = {}): DatasetValues {
@@ -644,7 +673,7 @@ export function evalDataset(spec: unknown, id: string, expr: string | null, run:
 	for (let i = 0; i < ps.n; i++) if (ps.cell[i]! < 0) out.outside.push(i);
 	if (expr === null) return out;
 	try {
-		const r = evalPoint(sol, expr, ps, o.phase !== undefined ? { ...how, wave: { phase: o.phase, instant: true } } : how);
+		const r = evalPoint(sol, expr, ps, o.phase !== undefined ? { ...how, wave: { ...FRESH, phase: o.phase, instant: true } } : how);
 		const disp = displayOf(r.dim, r.unit, o.unit);
 		out.values = r.values.map(disp.conv);
 		if (ps.map?.space.arrays.length) out.turn = phaseSlope(ps.map.space, sol, step);
@@ -706,7 +735,7 @@ export function evalNodal(spec: unknown, expr: string, run: AdapterRun, o: { ste
 	try {
 		const pid = study ? physicsIdOf(ix, study) : undefined;
 		const how = { mesh, params: run.params, step, real: true, ...(o.at ? { smooth: true } : {}), ...(study ? { solved: solvedOf(spec, mesh, study, 'map') } : {}), ...(pid ? { physicsId: pid } : {}) };
-		const f = compileFieldExpr(sol, expr, o.phase !== undefined ? { ...how, wave: { phase: o.phase, instant: true } } : how), ps = o.at ? pointsIn(mesh, o.at) : nodePoints(mesh), v = f.evaluate(ps);
+		const f = compileFieldExpr(sol, expr, o.phase !== undefined ? { ...how, wave: { ...FRESH, phase: o.phase, instant: true } } : how), ps = o.at ? pointsIn(mesh, o.at) : nodePoints(mesh), v = f.evaluate(ps);
 		const disp = displayOf(f.dim, f.unit, o.unit);
 		return { values: v.map(disp.conv), space, unit: disp.unit, siUnit: f.unit, continuous: f.continuous, step, meshHash: mesh.hash, ...(o.motion ? { motion: movingOf(sol, expr, ps, how) } : {}) };
 	} catch (e) { return fail(msg(e), step); }
