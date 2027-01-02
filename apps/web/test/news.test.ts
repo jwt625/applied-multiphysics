@@ -11,10 +11,12 @@ import { isKnown } from '../src/lib/guide/steps.ts';
 const at = (f: string) => new URL(f, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
 
 test('every entry belongs to a release and is short', () => {
-	const log = read('../../../CHANGELOG.md'), section = (v: string) => log.split(/^## /m).find((x) => x.startsWith(`${v} - `)) ?? '';
+	const log = read('../../../CHANGELOG.md'), section = (v: string) => log.split(/^## /m).find((x) => x.startsWith(v ? `${v} - ` : 'Unreleased')) ?? '', now = (JSON.parse(read('../package.json')) as { version: string }).version;
 	const released = new Map([...log.matchAll(/^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/gm)].map((m) => [m[1]!, m[2]!]));
 	for (const e of ENTRIES) {
-		assert.equal(released.get(e.version), e.date, `${e.version}: version and date as in CHANGELOG.md`);
+		// the entry of the release that is being prepared: its lines still stand under "Unreleased"
+		const ahead = e === ENTRIES[0] && !released.has(e.version) && later(e.version, now);
+		if (!ahead) assert.equal(released.get(e.version), e.date, `${e.version}: version and date as in CHANGELOG.md`);
 		assert.ok(e.title.length <= 48, `${e.version}: title of ${e.title.length} characters, at most 48`);
 		assert.ok(e.short.length <= 90, `${e.version}: short line of ${e.short.length} characters, at most 90`);
 		assert.ok(e.items.length >= 1 && e.items.length <= 3, `${e.version}: one to three items`);
@@ -23,7 +25,7 @@ test('every entry belongs to a release and is short', () => {
 			assert.ok(x.text.length <= 110, `${x.title}: text of ${x.text.length} characters, at most 110`);
 			assert.ok(!x.to || x.to.name.length <= 24, `${x.title}: link of at most 24 characters`);
 			// it came with this version, not with another one
-			assert.ok(x.log.length >= 20 && section(e.version).includes(x.log), `${x.title}: "${x.log}" stands under ${e.version} in CHANGELOG.md`);
+			assert.ok(x.log.length >= 20 && section(ahead ? '' : e.version).includes(x.log), `${x.title}: "${x.log}" stands under ${ahead ? 'Unreleased' : e.version} in CHANGELOG.md`);
 			const sim = x.to && 'page' in x.to ? /[?&]sim=([^&#]+)/.exec(x.to.page)?.[1] : undefined;
 			if (sim) statSync(at(`../../../sims/${sim}.yaml`));
 		}
@@ -31,14 +33,12 @@ test('every entry belongs to a release and is short', () => {
 	for (let i = 1; i < ENTRIES.length; i++) assert.ok(later(ENTRIES[i - 1]!.version, ENTRIES[i]!.version), 'newest first');
 });
 
-test('films: of the newest entry only, each with its still, none left over, small together', () => {
-	const dir = at('../static/previews/new/'), films = ENTRIES[0]!.items.flatMap((x) => (x.film ? [x.film] : []));
-	assert.ok(films.length <= 3);
-	for (const e of ENTRIES.slice(1)) assert.ok(e.items.every((x) => !x.film), `${e.version}: films of older entries are not shown, remove them`);
+test('films: each with its still and of one entry only, none left over, small', () => {
+	const dir = at('../static/previews/new/'), films = ENTRIES.flatMap((e) => e.items.flatMap((x) => (x.film ? [x.film] : [])));
+	assert.equal(new Set(films).size, films.length, 'each film belongs to one entry: a changed one needs a new name, browsers keep the old file for a week');
 	const files = readdirSync(dir).filter((f) => !f.startsWith('.'));
 	assert.deepEqual(files.sort(), films.flatMap((f) => [`${f}.mp4`, `${f}.webp`]).sort());
-	const kb = files.reduce((s, f) => s + statSync(new URL(f, dir)).size / 1000, 0);
-	assert.ok(kb <= 1000, `${kb} kB`);
+	for (const f of files) { const kb = statSync(new URL(f, dir)).size / 1000; assert.ok(kb <= (f.endsWith('.webp') ? 40 : 250), `${f}: ${kb} kB`); }
 });
 
 test('who gets it: once per missed version, after the guide for a first visitor', () => {

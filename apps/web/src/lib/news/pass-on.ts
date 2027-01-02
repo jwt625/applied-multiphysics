@@ -43,6 +43,26 @@ export function passWheel(first: WheelEvent, box: Element | undefined): void {
 	wheelOn(first, box);
 	addEventListener('wheel', next, { capture: true, passive: false });
 }
+/** One finger that goes sideways over the box: `turn` gets 1 for a movement to the left, which brings what comes after, or -1. */
+export function sideways(start: TouchEvent, turn: (way: 1 | -1) => void): void {
+	const on = start.target, t = start.touches[0];
+	if (!on || !t || start.touches.length > 1) return;
+	const end = () => { on.removeEventListener('touchmove', move as EventListener); on.removeEventListener('touchend', end); on.removeEventListener('touchcancel', end); };
+	const move = (e: TouchEvent) => {
+		const f = [...e.touches].find((q) => q.identifier === t.identifier);
+		if (!f || e.touches.length > 1) { end(); return; }
+		const dx = t.clientX - f.clientX, dy = t.clientY - f.clientY;
+		if (Math.hypot(dx, dy) < 10) return;
+		if (!level(dx, dy)) { end(); return; }
+		if (e.cancelable) e.preventDefault();
+		if (Math.abs(dx) >= 40) { end(); turn(dx > 0 ? 1 : -1); }
+	};
+	on.addEventListener('touchmove', move as EventListener, { passive: false });
+	on.addEventListener('touchend', end);
+	on.addEventListener('touchcancel', end);
+}
+/** a movement is meant sideways */
+export const level = (dx: number, dy: number): boolean => Math.abs(dx) > 1.5 * Math.abs(dy);
 /** Watches one finger from its touch on the box. `begin` is asked once it has moved like a swipe: true = the page gets it. */
 export function passSwipe(start: TouchEvent, box: Element | undefined, begin: (dx: number, dy: number) => boolean): void {
 	const on = start.target, t = start.touches[0];

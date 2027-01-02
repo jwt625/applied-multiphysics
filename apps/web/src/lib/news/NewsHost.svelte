@@ -17,7 +17,7 @@
 	let acted = 0, timer: ReturnType<typeof setInterval> | undefined;
 	const due = (ended: boolean) => (!calmPage(page.route.id) || guideFor(pageOf(page.route.id, location.search, location.hash)) ? [] : missedHere(ended));
 	const calm = (ms: number) => performance.now() - acted > ms && document.visibilityState === 'visible' && !bench.busy && !navigating.to
-		&& !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu:not(button), button.back, [data-asks]') && !document.activeElement?.matches('input, textarea, select, [contenteditable]');
+		&& !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu:not(button), button.back, [data-asks], [data-new-version]') && !document.activeElement?.matches('input, textarea, select, [contenteditable]');
 	/** the stills are there before the box is, so it opens whole; on a very slow connection it does not wait for ever */
 	const stills = (e: Entry | undefined) => Promise.race([new Promise((r) => setTimeout(r, 5000)), Promise.all((e?.items ?? []).map((x) => { if (!x.film) return null; const i = new Image(); i.src = asset(`previews/new/${x.film}.webp` as Parameters<typeof asset>[0]); return i.decode().catch(() => null); }))]);
 	async function open(list: readonly Entry[], still = () => true) {
