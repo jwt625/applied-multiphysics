@@ -1,6 +1,6 @@
 // What a returning visitor sees after a deploy: the old build, then the new one at the same address, service worker on.
 // Usage, from the repo root: node .claude/skills/release-site/scripts/sw-update.mts <old build> <new build> <free port> "<text only the new version shows>"
-// Both are build folders made with BASE_PATH=/applied-multiphysics. ok = the first visit after the deploy shows the new page and it works,
+// Both are build folders of the site (root, no BASE_PATH). ok = the first visit after the deploy shows the new page and it works,
 // for somebody who was here once and for somebody who was here twice, and the page opens without a connection. Until 0.3.15 the worker showed the
 // stored page first: with such an old build give --old-worker, which judges the second visit only.
 import { createServer } from 'node:http';
@@ -16,7 +16,7 @@ const { chromium } = createRequire(resolve('apps/web/package.json'))('playwright
 const { createPagesServer } = await import(pathToFileURL(resolve('deploy/serve.mjs')).href);
 const root = process.env.PLAYWRIGHT_BROWSERS_PATH ?? `${process.env.HOME}/Library/Caches/ms-playwright`;
 const shell = () => { const v = readdirSync(root).filter((x) => x.startsWith('chromium_headless_shell-')).sort().at(-1)!, s = readdirSync(`${root}/${v}`).find((x) => x.startsWith('chrome'))!; return `${root}/${v}/${s}/${readdirSync(`${root}/${v}/${s}`).find((x) => /^(chrome-)?headless.shell$/.test(x))}`; };
-const BASE = '/applied-multiphysics/', url = `http://127.0.0.1:${port}${BASE}`;
+const BASE = '/', url = `http://127.0.0.1:${port}${BASE}`;
 const old = createPagesServer(resolve(oldDir)), neu = createPagesServer(resolve(newDir));
 let now = old;
 const server = createServer((q, r) => { now.emit('request', q, r); });

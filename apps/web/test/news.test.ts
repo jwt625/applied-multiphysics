@@ -11,7 +11,7 @@ import { isKnown } from '../src/lib/guide/steps.ts';
 const at = (f: string) => new URL(f, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
 
 /** Releases without a page in the box: small updates, such as a single repair (owner, 2027-01-01). To leave one out is a decision. */
-const WITHOUT = ['0.3.16'];
+const WITHOUT = ['0.3.16', '0.3.19'];
 
 test('every entry belongs to a release and is short', () => {
 	const log = read('../../../CHANGELOG.md'), section = (v: string) => log.split(/^## /m).find((x) => x.startsWith(v ? `${v} - ` : 'Unreleased')) ?? '', now = (JSON.parse(read('../package.json')) as { version: string }).version;

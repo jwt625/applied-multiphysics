@@ -2,7 +2,7 @@
 // The parts of README.md that the About page shows, so that its text and counts have one source (test/readme.test.ts
 // checks the counts). Only the Markdown that README.md uses: paragraphs, tables, lists, code blocks, links, code, bold.
 export const REPO_URL = 'https://github.com/jwt625/applied-multiphysics';
-export const SITE_URL = 'https://outside5sigma.com/applied-multiphysics';
+export const SITE_URL = 'https://multiphys.app';
 
 /** `href`: full address, or a path of this site that starts with '/' */
 export interface Inline { text: string; href?: string; style?: 'code' | 'bold' }

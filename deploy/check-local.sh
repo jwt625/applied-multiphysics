@@ -1,13 +1,17 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Runs the Worker with its static assets on this machine (Cloudflare's own runtime) and checks every kind of request.
-# Build first: BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build. Usage: sh deploy/check-local.sh [port]
+# Wrangler builds the site first (wrangler.toml). Usage: sh deploy/check-local.sh [port]
 cd "$(dirname "$0")" || exit 1
-port=${1:-48321}; u=http://127.0.0.1:$port; b=/applied-multiphysics; log=$(mktemp)
+port=${1:-48321}; u=http://127.0.0.1:$port; b=; log=$(mktemp)
 export WRANGLER_SEND_METRICS=false CI=1
-pnpm dlx wrangler@4.152.0 dev --local --port "$port" --ip 127.0.0.1 > "$log" 2>&1 & pid=$!
-trap 'pkill -P $pid 2>/dev/null; kill $pid 2>/dev/null; rm -f "$log"' EXIT
-i=0; until curl -s -o /dev/null "$u$b/"; do i=$((i+1)); [ $i -lt 60 ] || { tail -20 "$log"; echo "FAIL: did not start"; exit 1; }; sleep 1; done
+pid=; stop() { [ -z "$pid" ] || { pkill -P $pid 2>/dev/null; kill $pid 2>/dev/null; wait $pid 2>/dev/null; }; pid=; }
+trap 'stop; rm -f "$log"' EXIT
+start() { # host name that the Worker sees
+	pnpm dlx wrangler@4.152.0 dev --local --host "$1" --port "$port" --ip 127.0.0.1 > "$log" 2>&1 & pid=$!
+	i=0; until curl -s -o /dev/null "$u/"; do i=$((i+1)); [ $i -lt 90 ] || { tail -20 "$log"; echo "FAIL: did not start"; exit 1; }; sleep 1; done
+}
+start multiphys.app
 bad=0
 is() { # name, path, expected status, pattern the headers must hold, [request header]
 	h=$(curl -s -o /dev/null -D - ${5:+-H "$5"} "$u$2" | tr -d '\r')
@@ -16,7 +20,6 @@ is() { # name, path, expected status, pattern the headers must hold, [request he
 }
 js=$(curl -s "$u$b/" | grep -o "$b/_app/immutable/entry/start\.[^\"]*\.js" | head -1)
 mp4=$(ls ../apps/web/static/previews/banner/*.mp4 | head -1); mp4=$b/previews/banner/${mp4##*/}
-is 'no slash goes to the slash' "$b?sim=x" '30[17]' "^location: .*$b/\?sim=x"
 is 'landing' "$b/" 200 '^cache-control: public, max-age=0, must-revalidate, no-transform'
 is 'landing is isolated' "$b/" 200 '^cross-origin-embedder-policy: require-corp$'
 is 'page without .html' "$b/about" 200 '^content-type: text/html'
@@ -29,4 +32,11 @@ is 'video by range' "$mp4" 206 '^content-range: bytes 0-99/' 'Range: bytes=0-99'
 is 'video policy' "$mp4" 206 '^cross-origin-resource-policy: same-origin$' 'Range: bytes=0-99'
 is 'missing page' "$b/nope" 404 '.'
 is 'missing code' "$b/_app/immutable/nope.js" 404 '.'
+stop
+start outside5sigma.com
+o=/applied-multiphysics
+is 'former address' "$o" 302 '^location: https://multiphys.app/$'
+is 'former address, query kept' "$o/workbench?sim=x" 302 '^location: https://multiphys.app/workbench\?sim=x$'
+is 'former service worker is replaced' "$o/service-worker.js" 200 '^content-type: text/javascript'
+is 'former address gives the version' "$o/_app/version.json" 200 '^content-type: application/json'
 [ $bad = 0 ] && echo 'all good'; exit $bad

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Base-path verification (DevLog-017): serves build/ (made with BASE_PATH, and VITE_AMP_HOOKS=1 for the solve check) with
+// Base-path verification (DevLog-017): serves build/ (made with the same BASE_PATH, none for the site, and VITE_AMP_HOOKS=1 for the solve check) with
 // deploy/serve.mjs (Cloudflare Pages _headers / _redirects semantics) on a free uncommon port, then checks:
 // redirects and headers over HTTP; the CSP <meta> hashes against every inline script; in headless Chromium the
 // workbench and two Play views: no failed or >= 400 requests, crossOriginIsolated, service worker scope = base,
 // SW cache keys under the base, internal links under the base, a solve (Play), and a reload served by the SW.
 // Results to logs/D1-base-check-<ts>.json, one PNG per view to <outDir>.
-// Usage: BASE_PATH=/applied-multiphysics node scripts/base-check.ts <outDir> [port]
+// Usage: [BASE_PATH=/name] node scripts/base-check.ts <outDir> [port]
 import { createHash } from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright-core';
 import { createPagesServer } from '../../../deploy/serve.mjs';
 
-const BASE = process.env.BASE_PATH ?? '/applied-multiphysics';
+const BASE = process.env.BASE_PATH ?? '';
 const out = process.argv[2] ?? 'shots';
 const port = Number(process.argv[3] ?? 47417);
 const build = new URL('../build/', import.meta.url).pathname;
@@ -34,14 +34,16 @@ const get = async (p: string) => { const r = await fetch(origin + p, { redirect:
 
 // ---- HTTP: redirects and headers
 {
+	if (BASE) {
 	const root = await get('/');
 	check('/ -> 302 base/', root.status === 302 && root.h.get('location') === `${BASE}/`, { status: root.status, location: root.h.get('location') });
 	const bare = await get(BASE);
 	check('base without slash -> redirect to base/ (Pages; the Worker answers 301 first)', [301, 308].includes(bare.status) && bare.h.get('location') === `${BASE}/`, { status: bare.status, location: bare.h.get('location') });
+	}
 	const page = await get(`${BASE}/`);
 	const iso = { coop: page.h.get('cross-origin-opener-policy'), coep: page.h.get('cross-origin-embedder-policy'), corp: page.h.get('cross-origin-resource-policy'), csp: page.h.get('content-security-policy') };
 	check('base/ 200 with COOP/COEP/CORP and frame-ancestors', page.status === 200 && iso.coop === 'same-origin' && iso.coep === 'require-corp' && iso.corp === 'same-origin' && !!iso.csp?.includes("frame-ancestors 'none'"), iso);
-	const js = /(\/[^"]*\/_app\/immutable\/[^"]+\.js)"/.exec(page.body)?.[1] ?? '';
+	const js = /((?:\/[^"]*)?\/_app\/immutable\/[^"]+\.js)"/.exec(page.body)?.[1] ?? '';
 	const a = await get(js);
 	const cc = a.h.get('cache-control') ?? '';
 	const csp = a.h.get('content-security-policy') ?? '';
@@ -49,7 +51,7 @@ const get = async (p: string) => { const r = await fetch(origin + p, { redirect:
 	const sw = await get(`${BASE}/service-worker.js`);
 	check('service-worker.js no-cache', sw.status === 200 && sw.h.get('cache-control') === 'no-cache', sw.h.get('cache-control'));
 	const old = await get('/_app/version.json');
-	check('nothing served outside the base', old.status === 404 && (await get('/play/kirsch-plate')).status === 404);
+	if (BASE) check('nothing served outside the base', old.status === 404 && (await get('/play/kirsch-plate')).status === 404);
 }
 
 // ---- CSP meta hash vs inline scripts, every prerendered page

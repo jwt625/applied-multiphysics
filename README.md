@@ -12,24 +12,24 @@ Open-source (GPL-3.0-or-later), browser-native, agent-native multiphysics simula
 
 Each picture opens the live page; nothing to install.
 
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | [Workbench: silicon hot-arm actuator](https://outside5sigma.com/applied-multiphysics/workbench?sim=hot-arm-actuator) |
+| [Example library](https://multiphys.app/) | [Workbench: silicon hot-arm actuator](https://multiphys.app/workbench?sim=hot-arm-actuator) |
 |---|---|
-| [![Example library](https://files.outside5sigma.com/applied-multiphysics/readme-examples.webp)](https://outside5sigma.com/applied-multiphysics/) | [![Workbench with the solved hot-arm actuator](https://files.outside5sigma.com/applied-multiphysics/readme-workbench.webp)](https://outside5sigma.com/applied-multiphysics/workbench?sim=hot-arm-actuator) |
-| **[Play: plate with a hole](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate)** | **[Materials](https://outside5sigma.com/applied-multiphysics/materials)** |
-| [![Play view with sliders](https://files.outside5sigma.com/applied-multiphysics/readme-play.webp)](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | [![Table of materials](https://files.outside5sigma.com/applied-multiphysics/readme-materials.webp)](https://outside5sigma.com/applied-multiphysics/materials) |
+| [![Example library](https://files.outside5sigma.com/applied-multiphysics/readme-examples.webp)](https://multiphys.app/) | [![Workbench with the solved hot-arm actuator](https://files.outside5sigma.com/applied-multiphysics/readme-workbench.webp)](https://multiphys.app/workbench?sim=hot-arm-actuator) |
+| **[Play: plate with a hole](https://multiphys.app/play/kirsch-plate)** | **[Materials](https://multiphys.app/materials)** |
+| [![Play view with sliders](https://files.outside5sigma.com/applied-multiphysics/readme-play.webp)](https://multiphys.app/play/kirsch-plate) | [![Table of materials](https://files.outside5sigma.com/applied-multiphysics/readme-materials.webp)](https://multiphys.app/materials) |
 
-More to open: [horn antenna with curled ridges](https://outside5sigma.com/applied-multiphysics/workbench?sim=curled-horn-on-board), [2.5D interposer, heat](https://outside5sigma.com/applied-multiphysics/workbench?sim=interposer-thermal-3d), [lithium niobate block with two strips](https://outside5sigma.com/applied-multiphysics/workbench?sim=ln-block-two-strips), [fluid flow on the graphics processor](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9).
+More to open: [horn antenna with curled ridges](https://multiphys.app/workbench?sim=curled-horn-on-board), [2.5D interposer, heat](https://multiphys.app/workbench?sim=interposer-thermal-3d), [lithium niobate block with two strips](https://multiphys.app/workbench?sim=ln-block-two-strips), [fluid flow on the graphics processor](https://multiphys.app/play/rt/lbm-d2q9).
 
 ## Current state (2026-12-30)
 
-**Live:** https://outside5sigma.com/applied-multiphysics/ (static site; models are solved in your browser)
+**Live:** https://multiphys.app/ (static site; models are solved in your browser)
 
 | Part | What it offers |
 |---|---|
-| [Example library](https://outside5sigma.com/applied-multiphysics/) | 282 models with previews; filters for physics, dimension, example type and accuracy |
-| [Workbench](https://outside5sigma.com/applied-multiphysics/workbench) | Start a model in four steps; edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
-| [Play](https://outside5sigma.com/applied-multiphysics/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://outside5sigma.com/applied-multiphysics/play/rt/lbm-d2q9), [2D waves](https://outside5sigma.com/applied-multiphysics/play/rt/fdtd-tmz), [reaction-diffusion](https://outside5sigma.com/applied-multiphysics/play/rt/gray-scott) (WebGPU needed) |
-| [Materials](https://outside5sigma.com/applied-multiphysics/materials) | 42 materials, 2,432 values with conditions, sources and licences: 2,020 collected in tables and 412 more in the simulation library, a curve counts once; plots, CSV and YAML downloads |
+| [Example library](https://multiphys.app/) | 282 models with previews; filters for physics, dimension, example type and accuracy |
+| [Workbench](https://multiphys.app/workbench) | Start a model in four steps; edit geometry, materials, physics and studies; mesh, solve, sweep and plot; undo every edit; optional AI agent with your own API key |
+| [Play](https://multiphys.app/play/kirsch-plate) | 6 models with sliders (4 also with drag handles), and 3 real-time GPU panels: [fluid flow](https://multiphys.app/play/rt/lbm-d2q9), [2D waves](https://multiphys.app/play/rt/fdtd-tmz), [reaction-diffusion](https://multiphys.app/play/rt/gray-scott) (WebGPU needed) |
+| [Materials](https://multiphys.app/materials) | 42 materials, 2,432 values with conditions, sources and licences: 2,020 collected in tables and 412 more in the simulation library, a curve counts once; plots, CSV and YAML downloads |
 | Measured examples (in the library) | 81 models compared with measurements from 71 published papers |
 
 **Engine** (`packages/`)

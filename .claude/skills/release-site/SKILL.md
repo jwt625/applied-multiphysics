@@ -5,7 +5,7 @@ description: Release this repo's web site - independent audit on a clean tree, c
 
 # Release the site
 
-A push to the branch `release` deploys https://outside5sigma.com/applied-multiphysics/ (Cloudflare, see `deploy/README.md`); a push to `main` does not. `merge-pr.sh` moves `release` when a merge raises the version. Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
+A push to the branch `release` deploys https://multiphys.app/ (Cloudflare, see `deploy/README.md`); a push to `main` does not. `merge-pr.sh` moves `release` when a merge raises the version. Several agents write in the working copy at the same time, so a release is built from a **list of files on a clean tree**, never from the working copy.
 
 Roles: the **builder** gives a file list and a lane log; an independent **auditor**, who built none of it, makes the clean tree and the final list; the **coordinator** commits, pushes and checks the live site. Only the coordinator runs git commands that write.
 
@@ -49,8 +49,8 @@ Copying an existing tree instead: anchor every exclude (`--exclude '/apps/web/bu
 |---|---|---|
 | types | `pnpm check`, judged by its exit code, never with `-s` | 29 s |
 | tests | `pnpm --filter ./apps/web test`; all packages: `pnpm test` | 29 s; 259 s |
-| build | `BASE_PATH=/applied-multiphysics pnpm --filter ./apps/web build` (ends with the private check) | 8 s |
-| base path, headers, content policy | the same build with `VITE_AMP_HOOKS=1`, then in `apps/web`: `BASE_PATH=/applied-multiphysics node scripts/base-check.ts <shots folder> <free port>` | under 1 min |
+| build | `pnpm --filter ./apps/web build` (ends with the private check) | 8 s |
+| base path, headers, content policy | the same build with `VITE_AMP_HOOKS=1`, then in `apps/web`: `node scripts/base-check.ts <shots folder> <free port>` | under 1 min |
 | models | in `apps/web`: `node --max-old-space-size=1536 scripts/e2e-smoke.ts --only <ids> --skip-play --port <free port> --tag audit` | minutes |
 | every plot and table of every model, at every step | when models, fields or steps changed: `nice -n 10 node --no-warnings apps/web/scripts/plot-check.ts [ids]` from the root; no browser, coarse meshes; exit 0 = none ends in an error | all models: 5 min |
 | landing, header and Compute controls, Play | the same script with `--skip-sims --port <free port> --tag audit2`; `--only` leaves out landing and controls | 40 s |
@@ -101,7 +101,7 @@ Merging and releasing are two steps, to keep the load on GitHub and Cloudflare l
 ## 5. Live check and CI, both in the background
 Only after a release. CI runs on pull requests, not again on `main`.
 ```
-nice -n 10 node .claude/skills/release-site/scripts/live-check.mts https://outside5sigma.com/applied-multiphysics/ <scratch>/live <model id>,<model id> "<text only the new version shows>"
+nice -n 10 node .claude/skills/release-site/scripts/live-check.mts https://multiphys.app/ <scratch>/live <model id>,<model id> "<text only the new version shows>"
 gh run list --limit 1 --json databaseId,headSha,status
 gh run watch <id> --interval 30 --exit-status; gh run view <id> --json jobs --jq '.jobs[]|"\(.name) \(.conclusion)"'
 ```
