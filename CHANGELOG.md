@@ -6,6 +6,11 @@ Second number: large additions, such as a new kind of physics or study. Third nu
 ## Unreleased
 
 - New: after an update, "What is new" shows once what the new version brought, with up to three short silent films. Nothing is blocked: going on with a click, a scroll, a key or another page closes it and does its work at once. It does not come over a running solve or in Play. A first visitor gets one line of it in the first step of the guide and the whole box after the last step. Help opens it at any time.
+
+## 0.3.16 - 2027-01-01
+
+The first visit after an update shows the new version, and it works.
+
 - Fixed: on the first visit after an update the site showed the page stored from the visit before. For somebody who had been here only once it did not work until it was loaded again. Pages now come from the server, and from the store only without a connection. The very first update to this version can still show the old page once.
 
 ## 0.3.15 - 2027-01-01
