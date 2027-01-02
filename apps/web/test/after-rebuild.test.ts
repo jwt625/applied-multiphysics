@@ -76,8 +76,10 @@ test('a solved vibration mode holds the movement alone: plots and evaluations st
 	for (const t of ['surface', 'slice', 'volume', 'isosurface', 'maxmin']) {
 		const e = menu.find((x) => x.type === t)!;
 		assert.equal(e.disabled, undefined, t);
-		const node = addPatch(ctx, e)!.patch.at(-1) as { value: D };
+		const patch = addPatch(ctx, e)!.patch, node = patch.at(-1) as { value: D };
 		assert.equal(node.value.expr, `${phys}.u.norm`, t);
+		// the model stays valid: no red mark on the new plot
+		assert.deepEqual(validateSpec(applyPatch(d, patch).doc as D, reg).issues.filter((x) => x.severity !== 'notice'), [], t);
 	}
 	assert.equal(menu.find((x) => x.type === 'deformation')!.disabled, undefined);
 });

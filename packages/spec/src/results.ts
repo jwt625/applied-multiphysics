@@ -308,7 +308,8 @@ export function checkResultExpression(src: string, env: ExprEnv, unit?: string, 
       continue;
     }
     const comps = env.axisym ? ['r', 'phi', 'z'] : env.revolved ? ['x', 'y', 'z', 'r', 'phi'] : ['x', 'y', 'z'];
-    if (rest.length || (comp !== undefined && !comps.includes(comp))) { out.push(`'${n}': component must be one of .${comps.join(' .')}`); continue; }
+    // .norm: the length of the vector, as the evaluator knows it
+    if (rest.length || (comp !== undefined && comp !== 'norm' && !comps.includes(comp))) { out.push(`'${n}': component must be one of .${comps.join(' .')} or .norm`); continue; }
     fieldRefs++;
     const d = env.resultDims ? env.resultDims(type, name) : null;
     if (env.resultDims && !d) { out.push(`'${n}': physics type '${type}' has no result '${name}'`); continue; }

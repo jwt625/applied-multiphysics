@@ -11,6 +11,7 @@ The page no longer hangs on a plot of a value that is the same everywhere. Model
 - Fixed: the cut and the propagation of a crystal can be chosen one after the other. Before, each was grey because the other was missing.
 - New: a cut plane through a revolved section can be added from Datasets in axisymmetric models.
 - Fixed: surface, slice, volume and the other plots can be added to a solved vibration mode. They start with the size of the movement.
+- Fixed: the length of a vector, such as `solid.u.norm`, is accepted in plots and evaluations. Before, it was drawn but marked as an error.
 - Fixed: an item in a plot or evaluation group that is switched off can be switched on and off by itself.
 - Fixed: the page no longer hangs on a curve that is constant up to rounding. It is drawn as a flat line.
 - Fixed: the button that opens the 1D plot no longer covers the solver notes under the picture.
