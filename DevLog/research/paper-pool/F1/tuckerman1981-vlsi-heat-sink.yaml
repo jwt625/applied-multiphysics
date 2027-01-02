@@ -1,0 +1,170 @@
+id: tuckerman1981-vlsi-heat-sink
+grade: C
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "3D steady laminar flow with heat in water and solid (engine-scope.md section 5.1, package 6, which needs packages 1 and 4)"
+    - "viscosity that follows the computed water temperature, needed for the pressure only (package 2 takes viscosity from the material; package 4 couples flow to heat one way; the feedback is package 10, added 2027-01-02)"
+  closest_sim: null
+paper:
+  citation: "D. B. Tuckerman, R. F. W. Pease, High-Performance Heat Sinking for VLSI, IEEE Electron Device Lett. EDL-2(5), 126-129 (1981)"
+  doi: 10.1109/EDL.1981.25367
+  access: paywalled
+  licence: "IEEE copyright (printed); download notice: authorized licensed use, restrictions apply"
+  pdf: local
+  pages_read: "all 4 pages (126-129) as images at 150 dpi; Table I again at 300 dpi, Fig. 2 at 600 dpi"
+summary: Water in parallel channels etched into a silicon chip, heated uniformly on the other face; the resistance from the heater near the outlet end to the inlet water is compared for three devices and, for one of them, against flow rate.
+physics: [laminar flow, heat transfer in a fluid, heat conduction]
+couplings: [convection (flow to temperature), conjugate heat transfer, temperature to viscosity]
+dimension: 3D
+study: stationary; three devices, and parametric in flow rate for device 3
+geometry_description: >-
+  A silicon wafer carries a thin-film heater on its oxidized front face. Straight rectangular channels are etched into the back face
+  from the other side, separated by silicon walls that stay attached to the remaining base. A glass plate is bonded onto the wall tops
+  and closes the channels; it also covers two etched manifolds, one at each end of the channel array. Water enters and leaves
+  through one hole in the glass above each manifold. Heat goes heater, oxide, silicon base, then up the walls and into the water.
+  The heater temperature is read by a thermocouple near the outlet end of the heater; the reference is the inlet water.
+  Fig. 1 is a schematic of the concept without dimensions of the tested devices; manifolds, holes and oxide are not drawn.
+geometry:
+  - {name: "channel width w_c, devices 1 / 2 / 3", value: [56, 55, 50], unit: um, kind: measured, locator: "Table I, per device. The paper does not say whether widths and depths were measured or designed"}
+  - {name: "wall width w_w, devices 1 / 2 / 3", value: [44, 45, 50], unit: um, kind: measured, locator: "Table I (as above)"}
+  - {name: "channel depth z, devices 1 / 2 / 3", value: [320, 287, 302], unit: um, kind: measured, locator: "Table I (as above)"}
+  - {name: wafer thickness, value: 400, unit: um, kind: designed, locator: "p.128, Experiments; one value for the series"}
+  - {name: "silicon left under the channels, devices 1 / 2 / 3", value: [80, 113, 98], unit: um, kind: designed, locator: "derived here: wafer thickness minus depth; not stated in the paper"}
+  - {name: heated area, value: "1 x 1", unit: cm, kind: designed, locator: "p.128 and Table I caption, both as approximate"}
+  - {name: heater film thickness, value: 1, unit: um, kind: designed, locator: p.128}
+  - {name: "design optimum, NOT a tested device: w_c = w_w / z", value: [57, 365], unit: um, kind: designed, locator: "p.128; Fig. 1 caption"}
+  - {name: "length and width of the channel array, number of channels", value: N/A, unit: N/A, kind: designed, locator: "not stated for the tested devices; see missing"}
+  - {name: "cover thickness, oxide thickness, manifold and hole size", value: N/A, unit: N/A, kind: designed, locator: "not stated"}
+materials:
+  - {part: substrate and walls, material: "silicon, (110) wafer; doping not stated", properties_given: {k: "1.48 W/(cm K) at 27 C, lightly doped (from a handbook, p.126)"}, properties_needed: [k of temperature], in_repo: true}
+  - {part: coolant, material: deionized water, properties_given: {rho_cp: "4.18 J/(cm3 K) (p.126)", Pr: "6.4 at 23 C (p.127)"}, properties_needed: [density, heat capacity, k, viscosity of temperature], in_repo: true}
+  - {part: cover, material: "Pyrex, anodically bonded", properties_given: {}, properties_needed: [k], in_repo: "borofloat33 as a stand-in"}
+  - {part: heater, material: "WSi2, sputtered", properties_given: {}, properties_needed: [none if applied as a surface heat flux], in_repo: false}
+  - {part: insulator under the heater, material: thermal oxide, properties_given: {}, properties_needed: [k, thickness], in_repo: true}
+boundary_conditions:
+  - {where: water inlet, type: temperature, value: 23, unit: C, source: paper, locator: "p.128, approximate"}
+  - {where: "whole device, devices 1 / 2 / 3", type: total water flow rate, value: [4.7, 6.5, 8.6], unit: cm3/s, source: paper, locator: "Table I; measured, method not stated"}
+  - {where: heater, type: "uniform heat flux, highest tested, devices 1 / 2 / 3", value: [181, 277, 790], unit: W/cm2, source: paper, locator: "Table I; whether losses were subtracted is not stated"}
+  - {where: walls, type: no slip, value: 0, unit: m/s, source: assumed, locator: N/A}
+  - {where: "outer face of the cover, chip edges", type: insulation, value: 0, unit: W/m2, source: assumed, locator: N/A}
+  - {where: channel inlet, type: "uniform velocity, total flow shared equally by 100 channels", value: [2.62, 4.12, 5.70], unit: m/s, source: assumed, locator: "derived here: array 1 cm wide, pitch 100 um"}
+targets:
+  - quantity: maximum thermal resistance of three devices
+    definition: "(heater temperature by thermocouple near the downstream end, minus inlet water temperature) / dissipated power, for a heated area of about 1 cm2"
+    input_columns: 1
+    points: [[1, 0.110], [2, 0.113], [3, 0.090]]
+    unit: "device number, C/W"
+    basis: measured
+    uncertainty: "not stated; printed to 0.001 C/W. Paper reports that the value does not depend on power (p.129)"
+    conditions: "flow rates of the devices as in boundary_conditions; the power at which each value was taken is not stated"
+    locator: "Table I"
+    suggested_tolerance: "12 percent, consistency check"
+    tolerance_reason: "Consistency check only, not solver validation: a textbook formula already passes at this limit. PROPOSED from the missing inputs, not from the paper: oxide 0 to 9 percent, sensor place 0 to 3 percent, heated area known only as approximate. A simple formula passes at this limit, see sanity_check"
+  - quantity: thermal resistance of device 3 against flow rate
+    definition: "as above"
+    input_columns: 1
+    points: [[2.02, 0.201], [3.16, 0.150], [5.00, 0.114], [6.50, 0.104], [7.49, 0.100], [8.60, 0.091]]
+    unit: "cm3/s, C/W"
+    basis: measured
+    uncertainty: "figure_read at 600 dpi: 0.001 C/W and 0.001 s/cm3 in 1/f (0.5 percent of f at the lowest flow, 1 percent at the highest). Experimental uncertainty not stated; scatter about a straight line in 1/f up to 0.0024 C/W. Check: the last point agrees with Table I"
+    conditions: "power per point not stated"
+    locator: "Fig. 2, filled circles; the line is drawn through the data"
+    axis_calibration: "crop at 600 dpi, offset 400, 400 px; horizontal axis linear in 1/f: 1/f = 0 at x 367, 0.1 at 700, 0.5 at 2027.5 (bottom axis); vertical: 0 at y 1292, 0.10 at 749, 0.20 at 208 (left axis); bottom axis rises 11 px and left axis leans 5 px over its length, both corrected"
+    suggested_tolerance: "12 percent per point, consistency check"
+    tolerance_reason: "Consistency check only, not solver validation: a textbook formula already passes at this limit. Limit as for the three devices"
+  - quantity: slope of resistance against inverse flow rate, device 3
+    definition: "least-squares straight line through the six points above"
+    value: 0.286
+    unit: "C cm3/(W s)"
+    basis: derived
+    uncertainty: "0.006 standard error of the fit; the line drawn by the authors gives 0.286. Intercept 0.059 +/- 0.0016 C/W"
+    conditions: "2.0 to 8.6 cm3/s"
+    locator: "Fig. 2, fitted here"
+    suggested_tolerance: "report only"
+    tolerance_reason: "Place of the thermocouple not stated: 0 to 1 mm from the outlet end (our range) changes the water part by up to 10 percent, 0.024 or 8 percent of the slope, twice the fit error. Constant offsets such as the oxide drop out. The heating of the water alone gives 0.239 and misses"
+  - quantity: water pressure at the stated flow rates, three devices
+    definition: "pressure at which water was fed to the input manifold through the hole in the cover; the place of the gauge and the outlet pressure are not stated, so this is no channel pressure drop"
+    input_columns: 1
+    points: [[1, 15], [2, 17], [3, 31]]
+    unit: "device number, psi (103, 117, 214 kPa)"
+    basis: measured
+    uncertainty: "not stated; printed to 1 psi (3 to 7 percent)"
+    conditions: "whether the water was heated at the time is not stated"
+    locator: "Table I; p.128"
+    suggested_tolerance: "report only"
+    tolerance_reason: "number and length of the channels, gauge place and heating are missing, and device 2 contradicts the friction law, see contradictions"
+  - quantity: highest temperature rise, device 3
+    definition: "heater near the downstream end above inlet water, at the highest power"
+    value: 71
+    unit: C
+    basis: measured
+    uncertainty: "not stated"
+    conditions: "790 W/cm2; 8.6 cm3/s"
+    locator: "abstract"
+    suggested_tolerance: "report only"
+    tolerance_reason: "the same measurement as device 3 in the first target: 0.090 x 790 = 71.1"
+  - quantity: resistance of the design optimum
+    definition: "sum of wall to water and water heating, base conduction left out"
+    value: 0.086
+    unit: C/W
+    basis: paper_sim
+    uncertainty: N/A
+    conditions: "closed-form theory: 57 um channels and walls, 365 um deep, 30 psi, 11 cm3/s, Nu 6; printed Re 730 and L/(D Re Pr) 0.018. Never built"
+    locator: "p.128"
+    suggested_tolerance: "report only"
+    tolerance_reason: "theory, not a measurement"
+fitted_by_authors: []
+contradictions:
+  - "Device 2: developed laminar friction in 100 channels of 1 cm needs 173 kPa with water at 23 C, or 154 kPa at the mean water temperature, against 117 kPa stated. The paper says that the flow followed the Poiseuille law. Devices 1 and 3 agree far better (105 or 95 against 103 kPa; 285 or 224 against 214 kPa). Either the array of device 2 is wider or shorter than assumed or a table entry is off; the paper does not settle it."
+  - "Fig. 2: the caption takes the straight line as proof of a constant wall-to-water part, so the slope should be 1/(rho cp) = 0.239. The points give 0.286, 20 percent more. The paper does not mention it."
+  - "Slips without effect: p.129 names the conduction part with the symbol of the convection part; the text cites [7] for the etch and [6] for heat transfer, but [7] in the list is a heat exchanger book and [8] is the etching paper."
+missing:
+  - {input: "number of channels and width of the array", assumption: "100 channels, 1 cm wide, equal to the heater", range: "not bounded by the paper", effect_on_target: "pressure: proportional to 1/number. Resistance: small in the water heating part, which needs the total flow only, as long as all water is heated"}
+  - {input: "channel length between the manifolds", assumption: "1 cm, as in the theory part", range: "not bounded by the paper; at least about 1 cm if the heater lies over the channels", effect_on_target: "pressure: proportional. Resistance: small if the unheated ends are short"}
+  - {input: "oxide between heater and silicon", assumption: "none", range: "0 to 1 um, our guess", effect_on_target: "up to +0.008 C/W (1 um at 1.3 W/(m K) over 1 cm2), 9 percent of device 3; no effect on the slope in Fig. 2"}
+  - {input: "distance of the thermocouple from the outlet end, its size and attachment", assumption: "at the end of the heater", range: "0 to 1 mm, our guess", effect_on_target: "1 mm takes 10 percent off the water heating part: 3 percent of the resistance at 8.6 cm3/s, 6 percent at 2.0 cm3/s"}
+  - {input: "exact heated area and heat losses", assumption: "1.00 cm2, no loss", range: "not bounded by the paper", effect_on_target: "resistance parts per area scale with the inverse area; a loss lowers the true resistance below the computed one by the same share"}
+  - {input: "manifold and hole shape, place of the pressure reading", assumption: "channel only", range: "not bounded by the paper", effect_on_target: "pressure only; rho v^2/2 is 3, 8 and 16 kPa for devices 1, 2, 3, and losses are of that order"}
+  - {input: "power during the flow sweep", assumption: "low, properties at 23 C", range: "up to 790 W/cm2", effect_on_target: "resistance about 1 percent by formula; pressure 21 percent for device 3"}
+  - {input: "measurement uncertainty", assumption: N/A, range: N/A, effect_on_target: "the limits above are ours"}
+where_to_find: "D. B. Tuckerman's doctoral thesis at Stanford may hold channel count, length, oxide and gauge place. Named from memory, not looked up."
+sanity_check: >-
+  Inputs: materials/water.yaml viscosity and k, rho cp 4.18 J/(cm3 K), 100 channels of 1 cm.
+  Devices 1 / 2 / 3, water at 23 C: hydraulic diameter 95 / 92 / 86 um; Re 267 / 406 / 522, laminar (297 / 456 / 663 at the mean water
+  temperature for the highest power). Hydraulic entry 0.05 Re D: 1.3 / 1.9 / 2.2 mm of 10 mm, so flow is developed over most of the
+  length. Thermal: L/(D Re Pr) 0.061 / 0.041 / 0.034; the paper's mark of 0.02 is passed at 3.3 / 4.9 / 5.8 mm, the stricter 0.05 at
+  8.3 mm in device 1 and not at all in devices 2 and 3. So thermally nearly developed at the outlet only.
+  The printed design Re of 730 uses twice the channel width as diameter (recomputed 734); with the hydraulic diameter it is 635.
+  Resistance, conduction / convection / water heating, by the paper's eqs. 1 to 3 (Nu 6, fin efficiency 0.76 / 0.80 / 0.78) plus the
+  base: 0.005 + 0.064 + 0.051 = 0.120; 0.008 + 0.067 + 0.037 = 0.111; 0.007 + 0.059 + 0.028 = 0.093 C/W, which is
+  +9 / -2 / +3 percent from the measurement. A SIMPLE FORMULA PASSES for the three devices, and within 9 percent for all points of
+  Fig. 2. It fails on the slope (0.239 against 0.286). With Nu 8.235 (parallel plates) the three are -3 / -15 / -11 percent:
+  the choice of Nu and diameter moves the result by more than 10 percent, so the good agreement is partly luck.
+slice:
+  choice: "half channel and half wall of device 3, full depth, whole length; cover as an insulated wall"
+  size: "25 um water + 25 um silicon, 302 um deep on a 98 um base, 10 mm long"
+  compared_with: "PK-1 in engine-scope.md section 3.5, 37.5 + 37.5 um, 350 um, 5.5 mm, on 6 x 6 x 20 cells across, in depth and along"
+  unknowns: "same mesh: 16,429 flow and 13,243 heat, as PK-1. With 40 cells along the 10 mm: 32,809 flow and 26,163 heat (counted by formula that gives the PK-1 numbers)"
+  memory: "ESTIMATED, twice PK-1: about 0.6 GB in 64 bits, 0.35 GB in 32 bits for a direct flow factor"
+  verdict: "Fits 4 GB, direct. Not meshed or solved. Peclet number about 3,400 (hydraulic diameter), above the PK-1 runs, so the heat balance needs watching"
+risks:
+  - "Agreement on the three resistances says little about the solver: one third to one half is the heat balance of the water, the rest passes with a textbook Nusselt number."
+  - "The pressure must not be used as a flow input: for device 2 it gives a different flow than the one stated."
+  - "The resistance is per watt for about 1 cm2; do not multiply by another area."
+  - "The heater reading is near the outlet, not proven to be the highest temperature."
+value: "The origin of silicon microchannel cooling; a consistency check, not solver validation. The flow sweep of device 3 shows, for information, whether a full model explains a slope that the simple theory misses by 16 percent."
+effort: medium
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:47'
+  verdict: sound after fixes; grade C supported
+  changed:
+    - "slope 0.285 -> 0.286, standard error 0.005 -> 0.006, intercept error 0.0015 -> 0.0016, excess over the simple theory 19 -> 20 percent: own fit to the six recorded points"
+    - "2027-01-02 00:48, accepted by the coordinator: slope 8 percent -> report only (thermocouple place); three resistances and flow sweep marked as a consistency check; note that Table I does not say measured or designed"
+  reread: "Table I, all 21 values, from the 300 dpi scan: agree. Fig 2, all six points, own calibration: 2.02, 3.17, 5.02, 6.55, 7.55, 8.67 cm3/s and 0.201, 0.150, 0.115, 0.104, 0.100, 0.092 C/W; own slope 0.286"
+  definition: "Confirmed: heater thermocouple near the downstream end, minus input water temperature, over dissipated power. The paper calls this place the hottest; no reading elsewhere on the heater is given"
+  recomputed: "velocities, Reynolds numbers, friction pressures 105 / 173 / 285 kPa at 23 C and 95 / 154 / 224 at the mean water temperature, resistance sums 0.120 / 0.111 / 0.093, unknown counts"
+  judgement_calls: ["All accepted and applied 2027-01-02 00:48"]
+  not_checked: "thermal entry lengths, memory estimate, doctoral thesis"

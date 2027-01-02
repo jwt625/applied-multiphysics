@@ -1,0 +1,204 @@
+id: qu2002-microchannel-heat-sink
+grade: B  # thermocouple temperatures; the pressure drop is of grade C quality and is report only
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "3D laminar flow with heat in the solid (engine-scope.md section 5.1, package 6, which needs packages 1 and 4)"
+    - "viscosity that follows the computed temperature: package 2 reads the viscosity from the material, package 4 passes flow to heat one way only. This case needs temperature back into the flow, or a repeated flow and heat solve: package 10, added 2027-01-02"
+    - "package 5 (blocked LU) for comfort, not by necessity: see slice"
+  closest_sim: null
+paper:
+  citation: "W. Qu, I. Mudawar, Experimental and numerical study of pressure drop and heat transfer in a single-phase micro-channel heat sink, Int. J. Heat Mass Transfer 45, 2549-2565 (2002)"
+  doi: 10.1016/S0017-9310(01)00337-4
+  access: paywalled
+  licence: "publisher copyright, all rights reserved (printed); cite numbers only"
+  pdf: local
+  pages_read: "2549-2565 as text; 2552, 2553, 2554 and Figs 4 to 7, 11, 12 as images; Figs 1 and 8 to 10 not viewed as images"
+summary: Steady temperatures at four points along a copper block with 21 water-cooled microchannels, heated from below at two heat fluxes, compared with thermocouple readings over Reynolds number.
+physics: [laminar flow, heat conduction, heat advection]
+couplings: [conjugate heat transfer, temperature-dependent viscosity]
+dimension: 3D
+study: stationary, parametric in flow rate at two heat fluxes
+geometry:
+  - {name: channel width Wch, value: 231, unit: um, kind: designed, locator: "Table 1, p.2554; p.2552"}
+  - {name: channel depth Hch, value: 713, unit: um, kind: designed, locator: "Table 1 and abstract; p.2552 prints 712"}
+  - {name: half wall between channels Ww, value: 118, unit: um, kind: designed, locator: "Table 1; the full wall is 236 um"}
+  - {name: number of channels N, value: 21, unit: "1", kind: designed, locator: p.2552}
+  - {name: copper below the channel floor in the cell Hw2, value: 5637, unit: um, kind: designed, locator: "Table 1; with the channel depth this ends 6.35 mm below the top, at the upper face of the protruding platform (Fig 2b)"}
+  - {name: cover plate thickness Hw1, value: 12700, unit: um, kind: designed, locator: Table 1}
+  - {name: channel and cell length L, value: 44.764, unit: mm, kind: designed, locator: "Table 1; the drawing and the heat flux area use 44.8"}
+  - {name: top surface of the block, value: "10.0 x 44.8", unit: mm, kind: designed, locator: "p.2552; Fig 2b. 21 pitches fill 9.807 mm, which leaves 0.215 mm beyond each outer channel (derived)"}
+  - {name: thermocouple height above the cell bottom Hth, value: 3175, unit: um, kind: designed, locator: "Table 1; Fig 2b gives the same 3.175 mm from the top face. So 2.462 mm of copper lies between it and the channel floor (derived)"}
+  - {name: thermocouple distance from the channel inlet, value: [5, 16.588, 28.176, 39.764], unit: mm, kind: designed, locator: "sums of L1 to L4, Table 1; each is the middle of one block section"}
+  - {name: thermocouple position across the block, value: "at the centre plane, in holes drilled from the side", unit: N/A, kind: designed, locator: p.2552}
+  - {name: "thermocouple hole; bead", value: "0.36; 0.33", unit: "mm, diameter", kind: designed, locator: "p.2552; Fig 2b"}
+  - {name: cross slots in the block, value: "3 slots of 1.6 between 4 sections of 10.0", unit: "mm, along the flow", kind: designed, locator: "Fig 2b; spans 10.0 to 11.6, 21.6 to 23.2 and 33.2 to 34.8 from the inlet end (derived). They run through the full width and hold air"}
+  - {name: slot top below the block top face, value: 3.1, unit: mm, kind: figure_read, locator: "Fig 2b, not dimensioned, +/-0.1 mm; scale from the 44.8 mm length. So the slot reaches about 3.25 mm into the cell, to the height of the thermocouples"}
+  - {name: "lower block: platform, shoulder, full height below the top face", value: "6.35 to 8.89; 21.59; 53.34", unit: mm, kind: designed, locator: "Fig 2b; outside the cell. 12 cartridge heaters, 6.35 mm holes, 25.4 mm deep"}
+  - {name: plenums, value: N/A, unit: N/A, kind: designed, locator: "p.2553: a deep and a shallow part on each side, no dimension given"}
+  - {name: stack, value: "From below: copper cell bottom (heated, interrupted by the 3 slots), copper, channel between copper walls, cover plate bolted on the wall tops. The slots never reach the channel floor: about 2.4 mm of copper stays between", unit: N/A, kind: figure_read, locator: "Figs 2 and 3"}
+slice:
+  what: "Half a channel and half a wall: 233.5 um wide, 44.764 mm long, 6.35 mm of copper and channel plus the cover; symmetry at the channel middle and at the wall middle. The authors used a full cell between two wall middles, which holds the same problem twice"
+  cells_in_device: "42 halves; the slice stands for the device if flow and heat divide evenly over the channels, which the authors assume and do not measure"
+  size: "Flow mesh 6 x 8 x 40: 44,583 unknowns (counted with the formula that returns the 16,429 of PK-1 in engine-scope.md section 3.5). Heat about 56,000 with the copper, cover left out. Between PK-1 (0.31 GB) and the periodic cell of feng2024 (53,487 unknowns, 1.17 GB, 64-bit): about 0.9 GB (ESTIMATED). Fits 4 GB, direct"
+  mesh_note: "8 times the length of PK-1 and 128 hydraulic diameters. 40 cells along the flow, graded at the inlet and placed on the slot edges, are a guess; no mesh study was run. At 6 x 10 x 60 the count is 84,497"
+  can_predict: "The four thermocouple rises. With a given inlet velocity nothing else enters"
+  cannot_predict: "The measured pressure drop: its taps sit in the deep plenums, whose size is not given. The outlet temperature tests nothing, it is the heat balance"
+materials:
+  - {part: block, material: oxygen-free copper, properties_given: {k: "401 W/(m K), p.2558"}, properties_needed: [k], in_repo: true}
+  - {part: cover plate, material: polycarbonate, properties_given: {k: "0.2 W/(m K), p.2558"}, properties_needed: [k], in_repo: false}
+  - {part: slots, material: air, properties_given: {k: "not given; convection in them neglected, p.2554"}, properties_needed: [k], in_repo: true}
+  - {part: coolant, material: deionized water, properties_given: {values: "none printed. Constant except the viscosity, which follows a mean temperature that the paper does not define (p.2554)", Pr: "5.2 used for the entry length at Re 890 (p.2561); water has this value near 32 C, not at the inlet"}, properties_needed: [density, heat capacity, k, viscosity against temperature], in_repo: true}
+boundary_conditions:
+  - {where: channel inlet, type: uniform velocity, value: "At Re 226 use 0.703 (146 ml/min at 16.8 C; range 143 to 146 or 0.690 to 0.703), see operating_input_re226. Others from Re: u = Re mu(15 C) / (rho dh); 0.738 (superseded), 2.91, 4.75 at Re 226, 890, 1454 and 1.44, 2.82, 3.99 at Re 442, 864, 1220 (derived). The paper takes mu at the measured inlet temperature; with the temperatures its figures imply: 0.690 (17.6 C), 2.84 (15.9), 4.80 (14.6) and 1.43 (15.4), 2.81 (15.2), 3.90 (15.8)", unit: m/s, source: paper, locator: "Eqs 2, 3, 11. Total flow 93.5 to 1136.4 ml/min at the low flux, 259.1 to 859.5 at the high flux (p.2553), divided by 21 channels"}
+  - {where: channel inlet, type: temperature, value: "15; at Re 226 use 16.8", unit: C, source: paper, locator: "15: p.2553, set value; 16.8: derived, see operating_input_re226; the reading of each run is not printed, see missing"}
+  - {where: cell bottom outside the slots, type: heat flux, value: "power / (N x copper area of the cell bottom): 114 and 228 (derived with 0.467 mm x 39.96 mm per cell)", unit: W/cm2, source: paper, locator: "Eq 14. The nominal 100 and 200 W/cm2 refer to the top area 1.0 x 4.48 cm2 (Eq 1), so the power is 448 and 896 W"}
+  - {where: top of the cover, type: convection, value: "10 W/(m2 K) to 25 C", unit: N/A, source: paper, locator: "Eq 15, authors' estimate; negligible, the channel top may be taken as insulated (p.2561)"}
+  - {where: all other outer solid faces, type: insulation, value: 0, unit: W/m2, source: paper, locator: p.2555}
+  - {where: channel walls, type: no slip, value: 0, unit: m/s, source: paper, locator: p.2555}
+  - {where: channel outlet, type: outflow, value: "no change along the flow", unit: N/A, source: paper, locator: "Eqs 12, 17"}
+operating_input_re226:
+  decided: '2027-01-02 00:49, before any run'
+  decided_by: coordinator, on the second reader's recommendation
+  use: {inlet_temperature_C: 16.8, total_flow_ml_min: 146, inlet_velocity_m_s: 0.703}
+  range: {inlet_temperature_C: [16.8, 17.6], total_flow_ml_min: [143, 146]}
+  basis: "derived here from Fig 5 and Re alone, not stated by the authors"
+  flow_from: "height of the authors' energy balance line in Fig 5 at Re 226 (about 44.1 K) and the power of 448 W"
+  temperature_from: "the inlet viscosity that makes 146 ml/min equal to Re 226"
+  graded_values_used: "none"
+  upper_end: "17.6 C is Fig 7 (absolute) minus Fig 6 (rise); with Re 226 it gives 143 ml/min. Against the input used, the four rises would be 0.1, 0.3, 0.6 and 0.8 K higher (water heating only, hand estimate), inside the 3.7 K limit. Not used as input, because graded rises enter it"
+  other_conditions: "unchanged, 15 C nominal; none of their graded values feeds an input"
+
+definitions:
+  reynolds: "rho u_in dh / mu at the measured inlet temperature; dh is four times area over wetted perimeter, 348.9 um (derived). Eqs 2, 3"
+  nusselt: "local wall flux x dh / (k_f x (local wall - bulk temperature)); bulk is velocity weighted. Eqs 25, 26. Only computed, never measured (p.2562)"
+  friction_factor: "N/A, the paper defines none"
+  thermal_resistance: "N/A, the paper defines none"
+  pressure_drop: "difference of two absolute transducers at the deep plenums. Nothing was subtracted from the measurement; the authors add two contractions and two expansions to their computed channel drop, with loss factors only described as close to one (Eqs 18 to 22)"
+regime:
+  channel: "Laminar over the whole range by the authors' finding: no early transition at inlet Re 139 to 1672 (p.2556). Heating raises the local value to the outlet: 465, 1931, 1002 and 1829 for inlet Re 139, 1672 (low flux), 385 and 1289 (high flux) (derived), still under 2300"
+  plenums: "N/A. Size and velocity are not given and the paper does not state the regime"
+targets:
+  - quantity: thermocouple temperature above the inlet water
+    definition: "temperature in the copper 3.175 mm above the cell bottom, at 5, 16.588, 28.176 and 39.764 mm from the inlet, minus the inlet temperature"
+    input_columns: 2
+    columns: "heat flux, Re, rise at the four positions in order"
+    points:
+      - [100, 226, 40.1, 49.3, 61.3, 70.1]
+      - [100, 890, 24.1, 28.3, 33.9, 39.1]
+      - [100, 1454, 20.9, 24.1, 28.9, 32.9]
+      - [200, 864, 45.7, 55.7, 67.5, 75.8]
+      - [200, 1220, 40.4, 49.7, 58.6, 65.7]
+    unit: "W/cm2, 1, K"
+    basis: measured
+    uncertainty: "figure_read, 0.4 K reading error (symbol centre, triangles included); repeats spread by up to 1.3 K; stated: thermocouple 0.3 C, flow 4 percent, power 0.5 percent"
+    conditions: "the five conditions that also appear in the authors' comparison; inlet 15 C nominal, at Re 226 16.8 C and 146 ml/min, see operating_input_re226"
+    locator: "Fig 6, p.2557"
+    calibration: "600 dpi image; Fig 6a x pixels 226 = Re 0, 1666.5 = 1800, y pixels 748 = 10, 28 = 100 K; Fig 6b x 2050 = 0, 3494 = 1800, y 741.5 = 30, 22 = 120 K; inner ticks checked"
+    suggested_tolerance: "3.7 K at Re 226; 2.5 K at Re 890 and 1454; 3.5 K at the high flux. Each point by itself"
+    tolerance_reason: "Plain sum for the worst position: 4 percent flow (water rise, plus one third of that in the film), 0.5 percent power, 0.3 C at each of two thermocouples, half a bead in the gradient of the copper (0.4 K at the low, 0.8 K at the high flux), 0.4 K reading. Fixed before any run"
+  - quantity: thermocouple temperature above the inlet water, high flux at low flow
+    definition: same as above
+    input_columns: 2
+    columns: as above
+    points: [[200, 442, 58.9, 72.3, 87.6, 98.6]]
+    unit: "W/cm2, 1, K"
+    basis: measured
+    uncertainty: same as above
+    conditions: "the channel floor near the outlet comes to about 100 C (derived: reading less 12.5 K of copper), at an outlet pressure that is not given and past the end of the water table of the repo (370 K)"
+    locator: "Fig 6b, p.2557"
+    suggested_tolerance: report only
+    tolerance_reason: "boiling at the wall cannot be excluded from the paper"
+  - quantity: water temperature rise, inlet to outlet plenum
+    definition: "difference of the two plenum thermocouples"
+    input_columns: 2
+    columns: "heat flux, Re, rise"
+    points: [[100, 139, 67.5], [100, 272, 34.9], [100, 550, 18.1], [100, 889, 10.7], [100, 1457, 6.7], [100, 1675, 5.8], [200, 386, 48.4], [200, 864, 21.8], [200, 1220, 15.8], [200, 1288, 14.6]]
+    unit: "W/cm2, 1, K"
+    basis: measured
+    uncertainty: "figure_read, 0.4 K; flow 4 percent"
+    conditions: as above
+    locator: "Fig 5, p.2556"
+    calibration: "600 dpi image; x pixels 221.5 = Re 0, 1653 = 1800; y 743.5 = 0, 30 = 80 K"
+    suggested_tolerance: "input check only, not graded"
+    tolerance_reason: "follows from power and flow by the heat balance; see sanity_check"
+  - quantity: pressure drop between the deep plenums
+    definition: "includes contraction, expansion and both plenums; not the channel alone"
+    input_columns: 2
+    columns: "heat flux, Re, pressure drop"
+    points: [[100, 138, 0.027], [100, 226, 0.048], [100, 441, 0.127], [100, 690, 0.205], [100, 890, 0.304], [100, 953, 0.338], [100, 975, 0.373], [100, 1246, 0.544], [100, 1455, 0.696], [100, 1673, 0.855], [200, 386, 0.083], [200, 443, 0.101], [200, 864, 0.257], [200, 951, 0.287], [200, 1000, 0.334], [200, 1220, 0.447], [200, 1289, 0.490]]
+    unit: "W/cm2, 1, bar"
+    basis: measured
+    uncertainty: "figure_read, 0.003 bar. Transducers 3.5 percent, basis not stated: of an absolute reading near 1 bar that is 0.035 bar on each of the two, more than the whole drop at Re 138"
+    conditions: as above
+    locator: "Fig 4a, p.2555"
+    calibration: "600 dpi image; x pixels 222.5 = Re 0, 1676 = 1800; y 758 = 0, 32 = 1 bar"
+    suggested_tolerance: report only
+    tolerance_reason: "plenum size and loss factors missing, basis of the 3.5 percent unknown. The step between Re 953 and 975, and between 951 and 1000, falls in both series"
+  - quantity: thermocouple temperature, authors' computation
+    definition: "absolute temperature on the curves at the four positions"
+    input_columns: 2
+    columns: "heat flux, Re, temperature at the four positions in order"
+    points: [[100, 226, 56.9, 68.9, 80.2, 90.1], [100, 890, 41.3, 48.6, 54.2, 58.9], [100, 1454, 36.6, 43.1, 48.1, 52.3], [200, 864, 61.2, 76.1, 87.5, 96.9], [200, 1220, 56.9, 70.3, 80.4, 89.2]]
+    unit: "W/cm2, 1, C"
+    basis: paper_sim
+    uncertainty: "figure_read, 0.5 K; the inlet temperature used is not printed"
+    conditions: "curve read on both sides of each symbol and averaged"
+    locator: "Fig 7, p.2557"
+    suggested_tolerance: report only
+    tolerance_reason: "comparison of two codes. Above the authors' own readings in the same figure by 4 to 8 K at positions 2 to 4 for Re 864 and higher"
+  - quantity: pressure drop, authors' computation
+    definition: "channel plus their four losses"
+    input_columns: 2
+    columns: "heat flux, Re, pressure drop"
+    points: [[100, 226, 0.061], [100, 890, 0.372], [100, 1454, 0.737], [200, 442, 0.127], [200, 864, 0.292], [200, 1220, 0.485]]
+    unit: "W/cm2, 1, bar"
+    basis: paper_sim
+    uncertainty: "figure_read, 0.005 bar"
+    conditions: as above
+    locator: "Fig 4b, p.2555"
+    suggested_tolerance: report only
+    tolerance_reason: "secondary; above the measurement by 6 to 26 percent"
+fitted_by_authors: []
+missing:
+  - {input: inlet temperature of each run, assumption: "15 C; 16.8 C at Re 226", range: "about 14 to 18 C: absolute readings (Fig 7) minus rises (Fig 6) give 17.3 to 17.8 at Re 226, near 16 at Re 890, 14.2 to 15 at Re 1454, and 14.6 to 15.8 at the high flux", effect_on_target: "not only water properties: the flow follows from Re and the inlet viscosity. At Re 226, 17.6 C instead of 15 C means 6.5 percent less flow and a water rise of 45.0 instead of 42.0 K, so 0.3, 1.1, 1.9 and 2.6 K more at the four positions (hand estimate), against a limit of 3.7 K. The input used, 16.8 C and 146 ml/min, takes up 0.2, 0.8, 1.3 and 1.9 K of this; 0.1, 0.3, 0.6 and 0.8 K remain as uncertainty. At the other graded conditions the flow changes by 0.5 to 2.4 percent, 0.3 K or less"}
+  - {input: definition of the mean temperature for the viscosity, assumption: "viscosity follows the local temperature", range: "bulk or film mean", effect_on_target: "pressure drop 20 to 30 percent (hand formula); small on the thermocouples"}
+  - {input: size of the plenums and the four loss factors, assumption: none, range: not bounded by the paper, effect_on_target: "0.75 to 1.0 times rho u^2 (ESTIMATED): up to 0.3 bar at Re 1672. None on the thermocouples if the inlet profile is uniform"}
+  - {input: height of the slots, assumption: "3.25 mm into the cell, read from Fig 2b", range: "+/-0.1 mm", effect_on_target: "not computed; the slots cause the dips between the thermocouples, which sit midway"}
+  - {input: heat flux over the cell bottom, assumption: "uniform over the copper", range: "12 heaters in a block cut into 4 sections", effect_on_target: "not computed"}
+  - {input: division of the flow over the 21 channels, assumption: even, range: not measured, effect_on_target: "not bounded; a centre channel with more flow reads colder"}
+  - {input: flow meter change, assumption: none, range: "two rotameters were used, the change-over is not stated", effect_on_target: "steps in the data near Re 440 to 550 and 950 to 1000 may come from it (our guess); inside the 4 percent for the heat balance"}
+sanity_check: |
+  Script, water from materials/water.yaml, inlet 15 C throughout, also at Re 226 (done before the input there was corrected).
+  Reynolds: 93.5, 1136.4, 259.1, 859.5 ml/min give 138, 1676, 382, 1268 against 139, 1672, 385, 1289 printed.
+  Heat balance: measured / computed rise 0.96 to 1.06 at the low flux, 0.97 to 1.02 at the high flux. Passes by hand, so it tests inputs only.
+  Pressure, developed laminar friction (f Re = 17.21, Fanning) with bulk viscosity: 1.3 to 1.5 times the measured total up to Re 760, equal near Re 1200, 0.86 at Re 1673. With the entry region and 0.75 rho u^2 of losses: 1.3 to 1.7 times. With film viscosity: 1.11 to 1.37 times; without any losses 0.86 to 1.21.
+  So the measured total lies under laminar theory at low flow. A simple formula can be made to pass or fail by the choice of viscosity and losses: no test of a solver.
+  Thermocouples, fin formula with an entry-region Nusselt number from memory (circular tube, blended with 4.6) and 1D copper, no conduction along the block: 34.6, 50.9, 63.2, 74.6 at Re 226; 24.0, 32.9, 38.5, 42.8 at Re 890; 21.4, 28.8, 33.3, 36.8 at Re 1454; 47.9, 65.4, 76.2, 84.8 at Re 864; 44.1, 59.5, 68.9, 76.2 at Re 1220. It misses the limit at 2 of 4 positions at Re 226 and at 3 or 4 of 4 elsewhere. The case therefore tests the solver, not the inputs alone.
+contradictions:
+  - "Channel depth 712 um in the text, 713 um in the abstract and Table 1; length 44.8 mm in text and drawing, 44.764 mm in Table 1. Both under 0.2 percent"
+  - "The agreement is called good, but the computed pressure drop lies 6 to 26 percent above the measured one and the computed temperatures up to 8 K above"
+  - "Inlet set to 15 C, yet Figs 6 and 7 together imply up to 17.8 C at Re 226"
+  - "Fig 5 near Re 226: the energy balance line lies near 44.1 K, the reading at 41.6 K, 6 percent lower, although the agreement is called excellent. The line corresponds to about 146 ml/min, which fits an inlet near 17 C and not the 153 ml/min that 15 C gives"
+  - "The authors' pressure drop is only reached by our hand formula with viscosity near the film temperature, while the text speaks of a mean temperature"
+risks:
+  - "Before a miss is blamed on the solver, bound these three effects with a model: height of the slots, division of the flow over the channels, distribution of the heat flux over the cell bottom"
+  - "The authors' own model with the same slice would miss the proposed limits at positions 2 to 4 for Re 864 and higher. A correct solver may do the same; the limits stay as they are"
+  - "Every model so far reads high at positions 2 to 4: an effect of the device that the slice leaves out cannot be excluded"
+  - "All values are read from plots; no table of results exists"
+value: "Measured temperatures in the solid along a straight channel with all controlling lengths given: entry region, conduction along the block and viscosity against temperature act together. No manifold or hot spots stand between slice and reading."
+effort: medium
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:47'
+  verdict: sound after fixes; grade B supported, inlet state at Re 226 corrected
+  changed:
+    - "missing, inlet temperature: effect was 'only water properties, under 1 K'; now up to 2.6 K at Re 226, because Re is converted to flow with the inlet viscosity"
+    - "boundary_conditions, inlet velocity: values for the implied inlet temperatures added next to those for 15 C"
+    - "contradictions: energy balance line against reading at Re 226 added"
+    - "2027-01-02 00:49, decided by the coordinator: operating_input_re226 added, 16.8 C and 146 ml/min (were 15 C and 153), from Fig 5 and Re alone; 17.6 C kept as the upper end of the range. An interim version of the same day used 17.6 C and graded only position 2; withdrawn. All four positions at Re 226 are graded, 20 values in total as in the first version. Three effects to bound named in risks"
+  reread: "From the 600 dpi images with own script. Fig 6, all 24 values used here: within 0.4 K, except position 2 at Re 226, where overlapping repeats cover 48 to 49.6 (record 49.3). Fig 5 and Fig 4a, all listed points: within 0.5 K and 0.003 bar, except Fig 5 at Re 139, where two repeats at about 66.5 and 68 K overlap (record 67.5). Fig 7 minus Fig 6: inlet 17.5 to 17.8 C at Re 226, about 15.8 at 890, 14.3 to 15.1 at 1454, 15.1 to 16.0 at the high flux"
+  recomputed: "Reynolds 138, 1677, 382, 1268; outlet Reynolds; water rise; unknown counts 44,583 and 84,497; the sum behind the limits: 3.6, 2.3 and 3.5 K against 3.7, 2.5 and 3.5"
+  judgement_calls: ["All decided and applied 2027-01-02 00:49; none open"]
+  not_checked: "fin formula temperatures and pressure formula in sanity_check, memory estimate, Figs 8 to 12"

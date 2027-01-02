@@ -250,6 +250,8 @@ Underfill is the one topic with many papers and no place in the scope. A single-
 
 Named in the atlas candidate list (`outputs/candidates.csv`) or cited by a paper above. Not opened: the reason rests on title and list note only. DOIs are as listed there, not resolved.
 
+Cassada, Amyx and Cova were read on 2027-01-02: outcome in `DevLog/research/paper-pool/F1/README.md`.
+
 | # | Paper | Link | Access per list | Why |
 |---|---|---|---|---|
 | 1 | Cassada 2023, SiC microchannel heat sinks, 1 kW/cm2 | https://doi.org/10.1109/tcpmt.2023.3281772 | open, https://www.osti.gov/servlets/purl/2008197 | small heater (0.25 cm2), stated resistance 0.024 cm2 C/W. Already on the source-scouting list as reserve |

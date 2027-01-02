@@ -60,6 +60,13 @@ Not audited, to be read again before use: FB-02, 04, 05, 06; PK-5 to PK-8; PH-4 
 - [x] List for the owner: what to run, what to fetch, what to decide
 - [x] Independent audit of numbers and sources
 
+Papers into validation examples
+- [x] All 15 papers read: 10 records (`research/paper-pool/F1/`), 3 evaluation cases (CP-45, CP-46, CP-47), 2 papers without a record (Cova 2023, Amyx 2024)
+- [x] Second reading by someone else
+- [x] Lists and set-ups corrected where the papers contradict them
+- [ ] Amyx 2024 (the paper, not the slides) and Tric 2000 from the owner
+- [ ] Blind files, once the flow solver is being built
+
 ## 6. Progress
 - 2027-01-01 23:03 PST Scope and task list written; the five collections started side by side.
 - 2027-01-01 23:10 PST Packaging atlas read (`research/fluids/examples-packaging-atlas.md`, not audited yet): no new measured case with all inputs; feng2024 and colgan2023 stay the best for step 3. Industrial pin-fin coolers are not laminar at rated flow, so they are outside the scope.
@@ -77,3 +84,6 @@ Not audited, to be read again before use: FB-02, 04, 05, 06; PK-5 to PK-8; PH-4 
 - 2027-01-01 23:43 PST COMSOL set-ups repaired: inlet speeds are formulas that vanish on the walls, silicon starts behind the inlet, heat balance of the 2D stand-in closes to 7e-6 (author's figure). The auditor rechecks the changed parts.
 - 2027-01-01 23:44 PST Recheck by the auditor: all six set-ups can be built; five wording corrections applied by the coordinator. Nothing has been run in COMSOL.
 - 2027-01-01 23:46 PST Engine scope corrected after the audit: nine packages for steps 1 to 3, the iterative 3D solver and five other items as options. Open: no staggered strip and no FL-44 solved in 3D; remedy for the heat balance not chosen.
+- 2027-01-02 00:36 PST Owner fetched the first six papers; COMSOL runs wait ("I'll come back to comsol later. Focus on papers"). One reader per paper started: Leong, Humphrey, Qu and Jung become pool records (folder F1), Ramsak and Wakashima evaluation cases (CP-45, CP-46). A second reader checks each.
+- 2027-01-02 00:41 PST All 15 papers in the cache (12 from the owner, 3 open ones fetched). Read: Leong (A), Humphrey (B), Ramsak (CP-45), Wakashima (CP-46). Found: FB-02 held second-hand numbers that the original does not confirm; FB-07 is settled by CP-45; no work package covers air properties that follow the local temperature in the flow (needed for Leong).
+- 2027-01-02 00:52 PST All records and cases read twice. Grades: 1 A, 5 B, 4 C. Largest corrections by the second readers: Humphrey graded only at 60 and 90 degrees, because the paper's own plots disagree; Qu inlet 16.8 C in place of 15 C at Re 226; Cassada B to C, lost power not stated; reference values for the gas lens recomputed. Package 10 (properties that follow the computed temperature) added to the engine scope. No simulation was run.

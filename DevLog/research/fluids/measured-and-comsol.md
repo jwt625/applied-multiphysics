@@ -12,11 +12,12 @@ Part 1 lists measured flows from outside the two local atlases. Part 2 gives six
 
 ## Result
 
-- No case reaches grade A. In every open paper that was read, the measured values sit mainly in figures or an input is missing.
+- State 2027-01-02: the 15 papers of section 1.3 were read, 13 of them by a second reader as well. Cova 2023 was rejected at the first check; of Amyx 2024 only the slides are open. Records and outcome: `DevLog/research/paper-pool/F1/README.md`. They replace what this file says about the same papers.
+- Grade A: M7 only (Leong 1999). In every other paper that was read, the measured values sit mainly in figures or an input is missing.
 - Best first case for step 1: M1, the FDA nozzle at throat Re 500. Flow is laminar, the data files are public, three laboratories measured it.
 - Best for step 3: M3, silicon microchannel and pin-fin chips. Geometry is complete, but the heater power and the property temperature are missing and matter.
 - The six COMSOL set-ups: all ready to build, none run yet. Start with V3, V6, V5.
-- Best download for the owner: Leong 1999 (rank 1 in section 1.3). Measured Nusselt numbers with about 1 % uncertainty, a complete and simple set-up.
+- Best measured case for buoyancy: M7, Leong 1999. Measured Nusselt numbers with about 1 % uncertainty, a complete and simple set-up.
 
 # Part 1. Measured cases
 
@@ -154,9 +155,11 @@ Faults and gaps:
 | Geometry | Duct 40 x 40 mm, mean bend radius 92 mm, 1.8 m straight before and 1.2 m after (abstract) |
 | Fluid, Re | Water; Re 790 on hydraulic diameter and bulk speed, laminar; Dean number 368. Check: 790 sqrt(20/92) = 368 |
 | Target, measured | Longitudinal velocity by laser Doppler. In the 90 degree plane the peak is at about 85 % of the width from the inner wall |
-| Computed by the authors | Secondary speeds up to 65 % of the bulk speed, on a coarse grid of 1977 |
+| Computed by the authors | Secondary speed: up to 65 % of the bulk speed in the abstract, without a place; 0.30 of it as the maximum in the 90 degree plane in the text. Coarse grid of 1977, not measured |
 | Source | Humphrey, Taylor, Whitelaw, J. Fluid Mech. 83 (1977) 509, https://doi.org/10.1017/S0022112077001311 |
-| Read, rights | Abstract; closed |
+| Read, rights | Full text read 2027-01-02, record paper pool `F1/humphrey1977-square-duct-bend`; closed |
+| Limits | The paper's own plots of the same measurement differ by 0.06 to 0.17 of the bulk speed. Graded: 60 and 90 degrees at 0.15, and the place of the peak |
+| For V5 | Geometry, Re, Dean number and the developed inlet agree. V5 should also write lines at z = 10 mm, 2.5 diameters before the bend and at 0 degrees |
 | Step, effort, grade | 3 without heat, M, B |
 | Related report | Taylor, Whitelaw, Yianneskis, NASA CR-3367, https://ntrs.nasa.gov/citations/19810007898 , Re 790 as well. Different inlet: thin boundary layers. It does not check V5, which has a developed inlet. For V5 the 1977 paper is needed |
 
@@ -169,11 +172,11 @@ Faults and gaps:
 | Conditions | Two opposite faces isothermal; the other four carry a linear temperature between them. Air |
 | Ra | On the cube side: 1e4, 1e5, 1e6, 1e7, 1e8 (1999 paper); 4e4 (1998 paper). Use up to 1e6 first |
 | Target | Mean Nusselt number of the cold face |
-| Values | At 0 degrees and Ra 1e5 two results, about 3.5 and 3.9, set by the start condition. Diamond position (2003 paper): 1.676 +- 0.026 at 1e4, 3.856 +- 0.043 at 1e5, 8.012 +- 0.092 at 1e6. All from a search extract of the author's page; confirm in the papers |
-| Uncertainty | Typically 1 % at 95 % confidence; 1998: agreement with computation within 0.3 % at 4e4 (search extract) |
+| Values | In the record, from Table 1 of the 1999 paper. Diamond position (2003 paper, search extract, not confirmed): 1.676 +- 0.026 at 1e4, 3.856 +- 0.043 at 1e5, 8.012 +- 0.092 at 1e6 |
+| Uncertainty | 0.8 to 1.2 % at 95 % confidence, per point, in the record |
 | Source | Leong, Hollands, Brunger: https://doi.org/10.1016/S0017-9310(98)00095-7 and https://doi.org/10.1016/S0017-9310(98)00299-3 ; diamond: Mamun, Leong, Hollands, Johnson, https://doi.org/10.1016/S0017-9310(03)00155-8 |
-| Read, rights | Search extract only. The author's page (`people.ryerson.ca/weyleong/benchmark/benchmark1.html`) no longer resolves. Closed |
-| Step, effort, grade | 2 (but 3D), M, C until the table is read, then A |
+| Read, rights | 1999 paper read in full 2027-01-02, record paper pool `F1/leong1999-heated-cube`; closed. The author's page (`people.ryerson.ca/weyleong/benchmark/benchmark1.html`) no longer resolves |
+| Step, effort, grade | 2 (but 3D), M, A. Needs work package 10 for the tight limit of 1.5 %; 3 % with constant properties |
 | Errata | The author's page named a typing error in table 1 of the 1999 paper (45 degrees, Ra 4e4) and an error in the definition of the diamond position in the 2003 paper |
 | Scope remark | This is a 3D case with buoyancy and no solid. The step plan has buoyancy in 2D and 3D only with heat in the solid. Buoyancy should be kept in step 3 |
 
@@ -183,31 +186,31 @@ Faults and gaps:
 |---|---|
 | Tests | Classic water-cooled silicon microchannels |
 | Dimension, study | 3D, steady |
-| What the abstract states | 790 W/cm2; highest substrate temperature 71 C above the inlet water; laminar flow in confined channels |
-| Channel size, flow, pressure | N/A. Widely quoted numbers exist but were not confirmed in any opened source |
+| What the paper states | 790 W/cm2 with a heater thermocouple near the outlet 71 C above the inlet water; laminar. Resistance of three devices 0.110, 0.113, 0.090 C/W |
+| Channel size, flow, pressure | 50 to 56 um wide, 287 to 320 um deep; 4.7 to 8.6 cm3/s; 15 to 31 psi feed pressure, not the drop in the channels. Channel count and length are not stated |
 | Source | IEEE Electron Device Letters 2 (1981) 126, https://doi.org/10.1109/EDL.1981.25367 |
-| Read, rights | Abstract; closed |
+| Read, rights | Full text read 2027-01-02, record paper pool `F1/tuckerman1981-vlsi-heat-sink`; closed |
 | Step, effort, grade | 3, M, C |
-| Note | The entrance region and the strong heating of the water matter: a model needs temperature-dependent viscosity |
+| Note | A textbook formula already gives the three resistances within 9 %: a consistency check, not a test of a solver. Viscosity that follows temperature matters for the pressure (about 21 %), hardly for the resistance (ESTIMATED) |
 
 ## 1.2 Other candidates
 
 | Id | Case | What is known | Source | Read | Step | Grade |
 |---|---|---|---|---|---|---|
-| M9 | Copper block, parallel microchannels, water | Title and citation only; search extract: agreement of measured and computed pressure drop and temperature | Qu, Mudawar 2002, https://doi.org/10.1016/S0017-9310(01)00337-4 | Record; author copy exists on a host we do not call | 3 | C |
+| M9 | Copper block, parallel microchannels, water, Re 139 to 1672 | Thermocouple rises at four places; pressure drop report only, because plenum sizes are missing | Qu, Mudawar 2002, https://doi.org/10.1016/S0017-9310(01)00337-4 | Full text; paper pool `F1/qu2002-microchannel-heat-sink` | 3 | B |
 | M10 | Flow development in one channel 222 x 694 um, 12 cm long, Re 196 to 2215, micro-PIV and pressure | Search extract | Qu, Mudawar et al., https://doi.org/10.1115/1.2159002 | Record; as M9 | 3 | C |
 | M11 | Copper microchannels, heat transfer against correlations | Title only | Lee, Garimella, Liu 2005, https://doi.org/10.1016/j.ijheatmasstransfer.2004.11.019 | Record; as M9 | 3 | C |
 | M12 | Silicon microchannel heat exchanger; measured pressure loss matches developed laminar flow; about 0.1 K cm2/W | Dimensions N/A | Kawano et al. 2001, https://doi.org/10.1299/jsmeb.44.592 | Abstract; full text free at J-STAGE, not read | 3 | C |
-| M13 | Silicon microchannels with 3D manifold, water | 0.68 K/W lowest (search extract); dimensions N/A | Jung et al. 2019, https://doi.org/10.1016/j.ijheatmasstransfer.2018.10.108 | Record; author copy open, not read | 3 | C |
-| M14 | Backward-facing step, air, 70 < Re < 8000, aspect ratio 1:36 | Two-dimensional only at low and high Re. Values N/A | Armaly et al. 1983, https://doi.org/10.1017/S0022112083002839 | Abstract; closed | 1 | C |
+| M13 | Silicon microchannels with 3D manifold, water | Table and micrograph disagree on the channel width (150 against about 100 um); measured values only for the whole device | Jung et al. 2019, https://doi.org/10.1016/j.ijheatmasstransfer.2018.10.108 | Full text; paper pool `F1/jung2019-manifold-cooler` | 3 | C |
+| M14 | Backward-facing step, air, 70 < Re < 8000, width 180 mm | Two-dimensional below Re 400. Reattachment at Re 100, 150, 300; velocity profiles at Re 100 and 389 | Armaly et al. 1983, https://doi.org/10.1017/S0022112083002839 | Full text; paper pool `F1/armaly1983-backward-step` | 1 | B |
 | M15 | 3D step: height 10 mm, duct 9.8 to 20 mm high, 80 mm wide, Re 98.5 to 525, air, velocity by laser Doppler | Geometry complete, values N/A | Armaly, Li, Nie 2003, https://doi.org/10.1016/S0017-9310(03)00153-4 | Repository record; closed | 3, no heat | C |
-| M16 | Air or water between horizontal cylinders; gap to inner diameter 0.8; Ra on the gap 2.11e4 to 9.76e5; temperature fields by interferometer | Values N/A | Kuehn, Goldstein 1976, https://doi.org/10.1017/S0022112076002012 | Abstract; closed | 2 | C |
+| M16 | Air or water between horizontal cylinders; gap to inner diameter 0.8; Ra on the gap 2.11e4 to 9.76e5 | Mean heat transfer of 10 runs, local heat transfer and temperatures at Ra 4.7e4. The authors' calculated table is evaluation case CP-47 | Kuehn, Goldstein 1976, https://doi.org/10.1017/S0022112076002012 | Full text; paper pool `F1/kuehn1976-annulus-convection` | 2 | B |
 | M17 | Steady wake of a cylinder, 5 < Re < 40, eddy length and position, effect of the tank wall | Values N/A | Coutanceau, Bouard 1977, https://doi.org/10.1017/S0022112077000135 | Abstract; closed | 1 | C |
 | M18 | First herringbone mixer, confocal sections | Mixing length grows with the logarithm of the Peclet number | Stroock et al. 2002, https://doi.org/10.1126/science.1066238 | Abstract; author copies open, not read | 3 | C |
 | M19 | T-mixer, laser fluorescence and micro-PIV | Title only | Hoffmann et al. 2006, https://doi.org/10.1016/j.ces.2005.11.029 | Record; closed | 3 | C |
 | M20 | Cubic lid-driven cavity, PIV, onset of oscillation | Sides 40 and 80 mm (search extract); critical Re N/A | Liberzon et al. 2011, arXiv 1107.0449, https://doi.org/10.1063/1.3625412 | Abstract; preprint open, not read | 3, in time | C |
 | M21 | Averaged inferior vena cava, rest and exercise, laminar, PIV in two planes | CAD and data, 239 MB, no licence field | https://doi.org/10.6084/m9.figshare.7198703.v1 ; paper https://doi.org/10.1007/s13239-018-00390-2 | Tool page and data record | 3, no heat | C: shape needs CAD import |
-| M22 | Liquid cold plates with offset fins, water and PAO, Re 10 to 2000 | Search extract | Hu 1993, thesis, https://drum.lib.umd.edu/handle/1903/20237 | Open, not read | 3 | C; best lead for staggered fins |
+| M22 | Liquid cold plates with offset fins, water and oil | Friction factor of plates 5 and 2, Re 35 to 350, 20 % limit; heat transfer only grade C | Hu 1993, thesis, https://drum.lib.umd.edu/handle/1903/20237 | Full text; paper pool `F1/hu1993-offset-fin` | 3 | B |
 | M23 | Micro-PIV in an elliptical glass channel, half axes 55 and 50 um | Peak 4.4 mm/s at 100 uL/h against 6.4 mm/s in theory: an effect of the optics | arXiv 1407.5034 | Full text through a page reader | 1 | C: tests the instrument, not the flow |
 
 Looked at and dropped:
@@ -220,6 +223,13 @@ Looked at and dropped:
 | Ampofo and Karayiannis 2003 | Ra 1.58e9, turbulent |
 
 ## 1.3 Downloads, the only list
+
+**State 2027-01-02.** All 15 were obtained; rank 8 only as slides. The access column is as found before. Still wanted:
+
+| Paper | Link | For |
+|---|---|---|
+| Amyx and others 2024, the paper itself | https://doi.org/10.1109/itherm55375.2024.10709546 | The open copy is a slide deck without channel length, channel count, base thickness and fluid values |
+| Tric, Labrosse, Betrouni 2000, A first incursion into the 3D structure of natural convection of air in a differentially heated cubic cavity | https://doi.org/10.1016/s0017-9310(00)00037-5 | Second independent solution for CP-46; the mesh study of Wakashima converges slowly at Ra 1e5 |
 
 Covers this file, `closed-forms-and-textbook.md`, `examples-packaging-atlas.md` and `examples-photonics-atlas.md`. Links and access as checked in the audit on 2027-01-01. "Not looked up" = access unknown.
 
@@ -249,7 +259,7 @@ Dropped from the earlier lists:
 | Stewart and others 2012 (FDA nozzle) | The shape is known from arXiv 1811.06752 |
 | Hoffmann and others 2006 (T-mixer); Spackova and others 2018 (biosensor) | Transport of a dissolved species is in no step |
 | Leong and others 1998; Mamun and others 2003 | One more Ra, and a tilted position; the 1999 table is enough |
-| Tric and others 2000 | Same purpose as Wakashima 2004; take it only if that one cannot be had |
+| Tric and others 2000 | Was dropped; wanted again since 2027-01-02, see the top of this section |
 | Lee 2024, Bognar 2023, Smay 2022, Oligee 2025 (packaging file) | Not in the audit's checked table; stay as leads in that file |
 
 # Part 2. Six set-ups for COMSOL 6.2
@@ -609,7 +619,7 @@ If z_r lies beyond 400 mm, double the wide pipe and the element count along it, 
 
 # Open points
 
-- The data files of M1 and the open PDFs (M12, M13, M18, M20, M22) still have to be read.
+- The data files of M1 and the open PDFs (M12, M18, M20) still have to be read.
 - Measured values that exist only as figures (M2, M3, M4) need reading off with a stated error.
 - None of the six set-ups has been run. Checked: Re, heat balance by hand, unknowns, places of planes and points by script; inlet and outlet treatment of V1 and V2 in a 2D model.
 - Memory and run time of the 3D levels: not estimated.

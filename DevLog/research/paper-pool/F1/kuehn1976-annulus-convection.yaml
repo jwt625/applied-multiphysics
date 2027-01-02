@@ -1,0 +1,240 @@
+id: kuehn1976-annulus-convection
+grade: B
+publication: {set: public, reason: 'Facts and selected numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+    - "steady 2D laminar flow (engine-scope.md section 5.1, packages 1 and 2)"
+    - "flow to heat (section 5.1, package 4)"
+    - "two-way buoyancy between flow and heat (section 5.1, package 8; its gates have no curved walls)"
+  closest_sim: null
+paper:
+  citation: "T. H. Kuehn, R. J. Goldstein, An experimental and theoretical study of natural convection in the annulus between horizontal concentric cylinders, J. Fluid Mech. 74(4), 695-719 (1976)"
+  doi: 10.1017/S0022112076002012
+  access: paywalled
+  licence: "unknown; no licence statement found in the text layer"
+  pdf: local
+  pages_read: "text layer of pp.695-718; as images pp.697-699, 701-703, 705-707, 711, 712, 715-717, plates 1 and 4. Tables 1 and 2 at 220 dpi; Figs. 15 and 16 at 600 dpi (scan is 300 dpi)"
+summary: Air or water between a warm inner and a cool outer horizontal cylinder; measured mean and local heat transfer and temperature profiles are compared.
+physics: [laminar flow, heat transfer in a fluid]
+couplings: [buoyancy (temperature to flow), convection (flow to temperature)]
+dimension: 2D
+study: stationary; parametric in Rayleigh number, two fluids
+geometry_description: >-
+  Cross-section of two concentric horizontal cylinders, gravity normal to the axis. Fluid fills only the ring between the outside of the
+  inner copper tube and the inside of the outer copper tube. The angle is counted from the top (0 deg) to the bottom (180 deg). The
+  left and right halves mirror each other, so half a ring is enough. Inside the inner tube sits an electric heater; outside the outer
+  tube runs cooling water; both copper surfaces were nearly isothermal and only the ring is modelled. Glass windows close both ends;
+  foam disks cover the ends of the inner tube. Two thin steel rods through the ring hold the inner tube; plate 1 shows them at top and
+  bottom. They are not modelled.
+geometry:
+  - {name: outside diameter of the inner cylinder Di, value: 35.6, unit: mm, kind: measured, locator: "section 2, p.697"}
+  - {name: inside diameter of the outer cylinder Do, value: 92.5, unit: mm, kind: measured, locator: "section 2, p.697"}
+  - {name: gap L = (Do - Di)/2, value: 28.45, unit: mm, kind: designed, locator: "derived from the two diameters"}
+  - {name: gap over inner diameter L/Di, value: 0.8, unit: "1", kind: designed, locator: "p.697; the diameters give 0.7992"}
+  - {name: length of the inner cylinder, value: 203, unit: mm, kind: measured, locator: "p.697"}
+  - {name: length of the outer cylinder, value: 203.2, unit: mm, kind: measured, locator: "p.697"}
+  - {name: wall thickness inner and outer cylinder (not modelled), value: [5.1, 4.5], unit: mm, kind: measured, locator: "p.697"}
+  - {name: length of the heater (not modelled), value: 180, unit: mm, kind: designed, locator: "p.697, approximate"}
+  - {name: diameter of the two steel hanger rods (not modelled), value: 2, unit: mm, kind: designed, locator: "p.697, approximate"}
+  - {name: window thickness for air and for water (not modelled), value: [5.85, 50.8], unit: mm, kind: measured, locator: "p.698"}
+materials:
+  - part: fluid
+    material: air at atmospheric pressure
+    properties_given: "Prandtl number per run (Table 1, p.702). No other values; property source not named"
+    properties_needed: [rho, mu, k, cp, beta]
+    in_repo: true
+    note: "materials/air.yaml holds 1 atm; scale the density with the pressure, or set Ra and Pr directly"
+  - part: fluid
+    material: water, demineralized and boiled
+    properties_given: "Prandtl number per run (Table 1, p.702). No other values; property source not named"
+    properties_needed: [rho, mu, k, cp, beta]
+    in_repo: true
+definitions:
+  Ra_L: "rho g beta L^3 (Ti - To) / (mu alpha), alpha = k/(rho c), L the gap (p.705)"
+  Pr: "mu c / k (p.705)"
+  reference_temperature: "all properties at (Ti + To)/2, for the measurements (p.699)"
+  k_eq_local: "heat flux at a point of a cylinder divided by the flux there by conduction alone (p.696). With phi = (T - To)/(Ti - To): inner -Ri ln(Do/Di) dphi/dR at Ri, outer -Ro ln(Do/Di) dphi/dR at Ro (written out here)"
+  k_eq_mean: "the same ratio for the total heat flow, so equal at both cylinders in a steady state: Q ln(Do/Di) / (2 pi k length (Ti - To)). Table 1 gives one value per run from wattmeter and thermocouples (p.699)"
+  radial_coordinate: "(R - Ri)/(Ro - Ri), 0 at the inner cylinder (Figs. 5, 15)"
+corrections_by_authors:
+  - "Air: end loss and radiation subtracted; water: a small end loss only. The end loss was found with an insulating filling of known conductivity (p.699). Sizes are not printed. Do not model radiation."
+  - "Table 1, column Q holds the corrected heat flow, not the heater power: with k from materials/*.yaml and the 203 mm length it equals the flow implied by k_eq within 0.5 % in 9 of 11 air rows and in 8 of 16 water rows (derived)."
+  - "Local values: straight line through the three fringes nearest to the wall, after corrections for refraction and thick windows (p.699). The temperature scale starts from the thermocouples of one cylinder; the temperature difference at each angle comes from extending these lines to both walls (p.699)."
+boundary_conditions:
+  - {where: inner cylinder, type: fixed temperature, value: "Tm + dT/2", unit: degC, source: paper, locator: "dT and Tm in Table 1 p.702; uniform within 0.2 % of dT around and 1 % along the axis, p.698"}
+  - {where: outer cylinder, type: fixed temperature, value: "Tm - dT/2", unit: degC, source: paper, locator: "as above; uniform within 0.1 % and 0.03 %, p.698"}
+  - {where: both cylinders, type: no slip, value: 0, unit: m/s, source: paper, locator: "stated for the calculation, p.705; same walls in the experiment"}
+  - {where: "vertical lines at 0 and 180 deg (half model)", type: symmetry, value: null, unit: null, source: paper, locator: "p.705; fringes were read on one half only, p.699"}
+  - {where: fluid, type: gravity downwards, value: 9.80665, unit: m/s^2, source: assumed, locator: "standard value; cancels when Ra is set"}
+  - {where: fluid, type: "air pressure, needed only for a model with dimensions", value: N/A, unit: Pa, source: assumed, locator: "barometer was read (p.699) but no value printed; see missing"}
+steady_and_laminar_according_to_the_paper:
+  - "Air, experiment: no oscillation in any test, all below Ra 1e5 (p.700). The flow was steady at all Ra of the experiments (p.717-718), which for water reaches the last row of Table 1."
+  - "Air, calculation: an oscillating laminar regime starts near Ra 1e5, from earlier observations and because the calculation stopped converging (p.711)."
+  - "Larger Prandtl number: steady to higher Ra (p.711). No upper limit is given for water."
+  - "Regimes at L/Di 0.8 in the calculation: conduction below 1e2, transition 1e2 to 3e4, steady laminar boundary layers 3e4 to 1e5 (p.707-710)."
+targets:
+  - quantity: mean equivalent conductivity, air
+    definition: "k_eq_mean; rows [Ra_L, Pr, k_eq]"
+    points: [[26600, 0.706, 2.58], [36500, 0.706, 2.75], [47000, 0.706, 3.00], [74300, 0.702, 3.37], [95600, 0.702, 3.62]]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    conditions: "rows in order: dT 14.37, 20.02, 26.30, 50.53, 69.27 degC; Tm 35.03, 36.11, 35.23, 50.66, 55.13 degC"
+    uncertainty: "no error bar printed. Wattmeter 0.04 W (p.698), 3 % or less of Q here; two methods agreed within 3 % in heat flow and 7 % in Ra (p.699)"
+    locator: "Table 1, p.702, air"
+    suggested_tolerance: "5 %"
+    tolerance_reason: "3 % heat flow and a quarter of 7 % in Ra (k_eq goes about as Ra^0.25) give 3.5 % as root of squares; rest for the radiation and end corrections of unknown size"
+  - quantity: mean equivalent conductivity, water
+    definition: "as above; rows [Ra_L, Pr, k_eq]"
+    points: [[209000, 5.45, 4.29], [342000, 5.52, 5.00], [431000, 5.51, 5.21], [728000, 5.46, 5.90], [976000, 5.44, 6.18]]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    conditions: "rows in order: dT 0.371, 0.622, 0.781, 1.297, 1.721 degC; Tm 30.03, 29.50, 29.61, 29.93, 30.14 degC"
+    uncertainty: "no error bar printed. Wattmeter 0.04 W and thermopile 0.004 degC (p.698): 3.1 and 1.1 % in the first row, less below; 3 % and 7 % between the methods (p.699)"
+    locator: "Table 1, p.702, water"
+    suggested_tolerance: "5 %"
+    tolerance_reason: "as for air, without radiation; scatter of all 16 rows about the authors' own fit (2.2) is 2.1 % rms, 4 % at most (derived)"
+  - quantity: local equivalent conductivity of the inner cylinder, air, Ra_L 4.7e4, Pr 0.706
+    definition: "k_eq_local; rows [angle from the top in deg, k_eq]"
+    points: [[15, 1.07], [30, 1.80], [45, 2.30], [60, 2.61], [75, 2.91], [90, 3.28], [105, 3.63], [120, 3.87], [135, 4.06], [150, 4.07], [165, 4.06]]
+    input_columns: 1
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "same run as Table 1 row Ra 4.70e4"
+    uncertainty: "not printed; reading error 0.03. Trapezoidal mean with the points at 0 and 180 deg 2.99"
+    locator: "Fig. 16, p.717, filled circles"
+    axis_calibration: {page_px_per_inch: 600, crop_origin_px: [700, 700], angle: "x 238.5 = 0 deg, x 2717 = 180 deg", k_eq: "left edge y 1748.5 = 0, 244.5 = 11; right edge y 1745.5 = 0, 240.5 = 11"}
+    suggested_tolerance: "10 % or 0.25, whichever is larger"
+    tolerance_reason: "assumption: 3 % heat flow, 7 % Ra, slope from three fringes only, reading error; the authors call 10 % their largest difference to the calculation (p.716)"
+  - quantity: local equivalent conductivity of the outer cylinder, air, Ra_L 4.7e4, Pr 0.706
+    definition: "as above"
+    points: [[15, 8.60], [30, 5.94], [45, 4.04], [60, 3.26], [75, 2.56], [90, 2.05], [105, 1.60], [120, 1.10], [135, 0.65]]
+    input_columns: 1
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "as above"
+    uncertainty: "not printed; reading error 0.03, at 120 deg 0.06 (marker crossed by the curve). Points at 0 and 150 deg are separate targets; those at 165 and 180 deg lie on the axis, below 0.1, and are left out. Trapezoidal mean with all of them 2.94"
+    locator: "Fig. 16, p.717, open circles"
+    axis_calibration: as for the inner cylinder
+    suggested_tolerance: "10 % or 0.25, whichever is larger"
+    tolerance_reason: as for the inner cylinder
+  - quantity: local equivalent conductivity of the inner cylinder at top and bottom (beside the hanger rods), air, Ra_L 4.7e4, Pr 0.706
+    definition: "k_eq_local; rows [angle from the top in deg, k_eq]"
+    points: [[0, 0.48], [180, 4.00]]
+    input_columns: 1
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "same run as Table 1 row Ra 4.70e4"
+    uncertainty: "not printed; reading error 0.03; effect of the rods not stated"
+    locator: "Fig. 16, p.717, filled circles"
+    axis_calibration: as for the inner cylinder
+    suggested_tolerance: "10 % or 0.25, whichever is larger"
+    tolerance_reason: "as for the inner cylinder. Separate target because the hanger rods cross the ring at 0 and 180 deg in this run (plate 1): give the score of the local values with and without these points"
+  - quantity: local equivalent conductivity of the outer cylinder at the top (beside the hanger rods), air, Ra_L 4.7e4, Pr 0.706
+    definition: "k_eq_local; rows [angle from the top in deg, k_eq]"
+    points: [[0, 10.37]]
+    input_columns: 1
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "same run as Table 1 row Ra 4.70e4"
+    uncertainty: "not printed; reading error 0.06 (marker crossed by the axis); effect of the rods not stated"
+    locator: "Fig. 16, p.717, open circle at 0 deg"
+    axis_calibration: as for the inner cylinder
+    suggested_tolerance: "10 % or 0.25, whichever is larger"
+    tolerance_reason: "as for the inner cylinder. Separate target because the hanger rods cross the ring at 0 and 180 deg in this run (plate 1): give the score of the local values with and without these points"
+  - quantity: local equivalent conductivity of the outer cylinder at 150 deg (report only), air, Ra_L 4.7e4, Pr 0.706
+    definition: "k_eq_local; rows [angle from the top in deg, k_eq]"
+    points: [[150, 0.26]]
+    input_columns: 1
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "same run as Table 1 row Ra 4.70e4"
+    uncertainty: "not printed; reading error 0.03"
+    locator: "Fig. 16, p.717, open circle at 150 deg"
+    axis_calibration: as for the inner cylinder
+    suggested_tolerance: "report only"
+    tolerance_reason: "the limit of 0.25 used for the other points is as large as the value, so a pass would say almost nothing"
+  - quantity: temperature in the gap, air, Ra_L 4.7e4, Pr 0.706
+    definition: "(T - To)/(Ti - To); rows [angle in deg, (R - Ri)/(Ro - Ri), value]"
+    points: [[30, 0.262, 0.45], [30, 0.475, 0.455], [30, 0.694, 0.53], [60, 0.324, 0.34], [60, 0.515, 0.40], [60, 0.652, 0.44], [90, 0.233, 0.26], [90, 0.358, 0.26], [90, 0.644, 0.31], [90, 0.782, 0.27], [120, 0.215, 0.18], [120, 0.404, 0.18], [120, 0.722, 0.18]]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "same run; core of the gap only, where the profile is flat. Near the walls a small error of position dominates"
+    uncertainty: "not printed; reading error 0.01 in value, 0.003 in position. Fringe centres in the core are less exact than at the walls (p.716)"
+    locator: "Fig. 15, p.716, symbols"
+    axis_calibration: {page_px_per_inch: 600, crop_origin_px: [750, 700], position: "x 181 = 0, 253.5 px per 0.1", value: "left edge y 1455 = 0, 208 = 1; bottom axis 6 px lower at the right edge"}
+    suggested_tolerance: "0.05 absolute"
+    tolerance_reason: "assumption: half a fringe spacing of about 0.07 in this run, plus reading error"
+  - quantity: temperature in the gap at 0 deg (beside a hanger rod), air, Ra_L 4.7e4, Pr 0.706
+    definition: "(T - To)/(Ti - To); rows [angle in deg, (R - Ri)/(Ro - Ri), value]"
+    points: [[0, 0.317, 0.79], [0, 0.845, 0.70]]
+    input_columns: 2
+    unit: "1"
+    basis: measured
+    kind: figure_read
+    conditions: "same run; core of the gap only, where the profile is flat. Near the walls a small error of position dominates"
+    uncertainty: "not printed; reading error 0.01 in value, 0.003 in position. Fringe centres in the core are less exact than at the walls (p.716)"
+    locator: "Fig. 15, p.716, symbols"
+    axis_calibration: {page_px_per_inch: 600, crop_origin_px: [750, 700], position: "x 181 = 0, 253.5 px per 0.1", value: "left edge y 1455 = 0, 208 = 1; bottom axis 6 px lower at the right edge"}
+    suggested_tolerance: "0.05 absolute"
+    tolerance_reason: "assumption: half a fringe spacing of about 0.07 in this run, plus reading error. Separate target because a hanger rod crosses the ring at 0 deg in this run (plate 1): give the score of the temperatures with and without these points"
+secondary_targets_calculated_by_the_authors:
+  note: "never graded here. Table 2 (p.715) is their finite difference result; selected values are evaluation case CP-47"
+  method: "stream function and vorticity, constant properties, Boussinesq, half ring, central differences; 16 x 19 nodes, radial step 0.05 of the gap at the walls and 0.1 in the middle, 10 deg in angle, near the top 2.5 deg at large Ra (p.706). Stop at a relative change of 1e-3, for some runs above Ra 1e4 at 5e-3 (p.707). No mesh study"
+fitted_by_authors:
+  - "Power laws k_eq = 0.159 Ra^0.272 (air) and 0.234 Ra^0.238 (water) fitted to Table 1 (p.703, Eqs. 2.1, 2.2): a summary of the targets, not a second source. Our fit of the printed rows: 0.163, 0.269 and 0.234, 0.238."
+paper_contradictions:
+  - "Table 1, air, first row (Ra 2.11e4): Q is 16 % above the flow implied by k_eq, dT and the geometry; k_eq fits the trend, Q does not. Row left out of the targets."
+  - "Table 1, air, Ra 4.70e4 (the run with local data): Q 2.5 % above the implied flow, and Ra needs a pressure of 0.970 atm where the other ten rows agree on 0.983 to 0.987 atm. Small; kept. The printed k_eq agrees with the mean of the fringe points of Fig. 16 (2.99 inner, 2.94 outer), so it may come from the fringes and not from the wattmeter (our inference; p.699 allows both)."
+  - "Table 1, water, rows below 1 W: Q differs from the implied flow by +25 % (Ra 2.32e4), +7 to +8 % (next three) and -13 % (1.12e5). The wattmeter accuracy of 0.04 W is 5 to 39 % there. Rows below 1 W left out."
+  - "Table 1, water, Ra 1.76e5: a stray mark before k_eq 3.98 looks like a minus sign; a scan or print fault."
+  - "p.716 gives 3 % as the largest deviation of the air runs from the calculation. Interpolated in Table 2, the lowest air run is 3.5 to 4.0 % below."
+  - "p.716 says local values differ by less than 10 %. At 90 deg on the outer cylinder the plotted point is 10 % below Table 2; near the bottom relative differences are far larger because the values are close to zero."
+  - "Fig. 16 draws the calculated outer curve to zero at 180 deg; Table 2 gives a small positive number for the same run."
+  - "p.711 gives 2.56e4 as the Rayleigh number on the inner diameter for Ra_L 5e4. With L/Di 0.8 it is 9.77e4; the printed number follows from multiplying by 0.8^3 instead of dividing. No target uses it."
+missing:
+  - {input: barometric pressure of the air runs, assumption: "set Ra and Pr directly, or use the pressure that returns the printed Ra: 0.985 atm (0.970 for Ra 4.70e4), derived with materials/air.yaml", range: "0.97 to 0.99 atm", effect_on_target: "none if Ra is set; else Ra changes by 2 % per 1 % of pressure, k_eq by 0.5 %"}
+  - {input: property source of the authors, assumption: "materials/air.yaml and water.yaml; they return a Ra 1.7 to 4.0 % above the printed one for water, 2.8 to 3.1 % in the graded rows", range: "3 % in Ra", effect_on_target: "below 1 % in k_eq"}
+  - {input: size of the radiation and end corrections, assumption: "taken as correct", range: N/A, effect_on_target: "covered by the 3 % agreement of wattmeter and fringes"}
+  - {input: end effects on the flow, assumption: "2D. Length over gap 7.1; the authors neglect heat exchange between fluid and windows (p.699)", range: N/A, effect_on_target: "not quantified in the paper; fringes average along the axis"}
+  - {input: change of properties with temperature in air, assumption: "constant properties at Tm, as the authors calculate", range: "dT 11 to 69 degC; dT/Tm up to 0.21", effect_on_target: "not quantified; largest in the last air row. Smallest for water"}
+  - {input: eccentricity of the inner cylinder, assumption: concentric, range: N/A, effect_on_target: "not stated in the paper"}
+sanity_check: >-
+  Correlation of Raithby and Hollands for concentric cylinders (from memory: 0.386 (Pr/(0.861 + Pr))^0.25 Ra_c^0.25): measured air values are
+  0.95 to 1.01 of it, water values 0.81 to 0.87. So a hand formula already passes most mean values of air; the local values, the
+  temperatures and water test the solver.
+risks:
+  - "The hanger rods cross the ring at 0 and 180 deg, and plate 1 shows them in the very run with local data (Ra 4.70e4). Points at these two angles are read beside a rod, and the rod stands in the plume; the paper gives no estimate. These points are targets of their own."
+  - "Outer cylinder at 150 deg: the limit of 0.25 is as large as the value, so the point is report only."
+  - "Mean values of air are a weak test of the solver (see sanity_check); use local values and temperatures."
+  - "Water at Ra 1e6 has thin boundary layers and is above the authors' own calculated range; a steady solver may fail to converge there."
+  - "Local data exist for one air run as x-y plot; Fig. 6 (p.701, three air runs, polar) and Fig. 5 (p.701, temperatures in water at Ra 2.09e5) hold more and were not read."
+value: Measured local heat transfer on curved walls in natural convection, with two fluids in one geometry; the other buoyancy records are flat-walled cavities.
+effort: medium
+read: {reader: 2027-01-02, second_reader: 2027-01-02}
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 00:49'
+  verdict: sound after fixes
+  changed:
+    - "outer cylinder, 150 deg: 0.28 to 0.26 (marker centre read again, inside the stated reading error); mean of the outer points 2.95 to 2.94"
+    - "Ra of water from materials/water.yaml against the printed Ra: 1.4 to 3.4 % corrected to 1.7 to 4.0 % (expansion from the slope of the density)"
+    - "added: origin of k_eq in the run at Ra 4.70e4, slip in the Rayleigh number on p.711, temperature reference of the fringes, two risks"
+    - "2027-01-02 00:48, before any simulation, accepted by the coordinator: outer cylinder at 150 deg now report only; points at 0 and 180 deg still graded, now separate targets. No value or limit changed, grade stays B"
+    - "2027-01-02 00:49, before any simulation, accepted by the coordinator: the two temperatures at 0 deg (Fig. 15) still graded, now a separate target for the same reason. No value or limit changed"
+  reread: >-
+    Geometry, definitions, Table 1 and Table 2 confirmed on the page images; all ten graded mean rows agree digit by digit. All 24 points of Fig. 16 read again
+    with an own axis calibration: mean absolute difference 0.006, largest 0.023 (the corrected point). All 15 points of Fig. 15: 0.003 in value, largest 0.008; 0.002 in position.
+  recomputed: "Heat flow against k_eq, deviation of the lowest air run, Fig. 16 against Table 2 and the hand formula all confirmed by script. The only graded row touched is air Ra 4.70e4 (heat flow 2.5 % high, inside the limit)."
+  judgement_calls:
+    - "Outer cylinder at 150 deg: report only, because the limit is as large as the value. Accepted and applied."
+    - "Points at 0 and 180 deg: kept graded and reported apart, because of the rods. Accepted and applied."

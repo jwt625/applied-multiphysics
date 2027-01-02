@@ -1,0 +1,359 @@
+id: humphrey1977-square-duct-bend
+grade: B
+publication: {set: public, reason: 'Facts and values read from plots, in our own fields, with the paper cited. Publisher copyright: no figure or text is copied.', moves_to_public_when: null}
+engine:
+  readiness: gap
+  missing:
+  - "steady laminar flow in 3D: work package 6 of DevLog/research/fluids/engine-scope.md section 5.1 (needs packages 1 and 4; 5 for finer meshes)"
+  - "bends are expected to need more unknowns than a direct factor holds: iterative 3D solver, option in section 5.4 of the same file"
+  - "a swept mesh along a quarter circle, graded towards all four walls; the present graded meshes are for straight boxes"
+  closest_sim: null
+paper:
+  citation: "J. A. C. Humphrey, A. M. K. Taylor, J. H. Whitelaw, Laminar flow in a square duct of strong curvature, J. Fluid Mech. 83(3), 509-527 (1977)"
+  doi: 10.1017/S0022112077001311
+  access: paywalled
+  licence: "Cambridge University Press copyright, no open licence seen; cite numbers only"
+  pdf: local
+  pages_read: "all text, 509-527; pages 509, 511-516, 518-523 as images; figs 2, 5a, 7 and 8 digitised at 600 dpi"
+summary: Water flows steadily through a square duct with a 90 degree bend at Reynolds number 790, and the computed longitudinal velocity is compared with laser-Doppler profiles at 60 and 90 degrees in the bend.
+physics: [laminar flow]
+couplings: []
+dimension: 3D
+study: stationary
+coordinates:
+  r_star: "(r - r_i)/(r_o - r_i): 0 at the inner wall, 1 at the outer wall. Figs 7 and 8 use this. Fig 2 and the text use (r - r_o)/(r_i - r_o) = 1 - r_star; converted here"
+  z_star: "z / (half duct width): 0 in the symmetry plane, 1 at the side wall"
+  X_H: "distance along the straight duct in hydraulic diameters (40 mm), from the bend entry (negative, upstream) or the bend exit (positive, downstream)"
+  theta: "angle in the bend, 0 at entry, 90 degrees at exit"
+  velocity: "longitudinal component divided by the bulk velocity V_c"
+geometry_in_words: >
+  Straight square duct, then a quarter-circle bend of the same section, then a straight duct of the same section. The bend lies in the
+  vertical plane and turns the flow upwards. The two curved walls are the inner and outer radius; the two flat side walls are parallel to the plane of
+  the bend. The symmetry plane z = 0 is the plane of the bend, halfway between the side walls. All profiles are read along r (figs 7, 8) or along z (fig 2).
+geometry:
+- {name: duct section, value: "40 x 40", unit: mm, kind: designed, locator: "p.511; tolerance 0.1 mm on each side"}
+- {name: inner radius of the bend r_i, value: 72, unit: mm, kind: designed, locator: "p.511 and fig 1; tolerance 0.1 mm"}
+- {name: outer radius of the bend r_o, value: 112, unit: mm, kind: designed, locator: "p.511 and fig 1; tolerance 0.1 mm"}
+- {name: mean radius of the bend, value: 92, unit: mm, kind: designed, locator: "p.511"}
+- {name: bend angle, value: 90, unit: degree, kind: designed, locator: "p.511, fig 1"}
+- {name: straight duct before the bend, value: 1.8, unit: m, kind: designed, locator: "p.511, fig 1; 45 hydraulic diameters; fed from a constant-head tank through a contraction described in another paper"}
+- {name: straight duct after the bend, value: 1.2, unit: m, kind: designed, locator: "p.511, fig 1; 30 hydraulic diameters"}
+- {name: measuring stations, value: "X_H = -5, -2.5; theta = 0, 30, 60, 90 degrees", unit: N/A, kind: designed, locator: "fig 1, p.511; none downstream of the bend"}
+- {name: measuring volume of the anemometer, value: "1.47 long, 0.187 in diameter", unit: mm, kind: designed, locator: "p.512; calculated by the authors, upper bound"}
+- {name: duct wall, value: "20 mm Perspex", unit: N/A, kind: designed, locator: "p.511; plays no part in the flow"}
+materials:
+- part: fluid
+  material: water
+  properties_given: {temperature: "not stated", density: "not stated", viscosity: "not stated", kinematic_viscosity_derived: "1.0025e-06 m2/s, from the stated velocity, diameter and Reynolds number"}
+  properties_needed: [density, viscosity]
+  in_repo: true
+boundary_conditions:
+- {where: whole flow, type: bulk velocity V_c, value: 1.98e-2, unit: m/s, source: paper, locator: "p.511"}
+- {where: whole flow, type: Reynolds number, value: 790, unit: N/A, source: paper, locator: "p.511; V_c d / nu with d = 40 mm, the hydraulic diameter"}
+- {where: whole flow, type: Dean number, value: 368, unit: N/A, source: paper, locator: "p.511; Re (d / (2 R_c))^(1/2) with R_c the mean radius; recomputed 368.3, agrees"}
+- {where: X_H = -5, type: developed square-duct profile, value: "the authors call the profile measured there fully developed", unit: N/A, source: paper, locator: "p.512; check against the series for a square duct in sanity_check"}
+- {where: model inlet, type: developed square-duct profile with bulk velocity V_c, value: "X_H = -10 in the authors' calculation", unit: N/A, source: paper, locator: "p.518; in the experiment the inlet is the contraction at X_H = -45"}
+- {where: walls, type: no slip, value: 0, unit: m/s, source: paper, locator: "p.518"}
+- {where: z = 0, type: symmetry, value: "measured over the whole depth and found symmetric within the precision", unit: N/A, source: paper, locator: "p.512, p.518"}
+- {where: model outlet, type: no change along the flow, value: "X_H = +10 in the authors' calculation; the experiment has 30 diameters", unit: N/A, source: paper, locator: "p.518"}
+figure_calibration:
+  rendering: "page images at 600 dpi, 4200 x 6298 pixels; the scan itself is 300 dpi, one bit. Pixel x to the right, y down. Circle centres found by matching a ring, each match seen on an overlay. Placed by eye: one circle of fig 8a (0 deg, r_star 0.8) and three of fig 2 (30 deg, r_star 0.9)"
+  fig_2:
+    page: 513
+    velocity_axis_pixels: "x at 0 and at 2.0: X_H -5: 903.5, 1560.5; X_H -2.5: 1732.5, 2389.5; 0 deg: 2560, 3202.5; 30 deg: 911.5, 1563.5; 60 deg: 1740.5, 2398; 90 deg: 2571.5, 3209.5. The printed 0, 1.0 and 2.0 stand under the 30 degree panel only; the same tick step of 0.2 is taken for the others"
+    z_axis_pixels: "five strips per panel, each from z_star 0 (dashed line) to 1. Strip borders, y: X_H -5: 1300.5, 1625.5, 1955.5, 2271.5, 2589.5, 2919.5; X_H -2.5: 1292.5, 1614.5, 1944.5, 2268, 2586.5, 2910; 0 deg: 1296.5, 1616.5, 1937.5, 2265.5, 2586.5, 2912.5; 30 deg: 3182, 3512.5, 3830.5, 4163.5, 4494.5, 4823; 60 deg: 3181.5, 3507.5, 3831.5, 4153.5, 4493.5, 4816; 90 deg: 3171.5, 3503.5, 3819, 4149.5, 4493.5, 4815.5"
+    reading_error: "0.02 in velocity, 0.03 in z_star"
+  fig_7: {page: 519, axes: "x pixel 1773.5 at 0.2 and 2741.5 at 1.0; y pixel 3261.5 at 0 and 838 at 2.0", reading_error: "0.01 in both"}
+  fig_8:
+    page: 520
+    velocity_scale_pixels: "scale bar 0 to 1.0: a) y 3253.5 to 2915.5; b) y 3253.5 to 2913.5"
+    baselines_pixels: "y at left and right end, stations X_H -5, -2.5, 0, 30, 60, 90 deg: a) 3252/3252.5, 2914.5/2914.5, 2572.5/2572.5, 2234.5/2234.5, 1889.5/1888.5, 1547.5/1546.5; b) 3255/3257.5, 2912.5/2906.5, 2570.5/2568.5, 2232.5/2232.5, 1884.5/1884.5, 1540.5/1544.5"
+    r_star_pixels: "x at r_star 0 and 1, in the same order: a) 915/1588, 915/1590, 915/1590, 911/1591, 911/1591, 911/1591; b) 2443/3119, 2449/3126, 2450/3129, 2450/3131, 2452/3134, 2452/3134. Taken at the ends of each drawn curve, because the plot leans slightly"
+    reading_error: "0.02 in velocity, 0.01 in r_star. The circles lie near steps of 0.05 in r_star; positions are given as read"
+  fig_5a: {page: 516, axes: "y pixel 954 at C_f 0.10, 1384 at 0.05, 1808 at 0", reading_error: 0.001}
+selection: "The points are a selection, not all circles of the figures. Fig 8: every circle at 60 and 90 deg; at 0 and 30 deg the circles nearest to r_star 0.1, 0.3, 0.5, 0.7, 0.9. Fig 2: at 60 and 90 deg the circles nearest to z_star 0, 0.2, 0.4, 0.6, 0.8. Statements about other circles (X_H -5 and -2.5, figs 2 and 7) come from readings that are not listed"
+targets:
+- quantity: longitudinal velocity across the duct from inner to outer wall at 60 and 90 degrees, two depths
+  definition: "longitudinal velocity / V_c at (station, z_star, r_star). Station: theta in degrees"
+  points:
+  - [60, 0, 0.05, 0.60]
+  - [60, 0, 0.10, 0.48]
+  - [60, 0, 0.15, 0.51]
+  - [60, 0, 0.20, 0.54]
+  - [60, 0, 0.25, 0.59]
+  - [60, 0, 0.30, 0.63]
+  - [60, 0, 0.35, 0.69]
+  - [60, 0, 0.39, 0.76]
+  - [60, 0, 0.44, 0.82]
+  - [60, 0, 0.50, 0.90]
+  - [60, 0, 0.55, 0.99]
+  - [60, 0, 0.59, 1.17]
+  - [60, 0, 0.65, 1.29]
+  - [60, 0, 0.70, 1.45]
+  - [60, 0, 0.75, 1.69]
+  - [60, 0, 0.80, 1.80]
+  - [60, 0, 0.85, 1.90]
+  - [60, 0, 0.90, 1.80]
+  - [60, 0, 0.95, 1.51]
+  - [60, 0.5, 0.04, 0.42]
+  - [60, 0.5, 0.10, 0.62]
+  - [60, 0.5, 0.15, 0.81]
+  - [60, 0.5, 0.20, 0.96]
+  - [60, 0.5, 0.25, 1.05]
+  - [60, 0.5, 0.30, 1.10]
+  - [60, 0.5, 0.35, 1.11]
+  - [60, 0.5, 0.39, 1.13]
+  - [60, 0.5, 0.45, 1.14]
+  - [60, 0.5, 0.49, 1.16]
+  - [60, 0.5, 0.55, 1.22]
+  - [60, 0.5, 0.60, 1.29]
+  - [60, 0.5, 0.65, 1.39]
+  - [60, 0.5, 0.70, 1.54]
+  - [60, 0.5, 0.75, 1.72]
+  - [60, 0.5, 0.80, 1.85]
+  - [60, 0.5, 0.85, 1.90]
+  - [60, 0.5, 0.90, 1.72]
+  - [60, 0.5, 0.95, 1.21]
+  - [90, 0, 0.04, 0.11]
+  - [90, 0, 0.10, 0.21]
+  - [90, 0, 0.15, 0.39]
+  - [90, 0, 0.20, 0.59]
+  - [90, 0, 0.25, 0.64]
+  - [90, 0, 0.30, 0.58]
+  - [90, 0, 0.35, 0.50]
+  - [90, 0, 0.41, 0.49]
+  - [90, 0, 0.46, 0.49]
+  - [90, 0, 0.50, 0.50]
+  - [90, 0, 0.55, 0.59]
+  - [90, 0, 0.60, 0.71]
+  - [90, 0, 0.65, 0.92]
+  - [90, 0, 0.69, 1.20]
+  - [90, 0, 0.75, 1.41]
+  - [90, 0, 0.81, 1.66]
+  - [90, 0, 0.85, 1.82]
+  - [90, 0, 0.90, 1.82]
+  - [90, 0, 0.95, 1.54]
+  - [90, 0.5, 0.05, 0.61]
+  - [90, 0.5, 0.10, 0.91]
+  - [90, 0.5, 0.15, 1.01]
+  - [90, 0.5, 0.20, 1.10]
+  - [90, 0.5, 0.25, 1.08]
+  - [90, 0.5, 0.30, 1.03]
+  - [90, 0.5, 0.35, 0.92]
+  - [90, 0.5, 0.40, 0.83]
+  - [90, 0.5, 0.45, 0.78]
+  - [90, 0.5, 0.50, 0.80]
+  - [90, 0.5, 0.55, 0.84]
+  - [90, 0.5, 0.60, 0.91]
+  - [90, 0.5, 0.65, 1.11]
+  - [90, 0.5, 0.70, 1.31]
+  - [90, 0.5, 0.75, 1.43]
+  - [90, 0.5, 0.80, 1.62]
+  - [90, 0.5, 0.85, 1.82]
+  - [90, 0.5, 0.91, 1.81]
+  - [90, 0.5, 0.95, 1.63]
+  input_columns: 3
+  unit: "[station, z_star, r_star, velocity / V_c]"
+  basis: measured
+  how_known_measured: "the caption of fig 8 gives the circles as measured and the lines as computed; only circles were read"
+  uncertainty: "authors: about 0.5 percent of V_c for the velocity. Not enough: the paper plots the same measurement in figs 2, 7 and 8, and the plots differ. Figs 2 and 8 at the same ten places per station: root mean square difference 0.11 (X_H -2.5), 0.06 (0 deg), 0.17 (30 deg), 0.12 (60 deg), 0.13 (90 deg); largest 0.42. Reading 0.02"
+  conditions: Re 790
+  locator: "fig 8a (z_star 0.5) and fig 8b (z_star 0), p.520"
+  suggested_tolerance: "root mean square deviation over each of the four profiles: 0.15 V_c. Single points: report only"
+  tolerance_reason: "disagreement between the paper's own plots of the same data at these stations (0.12 and 0.13 over both depths; 0.15 at z_star 0.5 alone), rounded up; the stated 0.5 percent applies to the anemometer and cannot be reached with these plots. Straight developed flow misses these profiles by 0.50 to 1.07, so the limit separates the two"
+- quantity: position of the highest velocity in the symmetry plane
+  definition: "r_star of the largest longitudinal velocity on the line z_star = 0, at the station in degrees"
+  points:
+  - [60, 0.85]
+  - [90, 0.88]
+  input_columns: 1
+  unit: "[theta in degrees, r_star]"
+  basis: measured
+  how_known_measured: "circles of fig 8b"
+  uncertainty: "the circles are 0.05 apart; at 90 deg the two highest are equal within the reading (r_star 0.85 and 0.90), the middle is given. Fig 7 has its highest circle at 0.915. The abstract gives about 0.85"
+  conditions: Re 790
+  locator: "fig 8b, p.520; fig 7, p.519; abstract, p.509"
+  suggested_tolerance: 0.05
+  tolerance_reason: distance between measured points
+- quantity: longitudinal velocity from the symmetry plane to the side wall at 60 and 90 degrees, five radial positions
+  definition: "longitudinal velocity / V_c at (station, r_star, z_star). Station: theta in degrees. Mean of both halves of the duct"
+  points:
+  - [60, 0.1, 0.00, 0.46]
+  - [60, 0.1, 0.19, 0.33]
+  - [60, 0.1, 0.40, 0.34]
+  - [60, 0.1, 0.61, 0.31]
+  - [60, 0.1, 0.79, 0.21]
+  - [60, 0.3, 0.01, 0.60]
+  - [60, 0.3, 0.21, 0.70]
+  - [60, 0.3, 0.41, 0.83]
+  - [60, 0.3, 0.62, 1.10]
+  - [60, 0.3, 0.79, 1.05]
+  - [60, 0.5, -0.00, 0.73]
+  - [60, 0.5, 0.21, 0.80]
+  - [60, 0.5, 0.38, 0.97]
+  - [60, 0.5, 0.62, 1.17]
+  - [60, 0.5, 0.82, 1.25]
+  - [60, 0.7, 0.00, 1.44]
+  - [60, 0.7, 0.20, 1.40]
+  - [60, 0.7, 0.39, 1.41]
+  - [60, 0.7, 0.59, 1.47]
+  - [60, 0.7, 0.78, 1.43]
+  - [60, 0.9, 0.00, 1.83]
+  - [60, 0.9, 0.19, 1.81]
+  - [60, 0.9, 0.39, 1.75]
+  - [60, 0.9, 0.59, 1.64]
+  - [60, 0.9, 0.80, 1.40]
+  - [90, 0.1, 0.02, 0.18]
+  - [90, 0.1, 0.19, 0.53]
+  - [90, 0.1, 0.40, 1.10]
+  - [90, 0.1, 0.60, 1.17]
+  - [90, 0.1, 0.80, 0.73]
+  - [90, 0.3, -0.00, 0.53]
+  - [90, 0.3, 0.19, 0.95]
+  - [90, 0.3, 0.40, 0.93]
+  - [90, 0.3, 0.62, 0.94]
+  - [90, 0.3, 0.81, 1.25]
+  - [90, 0.5, 0.01, 0.60]
+  - [90, 0.5, 0.20, 0.57]
+  - [90, 0.5, 0.40, 0.61]
+  - [90, 0.5, 0.61, 0.80]
+  - [90, 0.5, 0.79, 1.36]
+  - [90, 0.7, 0.00, 1.26]
+  - [90, 0.7, 0.19, 1.24]
+  - [90, 0.7, 0.38, 1.22]
+  - [90, 0.7, 0.57, 1.46]
+  - [90, 0.7, 0.77, 1.78]
+  - [90, 0.9, 0.00, 1.99]
+  - [90, 0.9, 0.18, 1.99]
+  - [90, 0.9, 0.39, 1.98]
+  - [90, 0.9, 0.60, 1.98]
+  - [90, 0.9, 0.81, 1.92]
+  input_columns: 3
+  unit: "[station, r_star, z_star, velocity / V_c]"
+  basis: measured
+  how_known_measured: "fig 2 holds measured values only, by its caption and the text of p.512"
+  uncertainty: "as for the first target. Second plot of the same campaign, not an independent measurement. All printed circles of a station, integrated over the section, give 0.98 (60 deg) and 1.09 (90 deg) times the bulk flow (trapezoid along z, five equal strips along r); the strips read 6 to 8 percent high at 90 deg when tried on the profiles of fig 8, so most of the excess there is the rule. Over all stations the range is 0.98 to 1.11"
+  conditions: Re 790
+  locator: "fig 2, p.513"
+  suggested_tolerance: "root mean square deviation over the 25 points of a station: 0.15 V_c"
+  tolerance_reason: "as for the first target. Straight developed flow misses these points by 0.75 at 60 deg and 0.91 at 90 deg"
+- quantity: longitudinal velocity across the duct at 0 and 30 degrees, two depths
+  definition: "longitudinal velocity / V_c at (station, z_star, r_star). Station: theta in degrees"
+  points:
+  - [0, 0, 0.10, 0.93]
+  - [0, 0, 0.30, 1.90]
+  - [0, 0, 0.50, 2.03]
+  - [0, 0, 0.70, 1.69]
+  - [0, 0, 0.90, 0.70]
+  - [0, 0.5, 0.09, 0.80]
+  - [0, 0.5, 0.29, 1.42]
+  - [0, 0.5, 0.49, 1.52]
+  - [0, 0.5, 0.70, 1.26]
+  - [0, 0.5, 0.90, 0.60]
+  - [30, 0, 0.10, 0.70]
+  - [30, 0, 0.30, 1.52]
+  - [30, 0, 0.49, 1.82]
+  - [30, 0, 0.70, 1.84]
+  - [30, 0, 0.90, 1.12]
+  - [30, 0.5, 0.10, 0.86]
+  - [30, 0.5, 0.29, 1.28]
+  - [30, 0.5, 0.50, 1.49]
+  - [30, 0.5, 0.70, 1.52]
+  - [30, 0.5, 0.90, 0.97]
+  input_columns: 3
+  unit: "[station, z_star, r_star, velocity / V_c]"
+  basis: measured
+  how_known_measured: "the caption of fig 8 gives the circles as measured and the lines as computed; only circles were read"
+  uncertainty: "as for the first target"
+  conditions: Re 790
+  locator: "fig 8a (z_star 0.5) and fig 8b (z_star 0), p.520"
+  suggested_tolerance: "report only"
+  tolerance_reason: "straight developed flow already comes within 0.11 to 0.13 V_c at 0 deg and 0.19 to 0.25 at 30 deg (root mean square over the full profiles), too close to the disagreement of the plots, 0.06 and 0.17, to tell bend flow from straight flow"
+- quantity: friction coefficient in the symmetry plane on the curved walls
+  definition: "C_f = wall friction stress / (rho V_c^2 / 2) at z = 0. Inner wall plotted negative by the authors; magnitudes here"
+  points:
+  - [outer, -5, 0.021]
+  - [outer, -2.5, 0.022]
+  - [outer, 0, 0.019]
+  - [outer, 30, 0.030]
+  - [outer, 60, 0.076]
+  - [outer, 90, 0.076]
+  - [inner, -5, 0.021]
+  - [inner, -2.5, 0.023]
+  - [inner, 0, 0.027]
+  - [inner, 30, 0.020]
+  - [inner, 60, 0.024]
+  input_columns: 2
+  unit: "[wall, station, C_f]; station -5 and -2.5 are X_H, the others theta in degrees"
+  basis: derived
+  how_known_measured: "circles by the caption of fig 5; the authors derived them from the slope of the measured velocity near the wall"
+  uncertainty: "not stated. Developed flow gives 0.0243 at the middle of a wall, the circles at X_H -5 show 0.021, 14 percent less"
+  conditions: "Re 790; no measured value on the inner wall at 90 deg"
+  locator: "fig 5a, p.516; caption p.517"
+  suggested_tolerance: "report only"
+  tolerance_reason: "no stated uncertainty; derived from few points close to the wall"
+- quantity: region of reversed flow in the outer corners
+  definition: "range of theta with flow against the main direction on the outer wall close to the side walls"
+  value: {from: 0, to: 25}
+  unit: degree
+  basis: measured
+  how_known_measured: "dye traces, p.516 and fig 6"
+  uncertainty: "approximate, visual"
+  conditions: Re 790
+  locator: "p.516, fig 6"
+  suggested_tolerance: "report only: reversed flow present or not"
+  tolerance_reason: "seen with dye, no velocity measured"
+- quantity: secondary velocity, authors' calculation
+  definition: "largest speed in the cross-section / V_c; not measured, the bend did not allow the z component"
+  value: {X_H_minus_0.3: 0.07, theta_0: 0.15, theta_90: 0.30, abstract_without_place: 0.65}
+  unit: N/A
+  basis: paper_sim
+  uncertainty: "grid of 10 x 15 x 20 nodes in each of three parts; the authors say it is too coarse for the peaks. The abstract and the text do not agree, see contradictions"
+  conditions: Re 790
+  locator: "p.521; abstract p.509; fig 9, p.522"
+  suggested_tolerance: "report only"
+  tolerance_reason: "coarse calculation of 1977"
+input_check:
+  quantity: longitudinal velocity at X_H = -5, where the model may start
+  use: "shows that the inlet profile is developed; an input, not a target"
+  result: "circles of fig 8 against the series for a square duct: root mean square 0.05 V_c at z_star 0, 0.03 at z_star 0.5; fig 2: 0.05. Points not listed"
+fitted_by_authors: ["none for the velocity; the contours of the measured velocity at 60 and 90 degrees (fig 3) are a polynomial fit to the points and are not used here"]
+contradictions:
+- "Secondary velocity: abstract up to 65 percent of V_c; text of p.521 up to 0.30 V_c, called the maximum and placed at 90 degrees; the scale arrow of fig 9d is 0.27 V_c. No figure shows 0.65. Both are calculated. Fig 9 has no plane between 0 and 90 degrees, so a higher value inside the bend is possible but is not stated"
+- "The same measured velocities differ between figs 2, 7 and 8 by far more than the stated 0.5 percent of V_c. Largest: 30 deg, z_star 0, r_star 0.9: 1.54 in fig 2, 1.12 in fig 8b. X_H -2.5, z_star 0.5, r_star 0.1: 0.68 against 0.94. 90 deg, z_star 0, r_star 0.2: 0.40 in fig 7, 0.59 in fig 8b. Fig 7 against fig 8b over its 13 circles: 0.09 root mean square, mostly lower at r_star below 0.4"
+- "Friction on the inner wall: the text has it rising over the first 30 degrees and falling to a minimum at about 60. That holds for the plotted negative values; the magnitude does the opposite. The text also names a maximum at the exit, where no measured value is plotted"
+missing:
+- {input: water temperature, assumption: "20 C, the temperature at which water has the viscosity that follows from V_c, d and Re", range: "20.0 to 20.2 C for the rounding of V_c and Re", effect_on_target: "none on velocity / V_c at fixed Re"}
+- {input: uncertainty of the Reynolds number, assumption: "790 exactly", range: "not stated; a change of 1 K moves Re by about 2.5 percent if the temperature was not held", effect_on_target: "not computed; expected small against the tolerance"}
+- {input: velocity profile at the contraction, assumption: "developed profile at the model inlet, X_H = -10 or farther", range: "at X_H -5 the flow has run 40 diameters, x/(d Re) = 0.051", effect_on_target: "the measured profile there agrees with the developed one to 0.05 V_c root mean square, which bounds the error"}
+- {input: values behind the plots, assumption: "read from the figures", range: "0.02 V_c reading, 0.06 to 0.17 V_c between figures, by station", effect_on_target: "sets the tolerance. Tables may be in J. A. C. Humphrey, Flow in ducts with curvature and roughness, Ph.D. thesis, University of London, 1977 (not held)"}
+sanity_check: >
+  nu = 0.0198 x 0.04 / 790 = 1.003e-06 m2/s, water at 20.1 C by materials/water.yaml. Dean number 790 x (20/92)^0.5 = 368.3.
+  Developed square duct: centre velocity 2.096, and 1.631 at z_star 0.5; circles at X_H -5 show 2.09 and 1.65. All circles there against the series:
+  0.05 V_c root mean square in fig 8b, 0.03 in fig 8a, 0.05 in fig 2.
+  Without the bend the peak would stay at r_star 0.5, against 0.85 to 0.90 measured at 90 degrees.
+risks:
+- "The plots of the same data disagree by 0.06 to 0.17 V_c by station; a finer claim needs the thesis"
+- "The authors' own coarse calculation may also pass at several stations: passing shows the right flow, not an accurate solver. Accuracy has to come from a mesh study"
+- "Fig 2 counts its radial position from the outer wall, figs 7 and 8 from the inner wall; easily swapped"
+- "Lines of figs 5, 8 and 10 and the open marks of fig 7 are calculations, not measurements"
+value: "Three-dimensional inertia: secondary flow carries the fast fluid to the outer wall and the slow fluid to the middle. No straight duct and no plane bend shows it."
+effort: medium
+read_on: 2027-01-02
+second_reading:
+  by: independent second reader
+  date: '2027-01-02'
+  time: '00:46 PST'
+  verdict: sound after small corrections
+  changed:
+  - "difference of figs 2 and 8: 0 deg 0.06 (was 0.05), 30 deg 0.17 (was 0.16)"
+  - "first target, reason of the limit: says now that the limit lies slightly below the disagreement at X_H -2.5 and 30 deg; replaced the same day, see decided"
+  - "friction of developed flow at the middle of a wall 0.0243 (was 0.0240), difference 14 percent (was 13)"
+  - "flow integral of fig 2: error of the five-strip rule added"
+  - "secondary velocity: fig 9 shows no plane between 0 and 90 degrees"
+  - "measuring volume added to the geometry"
+  reread: "geometry, Re, De, stations, axes and captions against the page images. Circles found again as closed white areas at 600 dpi, axes calibrated again: 223 of 227 in fig 8 (mean difference 0.003, largest 0.013 in velocity; 0.006 in r_star) and 248 of 249 in fig 2 (mean 0.003, largest 0.008 in velocity; 0.032 in z_star); all 11 circles of fig 5a within 0.001; fig 7: 9 of 13 by script, the other 4 by eye"
+  disagreement_of_plots: "real. It is 3 to 8 times the stated reading error of 0.02 and the same with the nearest circle as with interpolation. Another depth for fig 8, a common shift in r_star or a common factor does not remove it: with the best shift and factor per station 0.03 to 0.11 V_c remain. A factor of up to 6 percent and a shift of about 0.02 in r_star may be part of it. At X_H -2.5, near the inner wall, fig 2 agrees with developed flow and fig 8 does not"
+  decided:
+  - "Developed straight-duct flow against the circles of fig 8 (z_star 0 and 0.5), root mean square: X_H -2.5 0.09, 0.12; 0 deg 0.11, 0.13; 30 deg 0.25, 0.19; 60 deg 0.89, 0.50; 90 deg 1.07, 0.65. Only 60 and 90 deg separate bend flow from straight flow clearly. Velocity graded at 60 and 90 deg only, limit 0.15 V_c as before; 0 and 30 deg report only; X_H -2.5 no longer listed. The peak position stays graded. Accepted by the coordinator on 2027-01-02, before any run"
+  - "Points shortened by script from the checked list to the rule under selection: fig 8 76 graded and 20 report only, fig 2 50, peak position 2, friction 11. Fig 7 and the points at X_H -5 kept as stated differences only. Accepted by the coordinator on 2027-01-02"
