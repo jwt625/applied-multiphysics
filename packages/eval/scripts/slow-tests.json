@@ -1906,6 +1906,7 @@
   "apps/web/test/old-files-solve.test.ts": 9,
   "packages/spec/test/format.test.ts": 0.2,
   "apps/web/test/link.test.ts": 1.3,
+  "apps/web/test/left-changes.test.ts": 0.1,
   "apps/web/test/after-rebuild.test.ts": 0.5,
   "apps/web/test/axis-range.test.ts": 0.9
  }
