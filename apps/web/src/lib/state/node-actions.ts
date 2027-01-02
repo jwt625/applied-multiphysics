@@ -20,13 +20,15 @@ export function nodeActions(n: TreeNode, siblings: number, also = 0, from = ''):
 	const at = Number(/\/(\d+)$/.exec(n.pointer)?.[1] ?? 0);
 	const fixed = renamable(n) || mesh ? '' : 'not for this row';
 	const order = fixed || (n.kind === 'param' || n.kind === 'meshsize' ? 'has no order' : '');
+	/** its own switch: that of its group is at the group */
+	const off = !!n.off && !n.offByGroup;
 	const twice = n.kind === 'coupling' ? 'would count twice' : n.kind === 'meshsize' ? 'one per model' : '';
 	return [
 		{ id: 'show', icon: 'show', name: 'Show', tip: 'in the graphics', no: result && n.section === 'plots' ? '' : 'plots only' },
 		{ id: 'rename', icon: 'rename', name: 'Rename', key: 'F2', no: fixed || (mesh ? 'has no name' : '') },
 		{ id: 'duplicate', icon: 'duplicate', name: 'Duplicate', no: fixed || twice },
 		{ id: 'repeat', icon: 'copies', name: 'Repeat', tip: 'a row or a lattice of copies; what uses the shape then uses all of them', no: n.kind === 'feature' ? repeatNo(n.sub ?? '') : 'shapes only' },
-		{ id: 'toggle', icon: 'disable', name: n.off ? 'Enable' : 'Disable', tip: result ? (n.off ? 'compute it again' : 'not computed, nor what reads it') : n.off ? 'use it again' : 'left out of the geometry and the solve', no: fixed || (result || n.kind === 'feature' || n.kind === 'bc' ? '' : 'shapes, conditions and results') },
+		{ id: 'toggle', icon: 'disable', name: off ? 'Enable' : 'Disable', tip: result ? (off ? 'compute it again' : n.offByGroup ? 'its group is switched off already; enable that one to see it' : 'not computed, nor what reads it') : off ? 'use it again' : 'left out of the geometry and the solve', no: fixed || (result || n.kind === 'feature' || n.kind === 'bc' ? '' : 'shapes, conditions and results') },
 		{ id: 'up', icon: 'up', name: 'Move up', no: order || (at === 0 ? 'already first' : '') },
 		{ id: 'down', icon: 'down', name: 'Move down', no: order || (at >= siblings - 1 ? 'already last' : '') },
 		{ id: 'yaml', icon: 'yaml', name: 'Copy as YAML', no: '' },

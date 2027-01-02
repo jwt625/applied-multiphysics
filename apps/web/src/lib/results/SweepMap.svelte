@@ -3,12 +3,14 @@
 	// Map of one quantity over the two parameters of a sweep: one cell per solved point, no interpolation; points without
 	// a value stay empty. Colour range = smallest to largest value; values and parameters of a cell in its tooltip.
 	import { cellEdges, type SweepMap } from '../state/sweep';
+	import { axisRange } from '../gfx/axis-range';
 	import Colorbar from '../gfx/Colorbar.svelte';
 	import { colormapLut } from '../gfx/colormaps';
 	import { fmtExact } from '../gfx/ticks';
 	import { scaleT } from '../gfx/renderer2d';
 	import { unitLabel } from '../gfx/units';
-	import { linearTicks, tickLabel } from './LinePlot.svelte';
+	import { tickLabel } from './LinePlot.svelte';
+	import { axisTicks } from './plot-zoom';
 
 	let { map, name, tip = '', log = $bindable(false), toggles = true }: { map: SweepMap; name: string; tip?: string; log?: boolean; toggles?: boolean } = $props();
 	let w = $state(400), h = $state(240);
@@ -20,7 +22,9 @@
 	const range = $derived.by(() => {
 		let lo = Infinity, hi = -Infinity;
 		for (const v of map.v) if (Number.isFinite(v) && (!log || v > 0)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
-		return lo <= hi ? { min: lo, max: hi } : null;
+		if (!(lo <= hi)) return null;
+		const [min, max] = axisRange(lo, hi, { room: 0, around: 0.01 });
+		return { min, max };
 	});
 	const lut = colormapLut('viridis');
 	const color = (v: number) => {
@@ -31,7 +35,7 @@
 	const num = (v: number, unit: string) => `${fmtExact(Number(v.toPrecision(6)))}${unitLabel(unit) ? ` ${unitLabel(unit)}` : ''}`;
 	const axis = (n: string, unit: string) => (unitLabel(unit) ? `${n} (${unitLabel(unit)})` : n);
 	/** the swept values themselves where they fit, else round ticks */
-	const ticks = (v: number[], px: number, each: number) => (v.length * each <= px ? v : linearTicks(v[0]!, v.at(-1)!, Math.max(2, Math.floor(px / each))));
+	const ticks = (v: number[], px: number, each: number) => (v.length * each <= px ? v : axisTicks([Math.min(...v), Math.max(...v)], false, Math.max(2, Math.floor(px / each))).map((t) => t.v));
 	const cells = $derived(map.v.map((v, k) => {
 		const i = k % map.x.length, j = Math.floor(k / map.x.length), x0 = X(ex[i]!), y1 = Y(ey[j + 1]!);
 		return { fill: color(v), x: x0, y: y1, w: X(ex[i + 1]!) - x0, h: Y(ey[j]!) - y1, tip: `${name}: ${Number.isFinite(v) ? num(v, map.unit) : 'no value'}\n${map.xName} = ${num(map.x[i]!, map.xUnit)}\n${map.yName} = ${num(map.y[j]!, map.yUnit)}` };

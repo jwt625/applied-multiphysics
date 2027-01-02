@@ -111,7 +111,9 @@ function fieldsOf(ctx: PlotCtx): { phys: string; field: string | null; vector: s
 		const disp = f.find((q) => q.components > 1 && draw(q) && /(^|\.)u$/.test(q.name) && ph.some((x) => x.id === (q.physics ?? phys) && x.type === 'elastic'));
 		// scalars of several physics are kept as <physics id>.<name>
 		const sc = Object.keys(ctx.sol.scalars ?? {})[0], tagged = sc !== undefined && ph.some((x) => sc.startsWith(`${str(x.id)}.`));
-		return { phys, field: first((n) => n === 1), vector: first((n) => n > 1), move: disp ? exprOf(disp.physics ?? phys, disp.name) : null, scalar: sc === undefined ? null : givenScalar(ctx.sol.scalars, tagged ? sc : exprOf(phys, sc)) };
+		const move = disp ? exprOf(disp.physics ?? phys, disp.name) : null, vector = first((n) => n > 1), size = move ?? vector;
+		// a vibration mode holds vectors only: their size
+		return { phys, field: first((n) => n === 1) ?? (size && `${size}.norm`), vector, move, scalar: sc === undefined ? null : givenScalar(ctx.sol.scalars, tagged ? sc : exprOf(phys, sc)) };
 	}
 	const n = ctx.names?.[str(p?.type)];
 	const field = n?.fields.find((x) => /^[A-Za-z_][A-Za-z0-9_]*$/.test(x)), scalar = n?.scalars.find((x) => !x.includes('<'));
@@ -232,7 +234,11 @@ function datasetTemplate(ctx: PlotCtx, type: string, id: string): Built {
 			if (!b) return { disabled: 'mesh the model first (needs a boundary id)' };
 			return needSol() ?? { node: { id, type, data: sol, select: [b] } };
 		}
-		case 'cutplane': return gd !== 3 ? { disabled: 'a cut plane needs a 3D model' } : needSol() ?? { node: { id, type, data: sol, point: vec(centre, u), normal: [0, 0, 1] } };
+		case 'cutplane': {
+			if (gd === 3) return needSol() ?? { node: { id, type, data: sol, point: vec(centre, u), normal: [0, 0, 1] } };
+			const body = bestOf(ctx, datasetsOf(data, (s) => s.kind === 'domain' && s.dim === 3));
+			return body ? datasetOn(ctx, type, id, body) : { disabled: axisym(data) ? 'add a Revolution dataset first' : 'a cut plane needs a 3D model' };
+		}
 		case 'revolve': return !axisym(data) ? { disabled: 'a revolution needs an axisymmetric model' } : needSol() ?? { node: { id, type, data: sol, sweep: { value: 360, unit: 'deg' }, layers: 64 } };
 		case 'mirror': return needSol() ?? (box ? datasetOn(ctx, type, id, sol!) : { node: { id, type, data: sol, planes: [{ normal: axisym(data) ? [0, 1] : gd === 3 ? [1, 0, 0] : [1, 0] }] } });
 		case 'array': {

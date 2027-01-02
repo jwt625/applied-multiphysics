@@ -707,7 +707,7 @@
 		}
 		const gone = a === 'delete' && n.kind === 'result' ? cascadeRemovePatch(d, n.pointer).removed : [];
 		const op: TreeOp = a === 'delete' ? { op: a, pointer: n.pointer, free: true } : a === 'duplicate' || a === 'toggle' ? { op: a, pointer: n.pointer } : { op: 'move', pointer: n.pointer, by: a === 'up' ? -1 : 1 };
-		if (!(await modelOp(op, `${a === 'toggle' ? (n.off ? 'enable' : 'disable') : a === 'up' || a === 'down' ? 'move' : a} ${n.label}${a === 'up' || a === 'down' ? ` ${a}` : ''}`))) return;
+		if (!(await modelOp(op, `${a === 'toggle' ? (n.off && !n.offByGroup ? 'enable' : 'disable') : a === 'up' || a === 'down' ? 'move' : a} ${n.label}${a === 'up' || a === 'down' ? ` ${a}` : ''}`))) return;
 		if (plot2d && gone.includes(plot2d)) plot2d = null;
 		if (plot1d && gone.includes(plot1d)) plot1d = null;
 	}
@@ -977,7 +977,9 @@
 	.g1n { flex: 0 1000 auto; min-width: 40px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.g1h { display: flex; align-items: center; gap: 3px; padding: 0 4px; font-size: 11px; color: var(--ink-2); border-bottom: 1px solid var(--line); }
 	.g1b { position: relative; min-height: 0; }
-	.g1btn { position: absolute; right: 90px; bottom: 22px; height: 20px; font-size: 11px; }
+	/* one line above the notes of the picture (gfx/GfxNotes.svelte) */
+	.g1btn { position: absolute; right: 90px; bottom: 44px; height: 20px; font-size: 11px; }
+	@media (max-width: 760px) { .g1btn { right: 6px; bottom: 96px; } }
 	.loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
 	.bottom { position: relative; min-height: 0; }
 	/* the icons of the model picker say it too */

@@ -5,6 +5,7 @@
 	// Zoom: results/zoom.svelte.ts.
 	import { paint, token } from '../ui/palette';
 	import { onMount } from 'svelte';
+	import { axisRange } from '../gfx/axis-range';
 	import { axisTicks, toPixel, toScale, traceLine, type Mode, type Range } from '../results/plot-zoom';
 	import { PlotZoom } from '../results/zoom.svelte';
 	import { DASH, drawMark, SIM_COLOR, type Mark } from './marks';
@@ -57,8 +58,7 @@
 		const Y = (v: number) => { if (ok(v, logY)) { y0 = Math.min(y0, toScale(v, logY)); y1 = Math.max(y1, toScale(v, logY)); } };
 		for (const s of series) { s.x.forEach(X); s.y.forEach(Y); s.xr?.forEach(X); s.yr?.forEach(Y); if (s.err) for (let i = 0; i < s.x.length; i++) s.err(i)?.forEach(Y); }
 		if (!Number.isFinite(x0) || !Number.isFinite(y0)) return null;
-		const pad = (a: number, b: number): Range => (a === b ? [a - (Math.abs(a) || 1) * 0.05, b + (Math.abs(b) || 1) * 0.05] : [a - (b - a) * 0.04, b + (b - a) * 0.04]);
-		return { x: pad(x0, x1), y: pad(y0, y1) };
+		return { x: axisRange(x0, x1, { log: logX }), y: axisRange(y0, y1, { log: logY }) };
 	});
 
 	const zoom = new PlotZoom(() => home, () => frame && { left: frame.left, top: frame.top, w: frame.w, h: frame.h, x: [frame.x0, frame.x1], y: [frame.y0, frame.y1] }, (at) => { if (at) point(...at); else hover = null; });

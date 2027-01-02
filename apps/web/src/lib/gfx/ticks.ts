@@ -1,24 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Nice ticks and number formatting for colorbars, probes and timings (3 significant figures, s.6).
+import { isConstant, multiples, TOO_NARROW } from './axis-range.ts';
 
 /** Nice tick values in [a, b], about n of them. */
 export function niceTicks(a: number, b: number, n = 6): number[] {
 	if (!(Number.isFinite(a) && Number.isFinite(b)) || a === b) return Number.isFinite(a) ? [a] : [];
 	const lo = Math.min(a, b), hi = Math.max(a, b);
+	if (isConstant(lo, hi, TOO_NARROW)) return [(lo + hi) / 2];
 	const raw = (hi - lo) / Math.max(1, n);
 	const mag = 10 ** Math.floor(Math.log10(raw));
 	const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((s) => s >= raw) ?? 10 * mag;
-	const out: number[] = [];
-	for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9 * step; v += step) out.push(Math.abs(v) < 1e-12 * step ? 0 : v);
-	return out;
+	return multiples(lo, hi, step, { below: 0 }).map((v) => v || 0);
 }
 
 /** Decade ticks for a log axis. */
 export function logTicks(a: number, b: number): number[] {
-	if (!(a > 0 && b > a)) return [];
-	const out: number[] = [];
-	for (let e = Math.ceil(Math.log10(a)); e <= Math.floor(Math.log10(b)); e++) out.push(10 ** e);
-	return out;
+	return a > 0 && b > a ? multiples(Math.log10(a), Math.log10(b), 1, { below: 0, above: 0 }).map((e) => 10 ** e) : [];
 }
 
 /** 3 significant figures; exponent form outside [1e-3, 1e5). */

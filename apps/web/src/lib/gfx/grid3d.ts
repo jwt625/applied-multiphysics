@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Length grid of the 3D view (pure): the three walls of the model box behind the model, lines at round lengths, and the
 // numbers along the box edges that face the camera.
+import { multiples } from './axis-range.ts';
 import { fmt, niceTicks } from './ticks.ts';
 import { unitLabel } from './units.ts';
 
@@ -14,7 +15,7 @@ export const wallSides = (toward: readonly number[]): string => toward.map((x) =
 export function grid3d(half: readonly number[], c0: readonly number[], sides: string, lu: { unit: string; f: number }, count = 6): Grid3D {
 	const big = Math.max(...half), H = half.map((h) => Math.max(h, 0.02 * big) * 1.04), at = [0, 1, 2].map((k) => (sides[k] === '-' ? -1 : 1) * H[k]!);
 	const step = (() => { const t = niceTicks(-big * lu.f, big * lu.f, count); return t.length > 1 ? t[1]! - t[0]! : 2 * big * lu.f; })();
-	const ticks = [0, 1, 2].map((k) => { const lo = (c0[k]! - H[k]!) * lu.f, hi = (c0[k]! + H[k]!) * lu.f, out: number[] = []; for (let i = Math.ceil(lo / step - 1e-9); i * step <= hi + 1e-9 * step; i++) out.push(i * step); return out; });
+	const ticks = [0, 1, 2].map((k) => { const lo = (c0[k]! - H[k]!) * lu.f, hi = (c0[k]! + H[k]!) * lu.f; return multiples(lo, hi, step); });
 	const lines: number[] = [], labels: GridLabel[] = [];
 	for (let k = 0; k < 3; k++) {
 		const [a, b] = [(k + 1) % 3, (k + 2) % 3] as [number, number];

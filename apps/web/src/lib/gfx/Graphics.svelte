@@ -39,6 +39,7 @@
 	import { divideFaces } from './divide';
 	import { COLORMAPS, type ColormapName } from './colormaps';
 	import { domainColors, lengthUnit, unitLabel } from './units';
+	import { axisRange, ROUNDING_PICTURE } from './axis-range';
 	import { fmt, fmtMs, niceTicks } from './ticks';
 	import Canvas2D, { type Handle } from './Canvas2D.svelte';
 	import type { EdgeTag } from '../play/conditions';
@@ -643,8 +644,7 @@
 			const logOk = !both && r.min > 0 && r.max / r.min >= 100 && !/degC/.test(disp.unit);
 			return { range: { min: r.min, max: r.max }, both, logOk, scale: (logOk && scaleUser === 'log' ? 'log' : 'linear') as ScaleMode, cm: (cmUser !== 'auto' ? cmUser : both ? 'balance' : 'viridis') as ColormapName };
 		}
-		const m = Math.max(Math.abs(lo), Math.abs(hi));
-		if (!(hi - lo > 1e-6 * m && hi > lo)) { const d = m > 0 ? 0.01 * m : 1; lo -= d; hi += d; }
+		[lo, hi] = axisRange(lo, hi, { room: 0, around: 0.01, part: ROUNDING_PICTURE });
 		const both = lo < 0 && hi > 0 && Math.min(-lo, hi) / (hi - lo) >= 0.05;
 		const range = both ? { min: -Math.max(-lo, hi), max: Math.max(-lo, hi) } : { min: lo, max: hi };
 		// log only for ratio-scale quantities: not for affine units (degC) or zero-crossing data

@@ -1,7 +1,7 @@
 <script lang="ts" module>
 	// Ported from eo-modulator-atlas/app/src/lib/sim/LinePlot.svelte at 0546007 (GPL-3.0-or-later). Changes: CSV / PNG
-	// export removed (no export of any kind, DevLog-023 s.5.1); the EO ticks helpers inlined below (linearTicks,
-	// tickLabel from app/src/lib/sim/ticks.ts at 0546007); fills its container (width and height from a
+	// export removed (no export of any kind, DevLog-023 s.5.1); the EO ticks helper inlined below
+	// (tickLabel from app/src/lib/sim/ticks.ts at 0546007); fills its container (width and height from a
 	// ResizeObserver) instead of a fixed height; crosshair (vertical and horizontal) with a marker on each series at the
 	// hovered sample; series titles and units in the legend tooltips; a pen break at every non-finite value (pieces of
 	// discontinuous expressions and separate chains are separated by NaN); `bindable` log toggles kept; theme hook dropped
@@ -40,21 +40,6 @@
 	/** the k-th series is drawn dashed: its colour repeats an earlier series' */
 	export const seriesDashed = (k: number): boolean => k >= SERIES_N;
 
-	/** "Nice" linear ticks covering [min, max] with about `target` intervals. */
-	export function linearTicks(min: number, max: number, target = 5): number[] {
-		if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
-		if (min === max) return [min];
-		if (min > max) [min, max] = [max, min];
-		const raw = (max - min) / Math.max(1, target);
-		const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-		const norm = raw / mag;
-		const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
-		const out: number[] = [];
-		const start = Math.ceil(min / step - 1e-9);
-		const end = Math.floor(max / step + 1e-9);
-		for (let k = start; k <= end; k++) out.push(Math.abs(k * step) < step * 1e-9 ? 0 : Number((k * step).toPrecision(12)));
-		return out;
-	}
 	/** Tick label with no trailing zeros; exponent form outside [1e-3, 1e5). */
 	export function tickLabel(v: number): string {
 		if (v === 0) return '0';
@@ -73,6 +58,7 @@
 	import { keepOpen } from '../ui/popover.ts';
 	import { FRESH } from '@amp/spec/fresh';
 	import { untrack } from 'svelte';
+	import { axisRange } from '../gfx/axis-range.ts';
 	import { axisTicks, traceLine, ZOOM_TIP } from './plot-zoom.ts';
 	import { hover as tips } from '../ui/hover.svelte';
 	import { PlotZoom } from './zoom.svelte.ts';
@@ -141,14 +127,16 @@
 		for (const s of series) if (!s.limit) for (let i = 0; i < s.x.length; i++) add(s.x[i]!, s.y[i]!, !!s.y2);
 		if (!Number.isFinite(x0)) return null;
 		// a little more than the range, so that a point on its end is drawn whole
-		const room = range ? (ty(range.y[1]) - ty(range.y[0])) * 0.05 : 0;
-		if (range) return { ...FRESH, x0: tx(range.x[0]), x1: tx(range.x[1]), y0: ty(range.y[0]) - room, y1: ty(range.y[1]) + room, z0: Number.isFinite(z0) ? z0 : 0, z1: Number.isFinite(z1) ? z1 : 1 };
-		const pad = (a: number, b: number) => (a === b ? [a - (Math.abs(a) || 1) * 0.05, b + (Math.abs(b) || 1) * 0.05] : [a - (b - a) * 0.04, b + (b - a) * 0.04]);
+		if (range) {
+			[x0, x1] = axisRange(tx(range.x[0]), tx(range.x[1]), { room: 0, log: logX });
+			[y0, y1] = axisRange(ty(range.y[0]), ty(range.y[1]), { room: 0.05, log: logY });
+			return { ...FRESH, x0, x1, y0, y1, z0: Number.isFinite(z0) ? z0 : 0, z1: Number.isFinite(z1) ? z1 : 1 };
+		}
 		if (!Number.isFinite(y0)) { y0 = 0; y1 = 1; }
 		if (!Number.isFinite(z0)) { z0 = y0; z1 = y1; }
-		[x0, x1] = pad(x0, x1) as [number, number];
-		[y0, y1] = pad(y0, y1) as [number, number];
-		[z0, z1] = pad(z0, z1) as [number, number];
+		[x0, x1] = axisRange(x0, x1, { log: logX });
+		[y0, y1] = axisRange(y0, y1, { log: logY });
+		[z0, z1] = axisRange(z0, z1, { log: logY });
 		return { ...FRESH, x0, x1, y0, y1, z0, z1 };
 	}
 

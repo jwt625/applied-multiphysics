@@ -14,7 +14,7 @@
 	import TableField from './TableField.svelte';
 	import { tableOf } from './table';
 	import type { Picking } from '../workbench/picking.svelte';
-	import { asList, formulaFromText, quantityFromText, setComponent, someFromText, someText, shownText, structureFromText, text as str, vectorBoxes } from './field-values';
+	import { asList, formulaFromText, quantityFromText, setComponent, setNumber, someFromText, someText, shownText, structureFromText, text as str, vectorBoxes } from './field-values';
 
 	let { f, label = f.key, slots, onset, resolve, issue = '', dim = 2, choices, parts, pick, tryOptions, table }: { /** what stands before it, when that is not its key */ label?: string; /** how many numbers a list of fixed ones has here */ slots?: number; /** lists of points, layers or path points are edited as a table */ table?: Omit<ComponentProps<typeof TableField>, 'f' | 't' | 'resolve'> & { heads?: readonly string[] }; /** choices of a list that cannot work, with the reason */ tryOptions?: (f: Field, options: readonly string[]) => Map<string, string>; f: Field; /** fills selections from the picture */ pick?: { with: Picking; data: unknown; label: string; start: (f: Field, on: boolean) => void }; /** names of other entries it may hold */ choices?: NameChoice[] | null; /** parts of the drawn geometry, for selections */ parts?: readonly string[]; /** components of a position in this model */ dim?: number; onset: (pointer: string, v: unknown) => void; resolve: (v: unknown) => string; issue?: string } = $props();
 
@@ -72,8 +72,9 @@
 		{:else if f.widget.kind === 'vector'}
 			{@const v = vectorBoxes(f.value, n)}
 			{@const plain = f.widget.list}
+			{@const numbers = f.widget.numbers}
 			{#each v.parts as c, i (i)}
-				<TextCommit mono names={f.widget.numbers ? undefined : formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as 1, 2, 3 mm fills all`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => { const x = setComponent(f.value, i, s, n, dimOf); onset(f.pointer, f.widget.kind === 'vector' && f.widget.numbers && Array.isArray(x) && x.includes('') ? x.map((y) => (y === '' ? 0 : y)) : plain ? asList(x) : x); }} />
+				<TextCommit mono names={numbers ? undefined : formula} quiet value={str(c)} show={quantityLabel(str(c))} tip={`${tipOf(v.unit === null ? c || undefined : f.value)}\ncomponent ${i + 1}; a whole vector such as ${numbers ? '1, 2, 3' : '1, 2, 3 mm'} fills all${f.required ? '' : '; all boxes empty: not set'}`} placeholder={`${f.widget.dim === '1' ? '' : f.widget.dim}`} oncommit={(s) => { const x = (numbers ? setNumber : setComponent)(f.value, i, s, n, dimOf); onset(f.pointer, plain ? asList(x) : x); }} />
 			{/each}
 			{#if v.unit !== null}<TextCommit mono width="52px" value={v.unit} show={unitLabel(v.unit) || v.unit} tip="Unit" oncommit={(u) => onset(f.pointer, { value: v.parts, unit: u })} />{/if}
 		{:else if f.widget.kind === 'selection'}
