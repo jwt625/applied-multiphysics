@@ -24,5 +24,11 @@ export function missed(entries: readonly Entry[], seen: string | null, guide: Gu
 	}
 	return entries.filter((e) => later(e.version, seen!));
 }
+/** What counts as seen once the box is closed or passed over: the newest entry, never less than before. The version of the site
+ *  plays no part: a release without an entry brings no box, and the next entry is still to come. */
+export function seenAfter(entries: readonly Entry[], had: string | null): string | null {
+	const v = entries[0]?.version ?? null;
+	return v && (!had || later(v, had)) ? v : had;
+}
 /** Play runs its picture from the start: the box waits for the next other page */
 export const calmPage = (route: string | null | undefined): boolean => !!route && !route.startsWith('/play');

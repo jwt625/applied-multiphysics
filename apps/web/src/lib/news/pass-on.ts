@@ -13,6 +13,11 @@ export function keyStep(e: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 
 	return e.key === ' ' ? (e.shiftKey ? -page : page) : e.shiftKey ? 0 : e.key === 'PageDown' ? page : e.key === 'PageUp' ? -page : e.key === 'ArrowDown' ? 40 : e.key === 'ArrowUp' ? -40 : 0;
 }
 
+const SIDES = ['textarea', 'select', 'audio', 'video', 'input:not([type=button], [type=submit], [type=reset], [type=checkbox], [type=image], [type=file], [type=color])', '[contenteditable]:not([contenteditable=false])', '[data-side-keys]', ...['textbox', 'searchbox', 'combobox', 'listbox', 'spinbutton', 'slider', 'separator', 'radio', 'radiogroup', 'tablist', 'menu', 'menubar', 'tree', 'treegrid', 'grid'].map((r) => `[role=${r}]`)].join();
+/** What has the key uses the left and right arrows itself: fields, sliders, tabs, menus, trees. Anything else that does so
+ *  without such a role says it with data-side-keys. */
+export const ownSides = (on: EventTarget | null): boolean => !!(on as Partial<Element> | null)?.closest?.(SIDES);
+
 const behind = (x: number, y: number, box: Element | undefined): Element | null => document.elementsFromPoint(x, y).find((e) => !box?.contains(e)) ?? null;
 function scroll(from: Element | null, dx: number, dy: number): void {
 	for (let e = from; e; e = e.parentElement) {

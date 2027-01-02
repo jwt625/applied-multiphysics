@@ -39,6 +39,15 @@ export function workerVersion(w: Pick<ServiceWorker, 'postMessage'> | null | und
 	});
 }
 
+/** This app's own registration. `scope`: the address of its root, with the slash at the end (scope.ts). The browser answers with
+ *  the next wider one when there is none, which may belong to another app of the same origin: that one is not ours to touch. */
+export async function ownRegistration(scope: string, sw: Pick<ServiceWorkerContainer, 'getRegistration'> | undefined): Promise<ServiceWorkerRegistration | undefined> {
+	const reg = await sw?.getRegistration(scope);
+	return reg?.scope === scope ? reg : undefined;
+}
+/** is this worker the one of this app? */
+export const ownWorker = (scope: string, w: Pick<ServiceWorker, 'scriptURL'> | null | undefined): boolean => !!w && w.scriptURL.split(/[?#]/)[0] === `${scope}service-worker.js`;
+
 /** Looks for a newer worker and waits until it is at work. */
 export async function renewed(reg: ServiceWorkerRegistration): Promise<void> {
 	await reg.update();
@@ -54,10 +63,10 @@ export async function within(work: Promise<void>, limit: number): Promise<void> 
 
 /** Everything new: the worker is renewed and the stored files of other versions are deleted. A worker that does not get to
  *  version `to` in time is taken away with all its files, so that the next load comes from the server alone and sets up a new one. */
-export async function renewAll(to: string, sw: Pick<ServiceWorkerContainer, 'getRegistration'> | undefined, stores: Pick<CacheStorage, 'keys' | 'delete'> | undefined, limit = 20_000): Promise<void> {
+export async function renewAll(to: string, scope: string, sw: Pick<ServiceWorkerContainer, 'getRegistration'> | undefined, stores: Pick<CacheStorage, 'keys' | 'delete'> | undefined, limit = 20_000): Promise<void> {
 	let keep = '';
 	try {
-		const reg = await sw?.getRegistration();
+		const reg = await ownRegistration(scope, sw);
 		if (reg) {
 			await within(renewed(reg).catch(() => {}), limit);
 			if ((await workerVersion(reg.active)) === to) keep = STORE + to; else await reg.unregister();

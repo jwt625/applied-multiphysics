@@ -70,7 +70,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (the arrow keys move between the links inside) -->
-<nav class="tree" aria-label="Examples" bind:this={tree} onkeydown={key}>
+<nav class="tree" aria-label="Examples" data-side-keys bind:this={tree} onkeydown={key}>
 	{#each groups as g (g.id)}
 		{@const open = isOpen(g.id)}
 		<div class="fam">

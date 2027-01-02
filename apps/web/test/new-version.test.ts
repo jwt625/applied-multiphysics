@@ -3,8 +3,9 @@
 // renews and deletes. In the browser: scripts/version-check.ts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ASK_VERSION, STORE, isNewer, offers, opened, parseKept, renewAll, serverVersion, workerVersion } from '../src/lib/shell/version.ts';
+import { ASK_VERSION, STORE, isNewer, offers, opened, ownRegistration, ownWorker, parseKept, renewAll, serverVersion, workerVersion } from '../src/lib/shell/version.ts';
 
+const APP = 'https://x.test/app/';
 test('newer, offered, and never for ever', () => {
 	assert.ok(isNewer('1002', '1001') && !isNewer('1001', '1002') && !isNewer('1001', '1001') && isNewer('b', 'a') && !isNewer('a', 'a'));
 	assert.deepEqual([offers(null, '1', undefined), offers('2', '1', undefined), offers('2', '1', '2'), offers('3', '1', '2'), offers('1', '1', undefined)], [false, true, false, true, false]);
@@ -30,13 +31,32 @@ test('a refresh renews the worker and deletes our older files only', async () =>
 	assert.equal(await workerVersion(null), null);
 	const run = async (active: ServiceWorker | null, update: () => Promise<void>) => {
 		let names = [`${STORE}1`, `${STORE}2`, 'another-site', 'amp-other'], gone = false;
-		const reg = { update, installing: null, waiting: null, active, unregister: async () => (gone = true) };
-		await renewAll('2', { getRegistration: async () => reg as unknown as ServiceWorkerRegistration }, { keys: async () => names, delete: async (k: string) => { names = names.filter((x) => x !== k); return true; } }, 20);
+		const reg = { scope: APP, update, installing: null, waiting: null, active, unregister: async () => (gone = true) };
+		await renewAll('2', APP, { getRegistration: async () => reg as unknown as ServiceWorkerRegistration }, { keys: async () => names, delete: async (k: string) => { names = names.filter((x) => x !== k); return true; } }, 20);
 		return [names, gone];
 	};
 	assert.deepEqual(await run(worker('2'), async () => {}), [[`${STORE}2`, 'another-site', 'amp-other'], false]);
 	// a worker that cannot be renewed, or hangs: away with it and its files
 	assert.deepEqual(await run(worker('1'), async () => { throw new Error('404'); }), [['another-site', 'amp-other'], true]);
 	assert.deepEqual(await run(worker('1'), () => new Promise(() => {})), [['another-site', 'amp-other'], true]);
-	await renewAll('2', undefined, undefined);
+	await renewAll('2', APP, undefined, undefined);
+});
+
+test('only the registration of this app is renewed or taken away, never one of wider scope', async () => {
+	const done: string[] = [], reg = (scope: string) => ({ scope, installing: null, waiting: null, active: { scriptURL: `${scope}service-worker.js`, postMessage: (_: unknown, [port]: [MessagePort]) => { done.push('asked'); port.postMessage('1'); } }, update: async () => { done.push('update'); }, unregister: async () => { done.push('unregister'); return true; } }) as unknown as ServiceWorkerRegistration;
+	// as the browser answers: the registration with the longest scope that the address begins with
+	const browser = (...all: ServiceWorkerRegistration[]) => ({ getRegistration: async (url = `${APP}workbench/x`) => all.filter((r) => String(url).startsWith(r.scope)).sort((a, b) => b.scope.length - a.scope.length)[0] });
+	const own = reg(APP), wider = reg('https://x.test/'), narrower = reg(`${APP}workbench/`);
+	let stores = [`${STORE}1`, 'another-site'];
+	const files = { keys: async () => stores, delete: async (k: string) => { stores = stores.filter((x) => x !== k); return true; } };
+	await renewAll('2', APP, browser(wider), files, 20);
+	assert.deepEqual([done.splice(0), stores], [[], ['another-site']]);
+	assert.equal(await ownRegistration(APP, browser(wider)), undefined);
+	assert.equal(await ownRegistration(APP, browser(wider, own, narrower)), own);
+	assert.equal(await ownRegistration(APP, undefined), undefined);
+	// an app at the root of its origin
+	assert.equal(await ownRegistration('https://x.test/', browser(wider)), wider);
+	await renewAll('2', APP, browser(wider, own), files, 20);
+	assert.deepEqual(done, ['update', 'asked', 'unregister']);
+	assert.deepEqual([own.active, wider.active, null].map((w) => ownWorker(APP, w)), [true, false, false]);
 });

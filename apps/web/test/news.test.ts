@@ -4,11 +4,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { ENTRIES } from '../src/lib/news/entries.ts';
-import { BEFORE, NEWS_KEY, calmPage, later, missed, parseSeen } from '../src/lib/news/seen.ts';
+import { BEFORE, NEWS_KEY, calmPage, later, missed, parseSeen, seenAfter } from '../src/lib/news/seen.ts';
 import { keyStep } from '../src/lib/news/pass-on.ts';
 import { isKnown } from '../src/lib/guide/steps.ts';
 
 const at = (f: string) => new URL(f, import.meta.url), read = (f: string) => readFileSync(at(f), 'utf8');
+
+/** Releases without a page in the box: small updates, such as a single repair (owner, 2027-01-01). To leave one out is a decision. */
+const WITHOUT = ['0.3.16'];
 
 test('every entry belongs to a release and is short', () => {
 	const log = read('../../../CHANGELOG.md'), section = (v: string) => log.split(/^## /m).find((x) => x.startsWith(v ? `${v} - ` : 'Unreleased')) ?? '', now = (JSON.parse(read('../package.json')) as { version: string }).version;
@@ -31,6 +34,9 @@ test('every entry belongs to a release and is short', () => {
 		}
 	}
 	for (let i = 1; i < ENTRIES.length; i++) assert.ok(later(ENTRIES[i - 1]!.version, ENTRIES[i]!.version), 'newest first');
+	const own = new Set(ENTRIES.map((e) => e.version));
+	for (const v of released.keys()) if (later(v, BEFORE)) assert.ok(own.has(v) !== WITHOUT.includes(v), `${v}: an entry in entries.ts, or its place in WITHOUT, and not both`);
+	for (const v of WITHOUT) assert.ok(released.has(v), `${v} is a release`);
 });
 
 test('films: each with its still and of one entry only, none left over, small', () => {
@@ -58,6 +64,19 @@ test('who gets it: once per missed version, after the guide for a first visitor'
 	// scripts: only with a version they have stored
 	assert.deepEqual(versions(null, { at: 'done' }, true, true), []);
 	assert.deepEqual(versions('0.3.17', null, true, true), ['0.4.0']);
+});
+
+test('a release without an entry: no box, none repeated, and the next entry still comes', () => {
+	const of = (...v: string[]) => v.map((version) => ({ ...ENTRIES[0]!, version })), list = of('0.3.18', '0.3.17', '0.3.15'), gets = (l: typeof list, seen: string | null) => missed(l, seen, { at: 'done' }, true, false).map((e) => e.version);
+	// the site is at 0.3.19, which has none
+	assert.deepEqual(gets(list, '0.3.18'), []);
+	// closed there: seen is the newest entry, not the version of the site, so nothing comes again and nothing is lost
+	for (const had of [null, '0.3.13', '0.3.16', '0.3.18']) { const s = seenAfter(list, had); assert.equal(s, '0.3.18'); assert.deepEqual(gets(list, s), []); assert.deepEqual(gets(of('0.3.20', '0.3.18', '0.3.17'), s), ['0.3.20']); }
+	// an older page does not lower it, and a page without entries leaves it alone
+	assert.equal(seenAfter(list, '0.4.0'), '0.4.0');
+	assert.deepEqual([seenAfter([], null), seenAfter([], '0.3.15')], [null, '0.3.15']);
+	// one left out between two entries: from before it, at it and after it
+	assert.deepEqual(['0.3.14', '0.3.15', '0.3.16', '0.3.17'].map((s) => gets(list, s).length), [3, 2, 2, 1]);
 });
 
 test('versions, stored text, pages', () => {

@@ -11,7 +11,8 @@
 	import { page } from '$app/state';
 	import { bench, news } from '../guide/bench.svelte';
 	import { CODE_GONE, loadAgain } from './code-gone';
-	import { EVERY, GAP, KEPT_KEY, offers, opened, parseKept, renewAll, renewed, serverVersion, workerVersion, type Kept } from './version';
+	import { appScope } from './scope';
+	import { EVERY, GAP, KEPT_KEY, offers, opened, ownRegistration, ownWorker, parseKept, renewAll, renewed, serverVersion, workerVersion, type Kept } from './version';
 	/** lost: a part could not be loaded, with `to` because a new version is out; new: only older; still: refreshed, and still older */
 	let why = $state<'' | 'new' | 'lost' | 'still'>(''), to = $state(''), busy = $state(false), offline = $state(false);
 	const route = $derived(page.route.id ?? ''), results = $derived(route === '/workbench' && bench.solved > 0);
@@ -35,17 +36,17 @@
 			if (offers(v, version, kept.later)) { to = v; why = 'new'; return; }
 			// the page is new and the worker is not, as in the first seconds after a release: it is renewed without a word,
 			// since the page works with either and only pictures could be old
-			const reg = v === version ? await navigator.serviceWorker?.getRegistration() : undefined;
+			const reg = v === version ? await ownRegistration(appScope(), navigator.serviceWorker) : undefined;
 			if (reg?.active && !reg.installing && (await workerVersion(reg.active)) !== version) await renewed(reg).catch(() => {});
 		} catch { /* a browser without workers */ } finally { asking = false; }
 	}
 	async function refresh() {
 		busy = true; offline = false;
-		if (why === 'lost' && !to) { await loadAgain(); setTimeout(() => (busy = false), 4000); return; }
+		if (why === 'lost' && !to) { await loadAgain(appScope()); setTimeout(() => (busy = false), 4000); return; }
 		// without a connection nothing is deleted: the page could not come back
 		const v = await ask();
 		if (!v) { offline = true; busy = false; return; }
-		await renewAll(v, navigator.serviceWorker, globalThis.caches);
+		await renewAll(v, appScope(), navigator.serviceWorker, globalThis.caches);
 		keep({ to: v });
 		location.reload();
 		// still here: the workbench asked about a model that is not stored, and the visitor stayed
@@ -60,9 +61,10 @@
 		const gone = async () => { if (why === 'lost') return; why = 'lost'; to = ''; const v = await ask(); if (offers(v, version, undefined)) to = v!; };
 		const front = () => { if (Date.now() - last > GAP) void check(); }, now = () => void check();
 		const sw = navigator.serviceWorker as ServiceWorkerContainer | undefined;
-		// the first worker of a first visit is no news
-		let had = !!sw?.controller;
-		const taken = () => { if (had) void check(); had = true; };
+		// the first worker of a first visit is no news, nor is that of another app
+		const ours = () => ownWorker(appScope(), sw?.controller);
+		let had = ours();
+		const taken = () => { if (!ours()) return; if (had) void check(); had = true; };
 		const timer = setInterval(now, EVERY);
 		addEventListener('vite:preloadError', gone); addEventListener(CODE_GONE, gone);
 		addEventListener('online', now); addEventListener('pageshow', front); document.addEventListener('visibilitychange', front); sw?.addEventListener('controllerchange', taken);

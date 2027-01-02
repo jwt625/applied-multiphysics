@@ -109,6 +109,8 @@
 		// after the last step comes "What is new" in full; who skips has read its line in the first step
 		if (n.at === 'done') { const done = last && !over; if (!done) markSeen(); onend(done); }
 	}
+	/** the question about a new version (shell/NewVersion.svelte) is no part of the page: an answer to it is no step */
+	const asked = (on: EventTarget | null) => !!(on as Element | null)?.closest?.('[data-new-version]');
 	const ended = () => readGuide()?.at === 'done';
 	let later: ReturnType<typeof setTimeout> | undefined;
 	/** the picture was turned or zoomed: a moment to go on with it, then the next step */
@@ -120,7 +122,7 @@
 		writeGuide(s);
 		if (on === 'examples') { scroller = document.querySelector<HTMLElement>('.land .view'); if (scroller) scroller.append(layer!); }
 		const offTap = onTap((_, from) => {
-			if (!shown || (!place && s.at !== 'welcome') || performance.now() - since < 250 || layer?.contains(from)) return;
+			if (!shown || (!place && s.at !== 'welcome') || performance.now() - since < 250 || layer?.contains(from) || asked(from)) return;
 			go(target?.contains(from) ? 'act' : 'elsewhere');
 		});
 		// a drag and the wheel on the picture; both only watched
@@ -130,7 +132,7 @@
 		const wheel = (e: WheelEvent) => { if (s.at === 'result' && shown && target?.contains(e.target as Node)) played(); };
 		const stored = (e: StorageEvent) => { if (e.key === GUIDE_KEY && parseState(e.newValue)?.at === 'done') onend(); };
 		// Escape at the welcome is Skip, unless something open or a field takes the key
-		const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && shown && s.at === 'welcome' && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]') && !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu, button.back')) go('skip'); };
+		const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && shown && s.at === 'welcome' && !asked(e.target) && !(e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]') && !document.querySelector('dialog[open], [role="dialog"], [role="menu"], .menu, button.back')) go('skip'); };
 		addEventListener('storage', stored);
 		addEventListener('keydown', key, true);
 		addEventListener('pointerdown', down, true);

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
-	// "What is new": one page for each version, with its films, opened at the newest. Buttons below it, the arrow keys while the
-	// pointer or the focus is in the box, and a finger that goes sideways turn the pages. Nobody has to aim at a button to
+	// "What is new": one page for each version, with its films, opened at the newest. Buttons below it, a finger that goes sideways
+	// over it and the left and right arrow keys turn the pages. With more than one page these two keys never close it, not even
+	// at the first or last page; only what uses them itself (ownSides in pass-on.ts) keeps them. Nobody has to aim at a button to
 	// get rid of it: going on does. A press outside, a key, typed text, another page: all only watched, so each does its own
 	// work at the first try. The wheel and a swipe close it from everywhere and go on to the page (pass-on.ts), unless the
 	// box itself has more to show that way; so do the keys that scroll, while nothing on the page has the focus. A run that starts and a question of the page
@@ -20,7 +21,7 @@
 	import { hover } from '../ui/hover.svelte';
 	import type { Entry, Item } from './entries';
 	import { NEWS_KEY, later, parseSeen } from './seen';
-	import { keyStep, level, moves, passSwipe, passWheel, sideways } from './pass-on';
+	import { keyStep, level, moves, ownSides, passSwipe, passWheel, sideways } from './pass-on';
 	import { markSeen, notRead, readSeen } from './store';
 	let { entries, onclose }: { /** newest first */ entries: readonly Entry[]; onclose: () => void } = $props();
 	const top = $derived(entries[0]!), many = $derived(entries.length > 1);
@@ -86,7 +87,7 @@
 			if (young()) { held.add(e.code); return; }
 			if (e.repeat && held.has(e.code)) return;
 			if (!e.repeat) scrolled.delete(e.code);
-			const side = many && /^Arrow(Left|Right)$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (layer?.contains(document.activeElement) || (!!layer?.querySelector('.card:hover') && !(e.target as Element).closest('input, textarea, select, [contenteditable]')));
+			const side = many && /^Arrow(Left|Right)$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !ownSides(e.target);
 			if (side) { e.preventDefault(); e.stopImmediatePropagation(); turn(at + (e.key === 'ArrowRight' ? 1 : -1)); return; }
 			const box = inner(), by = box && (e.target === document.body || e.target === document.documentElement) ? keyStep(e, box.clientHeight) : 0;
 			if (by && (scrolled.has(e.code) || moves(box, 0, by))) { scrolled.add(e.code); e.preventDefault(); e.stopImmediatePropagation(); box!.scrollBy({ top: by, behavior: 'instant' }); return; }

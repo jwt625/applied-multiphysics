@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The newest version this visitor has seen, kept in the browser.
 import { ENTRIES, type Entry } from './entries';
-import { NEWS_KEY, later, missed, parseSeen } from './seen';
+import { NEWS_KEY, later, missed, parseSeen, seenAfter } from './seen';
 import { isKnown } from '../guide/steps';
 import { readGuide } from '../guide/store';
 
@@ -14,10 +14,8 @@ export function readSeen(): string | null {
 }
 /** everything this page knows of has been seen; true when the browser keeps that */
 export function markSeen(): boolean {
-	const v = ENTRIES[0]?.version, had = readSeen();
-	if (!v) return false;
-	if (!had || later(v, had)) here = v;
-	try { const k = parseSeen(localStorage.getItem(NEWS_KEY)); if (!k || later(v, k)) localStorage.setItem(NEWS_KEY, v); return true; } catch { return false; }
+	here = seenAfter(ENTRIES, readSeen());
+	try { const k = parseSeen(localStorage.getItem(NEWS_KEY)), v = seenAfter(ENTRIES, k); if (v && v !== k) localStorage.setItem(NEWS_KEY, v); return true; } catch { return false; }
 }
 /** It went before anybody could read it: it comes once more, and then counts as seen. */
 export function notRead(): void {

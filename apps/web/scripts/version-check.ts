@@ -106,6 +106,14 @@ try {
 		await v.p.waitForFunction(() => (window as unknown as { __looks: number }).__looks > 0, null, { timeout: 30000 }); now = 'new'; await back(v.p); const came = await shows(v.p, 90000), r = await v.p.evaluate(() => { const g = window as unknown as { __over: number; __looks: number }; return { over: g.__over, looks: g.__looks }; });
 		say(came && r.over === 0 && r.looks > 10, 'during a run: waits for its end', r); await v.c.close();
 	}
+	{ // the guide of a first visit: an answer to the question is no step of it
+		const step = (p: Page) => p.evaluate(() => (JSON.parse(localStorage.getItem('amp-guide') ?? 'null') as { at?: string } | null)?.at ?? ''), guide = (p: Page, at: string) => p.waitForSelector(`[data-guide="${at}"]`, { state: 'attached', timeout: 8000 }).then(() => true, () => false);
+		for (const [name, at, route] of [['the welcome', 'welcome', '/'], ['step 2', 'open', '/'], ['the last step', 'own', '/workbench?sim=steel-bar-rectangular']] as const) for (const how of ['Refresh', 'Later', 'Enter on Later', 'Space on Later', 'Escape in the question'] as const) {
+			const { c, p } = await visitor(route, { kept: { 'amp-guide': JSON.stringify({ at }) } }); const was = await guide(p, at); await p.waitForTimeout(600); now = 'new'; await back(p); const came = await shows(p), later = p.locator(`${BOX} button:text("Later")`);
+			if (how === 'Refresh') await refresh(p); else if (how === 'Later') await later.click(); else { await later.focus(); await p.keyboard.press(how.split(' ')[0]!); }
+			await p.waitForTimeout(600); const s = await step(p), is = await guide(p, at), left = await p.locator(BOX).count(); say(was && came && s === at && is && (left > 0) === (how === 'Escape in the question'), `the guide at ${name}, ${how}: same step, still shown`, { was, came, step: s, is, left }); await c.close();
+		}
+	}
 	{ // one after the other with "What is new"
 		const { c, p } = await visitor('/#whats-new', { kept: { 'amp-news': '0.3.13' } }); await p.waitForSelector('.whatsnew'); now = 'new'; await back(p); const both = await shows(p, 1500); await p.keyboard.press('Escape'); say(!both && (await shows(p)), 'it waits until "What is new" is closed');
 		await p.evaluate(() => localStorage.setItem('amp-news', '0.3.14')); await refresh(p); say(await p.waitForSelector('.whatsnew', { timeout: 12000 }).then(() => true, () => false), 'after the refresh the notes come'); say((await p.locator(BOX).count()) === 0, 'and no question beside them'); await c.close();
