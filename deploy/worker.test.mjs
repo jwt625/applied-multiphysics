@@ -25,6 +25,10 @@ for (const [from, to] of [['', '/'], ['/', '/'], ['?sim=kirsch-plate', '/?sim=ki
 	assert.equal(new URL(r.headers.get('location') ?? '').origin, HOST);
 	assert.equal(assets.length + origin.length, 0);
 });
+test('the former path at the new address leads to the root too', async () => {
+	const r = await get('/applied-multiphysics/workbench?sim=a');
+	assert.equal(r.status, 302); assert.equal(r.headers.get('location'), HOST + '/workbench?sim=a');
+});
 test('former address: its service worker is replaced by one that goes, without a redirect', async () => {
 	const r = await former('/applied-multiphysics/service-worker.js');
 	assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'text/javascript'); assert.match(await r.text(), /unregister\(\)/);

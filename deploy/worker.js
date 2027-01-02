@@ -5,6 +5,7 @@
 //   multiphys.app/previews/banner/ videos  -> bytes of a range (Safari plays no video without; assets alone send 200)
 //   multiphys.app/... not a file           -> 404 of the assets
 //   outside5sigma.com/applied-multiphysics -> 302 to the same page of multiphys.app, query kept (the browser keeps #...)
+//   multiphys.app/applied-multiphysics     -> the same (0.3.19 stood there for some minutes)
 //   .../applied-multiphysics/service-worker.js -> a worker that removes itself (see GONE)
 //   .../applied-multiphysics/_app/version.json -> the version of the site, so that a page still open there says that a newer one is out
 //   anything else the route glob matches (e.g. /applied-multiphysics-notes) -> the zone origin (blog), untouched
@@ -37,8 +38,9 @@ export default {
 	 */
 	async fetch(request, env) {
 		const url = new URL(request.url);
-		if (url.hostname === FORMER) {
-			if (url.pathname !== BASE && !url.pathname.startsWith(BASE + '/')) return fetch(request);
+		const below = url.pathname === BASE || url.pathname.startsWith(BASE + '/');
+		if (url.hostname === FORMER && !below) return fetch(request);
+		if (below) {
 			const path = url.pathname.slice(BASE.length) || '/';
 			if (path === '/service-worker.js') return new Response(GONE, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache' } });
 			if (path === '/_app/version.json') return env.ASSETS.fetch(new Request(SITE + path, { headers: request.headers }));

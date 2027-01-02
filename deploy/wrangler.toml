@@ -14,7 +14,9 @@ routes = [
 
 # The site is built here, at the root, whatever BASE_PATH the build settings of the dashboard still give.
 [build]
-command = "cd .. && BASE_PATH= pnpm --filter ./apps/web build"
+# wrangler runs this where it was started (the repository root at Cloudflare, deploy/ in check-local.sh), and pnpm outside
+# the repository ends well without building: so go to the root by name, and stop if the page is not at the root
+command = "cd \"$(git rev-parse --show-toplevel)\" && BASE_PATH= pnpm --fail-if-no-match --filter ./apps/web build && test -f apps/web/build/index.html"
 
 [assets]
 directory = "../apps/web/build"

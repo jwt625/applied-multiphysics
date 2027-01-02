@@ -22,3 +22,4 @@ Date: 2027-01-01. Owner's request: the site moves from outside5sigma.com/applied
 - 2027-01-01 21:11: unit test 16 of 16; base check 27 of 27 on the root build of 0.3.17; 16 requests right in Cloudflare's runtime.
 - 2027-01-01 21:13: returning visitors, with real builds: 0.3.18 gets to the new address on the first visit, 0.3.15 on the second; old worker and files gone in both.
 - 2027-01-01 21:22: on 0.3.18 as 0.3.19: types, 2230 quick tests and 27 browser checks passed.
+- 2027-01-01 21:45: 0.3.19 live, but with the files below /applied-multiphysics: the build command in wrangler.toml ran from the repository root at Cloudflare, went one folder too far up, and pnpm ended there without an error. Repaired in 0.3.20: goes to the root by name and stops without an index.html; tried with Cloudflare's own two commands in order.
