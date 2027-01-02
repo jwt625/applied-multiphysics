@@ -324,6 +324,7 @@ Date: 2027-01-02. Laminar flow. Same columns and wording as above; taken from th
 
 | Record | Grade | Readiness | DOI | Class | Licence | Marks |
 |---|---|---|---|---|---|---|
+| F1/amyx2024-cuw-microchannels | C | gap | https://doi.org/10.1109/itherm55375.2024.10709546 | paywalled | IEEE copyright; slides free at OSTI (2370171), no licence printed | not checked |
 | F1/armaly1983-backward-step | B | gap | https://doi.org/10.1017/S0022112083002839 | paywalled | Cambridge University Press copyright | not checked |
 | F1/beck1964-gas-lens | C | gap | https://doi.org/10.1002/j.1538-7305.1964.tb04111.x | paywalled | not stated in the copy read | not checked |
 | F1/cassada2023-sic-microchannels | C | gap | https://doi.org/10.1109/tcpmt.2023.3281772 | free | author manuscript at OSTI (2008197), no licence printed; journal version not read | not checked |
@@ -335,7 +336,7 @@ Date: 2027-01-02. Laminar flow. Same columns and wording as above; taken from th
 | F1/qu2002-microchannel-heat-sink | B | gap | https://doi.org/10.1016/S0017-9310(01)00337-4 | paywalled | Elsevier copyright | not checked |
 | F1/tuckerman1981-vlsi-heat-sink | C | gap | https://doi.org/10.1109/EDL.1981.25367 | paywalled | IEEE copyright; restricted-use mark | not checked |
 
-Three evaluation cases hold calculated values of papers in Elsevier and Cambridge journals, with the source named: CP-45 (https://doi.org/10.1016/j.ijheatmasstransfer.2015.01.067), CP-46 (https://doi.org/10.1016/j.ijheatmasstransfer.2003.08.008), CP-47 (Kuehn 1976, above).
+Three evaluation cases hold calculated values of papers in Elsevier and Cambridge journals, with the source named: CP-45 (https://doi.org/10.1016/j.ijheatmasstransfer.2015.01.067), CP-46 (https://doi.org/10.1016/S0017-9310(00)00037-5 and https://doi.org/10.1016/j.ijheatmasstransfer.2003.08.008), CP-47 (Kuehn 1976, above).
 
 ## Not checked
 

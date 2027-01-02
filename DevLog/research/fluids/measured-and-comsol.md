@@ -12,7 +12,7 @@ Part 1 lists measured flows from outside the two local atlases. Part 2 gives six
 
 ## Result
 
-- State 2027-01-02: the 15 papers of section 1.3 were read, 13 of them by a second reader as well. Cova 2023 was rejected at the first check; of Amyx 2024 only the slides are open. Records and outcome: `DevLog/research/paper-pool/F1/README.md`. They replace what this file says about the same papers.
+- State 2027-01-02: the 15 papers of section 1.3 and Tric 2000 were read, all but Cova 2023 by a second reader as well. Cova was rejected at the first check. Records and outcome: `DevLog/research/paper-pool/F1/README.md`. They replace what this file says about the same papers.
 - Grade A: M7 only (Leong 1999). In every other paper that was read, the measured values sit mainly in figures or an input is missing.
 - Best first case for step 1: M1, the FDA nozzle at throat Re 500. Flow is laminar, the data files are public, three laboratories measured it.
 - Best for step 3: M3, silicon microchannel and pin-fin chips. Geometry is complete, but the heater power and the property temperature are missing and matter.
@@ -224,14 +224,7 @@ Looked at and dropped:
 
 ## 1.3 Downloads, the only list
 
-**State 2027-01-02.** All 15 were obtained; rank 8 only as slides. The access column is as found before. Still wanted:
-
-| Paper | Link | For |
-|---|---|---|
-| Amyx and others 2024, the paper itself | https://doi.org/10.1109/itherm55375.2024.10709546 | The open copy is a slide deck without channel length, channel count, base thickness and fluid values |
-| Tric, Labrosse, Betrouni 2000, A first incursion into the 3D structure of natural convection of air in a differentially heated cubic cavity | https://doi.org/10.1016/s0017-9310(00)00037-5 | Second independent solution for CP-46; the mesh study of Wakashima converges slowly at Ra 1e5 |
-
-Covers this file, `closed-forms-and-textbook.md`, `examples-packaging-atlas.md` and `examples-photonics-atlas.md`. Links and access as checked in the audit on 2027-01-01. "Not looked up" = access unknown.
+**State 2027-01-02.** All 15 were obtained, and Tric 2000 as well. Nothing on this list is open. The access column is as found before.
 
 | Rank | Title | Link | Access | Needed from it | Serves |
 |---|---|---|---|---|---|
@@ -257,9 +250,9 @@ Dropped from the earlier lists:
 |---|---|
 | NASA CR-3367 | Thin inlet layer; no planned case has one |
 | Stewart and others 2012 (FDA nozzle) | The shape is known from arXiv 1811.06752 |
-| Hoffmann and others 2006 (T-mixer); Spackova and others 2018 (biosensor) | Transport of a dissolved species is in no step |
+| Hoffmann and others 2006 (T-mixer); Spackova and others 2018 (biosensor) | Transport of a dissolved species: see `sensor-transport.md`, which has its own list |
 | Leong and others 1998; Mamun and others 2003 | One more Ra, and a tilted position; the 1999 table is enough |
-| Tric and others 2000 | Was dropped; wanted again since 2027-01-02, see the top of this section |
+| Tric and others 2000 | Was dropped, then obtained on 2027-01-02: now the reference of CP-46 |
 | Lee 2024, Bognar 2023, Smay 2022, Oligee 2025 (packaging file) | Not in the audit's checked table; stay as leads in that file |
 
 # Part 2. Six set-ups for COMSOL 6.2

@@ -1,0 +1,226 @@
+id: amyx2024-cuw-microchannels
+grade: C
+grade_reason: "The thermal resistance between heater film and CuW is not stated. The heater is a separate bonded strip and CuW conducts electricity, so an insulating layer or plate and a bond must lie in the heat path. ESTIMATED: every 1e-6 m2 K/W adds 6 K at 150 W, 4 percent of the rise at 0.5 kg/min and 6 percent at 2.03 kg/min; 1.6e-6 to 2.3e-6 m2 K/W uses up a 10 percent limit, and nothing in the paper bounds the value. Single phase is claimed, not shown. The paper gives no coolant density, viscosity or heat capacity; a data sheet of the maker was found in the second reading."
+back_to_B: "Strip material and thickness, bond material and thickness. The data sheet of FC3283 is held since the second reading. Outlet temperatures would also close the heat balance. Sources to try: the authors, a thesis at Colorado State University. The difference of the heater rise between two flow rates at one power does not contain the unknown layer; it is the first candidate for grading. Still open for it: power lost in pads and pins, which does not cancel, and the flow at the channel inlet."
+publication: {set: public, reason: 'Facts and numbers only, in our own fields, with the paper cited.', moves_to_public_when: null}
+engine: {readiness: gap, missing: ["3D laminar flow with heat in the solid (engine-scope.md section 5.1, package 6, which needs 1, 2 and 4)", "viscosity that follows the computed temperature, for a liquid other than water (package 10)", "FC3283 and CuW in materials/"], closest_sim: null}
+paper:
+  citation: "I. Amyx et al., High heat flux thermal management using CuW microchannel heat sinks and FC3283, 23rd IEEE ITherm (2024), 5 pages"
+  doi: 10.1109/itherm55375.2024.10709546
+  access: paywalled
+  licence: "IEEE copyright, restricted-use mark on every page; the slides LLNL-PROC-864948 are free at OSTI (2370171) with a US government disclaimer"
+  pdf: local
+  pages_read: "1-5, all as page images; slides of the same talk as second source, named as slides with file page"
+summary: Mean heater temperature and pressure drop of one copper tungsten cooler with straight channels and a dielectric liquid at seven flow rates and six powers, for report only until the layer under the heater is known.
+physics: [laminar flow, heat conduction, heat advection]
+couplings: [conjugate heat transfer, temperature-dependent viscosity]
+dimension: 3D
+study: stationary, parametric in flow rate and power
+geometry_description: >
+  One CuW plate, lying flat. Straight channels are cut with a dicing saw into one face over the whole flow length; uncut margins remain at both sides.
+  On the other face lies a strip across the full plate width, 2.5 mm along the flow: platinum in the middle, a gold pad at each end. The strip starts 1 mm
+  behind the channel inlet. In the photograph it is a separate piece with visible edges and a joint line. Conductive epoxy ties one pad to the CuW as
+  ground. Manifold of PEEK, gap of 1.5 mm in front of and behind the channels, same rig as cassada2023-sic-microchannels. The fin ends face the PEEK plate; no seal there is described.
+geometry:
+  - {name: channel length, value: 6.2, unit: mm, kind: measured, uncertainty: "0.005 stated", locator: "Table 2, p.3"}
+  - {name: channel width, value: 101, unit: um, kind: measured, uncertainty: 3, locator: "Table 2, p.3, mean"}
+  - {name: fin width, value: 96, unit: um, kind: measured, uncertainty: 3, locator: "Table 2, p.3, mean"}
+  - {name: channel depth, value: 364, unit: um, kind: measured, uncertainty: 5, locator: "Table 2, p.3, mean"}
+  - {name: CuW between channel and strip, value: 129, unit: um, kind: measured, uncertainty: 5, locator: "Table 2, p.3"}
+  - {name: number of channels, value: 50, unit: "1", kind: figure_read, uncertainty: 1, locator: "counted in Fig 1, p.2, lower photograph (spacing 7.13 image points, first to last slot 350); not stated in paper or slides"}
+  - {name: channel array width, value: 9.85, unit: mm, kind: derived, locator: "50 times the pitch of Table 2"}
+  - {name: hydraulic diameter, value: 158, unit: um, kind: derived, locator: "from Table 2; paper: about 160, p.2"}
+  - {name: heater along flow x across flow, value: "2.5 x 10", unit: mm, kind: designed, locator: "p.2"}
+  - {name: heater start behind channel inlet, value: 1, unit: mm, kind: designed, locator: "p.2 and 3; photograph Fig 1 gives about 0.93"}
+  - {name: gold pads along flow x across flow, value: "2.5 x 1.5, one at each end", unit: mm, kind: designed, locator: "slides, file page 10; not in the paper"}
+  - {name: plate width, value: 13, unit: mm, kind: designed, locator: "slides, file page 10, length of the strip, which spans the plate; paper Fig 5 has 12.00 for the seat in the manifold"}
+  - {name: "thickness of strip, film and bond", value: N/A, unit: um, kind: designed, locator: "not stated in paper or slides"}
+  - {name: manifold gap height, value: 1.5, unit: mm, kind: designed, locator: "Fig 5 caption, p.3"}
+  - {name: pressure taps, value: {upstream_of_channel_inlet: 6, downstream_of_channel_outlet: 5}, unit: mm, kind: designed, locator: "Fig 5 caption, p.3"}
+  - {name: thermocouples, value: 21.78, unit: mm, kind: designed, locator: "Fig 5 caption, p.3; from channel inlet and from channel outlet"}
+materials:
+  - {part: plate and fins, material: copper tungsten, properties_given: {k: {value: 180, unit: W/(m K), basis: "approximate, source not given", locator: "Table 1, p.2, printed with a tilde"}}, properties_needed: [k], in_repo: false, note: "composition not stated"}
+  - part: coolant
+    material: FC3283
+    properties_given: {k: {value: 0.066, unit: W/(m K), basis: "source and temperature not given", locator: "Table 1, p.2"}}
+    properties_needed: []
+    in_repo: false
+    paper_note: "no viscosity value; the text only calls it similar to that of water (p.2)"
+    data_sheet:
+      source: "3M, Fluorinert Electronic Liquid FC-3283, product information, 98-0212-2546-5 (HB), issued 2001-08, p.1-2; typical values, not a specification"
+      url: http://www.solvents.net.au/index_htm_files/FC3283-specs.pdf
+      url_note: "copy at a distributor; the maker's own address did not deliver the file to a script"
+      accessed: '2027-01-02'
+      heat_capacity: {formula: "1014 + 1.554 T", unit: "J/(kg K), T in C", at_25C_by_formula: 1053, at_25C_in_table: 1100}
+      thermal_conductivity: {formula: "0.065 - 0.000056 T", unit: "W/(m K), T in C", at_25C_by_formula: 0.0636, at_25C_in_table: 0.066}
+      density: {formula: "1878 - 2.455 T", unit: "kg/m3, T in C", at_10C: 1853, at_25C_in_table: 1820}
+      kinematic_viscosity: {value: [[0, 1.20], [10, 0.96], [20, 0.79], [30, 0.67], [50, 0.49], [80, 0.34], [100, 0.29], [130, 0.23]], unit: "C, mm2/s", basis: "figure_read from the graph on p.2, 2 percent, interpolated between its grid lines", at_25C_in_table: 0.75}
+      dynamic_viscosity: {at_10C: 1.78, at_25C_in_table: 1.4, unit: mPa s, basis: "10 C: derived from graph and density"}
+      boiling_point: {value: 128, unit: "C at 1 atm"}
+      vapour_pressure: {formula: "log10(p) = 10.237 - 2110 / T", unit: "Pa, T in K", note: "gives 130 C at 1 atm"}
+      disagreement: "table and formulas differ by 4.5 percent in heat capacity and 3.8 percent in conductivity"
+    second_source: {source: "P. E. Tuma and L. Tousignant (3M), Solid State Technology, 2000-06, reprint, Table 1, p.2, citing 3M literature", url: "http://cfile236.uf.daum.net/attach/12431E0C49A60F7F76617D", accessed: '2027-01-02', values: "heat capacity 1050 J/(kg K), as the formula; viscosity 2.04, 1.22 and 0.75 mm2/s at -20, 0 and 25 C; boiling point 128 C; density 1820 kg/m3; conductivity 0.066 W/(m K)"}
+    use: "the formulas and the viscosity graph, with the table values of heat capacity and conductivity as the other end of the range"
+    derived_from_the_authors_plots:
+      density: {value: 1870, unit: kg/m3, uncertainty: 15, basis: "derived: pressure drop times flow rate over pumping power, Figs 8 and 9, four points 1867 to 1882; one value for all powers, so probably the inlet value; data sheet 1853 at 10 C, 0.9 percent lower"}
+      viscosity: {value: 1.92, unit: mPa s, uncertainty: "1.86 to 1.96 over the seven points, 2 percent more for one channel more or less", basis: "derived: Reynolds numbers in the slides (file page 15), flow rates of Fig 10, Table 2 and 50 channels; their reference temperature is not stated. Data sheet 1.78 at 10 C, so the derived value is 8 percent higher; not explained"}
+  - {part: heater, material: platinum with gold pads, properties_given: {}, properties_needed: [], in_repo: false}
+  - {part: carrier of the heater and bond, material: N/A, properties_given: {}, properties_needed: [thickness, k], in_repo: false, note: "slides, file page 6, show aluminium nitride in a diode stack; they do not say that it is used here"}
+  - {part: manifold, material: PEEK, properties_given: {}, properties_needed: [k], in_repo: false}
+boundary_conditions:
+  - {where: channel inlet, type: mass flow rate of the whole cooler, value: [0.50, 0.75, 1.01, 1.25, 1.50, 1.75, 2.03], unit: kg/min, source: paper, locator: "Fig 10, p.5 (figure_read, 0.005); nominal 0.5 to 2 in steps of 0.25, p.4; uncertainty 0.2 percent, Table 3"}
+  - {where: channel inlet, type: temperature, value: 10, unit: C, source: paper, locator: "p.1 and 3; approximately on p.3; thermocouple 0.3, Table 3"}
+  - {where: heater, type: power, value: [25, 50, 75, 100, 125, 150], unit: W, source: paper, locator: "p.4; 150 W is 600 W/cm2; from current and voltage between the pin leads; uncertainty 0.1 percent, Table 3"}
+  - {where: channel outlet, type: pressure, value: N/A, unit: Pa, source: paper, locator: "absolute pressure not stated; use 0 as reference"}
+  - {where: fin ends and closed side, type: insulation and no slip, value: 0, unit: W/m2, source: assumed, locator: "PEEK plate, Figs 5 and 6"}
+  - {where: planes through mid channel and mid fin, type: symmetry, value: 0, unit: N/A, source: assumed, locator: "pads and margins outside the array are left out"}
+targets:
+  - quantity: difference of the mean heater rise between two flow rates at equal power
+    definition: "mean heater temperature at 0.50 minus that at 1.25 kg/min, 75 W; and at 0.75 minus that at 1.25 kg/min, 100 W"
+    value: [[75, 23.1], [100, 16.4]]
+    unit: "W, K"
+    basis: derived
+    uncertainty: "about 0.8 K from reading and, if independent, the repeatability of the fit; offsets of the calibration cancel"
+    conditions: "channel floor below 128 C everywhere by estimate; Re 370 to 1010"
+    locator: "Fig 7, p.4"
+    graded: false
+    suggested_tolerance: "report only; 10 percent proposed once lost power and inlet flow are bounded (the data sheet is held now)"
+    tolerance_reason: "the layer under the heater cancels, if its resistance does not depend on temperature; lost power does not cancel and acts in proportion, 1 percent per percent. ESTIMATED root sum of squares 7 percent at 75 W, 8 percent at 100 W: reading 3.5 and 5, heat capacity 1.7 (table against formula), conductivity of the liquid 2.2 (4 percent), CuW conductivity 1.5 for 11 percent, width 1.3, number of channels 1.4, lost power 2 (pads only; pins not bounded), inlet flow profile 4 (assumed, not shown)"
+  - quantity: mean heater temperature rise
+    definition: "mean heater temperature from its electrical resistance, minus 10 C"
+    input_columns: 2
+    value: [[75, 0.50, 83.4], [75, 0.75, 72.3], [75, 1.01, 66.4], [75, 1.25, 60.3], [100, 0.75, 94.6], [100, 1.01, 86.7], [100, 1.25, 78.2], [100, 2.03, 65.3]]
+    unit: "W, kg/min, K"
+    basis: measured
+    uncertainty: "0.6 C calibration fit (p.4), 0.3 C inlet, 0.6 K reading"
+    conditions: "figure_read, marker centres in the embedded image, 0.59 K per image point. 75 and 100 W chosen: below the possible boiling range and mostly inside or near the calibrated range (18 to 95 C)"
+    axis_calibration: {fig_7: "image 823 x 451: x 0.25 and 2.25 kg/min at columns 122.5 and 784; y 20 and 180 C at rows 295.3 and 22.3"}
+    locator: "Fig 7, p.4"
+    graded: false
+    suggested_tolerance: "report only; 10 percent if the layer under the heater becomes known"
+    tolerance_reason: "ESTIMATED root sum of squares 5 to 6 percent without that layer (CuW conductivity 2.5 for 11 percent, heat capacity 1.3, liquid conductivity 2.1, width 1.4, number of channels 0.5, lost power 2, calibration and inlet 1 to 2); about 8 percent is left for the layer"
+  - quantity: thermal resistance
+    definition: "not defined in the paper. The plotted values equal, within 0.003 K/W, the slope of a free straight line of heater temperature over the six powers, which meets zero power at 14 to 17 C and not at 10 C. Rise over power is larger: 1.00 to 1.12 K/W at 0.50 and 0.63 to 0.72 K/W at 2.03 kg/min. A comparison must form the same slope"
+    input_columns: 1
+    value: [[0.50, 0.987], [0.75, 0.892], [1.01, 0.800], [1.25, 0.728], [1.50, 0.675], [1.75, 0.637], [2.03, 0.609]]
+    unit: "kg/min, K/W (times 0.25 cm2 for the area value)"
+    basis: measured
+    uncertainty: "none stated; 0.003 K/W reading error"
+    conditions: "25 to 150 W; includes the points above the possible boiling limit at 0.50 to 1.25 kg/min"
+    axis_calibration: {fig_10: "image 593 x 516: x 0 and 2.5 kg/min at columns 81 and 569.5; y 0 and 1.2 K/W at rows 406.5 and 15"}
+    locator: "Fig 10, p.5; ends 0.99 and 0.61 also in the text, p.1, 4 and 5; slides file page 15 give the same seven values within 0.002"
+    graded: false
+    suggested_tolerance: report only
+    tolerance_reason: "mixes powers with and without possible boiling; layer under the heater"
+  - quantity: pressure drop
+    definition: "between the taps 6 mm before and 5 mm behind the channels; the paper does not say that manifold parts were subtracted"
+    input_columns: 2
+    value: [[25, 0.50, 46], [25, 0.75, 80], [25, 1.01, 126], [25, 1.25, 169], [25, 2.03, 375], [150, 0.50, 31], [150, 1.25, 144], [150, 2.03, 325]]
+    unit: "W, kg/min, kPa"
+    basis: measured
+    uncertainty: "2 kPa (Table 3) and 2 kPa reading error"
+    conditions: figure_read
+    axis_calibration: {fig_8: "image 756 x 444: x 0.25 and 2.25 kg/min at columns 117.5 and 718.5; y 0 and 400 kPa at rows 293.75 and 21.75"}
+    locator: "Fig 8, p.4"
+    graded: false
+    suggested_tolerance: "report only; if ever graded, 25 W and up to 1.25 kg/min, 20 percent"
+    tolerance_reason: "contraction and expansion between gap and channels carry 17 to 30 percent of it at 25 W up to 1.25 kg/min, by estimate, and are not in a slice that begins at the channel. ESTIMATED: width 9, viscosity 17 for 20 percent, one channel more or less 2.8 percent"
+  - quantity: ideal pumping power
+    definition: pressure drop times mass flow rate over density
+    value: {highest: 6.8}
+    unit: W
+    basis: derived
+    uncertainty: 0.05 reading error
+    conditions: "25 W, 2.03 kg/min"
+    locator: "Fig 9, p.4"
+    graded: false
+    suggested_tolerance: none
+    tolerance_reason: "calculated by the authors from Fig 8; used here only to recover their density"
+fitted_by_authors:
+  - "heater temperature in C = 72.85 x resistance in ohm - 424.7, oven 18 to 95 C, p.4. A calibration, not fitted to the target"
+derived:
+  method: "recomputed by script from Table 2, 50 channels, density and viscosity derived from the authors' plots; second reading: data sheet values"
+  velocity_m_per_s: {0.50: 2.4, 1.25: 6.1, 2.03: 9.8}
+  reynolds_inlet: {0.50: 374, 0.75: 560, 1.01: 756, 1.25: 933, 1.50: 1121, 1.75: 1308, 2.03: 1515}
+  reynolds_inlet_data_sheet: {0.50: 403, 0.75: 604, 1.01: 814, 1.25: 1007, 1.50: 1209, 1.75: 1410, 2.03: 1636}
+  reynolds_of_the_authors: "386 to 1483, slides file page 15 (figure_read, 5); the paper gives none"
+  reynolds_in_manifold_gap: "about 640 to 2600 for a gap of 1.5 x 12 mm"
+  regime: "channels laminar by Reynolds number up to 1.25 kg/min. At 1.5 kg/min and above not certain: saw-cut walls, sharp entry, disturbed flow from the gap, and values of 1640 at the inlet with the data sheet, more at the outlet. Measured pressure drop at 25 W grows with flow rate to the power 1.4 to 1.5 up to 1.25 kg/min, 1.6 above and 1.8 in the last step. Flow: length over (hydraulic diameter x Re) 0.10 to 0.026, developing over much of the channel. Heat: length over (hydraulic diameter x Re x Pr) 0.003 to 0.0008, thermal entry everywhere"
+  heat_balance: "cannot be checked. Inlet and outlet temperature were recorded (p.4) but no outlet value is given. Expected liquid rise at 150 W: 17.4, 6.9 and 4.3 K at 0.50, 1.25 and 2.03 kg/min (heat capacity by the data sheet formula); the thermocouples would close it to about 2, 6 and 10 percent"
+  lost_power: >
+    Smaller than in cassada2023, not zero and not stated. Heater resistance from the calibration: 5.97 ohm at 10 C, 8.02 ohm at 159 C, so 1.49 ohm per
+    square for 4 squares. Pads: two of 0.6 squares; gold 0.2 to 2 um thick (ASSUMED, not in the paper) gives 0.015 to 0.15 ohm, 0.2 to 2.5 percent of the power.
+    Contacts of the pins come on top, not stated. The calibration reads the whole path between the leads, so pad and pin resistance also enters the temperature.
+  single_phase: >
+    Claimed in keywords and text; the paper gives no boiling point, outlet pressure, outlet temperature or view of the flow. Data sheet: boiling point 128 C at 1 atm.
+    CuW below the heater takes only 4 K at 150 W, so without a large layer resistance the channel floor is nearly as hot as the heater: mean heater up to 159 C at 150 W
+    and 0.50 kg/min. ESTIMATED with data sheet values, no layer, hottest floor 6 to 10 K above the mean heater temperature. Six of 42 conditions exceed 128 C: 125 W at 0.50 and 0.75
+    (149 and 134 C), 150 W at 0.50 to 1.25 kg/min (168, 156, 142, 131 C). Pressure in the channel raises the limit: with 1 atm at the outlet (ASSUMED) the vapour
+    pressure formula gives 134 to 141 C at the hottest place, and four stay above it: 125 W at 0.50 and 150 W at 0.50, 0.75 and 1.01 (by 3 K). A higher outlet pressure
+    lowers the number further. 100 W at 0.50 comes within about 4 K of 128 C. The bulk stays far colder (outlet about 27 C), so boiling would be local. At 0.50 kg/min the last
+    25 W add 18 K where the steps before add 24 to 29 K; no such break at the other flow rates. This fits the start of boiling but does not prove it. A large layer resistance
+    would make the floor colder, so the two unknowns cannot be separated.
+missing:
+  - {input: "strip, insulation and bond between platinum and CuW", assumption: "zero resistance", range: "not bounded by the paper. Examples, thicknesses and conductivities ASSUMED: 100 um at 170 W/(m K) with a 10 um bond at 50 W/(m K) adds 3.5 to 5 percent; a 25 um bond at 2 W/(m K) adds 55 to 78 percent", effect_on_target: "4 to 6 percent of the rise for each 1e-6 m2 K/W; none on the difference between flow rates"}
+  - {input: "heat capacity of FC3283", assumption: "data sheet formula, 1030 J/(kg K) at 10 C", range: "1100, its table value", effect_on_target: "-1.7 percent in rise and in the difference"}
+  - {input: "viscosity of FC3283 against temperature", assumption: "data sheet graph, 1.78 mPa s at 10 C", range: "1.92 derived from the authors, 8 percent; graph reading 2 percent", effect_on_target: "pressure drop about 7 percent, channel part; rise under 1 percent in the estimate, which has developed flow"}
+  - {input: "absolute pressure", assumption: "1 atm at the outlet; boiling point 128 C at 1 atm from the data sheet", range: N/A, effect_on_target: "decides which conditions are single phase"}
+  - {input: "number of channels", assumption: "50, counted", range: "1", effect_on_target: "0.5 percent in rise, 2.8 percent in pressure drop"}
+  - {input: "conductivity of FC3283", assumption: "data sheet formula, 0.0644 W/(m K) at 10 C", range: "0.066, its table value and the value of the paper", effect_on_target: "-2.8 percent in rise, -4 to -5 percent in the difference"}
+  - {input: "CuW conductivity", assumption: "180 W/(m K)", range: "160 to 200", effect_on_target: "2.1 to 2.8 percent in rise"}
+  - {input: "power lost in pads and pins", assumption: zero, range: "0.2 to 2.5 percent in the pads, pins not known", effect_on_target: "about 1 percent per percent"}
+  - {input: "heater temperature above 95 C", assumption: "authors' straight line", range: "platinum's own curvature", effect_on_target: "line reads about 1.5 K low at 160 C, 0.3 K at 104 C (ESTIMATED with bulk platinum)"}
+  - {input: "flow profile at the channel inlet, leak past the fin ends", assumption: "uniform, none", range: "not stated", effect_on_target: "not estimated"}
+contradictions:
+  - "The floor of CuW is said to insulate the heater electrically from the liquid (p.3); the summary calls CuW electrically conductive (p.5). Read here as: another, undescribed layer insulates (inference)."
+  - "Thermal resistance: no definition, and the plotted value is not rise over power. At 2.03 kg/min and 150 W the rise of 94 K gives 0.63 K/W against 0.61; a line through the inlet temperature gives 0.645, 6 percent above the plot (5 to 7 percent over the seven flow rates)."
+  - "Highest pressure drop about 384 kPa in the text (p.4), 375 kPa in Fig 8. The lowest, 31.7 kPa, agrees."
+  - "Channel depth 364 um with 5 um uncertainty in Table 2; the four depths marked in Fig 3 are 369 to 372 um. Floor: 129 in Table 2, 128 in the text, 125 in Fig 3. Table 2 is used; depth matters 2 percent."
+  - "Channel length 6.2 mm in Table 2, 6.10 mm for the seat in Fig 5."
+  - "Plate width 13 mm in the slides (strip), 12.00 mm in Fig 5. The photograph scaled by the 10 mm heater gives 13. Fig 5 seems to be taken from the earlier paper."
+  - "Flow rate of the highest point: 2.00 in Fig 7, 2.03 kg/min in Figs 8, 9 and 10. Fig 7 is taken as nominal; effect under 0.5 percent."
+  - "FC3283 is called a low resistivity fluid in the summary (p.5) and a dielectric elsewhere; the data sheet gives 5e15 ohm cm."
+  - "An infrared camera is drawn in Fig 4; the heater temperature comes from electrical resistance (p.4). No camera result is shown."
+  - "The model of Cassada 2023 is said to be ANSYS FLUENT (p.1); the manuscript of that paper names COMSOL 5.6."
+  - "Fig 10 repeats the SiC coolers as in the slides, not as in the manuscript of Cassada 2023; geometry 2 is 2 percent higher at its lowest flow rate and 8 and 23 percent lower at the other two. See cassada2023-sic-microchannels.yaml. No reason given."
+  - "No contradiction, for the record: slides and paper agree in all plots and in 0.61 and 0.99 K/W. The slides add Reynolds numbers, pad and strip size; the paper adds channel length, floor thickness, uncertainties and the calibration."
+sanity_check: >
+  Reduced model: temperature along the plate (fins and base in one line), liquid heated along the channel, heat transfer from an entry formula
+  Nu = (5.14^3 + 1.302^3 / x*)^(1/3) with x* = x / (Dh Re Pr), no layer under the heater, data sheet values. Two variants: as written, and with the factor (bulk over wall viscosity)^0.14,
+  which the first reading used. Rise at 75 W and 0.50, 0.75, 1.01, 1.25 kg/min: 83.3, 74.4, 68.6, 64.8 K and 75.5, 67.8, 62.8, 59.5 K against 83.4, 72.3, 66.4, 60.3.
+  At 150 W and 0.50, 1.25, 2.03: 169, 131, 115 K and 147, 114, 102 K against 149, 113, 95. So the formulas lie within about 21 percent, but the change with flow rate is too small:
+  18.5 and 16.0 K against 23.1 K (75 W, 0.50 to 1.25), 12.9 and 10.9 K against 16.4 K (100 W, 0.75 to 1.25). Developing flow, which the formula leaves out, acts in this
+  direction; boiling and transition may too. Since the estimate is already near the data without any layer, a large layer resistance is unlikely, but this may not be used to choose it.
+  Pressure drop at 25 W, developing laminar flow plus 1.5 velocity heads for entry and exit (1.5 assumed): 48, 83, 127, 173 and 362 kPa against 46, 80, 126, 169 and 375.
+  At 150 W: 32, 133 and 296 against 31, 144 and 325. Second reading with the data sheet viscosity, developed flow plus 2.7 heads (assumed), 25 W: 49, 86, 132, 182 and 392.
+  Both support 50 channels; neither separates 1.78 from 1.92 mPa s.
+slice:
+  model: "half channel, half fin, whole length 6.2 mm, CuW floor, heater from 1 to 3.5 mm"
+  cells: "6 x 8 x 32 (fluid half width x depth x length), 2 across the half fin, 3 through the floor"
+  flow_unknowns: 35679
+  heat_unknowns: 25415
+  count_check: "same mesh and so the same counts as cassada2023-sic-microchannels, whose rule gives the GH200 row of engine-scope.md section 3.5"
+  memory: "about 0.75 GB direct in 64 bits, ESTIMATED, between the 16,429 and 53,487 rows of that table"
+  verdict: "fits, direct"
+  not_shown: "that this mesh reaches 2 percent. The Prandtl number is about 30 and the thermal layer about 8 um thick at the highest flow rate (ESTIMATED, diameter over Nu), against a half width of 50 um; cells must be graded to walls and inlet. Re is up to three times that of the meshes tried in section 3.5"
+risks:
+  - "Do not tune the layer under the heater, the viscosity or the number of channels to the result."
+  - "Keep to 75 W and below, or 100 W from 0.75 kg/min, until single phase is shown; keep to 1.25 kg/min and below for a laminar solver."
+  - "The strip with its pads is 13 mm wide and the array 9.85 mm; some heat spreads sideways, which the slice leaves out."
+value: The only cooler in this folder with a dielectric liquid of low conductivity, Prandtl number near 30, in thermal entry flow over the whole channel; the convective part dominates the rise, so it tests the flow and heat coupling more than the SiC cooler does. The liquid's data are held now; usable once lost power and inlet flow are bounded.
+effort: medium
+changes:
+- '2027-01-02 01:07 PST: first record, one reader; paper and slides. No simulation has been run.'
+- '2027-01-02 01:12 PST: second reading; maker data sheet of FC3283 entered in place of values from memory, single-phase check, heat balance and hand estimate redone, sensitivities and wording corrected. Grade and report-only status unchanged.'
+second_reading:
+  by: independent second reader
+  date: '2027-01-02 01:12 PST'
+  verdict: sound after fixes; geometry, conditions and all re-read points confirmed
+  confirmed: "From page images: Tables 1 to 3, heater, inlet, flow rates, powers, taps. 50 channels by own count on two bands of Fig 1 (spacing 7.14 image points, first to last 350). Pads and 13 mm strip in the slides."
+  reread: "Own calibration. Fig 10, all seven points: within 0.001 K/W. Fig 7, 41 of 42 marks: the eight in the record within 0.4 K. Fig 8: 25 and 150 W, all eight in the record within 2 kPa. Slides Reynolds numbers 385 to 1483."
+  recomputed: "Slope of a free line over six powers equals Fig 10 within 0.005 K/W; line meets zero power at 14 to 17 C; line through 10 C is 5 to 7 percent higher. Density 1861 to 1881, viscosity 1.86 to 1.96 mPa s, Reynolds 373 to 1516."
+  judgement_calls:
+    - "Keep grade C: the layer under the heater still decides the absolute rise."
+    - "Difference between flow rates: sound, and the liquid's data no longer block it. Keep report only until a solver run shows the effect of the inlet flow and the pin contacts are bounded; fix the limit before the first run. 10 percent leaves little room over the estimated 7 to 8."
+    - "Use 75 W, 0.50 to 1.25 kg/min, as first condition: largest difference, heater inside the calibrated range, floor below the boiling point."
+  not_checked: "first reader's sensitivities to width, number of channels and contraction loss, cell counts and memory of the slice, axis reading of Fig 9 below 1.5 kg/min, authors' own data source for the liquid"

@@ -27,7 +27,7 @@ Further cases are held privately until their sources can be cited openly. They a
 | `K3` | electrical behaviour of chip packages |
 | `K4` | manufacturing processes and less common physics |
 | `X1`, `X2` | later additions |
-| `F1` | laminar flow and cooling by flow, read 2027-01-02: 10 records, 6 of them grade A or B, none runnable yet; not in the counts above |
+| `F1` | laminar flow and cooling by flow, read 2027-01-02: 11 records, 6 of them grade A or B, none runnable yet; not in the counts above |
 | `runs` | simulations done so far, with their inputs and results |
 
 In most topic folders, `SCREENING.md` tells how papers were chosen and `AUDIT.md` lists what an independent second reader found. Corrections were applied to the records afterwards, so an audit can describe an older version. `RIGHTS.md` lists the licence and access of every paper. `BRIEF.md` is the instruction the records were written to.
