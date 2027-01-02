@@ -26,11 +26,19 @@ export interface Entry {
 
 export const ENTRIES: readonly Entry[] = [
 	{
+		version: '0.3.17', date: '2027-01-01', title: 'Formulas that move, one name for each result',
+		short: 'Plots of formulas move over the period, and a complex result has one name.',
+		items: [
+			{ title: 'Formulas that move', text: 'Animate now works for formulas. Here the pressure in a sapphire lens, from its three normal stresses.', log: 'the animation over the phase works for formulas, such as the pressure in a solid', film: 'formula', to: { name: 'Open this model', page: '/workbench?sim=sapphire-lens-in-water' } },
+			{ title: 'One name for each result', text: 'solid.sxx is one name, no longer two for the real and the imaginary part. A plot draws the real part.', log: 'a complex result is one quantity, such as `solid.sxx`, `solid.u.x` or `ac.p`, and no longer two entries for its real and imaginary part' },
+		],
+	},
+	{
 		version: '0.3.15', date: '2027-01-01', title: 'Faster sweeps, and your own memory limit',
 		short: 'Antenna sweeps 2.1 to 5 times as fast, and a memory limit of your own.',
 		items: [
-			{ title: 'Faster sweeps', text: 'Frequency sweeps of 3D antennas and waveguides are 2.1 to 5 times as fast.', log: 'Frequency sweeps of 3D antennas, launchers and waveguides are 2.1 to 5 times as fast', film: 'sweep', to: { name: 'Open this model', page: '/workbench?sim=coax-to-round-flat-guide' } },
-			{ title: 'Memory for solving', text: 'Set how much the page may use. Where it can tell that a run needs more, it asks first.', log: 'where the program can estimate that a run needs more memory than the limit, it asks', film: 'memory', to: { name: 'Open the settings', open: 'settings' } },
+			{ title: 'Faster sweeps', text: 'Frequency sweeps of 3D antennas and waveguides are 2.1 to 5 times as fast.', log: 'Frequency sweeps of 3D antennas, launchers and waveguides are 2.1 to 5 times as fast', to: { name: 'Open this model', page: '/workbench?sim=coax-to-round-flat-guide' } },
+			{ title: 'Memory for solving', text: 'Set how much the page may use. Where it can tell that a run needs more, it asks first.', log: 'where the program can estimate that a run needs more memory than the limit, it asks', to: { name: 'Open the settings', open: 'settings' } },
 		],
 	},
 	{

@@ -3,9 +3,9 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://outside5sigma.com/applied-multiphysics/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
-## 0.3.18 - 2027-01-01
+## 0.3.17 - 2027-01-01
 
-A result of a wave or an oscillation has one name, and plots of formulas move over the period.
+A result of a wave or an oscillation has one name, and plots of formulas move over the period. After an update the site says once what is new.
 
 - Changed: a complex result is one quantity, such as `solid.sxx`, `solid.u.x` or `ac.p`, and no longer two entries for its real and imaginary part. A plot draws the real part. `real()`, `imag()`, `abs()`, `arg()` and `conj()` give the others. The list of names has one entry for each quantity and says so.
 - New: `arg()` in formulas, the phase in radians.
@@ -19,11 +19,6 @@ A result of a wave or an oscillation has one name, and plots of formulas move ov
 - Changed: a maximum, an integral, a value at a point or a table of a complex result ends with a message that names `abs()` and `real()`.
 - Fixed: two plots of "Sound that changes from a lithium niobate strip into a silicon strip" show the bent shape. Before, they could not read the displacement.
 - Names that end in `_re`, `_im` or `_abs` keep working in model files and links, with the same numbers.
-
-## 0.3.17 - 2027-01-01
-
-After an update the site says once what is new.
-
 - New: after an update, "What is new" shows once what the new version brought, with up to three short silent films. Nothing is blocked: going on with a click, a scroll, a key or another page closes it and does its work at once. It does not come over a running solve or in Play. A first visitor gets one line of it in the first step of the guide and the whole box after the last step. Help opens it at any time.
 
 ## 0.3.16 - 2027-01-01
