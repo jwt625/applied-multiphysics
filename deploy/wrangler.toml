@@ -1,4 +1,4 @@
-# Cloudflare Worker that serves outside5sigma.com/applied-multiphysics/ (DevLog-017, deploy/README.md).
+# Cloudflare Worker that serves multiphys.app and redirects outside5sigma.com/applied-multiphysics (DevLog-106, deploy/README.md).
 # The files of the build are its static assets: requests for them are free and do not run the script.
 name = "applied-multiphysics-route"
 main = "worker.js"
@@ -7,11 +7,16 @@ workers_dev = false
 preview_urls = false
 
 routes = [
+  # custom domain: Cloudflare makes the DNS record and the certificate
+  { pattern = "multiphys.app", custom_domain = true },
   { pattern = "outside5sigma.com/applied-multiphysics*", zone_name = "outside5sigma.com" }
 ]
 
+# The site is built here, at the root, whatever BASE_PATH the build settings of the dashboard still give.
+[build]
+command = "cd .. && BASE_PATH= pnpm --filter ./apps/web build"
+
 [assets]
-# built with BASE_PATH=/applied-multiphysics: the folder holds applied-multiphysics/, _headers and _redirects
 directory = "../apps/web/build"
 binding = "ASSETS"
-run_worker_first = ["/applied-multiphysics/previews/banner/*.mp4", "/applied-multiphysics/previews/banner/*.webm"]
+run_worker_first = ["/previews/banner/*.mp4", "/previews/banner/*.webm"]

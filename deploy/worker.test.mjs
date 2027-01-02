@@ -5,7 +5,7 @@ import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from './worker.js';
 
-const HOST = 'https://outside5sigma.com';
+const HOST = 'https://multiphys.app';
 const POLICY = { 'cross-origin-resource-policy': 'same-origin', 'cache-control': 'public, max-age=604800' };
 /** @type {string[]} */ let assets;
 /** @type {Request[]} */ let origin;
@@ -18,19 +18,29 @@ beforeEach(() => { assets = []; origin = []; globalThis.fetch = async (r) => { o
 afterEach(() => { globalThis.fetch = real; });
 const get = (/** @type {string} */ p, /** @type {Record<string, string>} */ headers = {}) => worker.fetch(new Request(HOST + p, { headers }), env);
 
-test('without the final slash: 301 to it, query kept', async () => {
-	const r = await get('/applied-multiphysics?sim=kirsch-plate');
-	assert.equal(r.status, 301); assert.equal(r.headers.get('location'), `${HOST}/applied-multiphysics/?sim=kirsch-plate`);
+const former = (/** @type {string} */ p) => worker.fetch(new Request('https://outside5sigma.com' + p), env);
+for (const [from, to] of [['', '/'], ['/', '/'], ['?sim=kirsch-plate', '/?sim=kirsch-plate'], ['/workbench?sim=a&b=1', '/workbench?sim=a&b=1'], ['/play/kirsch-plate', '/play/kirsch-plate'], ['//other.example/x', '//other.example/x']]) test(`former address ${from || '(bare)'}: to the same page of the new one`, async () => {
+	const r = await former('/applied-multiphysics' + from);
+	assert.equal(r.status, 302); assert.equal(r.headers.get('location'), HOST + to);
+	assert.equal(new URL(r.headers.get('location') ?? '').origin, HOST);
 	assert.equal(assets.length + origin.length, 0);
 });
+test('former address: its service worker is replaced by one that goes, without a redirect', async () => {
+	const r = await former('/applied-multiphysics/service-worker.js');
+	assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'text/javascript'); assert.match(await r.text(), /unregister\(\)/);
+});
+test('former address: an open page can still ask for the version', async () => {
+	const r = await former('/applied-multiphysics/_app/version.json?t=1');
+	assert.equal(r.status, 200); assert.deepEqual(assets, [HOST + '/_app/version.json']); assert.equal(origin.length, 0);
+});
 test('other paths of the blog go to the blog untouched, never to the assets', async () => {
-	const r = await get('/applied-multiphysics-notes');
-	assert.equal(await r.text(), 'blog'); assert.equal(origin[0]?.url, `${HOST}/applied-multiphysics-notes`); assert.equal(assets.length, 0);
+	const r = await former('/applied-multiphysics-notes');
+	assert.equal(await r.text(), 'blog'); assert.equal(origin[0]?.url, 'https://outside5sigma.com/applied-multiphysics-notes'); assert.equal(assets.length, 0);
 });
-test('a path below the base that is no file keeps the 404 of the assets and never reaches the blog', async () => {
-	assert.equal((await get('/applied-multiphysics/nope')).status, 404); assert.equal(origin.length, 0);
+test('a path that is no file keeps the 404 of the assets and never reaches the blog', async () => {
+	assert.equal((await get('/nope')).status, 404); assert.equal(origin.length, 0);
 });
-const VIDEO = '/applied-multiphysics/previews/banner/a.mp4';
+const VIDEO = '/previews/banner/a.mp4';
 test('video: whole, with word that ranges are possible', async () => {
 	const r = await get(VIDEO);
 	assert.equal(r.status, 200); assert.equal(r.headers.get('accept-ranges'), 'bytes'); assert.equal(await r.text(), '0123456789');

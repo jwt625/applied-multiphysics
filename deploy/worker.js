@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Cloudflare Worker on the route outside5sigma.com/applied-multiphysics* (DevLog-017). The built site travels with the
-// Worker as its static assets (wrangler.toml): Cloudflare answers every file from there without running this script, and
-// such requests do not count against the daily limit of Workers. The script runs, and counts, only for the rest:
-//   /applied-multiphysics                  -> 301 /applied-multiphysics/ (query kept), if the assets have not answered
-//   /applied-multiphysics/previews/banner/ videos -> bytes of a range (Safari plays no video without; assets alone send 200)
-//   /applied-multiphysics/... not a file   -> 404 of the assets
+// Cloudflare Worker of multiphys.app, and of the former address outside5sigma.com/applied-multiphysics* (DevLog-106). The
+// built site travels with the Worker as its static assets (wrangler.toml): Cloudflare answers every file from there without
+// running this script, and such requests do not count against the daily limit of Workers. The script runs only for the rest:
+//   multiphys.app/previews/banner/ videos  -> bytes of a range (Safari plays no video without; assets alone send 200)
+//   multiphys.app/... not a file           -> 404 of the assets
+//   outside5sigma.com/applied-multiphysics -> 302 to the same page of multiphys.app, query kept (the browser keeps #...)
+//   .../applied-multiphysics/service-worker.js -> a worker that removes itself (see GONE)
+//   .../applied-multiphysics/_app/version.json -> the version of the site, so that a page still open there says that a newer one is out
 //   anything else the route glob matches (e.g. /applied-multiphysics-notes) -> the zone origin (blog), untouched
 
-const BASE = '/applied-multiphysics';
+const SITE = 'https://multiphys.app', FORMER = 'outside5sigma.com', BASE = '/applied-multiphysics';
+
+// A browser does not follow a redirect for the script of a service worker, so the one stored at the former address would
+// stay; before 0.3.16 it showed its stored pages first, and such a visitor would never leave. This one takes its place,
+// deletes the files it kept (the blog shares the origin: only names of this site) and goes. Open pages are not reloaded.
+const GONE = `self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+	for (const k of await caches.keys()) if (k.startsWith('amp-web-')) await caches.delete(k);
+	await self.registration.unregister();
+})()));
+`;
 
 /** "bytes=a-b" for a file of n bytes: [first, last], null when absent or not one plain range, 'none' when outside the file */
 function rangeOf(/** @type {string | null} */ header, /** @type {number} */ n) {
@@ -25,8 +37,13 @@ export default {
 	 */
 	async fetch(request, env) {
 		const url = new URL(request.url);
-		if (url.pathname === BASE) return new Response(null, { status: 301, headers: { Location: `${url.origin}${BASE}/${url.search}` } });
-		if (!url.pathname.startsWith(BASE + '/')) return fetch(request);
+		if (url.hostname === FORMER) {
+			if (url.pathname !== BASE && !url.pathname.startsWith(BASE + '/')) return fetch(request);
+			const path = url.pathname.slice(BASE.length) || '/';
+			if (path === '/service-worker.js') return new Response(GONE, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache' } });
+			if (path === '/_app/version.json') return env.ASSETS.fetch(new Request(SITE + path, { headers: request.headers }));
+			return new Response(null, { status: 302, headers: { location: SITE + path + url.search } });
+		}
 		const res = await env.ASSETS.fetch(request);
 		if (request.method !== 'GET' || res.status !== 200 || !/\.(mp4|webm)$/.test(url.pathname)) return res;
 		const headers = new Headers(res.headers);
