@@ -119,3 +119,4 @@ acoustic-duct, anti-reflection-glass-wedges, anti-reflection-quarter-wave-layer,
   - Type check clean, quick suite 2,216 tests, 0 failed.
   - Complete with slow tests: post and web 142 files, 916 tests; the 25 files of physics that use the mode solver, 190 tests; 0 failed.
 - 2027-01-01 16:46 PST Repair of E_z and H_z read and committed. References of the builder: Faraday within 0.2 %, div(eps E) within 1.5 %; power across a lossless guide 0. Tests: quick 2,216, post and web complete 916, physics with the mode solver 190, none failed. Of 6.56 million numbers of 52 mode models only 86 comparisons differ from the release, all abs() of lossy Ez and Hz, where the release left out the imaginary part. The plot check of all models runs again; third review started.
+- 2027-01-01 16:56 PST Third review: ready. Three small repairs asked: wording for modes with loss, phase kept over two quick changes of frequency, note for a blank real part.
