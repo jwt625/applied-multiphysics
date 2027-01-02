@@ -1,0 +1,59 @@
+# Heat-spreading plate. Base model = NAFEMS T4 as defined in eval case HT-01: 0.6 x 1.0 m plate,
+# bottom 100 C, left insulated, right + top convection h 750 W/m2 K to 0 C; target T(E = 0.6, 0.2 m) = 18.3 C.
+# The fin and the transient variant are not defined by a sourced case yet (see missing).
+schema: amp-spec/0
+id: heat-plate-fin
+title: Heat-spreading plate
+description: Steady conduction in a plate with a fixed-temperature base and convective edges (NAFEMS T4 geometry and loads).
+params:
+  Lx: {value: 0.6, unit: m, description: plate width}
+  Ly: {value: 1.0, unit: m, description: plate height}
+geometry:
+  dim: 2
+  features:
+    - {id: plate, type: rect, settings: {size: ["Lx", "Ly"], center: ["Lx/2", "Ly/2"]}}
+materials:
+  - {id: solid, override: {k: {value: 52.0, unit: W/(m*K)}}, select: ["dom:plate"]}
+physics:
+  - id: ht
+    type: heat
+    select: ["dom:plate"]
+    bcs:
+      - {id: base, type: temperature, select: ["bnd:plate.bottom"], settings: {T: "100 degC"}}
+      - {id: adiabatic, type: insulation, select: ["bnd:plate.left"]}
+      - {id: film, type: convection, select: ["bnd:plate.right", "bnd:plate.top"], settings: {h: "750 W/(m^2*K)", T_ext: "0 degC"}}
+mesh:
+  size: {hmax: "Ly/50"}
+studies:
+  - {id: std1, type: stationary, physics: [ht]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: T_E_pt, type: cutpoint, data: sol_std1, points: [["0.6 m", "0.2 m"]]}
+  evaluations:
+    - id: ev_std1
+      data: sol_std1
+      items:
+        - {id: T_E, type: point, data: T_E_pt, expr: ht.T, unit: degC}
+  plots:
+    - id: T_map
+      type: plot2d
+      data: sol_std1
+      items:
+        - {id: T_map_surf, type: surface, expr: ht.T, unit: degC}
+provenance:
+  values:
+    params.Lx: {basis: benchmark, source: "NAFEMS T4 as given in Altair OptiStruct verification OS-V 0120 and FEATool ex_heattransfer4.m line 127 (eval case HT-01)", date: 2026-11-06}
+    params.Ly: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    physics.ht.bcs.base.settings.T: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    physics.ht.bcs.film.settings.h: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    physics.ht.bcs.film.settings.T_ext: {basis: benchmark, source: "NAFEMS T4 via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    results.datasets.T_E_pt.points.0: {basis: benchmark, source: "NAFEMS T4 point E via Altair OS-V 0120 (eval case HT-01)", date: 2026-11-06}
+    materials.solid.override.k: {basis: benchmark, source: "eval/cases/a/HT-01.yaml materials.plate.k (NAFEMS T4 via Altair OS-V 0120 / FEATool ex_heattransfer4)", date: 2026-11-06}
+    mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
+assumptions:
+  - {text: "2D conduction per unit depth; no internal heat source", paths: [physics.ht]}
+missing:
+  - {what: "fin geometry of the plate-and-fin model: no sourced case defines it", needed_for: [geometry]}
+  - {what: "transient variant (rho, cp, initial state, time window): not defined; NAFEMS T3 is a separate 1D case", needed_for: [solution]}
+# eval: [HT-01]   (informative pairing: the HT-01 case spec runs on nafems-t4)

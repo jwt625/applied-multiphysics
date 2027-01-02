@@ -1,0 +1,102 @@
+# Glass panel 100 x 100 x 1.1 mm with up to nine films on one side (dielectric 15 um, copper 7 um, in turn): bending caused by one
+# temperature step. Sizes and elastic data from K. U. Godbole, N. P. Masini, A. King, Y. Lee, S. K. Sitaraman, "Study of SeWaRe Failure in a
+# Glass-Core Substrate with Redistribution Layers", IEEE ECTC 2026, p.610, doi 10.1109/ECTC51846.2026.00103 (p.2-3, Table II).
+# The build-up is a sum of such steps, each with the films present at that time (n_films = 1 to 9) and its two temperatures: the
+# dielectric is free of stress at 180 degC, copper at 66.5 degC, the measurement is at 25 degC.
+# All nine films are always meshed. Films above n_films are not there yet: their stiffness is set to one billionth of its value,
+# which leaves the glass as free as without them. Assumed: linear elastic, full copper sheets, small deflection, free plate without gravity.
+# The dielectric expands by 20 ppm/K below 150 degC and 49 ppm/K above; a_d is the mean over the step.
+schema: amp-spec/0
+id: glass-panel-buildup-step
+title: Glass panel with films on one side, bending in one temperature step
+description: 'Quarter of a 100 mm square glass panel, 1.1 mm thick, with one to nine dielectric and copper films on top. Height of the corner above the centre after one temperature step.'
+params:
+  L: {value: 100, unit: mm, description: panel edge}
+  t_glass: {value: 1.1, unit: mm, description: glass thickness}
+  t_d: {value: 15, unit: um, description: thickness of a dielectric film}
+  t_c: {value: 7, unit: um, description: thickness of a copper film}
+  T_from: {value: 453.15, unit: K, description: start temperature of the step}
+  T_to: {value: 298.15, unit: K, description: end temperature of the step}
+  T_hot: {value: 'max(T_from, T_to)', description: higher of the two}
+  T_low: {value: 'min(T_from, T_to)', description: lower of the two}
+  T_break: {value: 423.15, unit: K, description: temperature at which the dielectric expansion changes (150 degC)}
+  a_below: {value: 20, unit: ppm/K, description: dielectric expansion below it}
+  a_above: {value: 49, unit: ppm/K, description: dielectric expansion above it}
+  a_d: {value: (a_above*(T_hot - T_break) + a_below*(T_break - T_low))/(T_hot - T_low), description: mean dielectric expansion over the step}
+  E_d: {value: 13, unit: GPa, description: stiffness of the dielectric}
+  E_c: {value: 121.3, unit: GPa, description: stiffness of copper}
+  n_films: {value: 9, unit: '1', description: 'number of films present, 1 to 9'}
+geometry:
+  dim: 3
+  features:
+    - {id: quarter, type: rect, settings: {size: [L/2, L/2], center: [L/4, L/4]}}
+    - id: plate
+      type: extrude
+      settings:
+        layers:
+          - {id: glass, thickness: t_glass, sketch: [quarter], nz: 2}
+          - {id: d1, thickness: t_d, sketch: [quarter], nz: 1}
+          - {id: c1, thickness: t_c, sketch: [quarter], nz: 1}
+          - {id: d2, thickness: t_d, sketch: [quarter], nz: 1}
+          - {id: c2, thickness: t_c, sketch: [quarter], nz: 1}
+          - {id: d3, thickness: t_d, sketch: [quarter], nz: 1}
+          - {id: c3, thickness: t_c, sketch: [quarter], nz: 1}
+          - {id: d4, thickness: t_d, sketch: [quarter], nz: 1}
+          - {id: c4, thickness: t_c, sketch: [quarter], nz: 1}
+          - {id: d5, thickness: t_d, sketch: [quarter], nz: 1}
+materials:
+  - {id: glass, override: {E: {value: 77, unit: GPa}, nu: 0.22, alpha: {value: 3.8, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.glass']}
+  - {id: dielectric_1, override: {E: 'E_d*if(n_films >= 1, 1, 1e-9)', nu: 0.29, alpha: a_d, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.d1']}
+  - {id: copper_1, override: {E: 'E_c*if(n_films >= 2, 1, 1e-9)', nu: 0.3, alpha: {value: 17.1, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.c1']}
+  - {id: dielectric_2, override: {E: 'E_d*if(n_films >= 3, 1, 1e-9)', nu: 0.29, alpha: a_d, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.d2']}
+  - {id: copper_2, override: {E: 'E_c*if(n_films >= 4, 1, 1e-9)', nu: 0.3, alpha: {value: 17.1, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.c2']}
+  - {id: dielectric_3, override: {E: 'E_d*if(n_films >= 5, 1, 1e-9)', nu: 0.29, alpha: a_d, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.d3']}
+  - {id: copper_3, override: {E: 'E_c*if(n_films >= 6, 1, 1e-9)', nu: 0.3, alpha: {value: 17.1, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.c3']}
+  - {id: dielectric_4, override: {E: 'E_d*if(n_films >= 7, 1, 1e-9)', nu: 0.29, alpha: a_d, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.d4']}
+  - {id: copper_4, override: {E: 'E_c*if(n_films >= 8, 1, 1e-9)', nu: 0.3, alpha: {value: 17.1, unit: ppm/K}, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.c4']}
+  - {id: dielectric_5, override: {E: 'E_d*if(n_films >= 9, 1, 1e-9)', nu: 0.29, alpha: a_d, k: {value: 1, unit: W/(m*K)}}, select: ['dom:plate.d5']}
+physics:
+  - {id: ht, type: heat, select: ['dom:plate'], bcs: [{id: uniform, type: temperature, select: ['bnd:plate.top', 'bnd:plate.bottom'], settings: {T: T_to}}]}
+  - id: solid
+    type: elastic
+    select: ['dom:plate']
+    settings: {model: 3d}
+    bcs:
+      - {id: sym_x, type: roller, select: ['bnd:quarter.left']}
+      - {id: sym_y, type: roller, select: ['bnd:quarter.bottom']}
+      - {id: centre_z, type: fixed, select: ['pnt:quarter.p0.glass.bottom']}
+couplings: [{id: th2sm, type: thermal-expansion, from: ht, to: solid, settings: {Tref: T_from}}]
+mesh: {size: {hmax: 20 mm}}
+studies: [{id: std1, type: stationary, physics: [ht, solid]}]
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+    - {id: corner, type: cutpoint, data: sol_std1, points: [[L/2, L/2, 0 mm]]}
+    - {id: bottom_x, type: cutline, data: sol_std1, from: [0 mm, 0 mm, 0 mm], to: [L/2, 0 mm, 0 mm], n: 200}
+  evaluations:
+    - id: ev_std1
+      data: sol_std1
+      items:
+        - {id: uz_corner, type: point, data: corner, expr: solid.u.z, unit: um, label: height of the corner above the centre}
+  tables:
+    - {id: tbl_std1, from: ev_std1}
+  plots:
+    - id: warp_3d
+      type: plot3d
+      data: sol_std1
+      items:
+        - {id: uz_vol, type: volume, expr: solid.u.z, unit: um}
+    - id: warp_line
+      type: plot1d
+      items:
+        - {id: uz_curve, type: linegraph, data: bottom_x, x: arc, expr: solid.u.z, unit: um}
+provenance:
+  values:
+    params.t_glass: {basis: paper_model_input, source: 'Godbole 2026, p.2-3', date: '2026-12-26'}
+    params.t_d: {basis: paper_model_input, source: 'Godbole 2026, p.2-3', date: '2026-12-26'}
+    params.t_c: {basis: paper_model_input, source: 'Godbole 2026, p.2-3', date: '2026-12-26'}
+    params.E_d: {basis: paper_model_input, source: 'Godbole 2026, Table II', date: '2026-12-26'}
+    params.E_c: {basis: paper_model_input, source: 'Godbole 2026, Table II', date: '2026-12-26'}
+    params.a_below: {basis: paper_model_input, source: 'Godbole 2026, Table II', date: '2026-12-26'}
+    params.a_above: {basis: paper_model_input, source: 'Godbole 2026, Table II', date: '2026-12-26'}
+# eval: [MEAS-007]

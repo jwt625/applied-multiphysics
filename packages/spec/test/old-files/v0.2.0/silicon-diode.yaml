@@ -1,0 +1,111 @@
+# Planar silicon diode, right half of the cross-section: n well in a p substrate, contact on the well and on the bottom.
+# All dimensions, dopings and lifetimes are example values. Intrinsic density, permittivity and mobility come from the
+# material file. Reference: none for this device; the solver is compared with DEVSIM on simpler diodes.
+schema: amp-spec/0
+id: silicon-diode
+title: Planar silicon diode, current and capacitance against bias
+description: An n well in a p substrate with contacts on the top and the bottom. Current and capacitance from -5 V reverse to 0.6 V forward bias, with example dimensions and doping.
+params:
+  Va: {value: 0.6, unit: V, description: voltage of the substrate against the well (positive = forward; example value)}
+  wc: {value: 0.6, unit: um, description: half width of the top contact (example value)}
+  ww: {value: 1, unit: um, description: half width of the n well (example value)}
+  dw: {value: 0.4, unit: um, description: depth of the n well (example value)}
+  W: {value: 3, unit: um, description: half width of the substrate (example value)}
+  D: {value: 2.5, unit: um, description: thickness of the substrate (example value)}
+  Nd: {value: 1.0e+18, unit: 1/cm^3, description: phosphorus density of the well (example value)}
+  Na: {value: 1.0e+16, unit: 1/cm^3, description: boron density of the substrate (example value)}
+  tau: {value: 1, unit: us, description: electron and hole lifetime (example value)}
+  hm: {value: 0.15, unit: um, description: mesh size}
+  hj: {value: 0.01, unit: um, description: mesh size at the junction}
+geometry:
+  dim: 2
+  features:
+    - {id: well, type: rect, settings: {center: ["wc/2", "-dw/2"], size: ["wc", "dw"]}}
+    - {id: edge, type: rect, settings: {center: ["(wc + ww)/2", "-dw/2"], size: ["ww - wc", "dw"]}}
+    - {id: body, type: rect, settings: {center: ["W/2", "-D/2"], size: ["W", "D"]}}
+    - {id: sub, type: difference, settings: {base: body, tools: [well, edge], keepTools: true}}
+materials:
+  - {id: silicon, ref: materials/silicon, T: 300 K, select: ["dom:well", "dom:edge", "dom:sub"]}
+physics:
+  - id: sd
+    type: semiconductor
+    select: ["dom:well", "dom:edge", "dom:sub"]
+    settings:
+      doping:
+        - {select: ["dom:well", "dom:edge"], type: donor, N: "Nd"}
+        - {select: ["dom:sub"], type: acceptor, N: "Na"}
+      mobility: {kind: low-field, donor: phosphorus}
+      recombination:
+        - {kind: srh, tau_n: "tau", tau_p: "tau"}
+    bcs:
+      - {id: cathode, type: contact, select: ["bnd:well.top"], settings: {V: 0 V}}
+      - {id: anode, type: contact, select: ["bnd:body.bottom"], settings: {V: "Va"}}
+mesh:
+  size: {hmax: "hm", grading: 0.3}
+  refine:
+    - {select: ["bnd:well.bottom", "bnd:edge.bottom", "bnd:edge.right"], h: "hj"}
+studies:
+  - {id: s, type: stationary, physics: [sd]}
+  - id: sweep
+    type: parametric
+    physics: [sd]
+    settings:
+      study: s
+      sweep:
+        - {param: Va, values: ["-5 V", "-4 V", "-3 V", "-2 V", "-1.5 V", "-1 V", "-0.5 V", "-0.2 V", "0.1 V", "0.2 V", "0.3 V", "0.4 V", "0.5 V", "0.55 V", "0.6 V"]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: I, type: global, expr: "2*sd.I_anode", unit: uA/um, label: current of both halves per depth}
+        - {id: C, type: global, expr: "2*sd.C_anode", unit: pF/m, label: "capacitance seen at the contact, low frequency, both halves per depth"}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: logI_V, type: global, expr: "log10(abs(2*sd.I_anode)/(1[A/m]))", unit: "1", label: "log10 of the size of the current in A/m"}
+        - {id: C_V, type: global, expr: "2*sd.C_anode", unit: pF/m, label: "capacitance seen at the contact, low frequency, both halves per depth"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: electrons
+      type: plot2d
+      data: sol
+      items:
+        - {id: n_surf, type: surface, expr: "log10(sd.n/(1[1/cm^3]))", unit: "1"}
+    - id: potential
+      type: plot2d
+      data: sol
+      items:
+        - {id: psi_surf, type: surface, expr: sd.psi, unit: V}
+    - id: current_voltage
+      type: plot1d
+      items:
+        - {id: I_curve, type: tablegraph, table: tbl_sweep, columns: [logI_V]}
+    - id: capacitance_voltage
+      type: plot1d
+      items:
+        - {id: C_curve, type: tablegraph, table: tbl_sweep, columns: [C_V]}
+provenance:
+  values:
+    params.Va: {basis: user, date: 2026-12-26, note: "example value"}
+    params.wc: {basis: user, date: 2026-12-26, note: "example value"}
+    params.ww: {basis: user, date: 2026-12-26, note: "example value"}
+    params.dw: {basis: user, date: 2026-12-26, note: "example value"}
+    params.W: {basis: user, date: 2026-12-26, note: "example value"}
+    params.D: {basis: user, date: 2026-12-26, note: "example value"}
+    params.Nd: {basis: user, date: 2026-12-26, note: "example value"}
+    params.Na: {basis: user, date: 2026-12-26, note: "example value"}
+    params.tau: {basis: user, date: 2026-12-26, note: "example value"}
+    params.hm: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    params.hj: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - Boltzmann statistics, all dopants ionized, no band-gap narrowing, abrupt doping steps.
+  - The free surface beside the contact carries no charge and no surface recombination.
+  - Mobility depends on doping only; velocity saturation is left out.
+  - The capacitance is the one a slow small-signal measurement at the contact shows; breakdown is not modelled.
+  - The left side is a mirror plane. Current and capacitance are given for the whole device per unit depth.

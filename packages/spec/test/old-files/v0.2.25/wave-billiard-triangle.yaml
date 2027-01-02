@@ -1,0 +1,79 @@
+# Flat metal box in the shape of a right triangle whose sharp corner is cut off by a circle, a "billiard" for microwaves: a ray in it is
+# chaotic, and the frequencies of the modes keep apart from each other. The shape is the author's own; eight of them make a square
+# with a round hole.
+# Mesh (own runs 2026-12-28): against the limit of finer meshes the 100th frequency is 0.02 % too high, the 300th 0.16 %.
+# The number of modes below a frequency agrees with the formula from area, rim and corners: 0.45 modes of scatter over the lowest 500.
+schema: amp-spec/0
+id: wave-billiard-triangle
+title: Chaotic microwave billiard in a triangle
+description: "A flat metal box in the shape of a triangle whose sharp corner is cut off by a circle. Its 300 lowest microwave modes lie between 0.38 and 5.07 GHz. The distances between neighbouring modes follow the statistics of random matrices, the mark of a chaotic shape: two frequencies hardly ever come close to each other, unlike in a rectangle."
+params:
+  a: {value: 1, unit: m, range: [0.2, 2], description: "length of the two equal sides of the triangle"}
+  r_cut: {value: 0.6, unit: m, range: [0.05, 0.9], description: "radius of the circle that cuts off the corner"}
+  h_mesh: {value: 0.018, unit: m, description: "cell size"}
+geometry:
+  dim: 2
+  features:
+    - {id: tri, type: polygon, settings: {points: [[0 m, 0 m], [a, 0 m], [a, a]]}}
+    - {id: round, type: circle, settings: {center: [0 m, 0 m], radius: r_cut}}
+    - {id: box, type: difference, settings: {base: tri, tools: [round]}}
+materials:
+  - {id: air, override: {eps_r: 1, mu_r: 1}, select: ['dom:box']}
+physics:
+  - id: w
+    type: emw-2d
+    select: ['dom:box']
+    settings: {polarization: TM}
+    bcs:
+      - {id: metal, type: pec, label: "Metal wall", select: ['bnd:tri.e0', 'bnd:tri.e1', 'bnd:tri.e2', 'bnd:round.edge']}
+mesh:
+  size: {hmax: h_mesh}
+studies:
+  - {id: modes, type: eigen, physics: [w], settings: {nModes: 300}}
+results:
+  datasets:
+    - {id: sol_modes, type: solution, data: modes}
+  evaluations:
+    - id: ev_f
+      data: sol_modes
+      items:
+        - {id: f_1, type: global, expr: w.f_0, unit: MHz, label: "first mode"}
+        - {id: f_2, type: global, expr: w.f_1, unit: MHz, label: "second mode"}
+        - {id: f_100, type: global, expr: w.f_99, unit: MHz, label: "100th mode"}
+        - {id: f_300, type: global, expr: w.f_299, unit: MHz, label: "300th mode"}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: mode_map
+      type: plot2d
+      data: sol_modes
+      steps: 199
+      label: "Electric field of the 200th mode, between the plates"
+      items:
+        - {id: mode_map_s, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+    - id: gaps
+      type: plot1d
+      label: "Distance between neighbouring modes, over its mean"
+      items:
+        - {id: gaps_h, type: spacings, data: sol_modes, width: 0.25}
+    - id: mode_low
+      type: plot2d
+      data: sol_modes
+      steps: 4
+      label: "Electric field of the fifth mode"
+      items:
+        - {id: mode_low_s, type: surface, expr: w.Ez_re, unit: V/m, colormap: balance}
+provenance:
+  values:
+    params.a: {basis: user, date: 2026-12-28, note: "design value of the author, drawn without a unit; metres are chosen here"}
+    params.r_cut: {basis: user, date: 2026-12-28, note: "design value of the author, drawn without a unit; metres are chosen here"}
+    params.h_mesh: {basis: user, date: 2026-12-28, note: "modelling choice; mesh study at the head of this file"}
+    materials.air.override.eps_r: {basis: user, date: 2026-12-28, note: "empty box: vacuum"}
+    materials.air.override.mu_r: {basis: user, date: 2026-12-28, note: "empty box: vacuum"}
+    studies.modes.settings.nModes: {basis: user, date: 2026-12-28, note: "enough modes for the statistics"}
+assumptions:
+  - {text: "The box is flat: its height is below half a wavelength, 29 mm at the highest mode, so that the electric field stands upright and is the same at every height", paths: [physics.w]}
+  - {text: "Walls without loss; in a real box the modes have a width, and neighbours that are closer than that merge", paths: [physics.w.bcs]}
+  - {text: "The author drew the shape without a unit. With other lengths of the same shape all frequencies change in inverse proportion", paths: [params.a, params.r_cut]}
+  - {text: "Cells of 18 mm: the 300th frequency is 0.16 % too high, low ones much less", paths: [mesh]}
+missing: []

@@ -1,0 +1,67 @@
+# Isothermal tubular reactor with a first-order reaction, axial dispersion and a Danckwerts inlet, solved as heat:
+# u . grad C = D lap C - k C has the form of rho cp u . grad T = div(K grad T) - h_v T with K = rho cp D, h_v = rho cp k.
+# The temperature in K stands for the concentration divided by the feed concentration. All inputs are synthetic: they
+# set the ratio of reaction and transport times to 1 and the Peclet number to u L / D. D = 0 is plug flow.
+schema: amp-spec/0
+id: dispersion-reactor
+title: Tubular reactor with axial dispersion
+description: "First-order reaction in a tube with flow and dispersion along it; the outlet value lies between plug flow and a stirred tank. Solved as heat: temperature in K stands for the concentration divided by the feed concentration."
+params:
+  L: {value: 1, unit: m, description: length of the reactor}
+  w: {value: 0.02, unit: m, description: "strip width of the 2D model; the result does not depend on it"}
+  u0: {value: 0.001, unit: m/s, description: velocity}
+  kr: {value: 0.001, unit: 1/s, description: rate of the first-order reaction}
+  D: {value: 0.0001, unit: m^2/s, description: "dispersion along the tube; 1e-3, 1e-4, 1e-5 give Peclet numbers 1, 10, 100"}
+  rho0: {value: 1, unit: kg/m^3, description: "density of the model medium; cancels"}
+  cp0: {value: 1, unit: J/(kg*K), description: "heat capacity of the model medium; cancels"}
+geometry:
+  dim: 2
+  features:
+    - {id: tube, type: rect, settings: {size: [L, w], center: [L/2, w/2]}}
+materials:
+  - {id: medium, override: {k: rho0*cp0*D, rho: rho0, cp: cp0}, select: ['dom:tube']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:tube']
+    settings: {balance: true}
+    bcs:
+      - {id: feed, type: flow, select: ['dom:tube'], settings: {u: [u0, 0 m/s]}}
+      - {id: reaction, type: heat-exchange, select: ['dom:tube'], settings: {h: rho0*cp0*kr, T_ext: 0 K}}
+      - {id: inlet, type: inlet, select: ['bnd:tube.left'], settings: {T: 1 K}}
+      - {id: wall, type: insulation, select: ['bnd:tube.top', 'bnd:tube.bottom']}
+mesh:
+  size: {hmax: 0.02 m}
+studies:
+  - {id: st, type: stationary, physics: [ht]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: st}
+    - {id: axis, type: cutline, data: sol, from: [0 m, w/2], to: [L, w/2], n: 200}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: C_out, type: average, expr: ht.T, unit: K, over: ['bnd:tube.right'], label: outlet concentration over feed concentration}
+        - {id: C_in, type: average, expr: ht.T, unit: K, over: ['bnd:tube.left'], label: concentration just inside the inlet over feed concentration}
+        - {id: P_err, type: global, expr: ht.P_error, unit: '1', label: relative error of the balance}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: C_line
+      type: plot1d
+      items:
+        - {id: C_curve, type: linegraph, data: axis, x: arc, expr: ht.T, unit: K}
+    - id: C_map
+      type: plot2d
+      data: sol
+      items:
+        - {id: C_surf, type: surface, expr: ht.T, unit: K}
+provenance:
+  values:
+    params.L: {basis: benchmark, source: "synthetic input: ratio of reaction and transport time 1, Peclet numbers 1, 10 and 100", date: '2026-12-26'}
+    params.u0: {basis: benchmark, source: "synthetic input: ratio of reaction and transport time 1, Peclet numbers 1, 10 and 100", date: '2026-12-26'}
+    params.kr: {basis: benchmark, source: "synthetic input: ratio of reaction and transport time 1, Peclet numbers 1, 10 and 100", date: '2026-12-26'}
+    params.D: {basis: benchmark, source: "synthetic input: ratio of reaction and transport time 1, Peclet numbers 1, 10 and 100", date: '2026-12-26'}
+    params.w: {basis: user, date: '2026-12-26', note: "modelling choice: strip width, no effect on the result"}
+# eval: [TR-01]

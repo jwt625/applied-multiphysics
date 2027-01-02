@@ -1,0 +1,77 @@
+# Silicon strip waveguide 525 x 226 nm on 1 um buried oxide, air above: group index of the TE and the TM mode, 1250 to 1631 nm.
+# Geometry from E. Dulkeith, F. Xia, L. Schares, W. M. J. Green, Y. A. Vlasov, "Group index and group velocity dispersion in
+# silicon-on-insulator photonic wires", Opt. Express 14(9), 3853 (2006), doi 10.1364/OE.14.003853 (p.3856, electron microscope).
+# Half cross-section with the mirror plane at x = 0: a conducting wall for TE (study te), the natural condition for TM (study tm).
+# Indices from the material library (silicon: Frey 2006 at 293 K; oxide: Malitson 1965; air: Ciddor 1996). Assumed: vertical walls,
+# no oxide mask left on top (the layer named mask is air), silicon substrate left out (it moves the TM group index by 0.1 % or less).
+# The mode of interest is mode 0, the one with the highest effective index.
+schema: amp-spec/0
+id: si-strip-ng-dispersion
+title: Silicon strip waveguide, group index against wavelength
+description: 'Silicon strip 525 x 226 nm on oxide, air above. Effective and group index of the TE and TM mode at one wavelength, with the dispersion of the materials.'
+params:
+  w_core: {value: 525, unit: nm, description: core width at mid-height}
+  t_core: {value: 226, unit: nm, description: core height}
+  cot_wall: {value: 0, unit: '1', description: cotangent of the side-wall angle; 0 = vertical}
+  t_mask: {value: 50, unit: nm, description: height of the layer on top of the core (air here)}
+  Wx: {value: 2, unit: um, description: half width of the window}
+  Wt: {value: 1.5, unit: um, description: window height above the oxide}
+  Wb: {value: 2, unit: um, description: oxide depth in the window}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: polygon, settings: {points: [[0 um, 0 um], [w_core/2 + t_core/2*cot_wall, 0 um], [w_core/2 - t_core/2*cot_wall, t_core], [0 um, t_core]]}}
+    - {id: mask, type: polygon, settings: {points: [[0 um, t_core], [w_core/2 - t_core/2*cot_wall, t_core], [w_core/2 - t_core/2*cot_wall, t_core + t_mask], [0 um, t_core + t_mask]]}}
+    - {id: airr, type: rect, settings: {size: [Wx, Wt], center: [Wx/2, Wt/2]}}
+    - {id: air, type: difference, settings: {base: airr, tools: [core, mask], keepTools: true}}
+    - {id: box, type: rect, settings: {size: [Wx, Wb], center: [Wx/2, -Wb/2]}}
+materials:
+  - {id: si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:core']}
+  - {id: sio2, ref: materials/sio2-thermal-oxide, select: ['dom:box']}
+  - {id: clad, ref: materials/air, select: ['dom:air']}
+  - {id: top, ref: materials/air, select: ['dom:mask']}
+physics:
+  - {id: ewg, type: em-modes, select: ['dom:core', 'dom:mask', 'dom:air', 'dom:box'], settings: {order: 2, dispersion: true}, bcs: [{id: walls, type: pec, select: ['bnd:airr.right', 'bnd:airr.top', 'bnd:box.right', 'bnd:box.bottom']}, {id: sym_te, type: pec, select: ['bnd:core.e3', 'bnd:mask.e3', 'bnd:airr.left', 'bnd:box.left']}]}
+  - {id: ewg_tm, type: em-modes, select: ['dom:core', 'dom:mask', 'dom:air', 'dom:box'], settings: {order: 2, dispersion: true}, bcs: [{id: walls_tm, type: pec, select: ['bnd:airr.right', 'bnd:airr.top', 'bnd:box.right', 'bnd:box.bottom']}]}
+mesh: {size: {hmax: 0.15 um, grading: 0.3}, refine: [{select: ['dom:core'], h: 0.04 um}, {select: ['bnd:core.e0', 'bnd:core.e1', 'bnd:core.e2'], h: 0.015 um}]}
+studies:
+  - {id: te, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 3}}
+  - {id: tm, type: mode, physics: [ewg_tm], settings: {wavelength: lambda0, nModes: 3}}
+results:
+  datasets:
+    - {id: sol_te, type: solution, data: te}
+    - {id: sol_tm, type: solution, data: tm}
+  evaluations:
+    - id: ev_te
+      data: sol_te
+      items:
+        - {id: neff_te, type: global, expr: ewg.neff_0, unit: '1', label: TE effective index}
+        - {id: ng_te, type: global, expr: ewg.ng_0, unit: '1', label: TE group index}
+    - id: ev_tm
+      data: sol_tm
+      items:
+        - {id: neff_tm, type: global, expr: ewg_tm.neff_0, unit: '1', label: TM effective index}
+        - {id: ng_tm, type: global, expr: ewg_tm.ng_0, unit: '1', label: TM group index}
+  tables:
+    - {id: tbl_te, from: ev_te}
+    - {id: tbl_tm, from: ev_tm}
+  plots:
+    - id: E_te
+      type: plot2d
+      data: sol_te
+      items:
+        - {id: E_te_surf, type: surface, expr: ewg.normE, unit: V/m}
+    - id: E_tm
+      type: plot2d
+      data: sol_tm
+      items:
+        - {id: E_tm_surf, type: surface, expr: ewg_tm.normE, unit: V/m}
+provenance:
+  values:
+    params.w_core: {basis: paper_model_input, source: 'Dulkeith 2006, p.3856', date: '2026-12-26'}
+    params.t_core: {basis: paper_model_input, source: 'Dulkeith 2006, p.3856', date: '2026-12-26'}
+    params.cot_wall: {basis: user, date: '2026-12-26', note: 'assumption: vertical walls'}
+    params.t_mask: {basis: user, date: '2026-12-26', note: 'assumption: mask removed, the layer is air'}
+    params.Wx: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+# eval: [MEAS-001]

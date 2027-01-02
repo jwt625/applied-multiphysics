@@ -1,0 +1,106 @@
+# One period of a flat-topped body with repeating sides: elastic waves that run along the surface.
+# The cell is far narrower than a wave; the phase between its two sides sets the wavelength. The body is as deep as `depth`, with a
+# free top and a free bottom, so its two lowest waves live on both surfaces. A deep body gives each surface its own wave with
+# the speed of the Rayleigh wave; at the default depth of half a wavelength the two still feel each other.
+# reference: exact frequencies of a free plate (Rayleigh-Lamb equation), checked in packages/physics/test/solid-bloch.test.ts.
+schema: amp-spec/0
+id: surface-wave-cell
+title: Surface waves of a slab, one periodic cell
+description: Elastic waves along a slab with free faces, solved on a cell one twentieth of a wavelength wide. The two lowest waves become the Rayleigh waves of the two faces as the slab gets deeper.
+params:
+  a: {value: 0.1, unit: um, description: width of the cell}
+  depth: {value: 1, unit: um, description: depth of the body}
+  lam: {value: 2, unit: um, description: wavelength along the surface}
+  E: {value: 165, unit: GPa, description: "Young's modulus"}
+  nu: {value: 0.22, unit: '1', description: Poisson ratio}
+  rho: {value: 2330, unit: kg/m^3, description: density}
+geometry:
+  dim: 2
+  features:
+    - {id: body, type: rect, settings: {size: [a, depth], center: [0 um, -depth/2]}}
+materials:
+  - {id: solid_mat, override: {E: E, nu: nu, rho: rho}, select: ['dom:body']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:body']
+    settings: {model: plane-strain}
+    bcs:
+      - {id: sides, type: periodic, select: ['bnd:body.left', 'bnd:body.right'], settings: {k: a/lam}}
+      - {id: free, type: free, select: ['bnd:body.top', 'bnd:body.bottom']}
+mesh: {size: {hmax: a/2}}
+studies:
+  - {id: modes, type: eigen, physics: [solid], settings: {nModes: 10}}
+  - id: path
+    type: bands
+    physics: [solid]
+    settings:
+      kPath:
+        - {label: '0', k: [0]}
+        - {label: a/lam = 0.05, k: [0.05]}
+        - {label: a/lam = 0.1, k: [0.1]}
+      interpolate: 7
+      nBands: 8
+  - id: deeper
+    type: parametric
+    physics: [solid]
+    settings:
+      study: modes
+      sweep:
+        - {param: depth, values: [1 um, 1.5 um, 2 um, 2.5 um, 3 um, 4 um, 5 um, 6 um]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_path, type: solution, data: path}
+    - {id: sol_deep, type: solution, data: deeper}
+  evaluations:
+    - id: ev
+      data: sol
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: GHz, label: lowest wave}
+        - {id: f_1, type: global, expr: solid.f_1, unit: GHz, label: second wave}
+        - {id: v_0, type: global, expr: solid.f_0*lam, unit: m/s, label: speed of the lowest wave}
+        - {id: v_1, type: global, expr: solid.f_1*lam, unit: m/s, label: speed of the second wave}
+    - id: ev_deep
+      data: sol_deep
+      steps: all
+      items:
+        - {id: d_0, type: global, expr: solid.f_0*lam, unit: m/s, label: speed of the lowest wave}
+        - {id: d_1, type: global, expr: solid.f_1*lam, unit: m/s, label: speed of the second wave}
+        - {id: d_2, type: global, expr: solid.f_2*lam, unit: m/s, label: speed of the third wave}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_deep, from: ev_deep}
+  plots:
+    - id: shape_1
+      type: plot2d
+      label: Lowest wave, movement
+      data: sol
+      steps: 0
+      items:
+        - {id: s1, type: surface, expr: solid.normU, unit: nm}
+        - {id: d1, type: deformation, expr: solid.u_re, scale: auto}
+    - id: shape_2
+      type: plot2d
+      label: Second wave, movement
+      data: sol
+      steps: 1
+      items:
+        - {id: s2, type: surface, expr: solid.normU, unit: nm}
+        - {id: d2, type: deformation, expr: solid.u_re, scale: auto}
+    - id: speed_depth
+      type: plot1d
+      label: Wave speed over depth
+      items: [{id: sd, type: tablegraph, table: tbl_deep}]
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.depth: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.lam: {basis: user, date: '2026-12-27', note: modelling choice}
+    params.E: {basis: user, date: '2026-12-27', note: 'round number of the model, close to silicon'}
+    params.nu: {basis: user, date: '2026-12-27', note: 'round number of the model, close to silicon'}
+    params.rho: {basis: user, date: '2026-12-27', note: 'number of the model, close to silicon'}
+    mesh.size.hmax: {basis: user, date: '2026-12-27', note: modelling choice}
+assumptions:
+  - {text: "Plane strain; one real wavelength, no loss", paths: [physics.solid]}

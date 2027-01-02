@@ -1,0 +1,98 @@
+# Free aluminium nitride plate with six aluminium fingers on top and a molybdenum sheet below: vibrations in the cross-section of
+# the fingers with all electrodes grounded, as at the series resonance. Sizes from H. Sun, S. Lv, A. Zhang, C. Song, X. Sun,
+# F. Tan, L. Liang, Y. Zhu, J. Zhao, "High quality-factor and spectrum-clean AlN Lamb-wave resonators with optimized lateral
+# reflection boundary conditions and transducer design", Micromachines 13, 779 (2022), doi 10.3390/mi13050779: section 2 and Table 1.
+# Assumed: film constants of other laboratories (nitride as quoted by Urban 2021, Carlotti 2017; Tsubouchi 1985; dense molybdenum),
+# upright edges, no seed layer under the molybdenum, no anchors, no electric field in the air, plane strain, no loss.
+schema: amp-spec/0
+id: aln-plate-resonator-six-fingers
+title: Aluminium nitride plate resonator, six fingers
+description: Cross-section of a free nitride plate with six fingers, a bottom sheet under the finger area and bare margins; frequencies and shapes with grounded electrodes.
+params:
+  margin: {value: 12, unit: um, range: [1, 24], description: bare nitride on each side of the finger area}
+  p: {value: 12, unit: um, description: finger pitch between centres}
+  fw: {value: 8.5, unit: um, range: [4, 11], description: finger width}
+  t_n: {value: 1, unit: um, description: nitride thickness}
+  t_al: {value: 200, unit: nm, description: aluminium finger thickness}
+  t_mo: {value: 200, unit: nm, description: molybdenum sheet thickness}
+  w_mo: {value: 6*p, description: width of the bottom sheet}
+  W: {value: w_mo + 2*margin, description: width of the plate}
+  E_mo: {value: 322.2, unit: GPa, description: Young modulus of molybdenum}
+  nu_mo: {value: 0.296, description: Poisson ratio of molybdenum}
+  rho_mo: {value: 10200, unit: kg/m^3, description: density of molybdenum}
+  f_view: {value: 400, unit: MHz, description: frequency around which the default view searches}
+geometry:
+  dim: 2
+  features:
+    - {id: aln, type: rect, settings: {size: [W, t_n], center: [0 um, t_n/2]}}
+    - {id: mo, type: rect, settings: {size: [w_mo, t_mo], center: [0 um, -t_mo/2]}}
+    - {id: f1, type: rect, settings: {size: [fw, t_al], center: [-2.5*p, t_n + t_al/2]}}
+    - {id: f2, type: rect, settings: {size: [fw, t_al], center: [-1.5*p, t_n + t_al/2]}}
+    - {id: f3, type: rect, settings: {size: [fw, t_al], center: [-0.5*p, t_n + t_al/2]}}
+    - {id: f4, type: rect, settings: {size: [fw, t_al], center: [0.5*p, t_n + t_al/2]}}
+    - {id: f5, type: rect, settings: {size: [fw, t_al], center: [1.5*p, t_n + t_al/2]}}
+    - {id: f6, type: rect, settings: {size: [fw, t_al], center: [2.5*p, t_n + t_al/2]}}
+materials:
+  - {id: Al, ref: materials/aluminum, select: ['dom:f1', 'dom:f2', 'dom:f3', 'dom:f4', 'dom:f5', 'dom:f6']}
+  - {id: Mo, override: {E: E_mo, nu: nu_mo, rho: rho_mo}, select: ['dom:mo']}
+  - id: AlN
+    override:
+      rho: {value: 3260, unit: kg/m^3}
+      C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 392, C12: 125, C13: 106, C33: 385, C44: 112}}
+      e_piezo: {symmetry: hexagonal-6mm, unit: C/m^2, components: {e15: -0.3, e31: -0.54, e33: 1.52}}
+      eps_r: {symmetry: uniaxial, unit: '1', components: {perp: 9.04, par: 10.73}}
+    select: ['dom:aln']
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:aln', 'dom:mo', 'dom:f1', 'dom:f2', 'dom:f3', 'dom:f4', 'dom:f5', 'dom:f6']
+    settings: {model: plane-strain}
+    bcs: []
+  - id: es
+    type: electrostatics
+    select: ['dom:aln']
+    bcs:
+      - {id: fingers, type: ground, select: ['bnd:f1.bottom', 'bnd:f2.bottom', 'bnd:f3.bottom', 'bnd:f4.bottom', 'bnd:f5.bottom', 'bnd:f6.bottom']}
+      - {id: sheet, type: ground, select: ['bnd:mo.top']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {crystals: [{material: AlN, cut: z, propagation: x}]}}
+mesh: {size: {hmax: 0.33 um, grading: 0.4}, refine: [{select: ['dom:mo', 'dom:f1', 'dom:f2', 'dom:f3', 'dom:f4', 'dom:f5', 'dom:f6'], h: 0.1 um}]}
+studies:
+  - {id: view, type: eigen, physics: [solid, es], settings: {nModes: 6, shift: f_view}}
+  - {id: all, type: eigen, physics: [solid, es], settings: {nModes: 90}}
+results:
+  datasets:
+    - {id: sol_v, type: solution, data: view}
+  evaluations:
+    - id: ev_f
+      data: sol_v
+      steps: first
+      items:
+        - {id: f_0, type: global, expr: solid.f_0, unit: MHz, label: first of six neighbouring modes}
+        - {id: f_1, type: global, expr: solid.f_1, unit: MHz, label: second}
+        - {id: f_2, type: global, expr: solid.f_2, unit: MHz, label: third (main mode at the sizes given)}
+        - {id: f_3, type: global, expr: solid.f_3, unit: MHz, label: fourth}
+        - {id: f_4, type: global, expr: solid.f_4, unit: MHz, label: fifth}
+        - {id: f_5, type: global, expr: solid.f_5, unit: MHz, label: sixth}
+  tables:
+    - {id: tbl_f, from: ev_f}
+  plots:
+    - id: u_mode
+      type: plot2d
+      label: Mode shape, movement along x
+      data: sol_v
+      steps: 2
+      items: [{id: ux_surf, type: surface, expr: solid.u.x, unit: nm}]
+provenance:
+  values:
+    params.margin: {basis: paper_model_input, source: 'Sun 2022, p.2-3 (3, 6 and 12 um)', date: '2026-12-26'}
+    params.p: {basis: paper_model_input, source: 'Sun 2022, Table 1', date: '2026-12-26'}
+    params.fw: {basis: paper_model_input, source: 'Sun 2022, Table 1 (also 7.5 and 10 um)', date: '2026-12-26'}
+    params.t_n: {basis: paper_model_input, source: 'Sun 2022, section 2, p.2', date: '2026-12-26'}
+    params.t_al: {basis: paper_model_input, source: 'Sun 2022, section 2, p.2', date: '2026-12-26'}
+    params.t_mo: {basis: paper_model_input, source: 'Sun 2022, section 2, p.2', date: '2026-12-26'}
+    params.E_mo: {basis: reference_correlation, source: 'Katahara 1979 as quoted by Gong 2024, materials/observations/molybdenum.csv', date: '2026-12-26', note: dense metal; some sputtered films are softer}
+    params.nu_mo: {basis: reference_correlation, source: 'Katahara 1979 as quoted by Gong 2024, materials/observations/molybdenum.csv', date: '2026-12-26'}
+    params.rho_mo: {basis: reference_correlation, source: materials/observations/molybdenum.csv, date: '2026-12-26'}
+    materials.AlN.override: {basis: reference_correlation, source: 'C11, C13, C33, C44 Carlotti 2017 and e31, e33, e15 thin film, both as quoted by Urban 2021; C12, permittivity and density Tsubouchi 1985; rows of materials/observations/aln.csv', date: '2026-12-26', note: films of other laboratories}
+# eval: [MEAS-063]

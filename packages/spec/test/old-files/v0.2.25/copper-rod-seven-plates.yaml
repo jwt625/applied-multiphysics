@@ -1,0 +1,150 @@
+# A copper rod, hot at its lower end, carries seven square aluminium plates and stands in still air. Only conduction: the air does not move
+# and nothing radiates, so the numbers are a lower limit of the real heat loss. Shape is the author's own design.
+schema: amp-spec/0
+id: copper-rod-seven-plates
+title: Hot copper rod with seven cooling plates in still air
+description: "A copper rod of 10 mm diameter is held at 60 C at its lower end and carries seven aluminium plates of 80 x 80 mm. In air that stands still the plates hardly cool it: only 1 W flows, and the top plate is just 2 K colder than the hot end. The reason is the air: it conducts heat 9000 times worse than aluminium, and plates 4 mm apart see almost only each other. Wider spacing helps little."
+params:
+  r_rod: {value: 5, unit: mm, description: "radius of the rod"}
+  l_rod: {value: 100, unit: mm, description: "length of the rod"}
+  s_p: {value: 80, unit: mm, range: [30, 120], description: "side of a square plate"}
+  t_p: {value: 2, unit: mm, description: "thickness of a plate"}
+  z_1: {value: 50, unit: mm, description: "height of the middle of the first plate"}
+  step: {value: 6, unit: mm, range: [3, 8], description: "distance from plate to plate, middle to middle"}
+  r_air: {value: 100, unit: mm, description: "radius of the air, also its height above and below the first plate"}
+  T_hot: {value: 333.15, unit: K, description: "temperature of the lower end of the rod"}
+  T_room: {value: 293.15, unit: K, description: "temperature at the outside of the air"}
+geometry:
+  dim: 3
+  features:
+    - {id: quarter, type: rect, settings: {size: [2*r_air, 2*r_air], center: [r_air, r_air]}}
+    - {id: tube, type: circle, settings: {center: [0 mm, 0 mm], radius: r_air}}
+    - {id: bar, type: circle, settings: {center: [0 mm, 0 mm], radius: r_rod}}
+    - {id: square, type: rect, settings: {size: [s_p, s_p], center: [0 mm, 0 mm]}}
+    - {id: all, type: intersection, settings: {inputs: [tube, quarter]}}
+    - {id: rod, type: intersection, settings: {inputs: [bar, quarter]}}
+    - {id: sheet, type: intersection, settings: {inputs: [square, quarter]}}
+    - {id: plate, type: difference, settings: {base: sheet, tools: [rod], keepTools: true}}
+    - {id: outer, type: difference, settings: {base: all, tools: [plate, rod], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: z_1 - r_air
+        layers:
+          - {id: under2, thickness: "(r_air - z_1)*0.6", sketch: [rod, plate, outer], nz: 1}
+          - {id: under1, thickness: "(r_air - z_1)*0.4", sketch: [rod, plate, outer], nz: 2}
+          - {id: low, thickness: "z_1 - t_p/2 - 12[mm]", sketch: [rod, plate, outer], nz: 3}
+          - {id: below, thickness: 12 mm, sketch: [rod, plate, outer], nz: 2}
+          - {id: p1, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: g1, thickness: step - t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: p2, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: g2, thickness: step - t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: p3, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: g3, thickness: step - t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: p4, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: g4, thickness: step - t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: p5, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: g5, thickness: step - t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: p6, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: g6, thickness: step - t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: p7, thickness: t_p, sketch: [rod, plate, outer], nz: 1}
+          - {id: above1, thickness: "l_rod - z_1 - 6*step - t_p/2", sketch: [rod, plate, outer], nz: 1}
+          - {id: above2, thickness: 15 mm, sketch: [rod, plate, outer], nz: 1}
+          - {id: above3, thickness: "z_1 + r_air - l_rod - 15[mm]", sketch: [rod, plate, outer], nz: 1}
+materials:
+  - {id: Cu, label: Copper, ref: materials/copper, select: ['dom:rod.low', 'dom:rod.below', 'dom:rod.p1', 'dom:rod.g1', 'dom:rod.p2', 'dom:rod.g2', 'dom:rod.p3', 'dom:rod.g3', 'dom:rod.p4', 'dom:rod.g4', 'dom:rod.p5', 'dom:rod.g5', 'dom:rod.p6', 'dom:rod.g6', 'dom:rod.p7', 'dom:rod.above1']}
+  - {id: Al, label: Aluminium, ref: materials/aluminum, select: ['dom:plate.p1', 'dom:plate.p2', 'dom:plate.p3', 'dom:plate.p4', 'dom:plate.p5', 'dom:plate.p6', 'dom:plate.p7']}
+  - {id: Air, label: Air, ref: materials/air, select: ['dom:outer', 'dom:rod.under2', 'dom:rod.under1', 'dom:rod.above2', 'dom:rod.above3', 'dom:plate.under2', 'dom:plate.under1', 'dom:plate.low', 'dom:plate.below', 'dom:plate.g1', 'dom:plate.g2', 'dom:plate.g3', 'dom:plate.g4', 'dom:plate.g5', 'dom:plate.g6', 'dom:plate.above1', 'dom:plate.above2', 'dom:plate.above3']}
+physics:
+  - id: ht
+    type: heat
+    select: ['dom:st']
+    settings: {conductivityOfT: true, balance: true}
+    bcs:
+      - {id: hot, type: temperature, label: "Hot end of the rod", select: ['bnd:rod.low.bottom'], settings: {T: T_hot}}
+      - {id: room, type: temperature, label: "Outside of the air", select: ['bnd:tube.edge', 'bnd:st.bottom', 'bnd:st.top'], settings: {T: T_room}}
+mesh:
+  size: {hmax: 25 mm, grading: 0.5}
+  refine:
+    - {select: ['dom:rod'], h: 4 mm}
+    - {select: ['dom:plate'], h: 12 mm}
+studies:
+  - {id: s, type: stationary, label: "one distance of the plates", physics: [ht]}
+  - {id: s_step, type: stationary, label: "one point of the sweep", physics: [ht]}
+  - {id: steps, type: parametric, label: "5 distances of the plates", physics: [ht], settings: {study: s_step, sweep: [{param: step, values: [3 mm, 4 mm, 5 mm, 6 mm, 8 mm]}]}}
+views:
+  geometry: {camera: {from: [1, -1.3, 0.7], at: [0.2, 0.2, 0.5], zoom: 2.3}, hide: ['dom:outer', 'dom:rod.under2', 'dom:rod.under1', 'dom:rod.above2', 'dom:rod.above3', 'dom:plate.under2', 'dom:plate.under1', 'dom:plate.low', 'dom:plate.below', 'dom:plate.g1', 'dom:plate.g2', 'dom:plate.g3', 'dom:plate.g4', 'dom:plate.g5', 'dom:plate.g6', 'dom:plate.above1', 'dom:plate.above2', 'dom:plate.above3']}
+  mesh: {camera: {from: [1, -1.3, 0.7], at: [0.2, 0.2, 0.5], zoom: 2.3}, hide: ['dom:outer', 'dom:rod.under2', 'dom:rod.under1', 'dom:rod.above2', 'dom:rod.above3', 'dom:plate.under2', 'dom:plate.under1', 'dom:plate.low', 'dom:plate.below', 'dom:plate.g1', 'dom:plate.g2', 'dom:plate.g3', 'dom:plate.g4', 'dom:plate.g5', 'dom:plate.g6', 'dom:plate.above1', 'dom:plate.above2', 'dom:plate.above3']}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: sol_steps, type: solution, data: steps}
+    - {id: whole, type: mirror, label: "all four quarters", data: sol, planes: [{normal: [1, 0, 0]}, {normal: [0, 1, 0]}]}
+    - {id: axis, type: cutline, data: sol, from: [0 mm, 0 mm, 0 mm], to: [0 mm, 0 mm, l_rod], n: 401}
+    - {id: side, type: cutline, data: sol, from: [0 mm, 0 mm, "z_1 + 3*step"], to: [0.999*r_air, 0 mm, "z_1 + 3*step"], n: 401}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: P_in, type: global, expr: 4*ht.P_fixed_hot, unit: W, label: "heat into the rod"}
+        - {id: T_1, type: average, expr: ht.T, over: ['dom:plate.p1'], unit: degC, label: "first plate, mean"}
+        - {id: T_4, type: average, expr: ht.T, over: ['dom:plate.p4'], unit: degC, label: "fourth plate, mean"}
+        - {id: T_7, type: average, expr: ht.T, over: ['dom:plate.p7'], unit: degC, label: "top plate, mean"}
+    - id: ev_steps
+      data: sol_steps
+      items:
+        - {id: P_step, type: global, expr: 4*ht.P_fixed_hot, unit: W, label: "heat into the rod"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_steps, from: ev_steps}
+  plots:
+    - id: metal
+      type: plot3d
+      data: whole
+      label: "Temperature of rod and plates"
+      view: {camera: {from: [1, -1.3, 0.7], zoom: 1.55}, hide: ['dom:outer', 'dom:rod.under2', 'dom:rod.under1', 'dom:rod.above2', 'dom:rod.above3', 'dom:plate.under2', 'dom:plate.under1', 'dom:plate.low', 'dom:plate.below', 'dom:plate.g1', 'dom:plate.g2', 'dom:plate.g3', 'dom:plate.g4', 'dom:plate.g5', 'dom:plate.g6', 'dom:plate.above1', 'dom:plate.above2', 'dom:plate.above3']}
+      items:
+        - {id: metal_s, type: surface, expr: ht.T, unit: degC}
+    - id: air
+      type: plot3d
+      data: whole
+      label: "Temperature of the air in the middle plane"
+      items:
+        - {id: air_s, type: slice, expr: ht.T, unit: degC, normal: y, at: [0 mm]}
+    - id: along
+      type: plot1d
+      label: "Temperature along the axis of the rod"
+      items:
+        - {id: along_l, type: linegraph, data: axis, x: z, expr: ht.T, unit: degC}
+    - id: out
+      type: plot1d
+      label: "From the axis through the fourth plate into the air"
+      items:
+        - {id: out_l, type: linegraph, data: side, x: x, expr: ht.T, unit: degC}
+    - id: dist
+      type: plot1d
+      label: "Heat into the rod against the distance of the plates"
+      items:
+        - {id: dist_t, type: tablegraph, table: tbl_steps}
+provenance:
+  values:
+    params.r_rod: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.l_rod: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.s_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.t_p: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.z_1: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.step: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.r_air: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.T_hot: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    params.T_room: {basis: user, date: 2026-12-28, note: "design value of the author"}
+    materials.Cu.ref: {basis: handbook, source: "materials/copper.yaml k (Ho, Powell, Liley 1972), read at the local temperature", date: 2026-12-28}
+    materials.Al.ref: {basis: handbook, source: "materials/aluminum.yaml k (Ho, Powell, Liley 1972), read at the local temperature", date: 2026-12-28}
+    materials.Air.ref: {basis: reference_correlation, source: "materials/air.yaml k (Kadoya 1985), read at the local temperature", date: 2026-12-28}
+assumptions:
+  - {text: "The air stands still. In truth it rises along hot plates and carries away much more heat than it conducts", paths: [physics.ht]}
+  - {text: "No heat radiation; at 60 C it would add to the loss as well", paths: [physics.ht]}
+  - {text: "The air ends 100 mm from the rod at room temperature. A ball of the same radius instead of this cylinder takes about 7 % more heat", paths: [physics.ht.bcs.room]}
+  - {text: "Rod and plates touch perfectly", paths: [geometry]}
+  - {text: "The mesh makes the heat about 1 % too large; the temperatures of the metal change by less than 0.02 K on finer cells", paths: [mesh]}
+  - {text: "With round plates of the same area a separate calculation in the plane of radius and height gives the same heat within 1 % and the same temperatures within 0.02 K", paths: [geometry]}
+missing: []

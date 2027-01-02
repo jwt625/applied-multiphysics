@@ -1,0 +1,102 @@
+# Steel column cover plate with three elongated holes and angles along both edges, pressed from the ends: stress on the edge of the
+# middle hole. Sizes and elastic data from A. H. Stang, M. Greenspan, "Perforated cover plates for steel columns: compressive
+# properties of plates having ovaloid perforations and a width-to-thickness ratio of 53", J. Res. NBS 30, 15 (1943), RP1514,
+# doi 10.6028/jres.030.002: Fig. 1 and Table 2. One quarter, origin at the centre of the middle hole, y along the column.
+# The flat model has one thickness; parts of another thickness have their modulus multiplied by the thickness ratio, so stress is
+# the real one only where the plate stands alone (domain web), which holds for the hole edge.
+# Assumed: angles bonded to the plate over their leg, no bending out of the plane, uniform end movement with free sideways motion.
+schema: amp-spec/0
+id: perforated-column-plate
+title: Column plate with elongated holes
+description: Quarter of a steel cover plate with three elongated holes and edge angles under axial compression; stress around the middle hole.
+params:
+  s: {value: 762.0, unit: mm, description: distance between hole centres}
+  b: {value: 254.0, unit: mm, description: half width of the plate}
+  Lh: {value: 2247.9, unit: mm, description: half length of the plate}
+  tp: {value: 9.525, unit: mm, description: plate thickness}
+  a: {value: 114.3, unit: mm, description: half width of a hole}
+  hl: {value: 457.2, unit: mm, description: length of a hole}
+  hs: {value: 'hl/2 - a', description: half length of the straight hole edge}
+  n_ang: {value: 4, description: number of angles}
+  t_leg: {value: 'n_ang/4*2*12.7[mm]', description: thickness of the legs that lie on the plate}
+  t_up: {value: 'n_ang/4*2*203.2[mm]', description: height of the upright legs}
+  t1: {value: 'tp + t_leg', description: thickness of the plate edge up to the bolt line strip}
+  t2: {value: 'tp + t_leg', description: thickness of the strip at the bolt line}
+  t3: {value: 'tp + t_leg', description: thickness from the bolt line strip to the plate edge}
+  t4: {value: 't_leg', description: thickness of the legs beside the plate}
+  t5: {value: 't_up', description: height of the upright legs in the outer strip}
+  A_ang: {value: 3709.67, unit: mm^2, description: area of one angle}
+  E: {value: 203.3953402, unit: GPa, description: modulus of elasticity (29500 ksi)}
+  nu: {value: 0.28, description: Poisson ratio}
+  dend: {value: 1, unit: mm, description: movement of the end}
+geometry:
+  dim: 2
+  features:
+    - {id: web0, type: rect, settings: {size: ['(b - 76.2[mm]) - (0[mm])', Lh], center: ['((b - 76.2[mm]) + (0[mm]))/2', Lh/2]}}
+    - {id: edge1, type: rect, settings: {size: ['(b - 44.45[mm]) - (b - 76.2[mm])', Lh], center: ['((b - 44.45[mm]) + (b - 76.2[mm]))/2', Lh/2]}}
+    - {id: bolts, type: rect, settings: {size: ['(b - 31.75[mm]) - (b - 44.45[mm])', Lh], center: ['((b - 31.75[mm]) + (b - 44.45[mm]))/2', Lh/2]}}
+    - {id: edge3, type: rect, settings: {size: ['(b) - (b - 31.75[mm])', Lh], center: ['((b) + (b - 31.75[mm]))/2', Lh/2]}}
+    - {id: legs, type: rect, settings: {size: ['(b + 12.7[mm]) - (b)', Lh], center: ['((b + 12.7[mm]) + (b))/2', Lh/2]}}
+    - {id: upright, type: rect, settings: {size: ['(b + 25.4[mm]) - (b + 12.7[mm])', Lh], center: ['((b + 25.4[mm]) + (b + 12.7[mm]))/2', Lh/2]}}
+    - {id: mid_s, type: rect, settings: {size: [2*a, 2*hs], center: [0 mm, 0 mm]}}
+    - {id: mid_c, type: circle, settings: {center: [0 mm, hs], radius: a}}
+    - {id: far_s, type: rect, settings: {size: [2*a, 2*hs], center: [0 mm, s]}}
+    - {id: far_l, type: circle, settings: {center: [0 mm, s - hs], radius: a}}
+    - {id: far_u, type: circle, settings: {center: [0 mm, s + hs], radius: a}}
+    - {id: web, type: difference, settings: {base: web0, tools: [mid_s, mid_c, far_s, far_l, far_u]}}
+materials:
+  - {id: plate, override: {E: E, nu: nu}, select: ['dom:web']}
+  - {id: m_edge1, override: {E: E*t1/tp, nu: nu}, select: ['dom:edge1']}
+  - {id: m_bolts, override: {E: E*t2/tp, nu: nu}, select: ['dom:bolts']}
+  - {id: m_edge3, override: {E: E*t3/tp, nu: nu}, select: ['dom:edge3']}
+  - {id: m_legs, override: {E: E*t4/tp, nu: nu}, select: ['dom:legs']}
+  - {id: m_upright, override: {E: E*t5/tp, nu: nu}, select: ['dom:upright']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:web', 'dom:edge1', 'dom:bolts', 'dom:edge3', 'dom:legs', 'dom:upright']
+    settings: {model: plane-stress}
+    bcs:
+      - {id: sym_y, type: roller, select: ['bnd:web0.bottom', 'bnd:edge1.bottom', 'bnd:bolts.bottom', 'bnd:edge3.bottom', 'bnd:legs.bottom', 'bnd:upright.bottom']}
+      - {id: sym_x, type: roller, select: ['bnd:web0.left']}
+      - {id: head, type: displacement, select: ['bnd:web0.top', 'bnd:edge1.top', 'bnd:bolts.top', 'bnd:edge3.top', 'bnd:legs.top', 'bnd:upright.top'], settings: {uy: -dend}}
+mesh:
+  size: {hmax: 25 mm, grading: 0.3}
+  refine:
+    - {select: ['bnd:mid_c.edge', 'bnd:mid_s.right'], h: a/40}
+    - {select: ['bnd:far_l.edge', 'bnd:far_u.edge', 'bnd:far_s.right'], h: a/12}
+    - {select: ['dom:legs', 'dom:upright', 'dom:bolts'], h: 12.7 mm}
+studies:
+  - {id: std1, type: stationary, physics: [solid]}
+results:
+  datasets:
+    - {id: sol_std1, type: solution, data: std1}
+  evaluations:
+    - id: ev
+      data: sol_std1
+      items:
+        - {id: load, type: integral, expr: -solid.syy, unit: N/m, over: ['bnd:web0.top', 'bnd:edge1.top', 'bnd:bolts.top', 'bnd:edge3.top', 'bnd:legs.top', 'bnd:upright.top'], label: load on half the column per plate thickness}
+        - {id: s_peak, type: min, expr: solid.sxx + solid.syy, unit: MPa, over: ['bnd:mid_c.edge', 'bnd:mid_s.right'], method: nodal, label: largest compression along the edge of the middle hole}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: stress_map
+      type: plot2d
+      label: Strain x elastic modulus
+      data: sol_std1
+      items: [{id: stress_surf, type: surface, expr: 'E*d(solid.u.y, y)', unit: MPa, label: lengthwise strain times modulus}]
+provenance:
+  values:
+    params.s: {basis: paper_model_input, source: 'Stang 1943, Fig. 1 (30, 42 and 54 in)', date: '2026-12-26'}
+    params.b: {basis: paper_model_input, source: 'Stang 1943, Fig. 1: width 20 in', date: '2026-12-26'}
+    params.Lh: {basis: paper_model_input, source: 'Stang 1943, Fig. 1: length 177 in', date: '2026-12-26'}
+    params.tp: {basis: paper_model_input, source: 'Stang 1943, Fig. 1: 3/8 in', date: '2026-12-26'}
+    params.a: {basis: paper_model_input, source: 'Stang 1943, Fig. 1: 9 in wide, half-round ends', date: '2026-12-26'}
+    params.hl: {basis: paper_model_input, source: 'Stang 1943, Fig. 1: 18 in long', date: '2026-12-26'}
+    params.t_leg: {basis: derived, source: 'Stang 1943, Fig. 1: angles 8 x 4 x 1/2 in, two or four', date: '2026-12-26'}
+    params.t_up: {basis: derived, source: 'Stang 1943, Fig. 1: angles 8 x 4 x 1/2 in, two or four', date: '2026-12-26'}
+    params.A_ang: {basis: derived, source: 'from the sizes, 5.75 in2; Table 2 measures 5.74 to 5.81 in2', date: '2026-12-26'}
+    params.E: {basis: paper_model_input, source: 'Stang 1943, middle of the coupon values 29,400 to 29,700 ksi', date: '2026-12-26'}
+    params.nu: {basis: paper_model_input, source: 'Stang 1943, middle of 0.276 to 0.283', date: '2026-12-26'}
+    params.dend: {basis: user, date: '2026-12-26', note: the ratios do not depend on it}
+# eval: [MEAS-066]

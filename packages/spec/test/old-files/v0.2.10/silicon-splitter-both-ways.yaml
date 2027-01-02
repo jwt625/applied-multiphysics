@@ -1,0 +1,188 @@
+# Silicon multimode splitter in air, seen from above (2D, H_z out of plane): one guide widens into a wide section and leaves
+# through two tapered guides that bend apart. The same structure is fed from the single guide, and from the two guides with
+# equal and with opposite phase. Backwards in phase the power returns to the single guide (reciprocity). Out of phase the field
+# is odd about the axis: it cannot enter the first mode of the single guide, only its second, weakly guided one, so most of the
+# power leaves the silicon and a small part comes back.
+schema: amp-spec/0
+id: silicon-splitter-both-ways
+title: Silicon splitter used in both directions
+description: A multimode splitter with two bent guides, fed from the single guide and backwards from both guides, in phase and out of phase. Out of phase most of the power is radiated and some comes back; power per guide in a table.
+params:
+  lam: {value: 1.55, unit: um, description: vacuum wavelength}
+  w: {value: 0.4, unit: um, description: guide width}
+  Wb: {value: 2, unit: um, description: width of the wide part}
+  Lm: {value: 4.25, unit: um, description: length of the wide part}
+  wt: {value: 0.8, unit: um, description: taper width at the wide part}
+  Lt: {value: 1.5, unit: um, description: taper length}
+  Lg: {value: 1.5, unit: um, description: straight guide length}
+  d: {value: 0.47, unit: um, description: distance of the output guides from the axis at the wide part}
+  s: {value: 0.47, unit: um, description: half of the sideways shift of a bend}
+  Lb: {value: 3, unit: um, description: bend length}
+  Hh: {value: 3, unit: um, description: half height between the absorbing layers}
+  dpml: {value: 1, unit: um, description: absorbing layer thickness}
+  hs: {value: 0.06, unit: um, description: mesh size in silicon}
+  ha: {value: 0.14, unit: um, description: mesh size in air}
+  nSi: {value: 3.4767, unit: "1", description: silicon index}
+  nAir: {value: 1, unit: "1", description: index around the silicon}
+  xt: {value: "Lm/2 + Lt", description: end of the taper}
+  xb: {value: "xt + Lg", description: start of the bend}
+  xe: {value: "xb + Lb", description: end of the bend}
+  yi: {value: "d - w/2", description: inner edge of an output guide}
+geometry:
+  dim: 2
+  features:
+    - {id: box_up, type: rect, settings: {center: ["(xe - xb)/2", "Hh/2"], size: ["xe + xb", "Hh"]}}
+    - {id: box_lo, type: rect, settings: {center: ["(xe - xb)/2", "-Hh/2"], size: ["xe + xb", "Hh"]}}
+    - {id: pml_up, type: rect, settings: {center: ["(xe - xb)/2", "Hh + dpml/2"], size: ["xe + xb", "dpml"]}}
+    - {id: pml_lo, type: rect, settings: {center: ["(xe - xb)/2", "-Hh - dpml/2"], size: ["xe + xb", "dpml"]}}
+    - {id: g_in, type: rect, settings: {center: ["-xt - Lg/2", "0 um"], size: ["Lg", "w"]}}
+    - {id: t_in, type: polygon, settings: {points: [["-xt", "-w/2"], ["-Lm/2", "-wt/2"], ["-Lm/2", "wt/2"], ["-xt", "w/2"]]}}
+    - {id: body, type: rect, settings: {center: ["0 um", "0 um"], size: ["Lm", "Wb"]}}
+    - {id: t_up, type: polygon, settings: {points: [["Lm/2", "d - wt/2"], ["xt", "d - w/2"], ["xt", "d + w/2"], ["Lm/2", "d + wt/2"]]}}
+    - {id: t_lo, type: polygon, settings: {points: [["Lm/2", "-d - wt/2"], ["xt", "-d - w/2"], ["xt", "-d + w/2"], ["Lm/2", "-d + wt/2"]]}}
+    - {id: g_up, type: rect, settings: {center: ["xt + Lg/2", "d"], size: ["Lg", "w"]}}
+    - {id: g_lo, type: rect, settings: {center: ["xt + Lg/2", "-d"], size: ["Lg", "w"]}}
+    - {id: b_up, type: polygon, settings: {points: [["xb + 0/44*Lb", "yi + s*(1 - cos(pi*0/44))"], ["xb + 1/44*Lb", "yi + s*(1 - cos(pi*1/44))"], ["xb + 2/44*Lb", "yi + s*(1 - cos(pi*2/44))"], ["xb + 3/44*Lb", "yi + s*(1 - cos(pi*3/44))"], ["xb + 4/44*Lb", "yi + s*(1 - cos(pi*4/44))"], ["xb + 5/44*Lb", "yi + s*(1 - cos(pi*5/44))"], ["xb + 6/44*Lb", "yi + s*(1 - cos(pi*6/44))"], ["xb + 7/44*Lb", "yi + s*(1 - cos(pi*7/44))"], ["xb + 8/44*Lb", "yi + s*(1 - cos(pi*8/44))"], ["xb + 9/44*Lb", "yi + s*(1 - cos(pi*9/44))"], ["xb + 10/44*Lb", "yi + s*(1 - cos(pi*10/44))"], ["xb + 11/44*Lb", "yi + s*(1 - cos(pi*11/44))"], ["xb + 12/44*Lb", "yi + s*(1 - cos(pi*12/44))"], ["xb + 13/44*Lb", "yi + s*(1 - cos(pi*13/44))"], ["xb + 14/44*Lb", "yi + s*(1 - cos(pi*14/44))"], ["xb + 15/44*Lb", "yi + s*(1 - cos(pi*15/44))"], ["xb + 16/44*Lb", "yi + s*(1 - cos(pi*16/44))"], ["xb + 17/44*Lb", "yi + s*(1 - cos(pi*17/44))"], ["xb + 18/44*Lb", "yi + s*(1 - cos(pi*18/44))"], ["xb + 19/44*Lb", "yi + s*(1 - cos(pi*19/44))"], ["xb + 20/44*Lb", "yi + s*(1 - cos(pi*20/44))"], ["xb + 21/44*Lb", "yi + s*(1 - cos(pi*21/44))"], ["xb + 22/44*Lb", "yi + s*(1 - cos(pi*22/44))"], ["xb + 23/44*Lb", "yi + s*(1 - cos(pi*23/44))"], ["xb + 24/44*Lb", "yi + s*(1 - cos(pi*24/44))"], ["xb + 25/44*Lb", "yi + s*(1 - cos(pi*25/44))"], ["xb + 26/44*Lb", "yi + s*(1 - cos(pi*26/44))"], ["xb + 27/44*Lb", "yi + s*(1 - cos(pi*27/44))"], ["xb + 28/44*Lb", "yi + s*(1 - cos(pi*28/44))"], ["xb + 29/44*Lb", "yi + s*(1 - cos(pi*29/44))"], ["xb + 30/44*Lb", "yi + s*(1 - cos(pi*30/44))"], ["xb + 31/44*Lb", "yi + s*(1 - cos(pi*31/44))"], ["xb + 32/44*Lb", "yi + s*(1 - cos(pi*32/44))"], ["xb + 33/44*Lb", "yi + s*(1 - cos(pi*33/44))"], ["xb + 34/44*Lb", "yi + s*(1 - cos(pi*34/44))"], ["xb + 35/44*Lb", "yi + s*(1 - cos(pi*35/44))"], ["xb + 36/44*Lb", "yi + s*(1 - cos(pi*36/44))"], ["xb + 37/44*Lb", "yi + s*(1 - cos(pi*37/44))"], ["xb + 38/44*Lb", "yi + s*(1 - cos(pi*38/44))"], ["xb + 39/44*Lb", "yi + s*(1 - cos(pi*39/44))"], ["xb + 40/44*Lb", "yi + s*(1 - cos(pi*40/44))"], ["xb + 41/44*Lb", "yi + s*(1 - cos(pi*41/44))"], ["xb + 42/44*Lb", "yi + s*(1 - cos(pi*42/44))"], ["xb + 43/44*Lb", "yi + s*(1 - cos(pi*43/44))"], ["xb + 44/44*Lb", "yi + s*(1 - cos(pi*44/44))"], ["xb + 44/44*Lb", "yi + w + s*(1 - cos(pi*44/44))"], ["xb + 43/44*Lb", "yi + w + s*(1 - cos(pi*43/44))"], ["xb + 42/44*Lb", "yi + w + s*(1 - cos(pi*42/44))"], ["xb + 41/44*Lb", "yi + w + s*(1 - cos(pi*41/44))"], ["xb + 40/44*Lb", "yi + w + s*(1 - cos(pi*40/44))"], ["xb + 39/44*Lb", "yi + w + s*(1 - cos(pi*39/44))"], ["xb + 38/44*Lb", "yi + w + s*(1 - cos(pi*38/44))"], ["xb + 37/44*Lb", "yi + w + s*(1 - cos(pi*37/44))"], ["xb + 36/44*Lb", "yi + w + s*(1 - cos(pi*36/44))"], ["xb + 35/44*Lb", "yi + w + s*(1 - cos(pi*35/44))"], ["xb + 34/44*Lb", "yi + w + s*(1 - cos(pi*34/44))"], ["xb + 33/44*Lb", "yi + w + s*(1 - cos(pi*33/44))"], ["xb + 32/44*Lb", "yi + w + s*(1 - cos(pi*32/44))"], ["xb + 31/44*Lb", "yi + w + s*(1 - cos(pi*31/44))"], ["xb + 30/44*Lb", "yi + w + s*(1 - cos(pi*30/44))"], ["xb + 29/44*Lb", "yi + w + s*(1 - cos(pi*29/44))"], ["xb + 28/44*Lb", "yi + w + s*(1 - cos(pi*28/44))"], ["xb + 27/44*Lb", "yi + w + s*(1 - cos(pi*27/44))"], ["xb + 26/44*Lb", "yi + w + s*(1 - cos(pi*26/44))"], ["xb + 25/44*Lb", "yi + w + s*(1 - cos(pi*25/44))"], ["xb + 24/44*Lb", "yi + w + s*(1 - cos(pi*24/44))"], ["xb + 23/44*Lb", "yi + w + s*(1 - cos(pi*23/44))"], ["xb + 22/44*Lb", "yi + w + s*(1 - cos(pi*22/44))"], ["xb + 21/44*Lb", "yi + w + s*(1 - cos(pi*21/44))"], ["xb + 20/44*Lb", "yi + w + s*(1 - cos(pi*20/44))"], ["xb + 19/44*Lb", "yi + w + s*(1 - cos(pi*19/44))"], ["xb + 18/44*Lb", "yi + w + s*(1 - cos(pi*18/44))"], ["xb + 17/44*Lb", "yi + w + s*(1 - cos(pi*17/44))"], ["xb + 16/44*Lb", "yi + w + s*(1 - cos(pi*16/44))"], ["xb + 15/44*Lb", "yi + w + s*(1 - cos(pi*15/44))"], ["xb + 14/44*Lb", "yi + w + s*(1 - cos(pi*14/44))"], ["xb + 13/44*Lb", "yi + w + s*(1 - cos(pi*13/44))"], ["xb + 12/44*Lb", "yi + w + s*(1 - cos(pi*12/44))"], ["xb + 11/44*Lb", "yi + w + s*(1 - cos(pi*11/44))"], ["xb + 10/44*Lb", "yi + w + s*(1 - cos(pi*10/44))"], ["xb + 9/44*Lb", "yi + w + s*(1 - cos(pi*9/44))"], ["xb + 8/44*Lb", "yi + w + s*(1 - cos(pi*8/44))"], ["xb + 7/44*Lb", "yi + w + s*(1 - cos(pi*7/44))"], ["xb + 6/44*Lb", "yi + w + s*(1 - cos(pi*6/44))"], ["xb + 5/44*Lb", "yi + w + s*(1 - cos(pi*5/44))"], ["xb + 4/44*Lb", "yi + w + s*(1 - cos(pi*4/44))"], ["xb + 3/44*Lb", "yi + w + s*(1 - cos(pi*3/44))"], ["xb + 2/44*Lb", "yi + w + s*(1 - cos(pi*2/44))"], ["xb + 1/44*Lb", "yi + w + s*(1 - cos(pi*1/44))"], ["xb + 0/44*Lb", "yi + w + s*(1 - cos(pi*0/44))"]]}}
+    - {id: b_lo, type: polygon, settings: {points: [["xb + 0/44*Lb", "-(yi + w + s*(1 - cos(pi*0/44)))"], ["xb + 1/44*Lb", "-(yi + w + s*(1 - cos(pi*1/44)))"], ["xb + 2/44*Lb", "-(yi + w + s*(1 - cos(pi*2/44)))"], ["xb + 3/44*Lb", "-(yi + w + s*(1 - cos(pi*3/44)))"], ["xb + 4/44*Lb", "-(yi + w + s*(1 - cos(pi*4/44)))"], ["xb + 5/44*Lb", "-(yi + w + s*(1 - cos(pi*5/44)))"], ["xb + 6/44*Lb", "-(yi + w + s*(1 - cos(pi*6/44)))"], ["xb + 7/44*Lb", "-(yi + w + s*(1 - cos(pi*7/44)))"], ["xb + 8/44*Lb", "-(yi + w + s*(1 - cos(pi*8/44)))"], ["xb + 9/44*Lb", "-(yi + w + s*(1 - cos(pi*9/44)))"], ["xb + 10/44*Lb", "-(yi + w + s*(1 - cos(pi*10/44)))"], ["xb + 11/44*Lb", "-(yi + w + s*(1 - cos(pi*11/44)))"], ["xb + 12/44*Lb", "-(yi + w + s*(1 - cos(pi*12/44)))"], ["xb + 13/44*Lb", "-(yi + w + s*(1 - cos(pi*13/44)))"], ["xb + 14/44*Lb", "-(yi + w + s*(1 - cos(pi*14/44)))"], ["xb + 15/44*Lb", "-(yi + w + s*(1 - cos(pi*15/44)))"], ["xb + 16/44*Lb", "-(yi + w + s*(1 - cos(pi*16/44)))"], ["xb + 17/44*Lb", "-(yi + w + s*(1 - cos(pi*17/44)))"], ["xb + 18/44*Lb", "-(yi + w + s*(1 - cos(pi*18/44)))"], ["xb + 19/44*Lb", "-(yi + w + s*(1 - cos(pi*19/44)))"], ["xb + 20/44*Lb", "-(yi + w + s*(1 - cos(pi*20/44)))"], ["xb + 21/44*Lb", "-(yi + w + s*(1 - cos(pi*21/44)))"], ["xb + 22/44*Lb", "-(yi + w + s*(1 - cos(pi*22/44)))"], ["xb + 23/44*Lb", "-(yi + w + s*(1 - cos(pi*23/44)))"], ["xb + 24/44*Lb", "-(yi + w + s*(1 - cos(pi*24/44)))"], ["xb + 25/44*Lb", "-(yi + w + s*(1 - cos(pi*25/44)))"], ["xb + 26/44*Lb", "-(yi + w + s*(1 - cos(pi*26/44)))"], ["xb + 27/44*Lb", "-(yi + w + s*(1 - cos(pi*27/44)))"], ["xb + 28/44*Lb", "-(yi + w + s*(1 - cos(pi*28/44)))"], ["xb + 29/44*Lb", "-(yi + w + s*(1 - cos(pi*29/44)))"], ["xb + 30/44*Lb", "-(yi + w + s*(1 - cos(pi*30/44)))"], ["xb + 31/44*Lb", "-(yi + w + s*(1 - cos(pi*31/44)))"], ["xb + 32/44*Lb", "-(yi + w + s*(1 - cos(pi*32/44)))"], ["xb + 33/44*Lb", "-(yi + w + s*(1 - cos(pi*33/44)))"], ["xb + 34/44*Lb", "-(yi + w + s*(1 - cos(pi*34/44)))"], ["xb + 35/44*Lb", "-(yi + w + s*(1 - cos(pi*35/44)))"], ["xb + 36/44*Lb", "-(yi + w + s*(1 - cos(pi*36/44)))"], ["xb + 37/44*Lb", "-(yi + w + s*(1 - cos(pi*37/44)))"], ["xb + 38/44*Lb", "-(yi + w + s*(1 - cos(pi*38/44)))"], ["xb + 39/44*Lb", "-(yi + w + s*(1 - cos(pi*39/44)))"], ["xb + 40/44*Lb", "-(yi + w + s*(1 - cos(pi*40/44)))"], ["xb + 41/44*Lb", "-(yi + w + s*(1 - cos(pi*41/44)))"], ["xb + 42/44*Lb", "-(yi + w + s*(1 - cos(pi*42/44)))"], ["xb + 43/44*Lb", "-(yi + w + s*(1 - cos(pi*43/44)))"], ["xb + 44/44*Lb", "-(yi + w + s*(1 - cos(pi*44/44)))"], ["xb + 44/44*Lb", "-(yi + s*(1 - cos(pi*44/44)))"], ["xb + 43/44*Lb", "-(yi + s*(1 - cos(pi*43/44)))"], ["xb + 42/44*Lb", "-(yi + s*(1 - cos(pi*42/44)))"], ["xb + 41/44*Lb", "-(yi + s*(1 - cos(pi*41/44)))"], ["xb + 40/44*Lb", "-(yi + s*(1 - cos(pi*40/44)))"], ["xb + 39/44*Lb", "-(yi + s*(1 - cos(pi*39/44)))"], ["xb + 38/44*Lb", "-(yi + s*(1 - cos(pi*38/44)))"], ["xb + 37/44*Lb", "-(yi + s*(1 - cos(pi*37/44)))"], ["xb + 36/44*Lb", "-(yi + s*(1 - cos(pi*36/44)))"], ["xb + 35/44*Lb", "-(yi + s*(1 - cos(pi*35/44)))"], ["xb + 34/44*Lb", "-(yi + s*(1 - cos(pi*34/44)))"], ["xb + 33/44*Lb", "-(yi + s*(1 - cos(pi*33/44)))"], ["xb + 32/44*Lb", "-(yi + s*(1 - cos(pi*32/44)))"], ["xb + 31/44*Lb", "-(yi + s*(1 - cos(pi*31/44)))"], ["xb + 30/44*Lb", "-(yi + s*(1 - cos(pi*30/44)))"], ["xb + 29/44*Lb", "-(yi + s*(1 - cos(pi*29/44)))"], ["xb + 28/44*Lb", "-(yi + s*(1 - cos(pi*28/44)))"], ["xb + 27/44*Lb", "-(yi + s*(1 - cos(pi*27/44)))"], ["xb + 26/44*Lb", "-(yi + s*(1 - cos(pi*26/44)))"], ["xb + 25/44*Lb", "-(yi + s*(1 - cos(pi*25/44)))"], ["xb + 24/44*Lb", "-(yi + s*(1 - cos(pi*24/44)))"], ["xb + 23/44*Lb", "-(yi + s*(1 - cos(pi*23/44)))"], ["xb + 22/44*Lb", "-(yi + s*(1 - cos(pi*22/44)))"], ["xb + 21/44*Lb", "-(yi + s*(1 - cos(pi*21/44)))"], ["xb + 20/44*Lb", "-(yi + s*(1 - cos(pi*20/44)))"], ["xb + 19/44*Lb", "-(yi + s*(1 - cos(pi*19/44)))"], ["xb + 18/44*Lb", "-(yi + s*(1 - cos(pi*18/44)))"], ["xb + 17/44*Lb", "-(yi + s*(1 - cos(pi*17/44)))"], ["xb + 16/44*Lb", "-(yi + s*(1 - cos(pi*16/44)))"], ["xb + 15/44*Lb", "-(yi + s*(1 - cos(pi*15/44)))"], ["xb + 14/44*Lb", "-(yi + s*(1 - cos(pi*14/44)))"], ["xb + 13/44*Lb", "-(yi + s*(1 - cos(pi*13/44)))"], ["xb + 12/44*Lb", "-(yi + s*(1 - cos(pi*12/44)))"], ["xb + 11/44*Lb", "-(yi + s*(1 - cos(pi*11/44)))"], ["xb + 10/44*Lb", "-(yi + s*(1 - cos(pi*10/44)))"], ["xb + 9/44*Lb", "-(yi + s*(1 - cos(pi*9/44)))"], ["xb + 8/44*Lb", "-(yi + s*(1 - cos(pi*8/44)))"], ["xb + 7/44*Lb", "-(yi + s*(1 - cos(pi*7/44)))"], ["xb + 6/44*Lb", "-(yi + s*(1 - cos(pi*6/44)))"], ["xb + 5/44*Lb", "-(yi + s*(1 - cos(pi*5/44)))"], ["xb + 4/44*Lb", "-(yi + s*(1 - cos(pi*4/44)))"], ["xb + 3/44*Lb", "-(yi + s*(1 - cos(pi*3/44)))"], ["xb + 2/44*Lb", "-(yi + s*(1 - cos(pi*2/44)))"], ["xb + 1/44*Lb", "-(yi + s*(1 - cos(pi*1/44)))"], ["xb + 0/44*Lb", "-(yi + s*(1 - cos(pi*0/44)))"]]}}
+    - {id: air_up, type: difference, settings: {base: box_up, tools: [g_in, t_in, body, t_up, g_up, b_up], keepTools: true}}
+    - {id: air_lo, type: difference, settings: {base: box_lo, tools: [g_in, t_in, body, t_lo, g_lo, b_lo], keepTools: true}}
+materials:
+  - {id: around, override: {n: "nAir"}, select: ["dom:air_up", "dom:air_lo", "dom:pml_up", "dom:pml_lo"]}
+  - {id: silicon, override: {n: "nSi"}, select: ["dom:g_in", "dom:t_in", "dom:body", "dom:t_up", "dom:t_lo", "dom:g_up", "dom:g_lo", "dom:b_up", "dom:b_lo"]}
+physics:
+  - id: fwd
+    type: emw-2d
+    label: fed from the single guide
+    select: ["dom:air_up", "dom:air_lo", "dom:pml_up", "dom:pml_lo", "dom:g_in", "dom:t_in", "dom:body", "dom:t_up", "dom:t_lo", "dom:g_up", "dom:g_lo", "dom:b_up", "dom:b_lo"]
+    settings: {polarization: TE}
+    bcs:
+      - {id: open_fwd, type: pml, select: ["dom:pml_up", "dom:pml_lo"]}
+      - {id: port1_fwd, type: port, label: single guide, select: ["bnd:box_up.left", "bnd:box_lo.left", "bnd:g_in.left", "bnd:pml_up.left", "bnd:pml_lo.left"], settings: {nModes: 2, excite: true, power: 1 W/m}}
+      - {id: port2_fwd, type: port, label: upper guide, select: ["bnd:box_up.right", "bnd:b_up.e44", "bnd:pml_up.right"], settings: {nModes: 2}}
+      - {id: port3_fwd, type: port, label: lower guide, select: ["bnd:box_lo.right", "bnd:b_lo.e44", "bnd:pml_lo.right"], settings: {nModes: 2}}
+  - id: even
+    type: emw-2d
+    label: fed from both guides in phase
+    select: ["dom:air_up", "dom:air_lo", "dom:pml_up", "dom:pml_lo", "dom:g_in", "dom:t_in", "dom:body", "dom:t_up", "dom:t_lo", "dom:g_up", "dom:g_lo", "dom:b_up", "dom:b_lo"]
+    settings: {polarization: TE}
+    bcs:
+      - {id: open_even, type: pml, select: ["dom:pml_up", "dom:pml_lo"]}
+      - {id: port1_even, type: port, label: single guide, select: ["bnd:box_up.left", "bnd:box_lo.left", "bnd:g_in.left", "bnd:pml_up.left", "bnd:pml_lo.left"], settings: {nModes: 2}}
+      - {id: port2_even, type: port, label: upper guide, select: ["bnd:box_up.right", "bnd:b_up.e44", "bnd:pml_up.right"], settings: {nModes: 2, excite: true, power: 0.5 W/m}}
+      - {id: port3_even, type: port, label: lower guide, select: ["bnd:box_lo.right", "bnd:b_lo.e44", "bnd:pml_lo.right"], settings: {nModes: 2, excite: true, power: 0.5 W/m}}
+  - id: odd
+    type: emw-2d
+    label: fed from both guides out of phase
+    select: ["dom:air_up", "dom:air_lo", "dom:pml_up", "dom:pml_lo", "dom:g_in", "dom:t_in", "dom:body", "dom:t_up", "dom:t_lo", "dom:g_up", "dom:g_lo", "dom:b_up", "dom:b_lo"]
+    settings: {polarization: TE}
+    bcs:
+      - {id: open_odd, type: pml, select: ["dom:pml_up", "dom:pml_lo"]}
+      - {id: port1_odd, type: port, label: single guide, select: ["bnd:box_up.left", "bnd:box_lo.left", "bnd:g_in.left", "bnd:pml_up.left", "bnd:pml_lo.left"], settings: {nModes: 2}}
+      - {id: port2_odd, type: port, label: upper guide, select: ["bnd:box_up.right", "bnd:b_up.e44", "bnd:pml_up.right"], settings: {nModes: 2, excite: true, power: 0.5 W/m}}
+      - {id: port3_odd, type: port, label: lower guide, select: ["bnd:box_lo.right", "bnd:b_lo.e44", "bnd:pml_lo.right"], settings: {nModes: 2, excite: true, power: 0.5 W/m, phase: 180 deg}}
+mesh:
+  size: {hmax: "ha"}
+  refine:
+    - {select: ["dom:g_in", "dom:t_in", "dom:body", "dom:t_up", "dom:t_lo", "dom:g_up", "dom:g_lo", "dom:b_up", "dom:b_lo"], h: "hs"}
+studies:
+  - {id: from_one, type: frequency, label: from the single guide, physics: [fwd], settings: {wavelengths: ["lam"]}}
+  - {id: in_phase, type: frequency, label: from both guides in phase, physics: [even], settings: {wavelengths: ["lam"]}}
+  - {id: out_of_phase, type: frequency, label: from both guides out of phase, physics: [odd], settings: {wavelengths: ["lam"]}}
+results:
+  datasets:
+    - {id: sol_fwd, type: solution, data: from_one}
+    - {id: sol_even, type: solution, data: in_phase}
+    - {id: sol_odd, type: solution, data: out_of_phase}
+  evaluations:
+    - id: ev_fwd
+      data: sol_fwd
+      label: power, fed from the single guide
+      items:
+        - {id: fed_fwd, type: global, expr: fwd.P_in, unit: W/m, label: "fed"}
+        - {id: p1_fwd, type: global, expr: fwd.P_out_1, unit: W/m, label: "out through the single guide"}
+        - {id: p2_fwd, type: global, expr: fwd.P_out_2, unit: W/m, label: "out through the upper guide"}
+        - {id: p3_fwd, type: global, expr: fwd.P_out_3, unit: W/m, label: "out through the lower guide"}
+        - {id: rad_fwd, type: global, expr: fwd.P_rest, unit: W/m, label: "radiated"}
+    - id: ev_even
+      data: sol_even
+      label: power, fed from both guides in phase
+      items:
+        - {id: fed_even, type: global, expr: even.P_in, unit: W/m, label: "fed"}
+        - {id: p1_even, type: global, expr: even.P_out_1, unit: W/m, label: "out through the single guide"}
+        - {id: p2_even, type: global, expr: even.P_out_2, unit: W/m, label: "out through the upper guide"}
+        - {id: p3_even, type: global, expr: even.P_out_3, unit: W/m, label: "out through the lower guide"}
+        - {id: rad_even, type: global, expr: even.P_rest, unit: W/m, label: "radiated"}
+    - id: ev_odd
+      data: sol_odd
+      label: power, fed from both guides out of phase
+      items:
+        - {id: fed_odd, type: global, expr: odd.P_in, unit: W/m, label: "fed"}
+        - {id: p1_odd, type: global, expr: odd.P_out_1, unit: W/m, label: "out through the single guide"}
+        - {id: p2_odd, type: global, expr: odd.P_out_2, unit: W/m, label: "out through the upper guide"}
+        - {id: p3_odd, type: global, expr: odd.P_out_3, unit: W/m, label: "out through the lower guide"}
+        - {id: rad_odd, type: global, expr: odd.P_rest, unit: W/m, label: "radiated"}
+  tables:
+    - {id: tbl_fwd, from: ev_fwd}
+    - {id: tbl_even, from: ev_even}
+    - {id: tbl_odd, from: ev_odd}
+  plots:
+    - id: field_fwd
+      type: plot2d
+      label: field, fed from the single guide
+      data: sol_fwd
+      items:
+        - {id: H_fwd, type: surface, expr: fwd.Hz_re, unit: A/m, colormap: balance}
+    - id: size_fwd
+      type: plot2d
+      label: field amplitude, fed from the single guide
+      data: sol_fwd
+      items:
+        - {id: Habs_fwd, type: surface, expr: fwd.Hz_abs, unit: A/m}
+    - id: field_even
+      type: plot2d
+      label: field, fed from both guides in phase
+      data: sol_even
+      items:
+        - {id: H_even, type: surface, expr: even.Hz_re, unit: A/m, colormap: balance}
+    - id: size_even
+      type: plot2d
+      label: field amplitude, fed from both guides in phase
+      data: sol_even
+      items:
+        - {id: Habs_even, type: surface, expr: even.Hz_abs, unit: A/m}
+    - id: field_odd
+      type: plot2d
+      label: field, fed from both guides out of phase
+      data: sol_odd
+      items:
+        - {id: H_odd, type: surface, expr: odd.Hz_re, unit: A/m, colormap: balance}
+    - id: size_odd
+      type: plot2d
+      label: field amplitude, fed from both guides out of phase
+      data: sol_odd
+      items:
+        - {id: Habs_odd, type: surface, expr: odd.Hz_abs, unit: A/m}
+provenance:
+  values:
+    params.nSi: {basis: derived, source: "materials/silicon.yaml n, alternative li1980_table1 (Li 1980) at 1.55 um: 3.476687, rounded to 4 decimals", date: 2026-12-27}
+    params.nAir: {basis: user, date: 2026-12-27, note: "assumption: air as vacuum"}
+    params.lam: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.w: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Wb: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Lm: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.wt: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Lt: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Lg: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.d: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.s: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Lb: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.Hh: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.dpml: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.hs: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.ha: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "2D model with the bulk index of silicon (infinite height), air all around; not an effective-index reduction of a silicon layer on oxide", paths: [params.nSi, params.nAir]}
+  - {text: "Each bend is drawn with 44 straight pieces per edge", paths: [geometry]}
+  - {text: "The two output ports meet on the symmetry line with a natural end; against one common port line the power that comes back out of phase changed by less than 0.0001 of the power fed", paths: [physics]}
+  - {text: "Radiated = power fed minus power in the two guided modes of each guide", paths: [results]}
+missing: []

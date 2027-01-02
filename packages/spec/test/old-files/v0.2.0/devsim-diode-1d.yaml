@@ -1,0 +1,89 @@
+# The one-dimensional silicon diode of the DEVSIM examples (examples/diode/diode_1d.py, Apache-2.0) as a thin strip, with
+# the constants, mobilities and lifetimes of that example. Reference: DEVSIM in extended precision on three meshes.
+schema: amp-spec/0
+id: devsim-diode-1d
+title: Silicon diode in forward bias, DEVSIM example
+description: Current density of a 100 nm long abrupt p-n diode at 0.1 to 0.5 V, compared with the open device simulator DEVSIM.
+params:
+  Va: {value: 0.1, unit: V, description: voltage of the p side against the n side}
+  L: {value: 0.1, unit: um, description: length of the diode with the junction in the middle}
+  H: {value: 2, unit: nm, description: height of the strip; nothing varies across it}
+  Na: {value: 1.0e+18, unit: 1/cm^3, description: acceptor density of the p side}
+  Nd: {value: 1.0e+18, unit: 1/cm^3, description: donor density of the n side}
+  hm: {value: 1, unit: nm, description: mesh size}
+geometry:
+  dim: 2
+  features:
+    - {id: pside, type: rect, settings: {center: ["L/4", "H/2"], size: ["L/2", "H"]}}
+    - {id: nside, type: rect, settings: {center: ["3*L/4", "H/2"], size: ["L/2", "H"]}}
+materials:
+  - {id: silicon, T: 300 K, override: {eps_r: 11.1}, select: ["dom:pside", "dom:nside"]}
+physics:
+  - id: sd
+    type: semiconductor
+    select: ["dom:pside", "dom:nside"]
+    settings:
+      doping:
+        - {select: ["dom:pside"], type: acceptor, N: "Na"}
+        - {select: ["dom:nside"], type: donor, N: "Nd"}
+      ni: 1e10 1/cm^3
+      mobility: {kind: constant, mu_n: 400 cm^2/(V*s), mu_p: 200 cm^2/(V*s)}
+      recombination:
+        - {kind: srh, tau_n: 1e-8 s, tau_p: 1e-8 s}
+      constants: {q: 1.6e-19 C, kB: 1.3806503e-23 J/K, eps0: 8.85e-12 F/m}
+    bcs:
+      - {id: anode, type: contact, select: ["bnd:pside.left"], settings: {V: "Va"}}
+      - {id: cathode, type: contact, select: ["bnd:nside.right"], settings: {V: 0 V}}
+mesh:
+  size: {hmax: "hm"}
+studies:
+  - {id: s, type: stationary, physics: [sd]}
+  - id: sweep
+    type: parametric
+    physics: [sd]
+    settings:
+      study: s
+      sweep:
+        - {param: Va, values: ["0.1 V", "0.2 V", "0.3 V", "0.4 V", "0.5 V"]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: s}
+    - {id: sol_sweep, type: solution, data: sweep}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: J, type: global, expr: "sd.I_anode/H", unit: A/cm^2, label: current density}
+    - id: ev_sweep
+      data: sol_sweep
+      items:
+        - {id: J_V, type: global, expr: "sd.I_anode/H", unit: A/cm^2, label: current density}
+        - {id: logJ_V, type: global, expr: "log10(sd.I_anode/H/(1[A/cm^2]))", unit: "1", label: "log10 of the current density in A/cm^2"}
+  tables:
+    - {id: tbl, from: ev}
+    - {id: tbl_sweep, from: ev_sweep}
+  plots:
+    - id: potential
+      type: plot2d
+      data: sol
+      items:
+        - {id: psi_surf, type: surface, expr: sd.psi, unit: V}
+    - id: current_voltage
+      type: plot1d
+      items:
+        - {id: J_curve, type: tablegraph, table: tbl_sweep, columns: [logJ_V]}
+provenance:
+  values:
+    params.Va: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), examples/diode/diode_1d.py L46-52", date: 2026-12-27, note: "first step of its ramp to 0.5 V"}
+    params.L: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), examples/diode/diode_common.py L49-51", date: 2026-12-27}
+    params.H: {basis: user, date: 2026-12-26, note: "modelling input"}
+    params.Na: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), examples/diode/diode_common.py L152-153", date: 2026-12-27}
+    params.Nd: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), examples/diode/diode_common.py L152-153", date: 2026-12-27}
+    params.hm: {basis: user, date: 2026-12-26, note: "modelling choice"}
+    materials.silicon.override.eps_r: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), python_packages/simple_physics.py L38", date: 2026-12-27}
+    physics.sd.settings.ni: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), python_packages/simple_physics.py L41", date: 2026-12-27}
+    physics.sd.settings.mobility: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), python_packages/simple_physics.py L43-44", date: 2026-12-27}
+    physics.sd.settings.recombination: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), examples/diode/diode_1d.py L24-25", date: 2026-12-27}
+    physics.sd.settings.constants: {basis: benchmark, source: "DEVSIM 2.11.2 (Apache-2.0), python_packages/simple_physics.py L34-36", date: 2026-12-27}
+assumptions:
+  - Boltzmann statistics, all dopants ionized, constant mobility, recombination through traps in the middle of the gap.

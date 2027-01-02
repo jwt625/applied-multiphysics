@@ -1,0 +1,125 @@
+# Moulded package in humid air, uptake and warpage, 2D plane strain, half model (symmetry x = 0). An example, not a product:
+# all dimensions are example values, and so are two material values (marked in provenance). Diffusivity, saturated content and
+# swelling of the moulding compound: He and Kabiri 2021; diffusivity and saturated concentration of the BT core: Fan, Lee
+# and Han 2009; both at 60 % relative humidity, the compound at 60 C. Silicon takes no moisture: it is left out of the moisture
+# physics, which seals its surfaces. Reference: none for the package; the solver is checked on exact solutions (plate, bar,
+# cylinder, layered slab, free plate, bilayer).
+schema: amp-spec/0
+id: package-moisture-warpage
+title: Moulded package in humid air, uptake and warpage
+description: Moisture enters a moulded package at 60 C and 60 % relative humidity over 48 hours. The compound and the substrate swell, the silicon die does not, and the package bends. All dimensions are example values.
+params:
+  W: {value: 14, unit: mm, range: [10, 20], description: package width (example value)}
+  W_die: {value: 8, unit: mm, range: [2, 9], description: die width (example value)}
+  t_sub: {value: 0.3, unit: mm, range: [0.1, 0.8], description: substrate thickness (example value)}
+  t_die: {value: 0.15, unit: mm, range: [0.05, 0.3], description: die thickness (example value)}
+  t_mold: {value: 0.5, unit: mm, range: [0.4, 1.2], description: thickness of the moulding compound above the substrate (example value)}
+  w_air: {value: 1, unit: "1", range: [0, 1.4], description: "humidity of the air over the 60 % at which the material values hold"}
+  t_show: {value: 172.8, unit: ks, range: [3.6, 172.8], description: "time at which the swelling stress is computed; 3.6 ks = 1 h, 172.8 ks = 48 h"}
+geometry:
+  dim: 2
+  features:
+    - {id: sub, type: rect, settings: {size: ["W/2", "t_sub"], center: ["W/4", "t_sub/2"]}}
+    - {id: die, type: rect, settings: {size: ["W_die/2", "t_die"], center: ["W_die/4", "t_sub + t_die/2"]}}
+    - {id: mold, type: polygon, settings: {points: [["W_die/2", "t_sub"], ["W/2", "t_sub"], ["W/2", "t_sub + t_mold"], ["0 mm", "t_sub + t_mold"], ["0 mm", "t_sub + t_die"], ["W_die/2", "t_sub + t_die"]]}}
+materials:
+  - {id: BT, override: {D_moisture: {value: 1.65e-12, unit: m^2/s}, C_sat: {value: 6.6, unit: kg/m^3}, beta_moisture: {value: 1.0e-4, unit: m^3/kg}, E: {value: 28, unit: GPa}, nu: 0.19}, select: ["dom:sub"]}
+  - {id: Compound, override: {D_moisture: {value: 3.12e-12, unit: m^2/s}, C_sat: {value: 3.96, unit: kg/m^3}, beta_moisture: {value: 1.616e-4, unit: m^3/kg}, E: {value: 17.6, unit: GPa}, nu: 0.3}, select: ["dom:mold"]}
+  - {id: Si, override: {E: {value: 162.58, unit: GPa}, nu: 0.223}, select: ["dom:die"]}
+physics:
+  - id: mo
+    type: moisture
+    select: ["dom:sub", "dom:mold"]
+    settings: {w0: 0}
+    bcs:
+      - {id: air, type: saturation, select: ["bnd:mold.e1", "bnd:mold.e2", "bnd:sub.right", "bnd:sub.bottom"], settings: {w: "w_air"}}
+      - {id: mid, type: sealed, select: ["bnd:sub.left", "bnd:mold.e3"]}
+  - id: solid
+    type: elastic
+    select: ["dom:sub", "dom:die", "dom:mold"]
+    settings: {model: plane-strain}
+    bcs:
+      - {id: sym_x, type: roller, select: ["bnd:sub.left", "bnd:die.left", "bnd:mold.e3"]}
+      - {id: pin, type: fixed, select: ["pnt:sub.p0"]}
+couplings:
+  - {id: swell, type: moisture-swelling, from: mo, to: solid, settings: {w_ref: 0, time: "t_show"}}
+mesh:
+  size: {hmax: 0.1 mm}
+studies:
+  - {id: soak, type: time, physics: [mo, solid], settings: {start: 0 ks, stop: 172.8 ks, dt: 0.9 ks, method: bdf2, output: [0 ks, 3.6 ks, 7.2 ks, 10.8 ks, 14.4 ks, 21.6 ks, 28.8 ks, 36 ks, 43.2 ks, 54 ks, 64.8 ks, 75.6 ks, 86.4 ks, 108 ks, 129.6 ks, 151.2 ks, 172.8 ks]}}
+  - {id: each_point, type: time, label: "step of the sweep", physics: [mo, solid], settings: {start: 0 ks, stop: 172.8 ks, dt: 0.9 ks, method: bdf2, output: [0 ks, 3.6 ks, 7.2 ks, 10.8 ks, 14.4 ks, 21.6 ks, 28.8 ks, 36 ks, 43.2 ks, 54 ks, 64.8 ks, 75.6 ks, 86.4 ks, 108 ks, 129.6 ks, 151.2 ks, 172.8 ks]}}
+  - id: bending
+    type: parametric
+    physics: [mo, solid]
+    settings:
+      study: each_point
+      sweep:
+        - {param: t_show, values: [3.6 ks, 7.2 ks, 14.4 ks, 21.6 ks, 28.8 ks, 43.2 ks, 64.8 ks, 86.4 ks, 129.6 ks, 172.8 ks]}
+results:
+  datasets:
+    - {id: sol_soak, type: solution, data: soak}
+    - {id: sol_bending, type: solution, data: bending}
+    - {id: edge, type: cutpoint, data: sol_bending, points: [["W/2", "0 mm"]]}
+  evaluations:
+    - id: ev_uptake
+      data: sol_soak
+      items:
+        - {id: m_mold, type: integral, expr: mo.C, unit: mg/m, over: ["dom:mold"], label: "water in the moulding compound, half section, per metre of depth"}
+        - {id: m_sub, type: integral, expr: mo.C, unit: mg/m, over: ["dom:sub"], label: "water in the substrate, half section, per metre of depth"}
+    - id: ev_bending
+      data: sol_bending
+      items:
+        - {id: warpage, type: point, data: edge, expr: solid.u.y, unit: um, label: "height of the lower package edge over the centre; positive: the edges bend up"}
+  tables:
+    - {id: tbl_uptake, from: ev_uptake}
+    - {id: tbl_bending, from: ev_bending}
+  plots:
+    - id: uptake
+      type: plot1d
+      items: [{id: uptake_curve, type: tablegraph, table: tbl_uptake}]
+    - id: stress_map
+      type: plot2d
+      data: sol_soak
+      steps: last
+      items:
+        - {id: mises_surf, type: surface, expr: solid.mises, unit: MPa}
+        - {id: bend_def, type: deformation, expr: solid.u, scale: auto}
+    - id: water_map
+      type: plot2d
+      data: sol_soak
+      steps: last
+      items: [{id: C_surf, type: surface, expr: mo.C, unit: kg/m^3}]
+    - id: bending_curve
+      type: plot1d
+      items: [{id: warpage_curve, type: tablegraph, table: tbl_bending}]
+provenance:
+  values:
+    params.W: {basis: user, date: 2026-12-26, note: "example value"}
+    params.W_die: {basis: user, date: 2026-12-26, note: "example value"}
+    params.t_sub: {basis: user, date: 2026-12-26, note: "example value"}
+    params.t_die: {basis: user, date: 2026-12-26, note: "example value"}
+    params.t_mold: {basis: user, date: 2026-12-26, note: "example value"}
+    params.w_air: {basis: user, date: 2026-12-26, note: "1 = 60 % relative humidity"}
+    params.t_show: {basis: user, date: 2026-12-26, note: "modelling input"}
+    materials.Compound.override.D_moisture: {basis: measured, source: "He and Kabiri 2021, doi 10.1007/s10973-021-10941-w", locator: "PDF p.6, 3.12e-8 cm^2/s at 60 C and 60 % relative humidity", date: 2026-12-26, note: "Fickian at the start; the paper finds a deviation later"}
+    materials.Compound.override.C_sat: {basis: derived, source: "He and Kabiri 2021 PDF p.6: 0.20 % by mass at 60 C and 60 % relative humidity; density 1.98 g/cm^3 of another compound, materials/emc-cv8710u.yaml", date: 2026-12-26, note: "0.0020 x 1980 kg/m^3; the paper states no density (N/A)"}
+    materials.Compound.override.beta_moisture: {basis: derived, source: "He and Kabiri 2021 PDF p.7: strain 0.064 % at saturation, 60 C and 60 % relative humidity", date: 2026-12-26, note: "6.4e-4 / 3.96 kg/m^3; the strain at saturation does not depend on the stand-in density"}
+    materials.Compound.override.E: {basis: measured, source: "He and Kabiri 2021 PDF p.5 and p.7", date: 2026-12-26, note: "room temperature"}
+    materials.Compound.override.nu: {basis: user, date: 2026-12-26, note: "example value"}
+    materials.BT.override.D_moisture: {basis: measured, source: "Fan, Lee and Han 2009, Microelectron. Reliab. 49, 861-871", locator: "p.863 Fig. 3, 70 um core, desorption, 1.65e-8 cm^2/s", date: 2026-12-26, note: "the authors call the fit not satisfactory; the figure states no temperature"}
+    materials.BT.override.C_sat: {basis: derived, source: "Fan, Lee and Han 2009 p.865 Fig. 6: 0.11 mg/cm^3 per % relative humidity at 30 C", date: 2026-12-26, note: "times 60 %; by Fig. 7 nearly independent of temperature"}
+    materials.BT.override.beta_moisture: {basis: user, date: 2026-12-26, note: "example value; no measured value found (N/A)"}
+    materials.BT.override.E: {basis: datasheet, source: "materials/bt-hl832nx.yaml", date: 2026-12-26}
+    materials.BT.override.nu: {basis: datasheet, source: "materials/bt-hl832nx.yaml", date: 2026-12-26}
+    materials.Si.override.E: {basis: derived, source: "isotropic average (Hill) of the constants of Hall 1967 in materials/silicon.yaml", date: 2026-12-26}
+    materials.Si.override.nu: {basis: derived, source: "isotropic average (Hill) of the constants of Hall 1967 in materials/silicon.yaml", date: 2026-12-26}
+    mesh.size.hmax: {basis: user, date: 2026-12-26, note: "modelling choice"}
+assumptions:
+  - {text: "The package starts dry and free of stress; only the change by moisture is computed. Stress from cooling after moulding is not included", paths: [physics, couplings]}
+  - {text: "Linear elastic materials, no relaxation; the modulus of the compound holds at room temperature", paths: [materials]}
+  - {text: "No die attach, solder mask, copper, vias or solder balls", paths: [geometry]}
+  - {text: "The highest stress sits at the die corner, where it grows with a finer mesh (sharp corner of two materials); the bending does not", paths: [mesh, results]}
+  - {text: "Plane strain across the section: swelling along the depth is held, so stress and bending are larger than in a square package that is free in both directions", paths: [physics.solid.settings.model]}
+missing:
+  - {what: "swelling coefficient of the BT core (example value used)", needed_for: [solution]}
+  - {what: "density and Poisson ratio of the moulding compound of He and Kabiri 2021 (stand-in and example value used)", needed_for: [solution]}

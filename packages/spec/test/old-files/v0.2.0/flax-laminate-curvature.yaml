@@ -1,0 +1,102 @@
+# Strip of six flax / polypropylene plies, one with the fibres along the strip and five with the fibres across it. It is
+# straight at 50 % relative humidity and bends when it dries or takes up water, because plies swell far more across the
+# fibres than along them. Half length, symmetry plane x = 0; section of length and thickness, plane stress across the width.
+# M. Peron, A. Celino, F. Jacquemin, A. Le Duigou, "Hygroscopic stresses in asymmetric biocomposite laminates submitted to
+# various relative humidity conditions", Composites Part A 134, 105896 (2020), doi 10.1016/j.compositesa.2020.105896:
+# geometry p.5, moduli Eqs. 11 to 13 and Table 2, water content Table 1, free swelling read from Fig. 2.
+# Assumed: six equal plies, uniform water content, constants through the thickness as across the fibres with Poisson
+# ratio 0.4, free strain equal in all directions of a ply (only its part along the strip bends the strip), no history.
+# The water field is uniform (w = 1 is the state shown, w = 0 is 50 % humidity), so the free strain of a ply is its
+# swelling coefficient times 1 kg/m^3. Curvature = 2 u_y / x^2 of the middle line: the displacements are those of
+# linear elasticity, which gives the right curvature of a long strip but not its shape when the ends turn far.
+schema: amp-spec/0
+id: flax-laminate-curvature
+title: Flax laminate that bends with humidity
+description: A six-ply strip of flax fibres in polypropylene, one ply along and five across, bends when its water content changes. Curvature of the middle line against the state at 50 % humidity.
+params:
+  L: {value: 70, unit: mm, description: length of the strip}
+  h: {value: 0.46, unit: mm, description: total thickness}
+  t0: {value: h/6, description: thickness of the ply with fibres along the strip}
+  Cw: {value: 9.36, unit: "1", description: "water content in % (9.36 at 90 % relative humidity)"}
+  eL: {value: -0.09, unit: "1", description: "free strain along the fibres in %, counted from dry"}
+  eT: {value: 2.78, unit: "1", description: "free strain across the fibres in %, counted from dry"}
+  eL50: {value: -0.1, unit: "1", description: "free strain along the fibres in % at 50 % humidity"}
+  eT50: {value: 0.82, unit: "1", description: "free strain across the fibres in % at 50 % humidity"}
+  dL: {value: 0, unit: "1", description: "change of the free strain along the fibres in %, for sensitivity runs"}
+  dT: {value: 0, unit: "1", description: "change of the free strain across the fibres in %, for sensitivity runs"}
+  EL: {value: "(10180 + 31310*exp(-0.17*Cw))*1[MPa]", description: modulus along the fibres}
+  ET: {value: "(928 + 2572*exp(-0.35*Cw))*1[MPa]", description: modulus across the fibres}
+  G: {value: "(362 + 1038*exp(-0.10*Cw))*1[MPa]", description: shear modulus along the fibres}
+  nuL: {value: 0.33, unit: "1", description: Poisson ratio along to across}
+  nuT: {value: 0.4, unit: "1", description: Poisson ratio across the fibres (assumed)}
+  s0: {value: "(eL + dL - eL50)/100", description: free strain of the ply along the strip}
+  s90: {value: "(eT + dT - eT50)/100", description: free strain of the plies across the strip}
+  xm: {value: L/2 - 3*h, description: end of the measured part of the middle line}
+  hm: {value: 0.1, unit: mm, description: mesh size}
+geometry:
+  dim: 2
+  features:
+    - {id: low, type: rect, settings: {size: ["L/2", "h/2"], center: ["L/4", "-h/4"]}}
+    - {id: mid, type: rect, settings: {size: ["L/2", "h/2 - t0"], center: ["L/4", "(h/2 - t0)/2"]}}
+    - {id: along, type: rect, settings: {size: ["L/2", "t0"], center: ["L/4", "h/2 - t0/2"]}}
+materials:
+  - id: Along
+    override:
+      D_moisture: {value: 9.6e-13, unit: m^2/s}
+      C_sat: {value: 1, unit: kg/m^3}
+      beta_moisture: "s0*1[m^3/kg]"
+      compliance: {symmetry: orthotropic, components: {S11: 1/EL, S22: 1/ET, S33: 1/ET, S12: -nuL/EL, S13: -nuL/EL, S23: -nuT/ET, S44: 2*(1 + nuT)/ET, S55: 1/G, S66: 1/G}}
+    select: ["dom:along"]
+  - id: Across
+    override:
+      D_moisture: {value: 9.6e-13, unit: m^2/s}
+      C_sat: {value: 1, unit: kg/m^3}
+      beta_moisture: "s90*1[m^3/kg]"
+      compliance: {symmetry: orthotropic, components: {S11: 1/ET, S22: 1/ET, S33: 1/EL, S12: -nuT/ET, S13: -nuL/EL, S23: -nuL/EL, S44: 1/G, S55: 1/G, S66: 2*(1 + nuT)/ET}}
+    select: ["dom:low", "dom:mid"]
+physics:
+  - id: mo
+    type: moisture
+    select: ["dom:low", "dom:mid", "dom:along"]
+    settings: {w0: 1}
+    bcs:
+      - {id: air, type: saturation, select: ["bnd:along.top", "bnd:low.bottom", "bnd:low.right", "bnd:mid.right", "bnd:along.right"], settings: {w: 1}}
+      - {id: middle, type: sealed, select: ["bnd:low.left", "bnd:mid.left", "bnd:along.left"]}
+  - id: solid
+    type: elastic
+    select: ["dom:low", "dom:mid", "dom:along"]
+    settings: {model: plane-stress}
+    bcs:
+      - {id: sym_x, type: roller, select: ["bnd:low.left", "bnd:mid.left", "bnd:along.left"]}
+      - {id: pin, type: fixed, select: ["pnt:mid.p0"]}
+couplings:
+  - {id: swell, type: moisture-swelling, from: mo, to: solid, settings: {w_ref: 0}}
+mesh:
+  size: {hmax: "hm"}
+studies:
+  - {id: state, type: stationary, physics: [mo, solid]}
+results:
+  datasets:
+    - {id: sol, type: solution, data: state}
+    - {id: far, type: cutpoint, data: sol, points: [["xm", "0 mm"]]}
+    - {id: middle_line, type: cutline, data: sol, from: ["0 mm", "0 mm"], to: ["L/2", "0 mm"], n: 200}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: curvature, type: point, data: far, expr: "2*solid.u.y/xm^2", unit: 1/mm, label: "curvature of the middle line; positive with the ply along the strip on the inner side"}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: line
+      label: Deflection of the middle line
+      type: plot1d
+      items:
+        - {id: uy_curve, type: linegraph, data: middle_line, x: arc, expr: solid.u.y, unit: mm}
+    - id: stress_map
+      label: Stress along the strip
+      type: plot2d
+      data: sol
+      items:
+        - {id: sxx_surf, type: surface, expr: solid.sxx, unit: MPa}
+# eval: [MEAS-070]

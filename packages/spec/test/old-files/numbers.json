@@ -1,0 +1,1177 @@
+{
+ "about": "Results of a sample of the old model files: the evaluations that each file asks for, with their units. Where a file has none for a study, the first numbers of the solver. hFactor: elements so many times as large as in the file, to keep large models cheap. Written by apps/web/test/old-files-store.ts, compared by apps/web/test/old-files-solve.test.ts. Rules: README.md.",
+ "made": {
+  "version": "0.3.21",
+  "commit": "8c8f2870",
+  "node": "v24.24.0",
+  "date": "2027-01-01",
+  "computer": "darwin arm64"
+ },
+ "limit": 0.000001,
+ "limit_why": "Relative. Measured on 2027-01-01 on one computer: the same code twice gives the same digits; the code of the release each file is from (or the next one that was installed) against 0.3.21 differs by less than 4e-7 in all values but those under `apart` and round-off of zeros; 64 bit arithmetic instead of 32 bit differs by less than 1e-11.",
+ "zero": 1e-10,
+ "zero_why": "A value that is zero but for rounding (a power balance, the growth of a mode without loss) may move by this part of the largest value with the same unit in the same study.",
+ "elsewhere": {
+  "limit": 0.0001,
+  "zero": 1e-8,
+  "why": "Computers of another kind were not measured. 1e-4 is what the owner allows between computers for main results (DevLog-109, decision 5); zeros are given a hundred times more room, which is an assumption."
+ },
+ "changes": [],
+ "not_solved": "The sample holds every physics, condition, coupling and kind of study by dimension, and every library material, that the files have. Not in it: 76 of 1158 settings and words, among them starting a time study from a steady one, a limit on the time step, elements (R, L, C) on a terminal, sectors with a wave number around the axis, bent extrusions, and the direct solver chosen by hand for 3D waves; and all plots that only large studies fill.",
+ "solves": [
+  {
+   "file": "v0.2.0/acoustic-duct.yaml",
+   "study": "s",
+   "seconds": 0.3,
+   "values": {
+    "p_max": [408.8193159947518, "Pa"],
+    "p_min": [408.7725437104503, "Pa"],
+    "p_ref": [408.78558, "Pa"]
+   }
+  },
+  {
+   "file": "v0.2.0/aln-stack-overtones.yaml",
+   "study": "eig",
+   "seconds": 1.2,
+   "values": {
+    "f_3": [2.9884783406558673, "GHz"],
+    "f_4": [3.0063873355539017, "GHz"],
+    "spacing": [17.90899489803457, "MHz"]
+   }
+  },
+  {
+   "file": "v0.2.0/argon-sphere-resonances.yaml",
+   "study": "eig",
+   "seconds": 0.1,
+   "values": {
+    "p_wall": [16428.202826915593, "J/m^3"]
+   }
+  },
+  {
+   "file": "v0.2.0/au-air-spp.yaml",
+   "study": "modes",
+   "seconds": 0.2,
+   "values": {
+    "neff": [1.0385303274857423, ""],
+    "kappa_eff": [0.003094548309282567, ""],
+    "L_prop": [16.959290093202533, "um"]
+   }
+  },
+  {
+   "file": "v0.2.0/bump-array-thermal.yaml",
+   "study": "std1",
+   "seconds": 0.1,
+   "values": {
+    "Q_bump": [0.004280386335118271, "W"],
+    "T_die_contact": [298.95094145384445, "K"],
+    "T_ip_contact": [298.28086475524384, "K"]
+   }
+  },
+  {
+   "file": "v0.2.0/clustered-hole-resonator.yaml",
+   "study": "eig",
+   "hFactor": 3,
+   "seconds": 6.2,
+   "values": {
+    "f_0": [658.3704705470818, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.0/cu-tsv-rc.yaml",
+   "study": "std_c",
+   "seconds": 0.1,
+   "values": {
+    "C": [0.1343077014555686, "pF"]
+   }
+  },
+  {
+   "file": "v0.2.0/cu-tsv-rc.yaml",
+   "study": "std_r",
+   "seconds": 0.2,
+   "values": {
+    "R": [27.35194267372963, "mohm"]
+   }
+  },
+  {
+   "file": "v0.2.0/cylinder-cavity.yaml",
+   "study": "eig",
+   "hFactor": 3,
+   "seconds": 0.7,
+   "values": {
+    "f_TM010": [2.9027918667960564, "GHz"],
+    "f_TE111": [2.924024208255154, "GHz"],
+    "f_TM011": [3.467183922607037, "GHz"],
+    "f_TE211": [4.149398722286974, "GHz"],
+    "f_TM110": [4.617818572620778, "GHz"],
+    "Q_d": [2500.000000000009, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/dealii-step7-linear.yaml",
+   "study": "st",
+   "seconds": 0.9,
+   "values": {
+    "E_L2": [0.00006099688853504689, "K^2*m^2"],
+    "E_H1": [0.3346481549716314, "K^2"]
+   }
+  },
+  {
+   "file": "v0.2.0/devsim-diode-1d.yaml",
+   "study": "s",
+   "seconds": 0.1,
+   "values": {
+    "J": [1.202512598797539e-7, "A/cm^2"]
+   }
+  },
+  {
+   "file": "v0.2.0/dispersion-reactor.yaml",
+   "study": "st",
+   "seconds": 0.1,
+   "values": {
+    "C_out": [0.3972667732794974, "K"],
+    "C_in": [0.9160803880688059, "K"],
+    "P_err": [5.406265332039386e-13, ""]
+   },
+   "apart": {
+    "P_err": {
+     "within": 1e-9,
+     "why": "error of a balance: zero but for rounding"
+    }
+   }
+  },
+  {
+   "file": "v0.2.0/eddy-hollow-cylinder.yaml",
+   "study": "std",
+   "seconds": 0.3,
+   "values": {
+    "By_re": [-0.0018441187165165805, "T"],
+    "By_im": [-0.021046733782198256, "T"],
+    "P": [9153.643144640362, "W/m"]
+   }
+  },
+  {
+   "file": "v0.2.0/flax-laminate-curvature.yaml",
+   "study": "state",
+   "seconds": 0.8,
+   "values": {
+    "curvature": [0.06316161660120012, "1/mm"]
+   }
+  },
+  {
+   "file": "v0.2.0/floquet-slab-oblique.yaml",
+   "study": "s",
+   "seconds": 0.2,
+   "values": {
+    "r_abs": [0.39931657873073967, "V/m"],
+    "tau_abs": [0.9168139651132737, "V/m"]
+   }
+  },
+  {
+   "file": "v0.2.0/folded-channel-acoustic-cell.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 0.1,
+   "values": {
+    "R": [0.9388124110869615, ""],
+    "T": [0.06118758891303684, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/folded-spiral-heater-step.yaml",
+   "study": "step",
+   "seconds": 7.3,
+   "values": {
+    "T_max": [295.980925029558, "K"],
+    "T_wires": [1.5262818122657886, "K"]
+   }
+  },
+  {
+   "file": "v0.2.0/gaas-microdisk-om.yaml",
+   "study": "eig",
+   "seconds": 1.6,
+   "values": {
+    "fo": [223.8916513852531, "THz"],
+    "fm": [1.3753987413093696, "GHz"],
+    "g0mb": [-206240.174941786, "Hz"],
+    "g0pe": [-168019.3093357016, "Hz"],
+    "g0": [-374259.4842774876, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.0/glass-panel-buildup-step.yaml",
+   "study": "std1",
+   "seconds": 0.3,
+   "values": {
+    "uz_corner": [1592.194262424182, "um"]
+   }
+  },
+  {
+   "file": "v0.2.0/hot-arm-actuator.yaml",
+   "study": "std1",
+   "hFactor": 3,
+   "seconds": 0.6,
+   "values": {
+    "tip_uy": [-7.727397267208675, "um"],
+    "tip_usum": [7.727497136574964, "um"],
+    "T_max": [631.4448955240864, "K"],
+    "P_in": [0.14853707754548864, "W"]
+   }
+  },
+  {
+   "file": "v0.2.0/hybrid-bond-pad.yaml",
+   "study": "std1",
+   "seconds": 0.1,
+   "values": {
+    "uz_pad": [2.5073206533631445, "nm"],
+    "uz_rim": [-0.292049652668789, "nm"],
+    "uz_pad_mean": [2.020833277364155, "nm"]
+   }
+  },
+  {
+   "file": "v0.2.0/joule-wire.yaml",
+   "study": "std1",
+   "seconds": 0.1,
+   "values": {
+    "T_center": [488.67194532094715, "K"],
+    "T_surface": [487.5105902776951, "K"],
+    "P_joule": [100.083775836877, "W"],
+    "Q_mean": [1152043.4987889838, "W/m^3"]
+   }
+  },
+  {
+   "file": "v0.2.0/ln-on-sapphire-mzm-4um.yaml",
+   "study": "std1",
+   "seconds": 4.3,
+   "values": {
+    "neff": [1.816402900746406, ""],
+    "te": [0.9898036700898442, ""],
+    "VpiL": [19.90688718130841, "V*cm"]
+   }
+  },
+  {
+   "file": "v0.2.0/meep-ring.yaml",
+   "study": "s",
+   "seconds": 2.4,
+   "values": {
+    "f0": [44.20068626941164, "THz"],
+    "Q0": [343.71215499473976, ""],
+    "f1": [44.20078267766638, "THz"],
+    "Q1": [343.7790453380599, ""],
+    "dQ0": [0.001427320673663357, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/micro-coax-superconducting.yaml",
+   "study": "std",
+   "seconds": 0,
+   "values": {
+    "L_all": [0.7591509708411197, "uH/m"],
+    "L_film": [0.518380239644477, "uH/m"]
+   }
+  },
+  {
+   "file": "v0.2.0/microstrip-rdl.yaml",
+   "study": "std1",
+   "seconds": 0.1,
+   "values": {
+    "C_per_m": [58.67078676032603, "pF/m"],
+    "L_per_m": [421.0418460138524, "nH/m"],
+    "Z0": [84.7133145457233, "ohm"]
+   }
+  },
+  {
+   "file": "v0.2.0/nafems-le1.yaml",
+   "study": "std1",
+   "seconds": 0.1,
+   "values": {
+    "syy_D": [92.666016771043, "MPa"]
+   }
+  },
+  {
+   "file": "v0.2.0/nafems-le10.yaml",
+   "study": "std1",
+   "seconds": 0.2,
+   "values": {
+    "syy_D": [-5.635084719262959, "MPa"]
+   }
+  },
+  {
+   "file": "v0.2.0/nafems-le11.yaml",
+   "study": "std1",
+   "seconds": 0.1,
+   "values": {
+    "szz_A": [-105.93485477122103, "MPa"],
+    "T_A": [1.0000000000000568, "degC"]
+   }
+  },
+  {
+   "file": "v0.2.0/nafems-t2.yaml",
+   "study": "std1",
+   "seconds": 0,
+   "values": {
+    "T_B": [927.0039504520329, "K"]
+   }
+  },
+  {
+   "file": "v0.2.0/nafems-t3.yaml",
+   "study": "tr",
+   "seconds": 0,
+   "values": {
+    "T_probe": [36.60362712540871, "degC"]
+   }
+  },
+  {
+   "file": "v0.2.0/niobium-line-ground-planes.yaml",
+   "study": "std",
+   "seconds": 1.1,
+   "values": {
+    "L_all": [0.423449853829168, "uH/m"],
+    "L_kin": [0.17357581111990028, "uH/m"]
+   }
+  },
+  {
+   "file": "v0.2.0/octagon-spiral-rings.yaml",
+   "study": "std1",
+   "seconds": 0.2,
+   "values": {
+    "L_coil": [4.955840257916828, "nH"],
+    "L_self": [2.233117246950819, "nH"]
+   }
+  },
+  {
+   "file": "v0.2.0/pancake-absorber-stack.yaml",
+   "study": "eig",
+   "seconds": 0.2,
+   "values": {
+    "f_0": [247.5172557070611, "Hz"],
+    "f_1": [631.0346248917667, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.0/phc-square-rods-bands.yaml",
+   "study": "bands",
+   "hFactor": 3,
+   "seconds": 1.7,
+   "values": {
+    "gap_lower": [84.14180949369214, "THz"],
+    "gap_upper": [125.07043768542361, "THz"]
+   }
+  },
+  {
+   "file": "v0.2.0/pzt4-cube.yaml",
+   "study": "std_sc",
+   "seconds": 7,
+   "values": {
+    "f1_short": [65101.464722406214, "Hz"],
+    "f2_short": [88146.25503628008, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.0/railway-wheel-hot-rim.yaml",
+   "study": "std1",
+   "hFactor": 3,
+   "seconds": 0.1,
+   "values": {
+    "solver ht.T_max": [784.97641, "K"],
+    "solver ht.T_min": [375.49519999999995, "K"],
+    "solver solid.mises_max": [812285306.7402678, "Pa"],
+    "solver solid.u_max": [0.0035055754127539976, "m"],
+    "solver T_max": [784.97641, "K"],
+    "solver T_min": [375.49519999999995, "K"],
+    "solver mises_max": [812285306.7402678, "Pa"],
+    "solver u_max": [0.0035055754127539976, "m"]
+   }
+  },
+  {
+   "file": "v0.2.0/rutile-cpw-quarter-wave.yaml",
+   "study": "std1",
+   "seconds": 0.3,
+   "values": {
+    "f1": [0.7111589855796274, "GHz"],
+    "C_a": [2634.1131836164677, "pF/m"],
+    "C_m": [2292.7291277867325, "pF/m"],
+    "C_c": [1890.746009788658, "pF/m"],
+    "eps_a": [90.10589703542779, ""],
+    "eps_c": [64.67731392022394, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/si-microheater-to.yaml",
+   "study": "std1",
+   "hFactor": 3,
+   "seconds": 0.5,
+   "values": {
+    "T_core": [307.8725676718148, "K"],
+    "T_max": [311.1058416459157, "K"],
+    "P_heater": [18.88888888888893, "W/m"],
+    "neff": [2.355359793576707, ""],
+    "dneff": [0.0015491153782822842, ""],
+    "Ppi": [9.449837690670288, "mW"]
+   }
+  },
+  {
+   "file": "v0.2.0/si-strip-te0-ng.yaml",
+   "study": "modes",
+   "seconds": 0.4,
+   "values": {
+    "neff": [2.4472335054795904, ""],
+    "ng": [4.1961327976112965, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/si-wire-bend.yaml",
+   "study": "modes_tm",
+   "seconds": 1.4,
+   "values": {
+    "neff_tm": [1.6401392093144984, ""],
+    "loss90_tm": [3.8131248428337545, "dB"]
+   }
+  },
+  {
+   "file": "v0.2.0/si-wire-on-pillar.yaml",
+   "study": "eig",
+   "seconds": 0.3,
+   "values": {
+    "f_breathing": [9.20443372100648, "GHz"]
+   }
+  },
+  {
+   "file": "v0.2.0/sic-ring-heater-mode.yaml",
+   "study": "mode",
+   "seconds": 1.2,
+   "values": {
+    "neff0": [2.3786905953300086, ""],
+    "te0": [0.9993364349237421, ""],
+    "neff1": [2.3636572514862824, ""],
+    "te1": [0.003492405701276462, ""],
+    "dneff1": [0.0000472557358457415, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/silicon-diode.yaml",
+   "study": "s",
+   "seconds": 0.6,
+   "values": {
+    "I": [0.13592813567474657, "uA/um"],
+    "C": [5061.547273126054, "pF/m"]
+   }
+  },
+  {
+   "file": "v0.2.0/silicon-hot-strip.yaml",
+   "study": "on",
+   "hFactor": 3,
+   "seconds": 0.9,
+   "values": {
+    "rise": [470.08352679806717, "us"],
+    "T_on": [579.7967075499954, "K"]
+   }
+  },
+  {
+   "file": "v0.2.0/silicon-hot-strip.yaml",
+   "study": "st",
+   "seconds": 0.3,
+   "values": {
+    "T_var": [580.428347681432, "K"],
+    "T_const": [477.91395207096906, "K"],
+    "less": [102.51439561046313, "K"]
+   }
+  },
+  {
+   "file": "v0.2.0/silicon-rib-junction-resistance.yaml",
+   "study": "s",
+   "seconds": 0.1,
+   "values": {
+    "R": [0.658735497355104, "ohm*cm"],
+    "Rn": [0.2513179710180616, "ohm*cm"],
+    "Rp": [0.40741752633704237, "ohm*cm"]
+   }
+  },
+  {
+   "file": "v0.2.0/steel-shell-resonator.yaml",
+   "study": "eig",
+   "seconds": 0.1,
+   "values": {
+    "f_volume": [13.03591682189094, "kHz"],
+    "dV_mode": [2478042.070261719, "mm^3"]
+   }
+  },
+  {
+   "file": "v0.2.0/steel-shell-resonator.yaml",
+   "study": "stat",
+   "seconds": 0.1,
+   "values": {
+    "dV_half": [0.00004296221985726854, "mm^3"],
+    "V_half": [1473002.4920347515, "mm^3"]
+   }
+  },
+  {
+   "file": "v0.2.0/surface-wave-cell.yaml",
+   "study": "modes",
+   "seconds": 0.2,
+   "values": {
+    "f_0": [2.032863197489417, "GHz"],
+    "f_1": [3.8093793616095653, "GHz"],
+    "v_0": [4065.7263949788344, "m/s"],
+    "v_1": [7618.75872321913, "m/s"]
+   }
+  },
+  {
+   "file": "v0.2.0/surface-wave-cell.yaml",
+   "study": "path",
+   "hFactor": 3,
+   "seconds": 0.3,
+   "values": {
+    "solver f_0_0": [0, "Hz"],
+    "solver f_1_0": [0, "Hz"],
+    "solver f_2_0": [2693641939.3223834, "Hz"],
+    "solver f_3_0": [4495812082.237737, "Hz"],
+    "solver f_4_0": [5387424468.857618, "Hz"],
+    "solver f_5_0": [8082035159.973348, "Hz"],
+    "solver f_6_0": [8991857762.498411, "Hz"],
+    "solver f_7_0": [10779193377.53521, "Hz"],
+    "solver kx_0": [0, "1/m"],
+    "solver ky_0": [0, "1/m"],
+    "solver kx_1": [0, "1/m"],
+    "solver ky_1": [0, "1/m"]
+   }
+  },
+  {
+   "file": "v0.2.0/tfln-rib-air.yaml",
+   "study": "modes",
+   "seconds": 0.7,
+   "values": {
+    "neff": [1.8941673679281836, ""],
+    "ng": [2.290844964030529, ""],
+    "te_fraction": [0.990607205823597, ""]
+   }
+  },
+  {
+   "file": "v0.2.0/wr90-te-cutoffs.yaml",
+   "study": "eig",
+   "seconds": 0,
+   "values": {
+    "fc_TE10": [6.557151939513094, "GHz"],
+    "fc_TE20": [13.114696471402668, "GHz"],
+    "fc_TE01": [14.754327584286939, "GHz"]
+   }
+  },
+  {
+   "file": "v0.2.10/anti-reflection-glass-wedges.yaml",
+   "study": "s",
+   "seconds": 0.2,
+   "values": {
+    "R": [0.0008946892295301067, ""],
+    "T": [0.9991053107704564, ""],
+    "T_m1": [0, ""]
+   }
+  },
+  {
+   "file": "v0.2.10/egg-in-changing-water.yaml",
+   "study": "periodic",
+   "seconds": 1.4,
+   "values": {
+    "centre_amplitude_1mHz": [7.09996732670454, "K"],
+    "centre_lag_1mHz": [0.39355517720256517, ""],
+    "yolk_edge_amplitude_1mHz": [12.62991221381568, "K"],
+    "yolk_edge_lag_1mHz": [0.11512233992164232, ""]
+   }
+  },
+  {
+   "file": "v0.2.10/glass-disc-two-wires.yaml",
+   "study": "straight",
+   "hFactor": 3,
+   "seconds": 0.4,
+   "values": {
+    "solver freq": [499654096666666.6, "Hz"],
+    "solver sigma2d_fwd": [0.00013055872687491572, "m"],
+    "solver sigma2d_back": [0.000013282445595756397, "m"],
+    "solver sigma2d_total": [0.000006441281330254998, "m"]
+   }
+  },
+  {
+   "file": "v0.2.10/membrane-air.yaml",
+   "study": "eig",
+   "seconds": 2.4,
+   "values": {
+    "f_memb_air": [66.38496110820805, "Hz"],
+    "f_eig_3": [1951.7313569499427, "Hz"],
+    "f_eig_4": [2687.6490586138116, "Hz"],
+    "uz_centre": "evaluation item 'uz_centre' is disabled"
+   },
+   "apart": {
+    "f_memb_air": {
+     "within": 0.001,
+     "why": "moved by 1.3e-4 Hz (1.9e-6 of itself) from 0.2.10 to 0.3.21 on the same mesh: a very thin membrane, where rounding is large next to the lowest mode"
+    }
+   }
+  },
+  {
+   "file": "v0.2.10/surface-wave-two-strips.yaml",
+   "study": "modes",
+   "hFactor": 3,
+   "seconds": 0.7,
+   "values": {
+    "solver solid.f_0": [1881917234.2603521, "Hz"],
+    "solver solid.fIm_0": [0.07005152063695846, "Hz"],
+    "solver solid.Q_0": [13432379605.386267, "1"],
+    "solver solid.layer_0": [4.0780128746729563e-10, "1"],
+    "solver solid.f_1": [1883080734.7402177, "Hz"],
+    "solver solid.fIm_1": [2.460028871614806, "Hz"],
+    "solver solid.Q_1": [382735494.78793937, "1"],
+    "solver solid.layer_1": [1.0254840421743101e-8, "1"],
+    "solver solid.f_2": [2037472945.3880968, "Hz"],
+    "solver solid.fIm_2": [515069.1664155495, "Hz"],
+    "solver solid.Q_2": [1977.8634387758093, "1"],
+    "solver solid.layer_2": [0.15483854479802725, "1"]
+   }
+  },
+  {
+   "file": "v0.2.10/thin-nitride-strip-substrate-leakage.yaml",
+   "study": "modes",
+   "hFactor": 3,
+   "seconds": 1.2,
+   "values": {
+    "solver neff_0": [1.4520333816620787, "1"],
+    "solver teFraction_0": [0.9994762948986189, "1"],
+    "solver ng_0": [1.4989294967199658, "1"],
+    "solver powerW_0": [1.920248085131755e-15, "W"],
+    "solver lossDbPerM_0": [217.30308633862384, "dB/m"],
+    "solver kappaEff_0": [0.000006171680249302957, "1"],
+    "solver Lprop_0": [0.019985656403724048, "m"],
+    "solver pmlFraction_0": [0.000010286160174665934, "1"],
+    "solver neff": [1.4520333816620787, "1"],
+    "solver lossErrorDbPerM_0": [6.749520426289424, "dB/m"]
+   }
+  },
+  {
+   "file": "v0.2.25/box-acoustics.yaml",
+   "study": "eig",
+   "seconds": 0,
+   "values": {
+    "f_mode1": [171.51581259136447, "Hz"],
+    "f_mode2": [214.42316301564006, "Hz"],
+    "f_mode3": [274.80692657296254, "Hz"],
+    "f_mode4": [286.034484709772, "Hz"],
+    "f_mode5": [333.97938709896226, "Hz"],
+    "f_mode6": [343.4753502397093, "Hz"],
+    "f_mode7": [358.24501313447564, "Hz"],
+    "f_mode8": [397.9237262548779, "Hz"],
+    "f_mode9": [406.0980188111062, "Hz"],
+    "f_mode10": [430.14699185437297, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.25/car-radar-echo.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 1,
+   "values": {
+    "back": [6.471075058610017, "m^2"],
+    "fwd": [146.40804210387896, "m^2"],
+    "sca": [11.23867709721881, "m^2"],
+    "ext": [11.264552470790091, "m^2"]
+   }
+  },
+  {
+   "file": "v0.2.25/coax-to-round-flat-guide.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 1.4,
+   "values": {
+    "back": [0.06189966530895517, ""],
+    "open": [0.937825211604297, ""],
+    "balance": [-1.887379141862766e-15, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/coil-current-crowding.yaml",
+   "study": "std",
+   "seconds": 1.1,
+   "values": {
+    "R": [63.64944428472173, "mohm"],
+    "Rdc": [14.230015427864702, "mohm"],
+    "L": [2.3411659925661703, "uH"],
+    "cells": [1.2863665243847642, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/complex-potential-levels.yaml",
+   "study": "one",
+   "seconds": 1.3,
+   "values": {
+    "e0": [1.1562670720024224, "1/m^2"],
+    "g0": [1.8465265186082575e-13, "1/m^2"],
+    "e1": [4.109228752483545, "1/m^2"],
+    "g1": [3.963940012638352e-11, "1/m^2"],
+    "e2": [7.562273863243318, "1/m^2"],
+    "g2": [-3.764869018936111e-10, "1/m^2"],
+    "e3": [11.314421694919112, "1/m^2"],
+    "g3": [9.865538360316074e-10, "1/m^2"]
+   }
+  },
+  {
+   "file": "v0.2.25/coplanar-line-two-ports.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 1.3,
+   "values": {
+    "refl": [-27.58053653034757, "dB"],
+    "through": [-0.032582783829392774, "dB"],
+    "out": [0.005069287020516317, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/cylinder-cavity-axisym.yaml",
+   "study": "eig",
+   "seconds": 0.2,
+   "values": {
+    "f_TM010": [2.903646292909308, "GHz"],
+    "f_TE111": [2.9223929576659753, "GHz"],
+    "f_TM011": [3.4681734233063173, "GHz"],
+    "f_TE211": [4.1470557816593665, "GHz"],
+    "f_TM110": [4.626549403295064, "GHz"],
+    "f_TE011": [5.002059646547784, "GHz"]
+   }
+  },
+  {
+   "file": "v0.2.25/fibre-vibration-weight.yaml",
+   "study": "along_width",
+   "hFactor": 6,
+   "seconds": 13.1,
+   "values": {
+    "P_w": [0.001937490456825402, "mW"],
+    "P_wp": [8.560275329499829, "mW"],
+    "T_w": [0.022633506309645862, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/flexure-gripper.yaml",
+   "study": "pull",
+   "hFactor": 3,
+   "seconds": 0.2,
+   "values": {
+    "right": [-353.0205717272477, "um"],
+    "left": [372.6448681172937, "um"],
+    "ring": [-223.69241215864005, "um"],
+    "hold": [0.9999990356424775, "N"]
+   }
+  },
+  {
+   "file": "v0.2.25/heat-plate-fin.yaml",
+   "study": "std1",
+   "seconds": 0.2,
+   "values": {
+    "T_E": [18.254144114967687, "degC"]
+   }
+  },
+  {
+   "file": "v0.2.25/light-behind-black-strip.yaml",
+   "study": "s",
+   "seconds": 3.8,
+   "values": {
+    "i_mid": [0.2578583080647359, ""],
+    "i_low": [0.07391005501429285, ""],
+    "i_side": [0.6577803731573307, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/line-between-capacitors.yaml",
+   "study": "wide",
+   "seconds": 0.1,
+   "values": {
+    "solver freq_0": [4000000, "Hz"],
+    "solver V_source_re_0": [1, "V"],
+    "solver V_source_im_0": [0, "V"],
+    "solver V_source_abs_0": [1, "V"],
+    "solver V_source_phase_0": [0, "rad"],
+    "solver V_near_re_0": [0.00031677709673982136, "V"],
+    "solver V_near_im_0": [3.522070344250984e-12, "V"],
+    "solver V_near_abs_0": [0.00031677709673982136, "V"],
+    "solver V_near_phase_0": [1.1118450104187195e-8, "rad"],
+    "solver V_far_re_0": [0.00031866878266648195, "V"],
+    "solver V_far_im_0": [3.5011625895567736e-12, "V"],
+    "solver V_far_abs_0": [0.00031866878266648195, "V"]
+   }
+  },
+  {
+   "file": "v0.2.25/line-current-index-by-angle.yaml",
+   "study": "s",
+   "seconds": 4.4,
+   "values": {
+    "power": [396.6273828075445, "MW/m"],
+    "e_back": [177.08925533414796, "MV/m"],
+    "e_side": [71.5627497067219, "MV/m"],
+    "e_front": [41.979375713214004, "MV/m"]
+   }
+  },
+  {
+   "file": "v0.2.25/ln-ridge-on-sapphire-sound.yaml",
+   "study": "modes",
+   "hFactor": 3,
+   "seconds": 4.4,
+   "values": {
+    "share": [0.0037729342157630926, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/ln-shield-cell-1d.yaml",
+   "study": "edge",
+   "hFactor": 3,
+   "seconds": 0.4,
+   "values": {
+    "solver solid.f_0": [234825757.11045876, "Hz"],
+    "solver solid.f_1": [364833910.0867441, "Hz"],
+    "solver solid.f_2": [482120260.2899896, "Hz"],
+    "solver solid.f_3": [534686210.86797076, "Hz"],
+    "solver solid.f_4": [642493694.9878767, "Hz"],
+    "solver solid.f_5": [1412247560.4234796, "Hz"],
+    "solver solid.f_6": [1620871370.2669315, "Hz"],
+    "solver solid.f_7": [3003714767.653794, "Hz"],
+    "solver solid.f_8": [3246719658.9003496, "Hz"],
+    "solver solid.f_9": [3282866694.0058956, "Hz"],
+    "solver solid.f_10": [3609743389.4635067, "Hz"],
+    "solver solid.f_11": [3616556338.024526, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.25/ln-shield-cell-1d.yaml",
+   "study": "path",
+   "hFactor": 6,
+   "seconds": 7.8,
+   "values": {
+    "top_7": [1.692180683481253, "GHz"],
+    "low_8": [2.4070174387498393, "GHz"],
+    "width": [0.7148367552685864, "GHz"],
+    "ratio": [0.3487690684633308, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/ln-silicon-bender.yaml",
+   "study": "tones",
+   "seconds": 1.9,
+   "values": {
+    "f1": [4.647475593433104, "MHz"],
+    "f2": [28.713623297971715, "MHz"],
+    "f3": [78.65798360341304, "MHz"],
+    "f4": [85.79859851923932, "MHz"],
+    "f5": [134.30572595220806, "MHz"],
+    "f6": [149.63355978514133, "MHz"]
+   }
+  },
+  {
+   "file": "v0.2.25/ln-tilt-mirror.yaml",
+   "study": "tilt",
+   "hFactor": 3,
+   "seconds": 1.4,
+   "values": {
+    "angle_t": [1.5705884792524327, ""],
+    "uz_left": [-0.007298037000866056, "nm"],
+    "uz_mid": [3.1356629074787388, "nm"],
+    "uz_right": [6.278751240569824, "nm"],
+    "umax_t": [6.336266930234063, "nm"],
+    "charge_t": [0.013926209690088143, "pC"]
+   }
+  },
+  {
+   "file": "v0.2.25/ln-to-silicon-sound-guide.yaml",
+   "study": "driven",
+   "seconds": 3.6,
+   "values": {
+    "p_si_end1": [0.0003018400909692853, "W"],
+    "p_si_end2": [0.0018621700858996119, "W"],
+    "p_si_end3": [0.7581314980547538, "W"],
+    "p_si_end4": [0.00012391556106503495, "W"],
+    "p_ln_end1": [0.0009080657551547482, "W"],
+    "p_ln_end2": [0.04193261293909328, "W"],
+    "p_ln_end3": [0.1966766395457592, "W"],
+    "p_ln_end4": [0.0000469826644162882, "W"],
+    "p_all": [0.9999837246971113, "W"],
+    "b_ln_end1": [0.9820714287409762, "1/um"],
+    "b_ln_end2": [2.4249067426928907, "1/um"],
+    "b_ln_end3": [2.6044178931135806, "1/um"],
+    "b_ln_end4": [3.655690690788194, "1/um"],
+    "b_si_end1": [0.8414976089645874, "1/um"],
+    "b_si_end2": [1.560451817831008, "1/um"],
+    "b_si_end3": [2.6153010305188222, "1/um"],
+    "b_si_end4": [3.760451514200242, "1/um"]
+   }
+  },
+  {
+   "file": "v0.2.25/open-coax-end-with-pin.yaml",
+   "study": "s",
+   "seconds": 3.3,
+   "values": {
+    "back": [0.9995119031701911, ""],
+    "out": [0.0004880967343542305, ""],
+    "ph": [-14.63161371578963, "deg"]
+   }
+  },
+  {
+   "file": "v0.2.25/package-moisture-warpage.yaml",
+   "study": "each_point",
+   "seconds": 0.3,
+   "values": {
+    "solver mo.mass": [0.00002533126436914169, "kg/m"],
+    "solver mo.mass_full": [0.00002534399999999997, "kg/m"],
+    "solver mo.w_max": [1, "1"],
+    "solver mo.w_min": [0.9982844055847617, "1"],
+    "solver solid.mises_max": [47467970.5979257, "Pa"],
+    "solver solid.u_max": [0.000003920843773467859, "m"],
+    "solver mass": [0.00002533126436914169, "kg/m"],
+    "solver mass_full": [0.00002534399999999997, "kg/m"],
+    "solver w_max": [1, "1"],
+    "solver w_min": [0.9982844055847617, "1"],
+    "solver mises_max": [47467970.5979257, "Pa"],
+    "solver u_max": [0.000003920843773467859, "m"]
+   }
+  },
+  {
+   "file": "v0.2.25/pixel-pattern-filter.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 3.5,
+   "values": {
+    "reflection": [-0.2125701797365033, "dB"],
+    "through": [-17.564380508381056, "dB"],
+    "loss": [0.007481149091889806, ""],
+    "radiated": [0.019406143822704742, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/rubber-letters-in-glass.yaml",
+   "study": "heated",
+   "seconds": 1.7,
+   "values": {
+    "press_I": [0.2520276764770457, "MPa"],
+    "mises_far": [4.156979699525597, "MPa"],
+    "longer": [78.93126260847883, "um"],
+    "higher": [30.99822630779374, "um"]
+   }
+  },
+  {
+   "file": "v0.2.25/sapphire-lens-in-water.yaml",
+   "study": "sound",
+   "hFactor": 3,
+   "seconds": 0.3,
+   "values": {
+    "p_top": [0.4251057863356011, "MPa"],
+    "P_in": [2.8445779354544647, "W/m"],
+    "P_w": [0.3432341368029128, "W/m"]
+   }
+  },
+  {
+   "file": "v0.2.25/silicon-comb-pull.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 0.6,
+   "values": {
+    "C": [0.2870626739748086, "fF"],
+    "Fx_r": [-0.7632580087925611, "nN"],
+    "Fx_l": [0.7630325544471195, "nN"],
+    "Fz_r": [-0.10881952849679523, "nN"]
+   }
+  },
+  {
+   "file": "v0.2.25/silicon-guide-vibration-shield.yaml",
+   "study": "odd_m",
+   "hFactor": 3,
+   "seconds": 1,
+   "values": {
+    "g_o": [0.8209932337356529, ""],
+    "f_o": [5.397532185566654, "GHz"],
+    "q_o": [8845.569701030885, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/silicon-nanobeam-breathing-cell.yaml",
+   "study": "light_edge",
+   "hFactor": 3,
+   "seconds": 2.1,
+   "values": {
+    "f_1": [172.60513268623478, "THz"],
+    "f_2": [220.96565514107695, "THz"],
+    "width": [48.360522454842155, "THz"]
+   }
+  },
+  {
+   "file": "v0.2.25/silicon-wavy-beam-light-and-motion.yaml",
+   "study": "tilt_path",
+   "hFactor": 3,
+   "seconds": 2.4,
+   "values": {
+    "solver f_0_0": [0, "Hz"],
+    "solver f_1_0": [6123187536.292941, "Hz"],
+    "solver f_2_0": [9231052523.462238, "Hz"],
+    "solver f_3_0": [10669202048.291914, "Hz"],
+    "solver f_4_0": [11763653617.51739, "Hz"],
+    "solver f_5_0": [13780698573.798775, "Hz"],
+    "solver kx_0": [0, "1/m"],
+    "solver ky_0": [0, "1/m"],
+    "solver kz_0": [0, "1/m"],
+    "solver kx_1": [0, "1/m"],
+    "solver ky_1": [0, "1/m"],
+    "solver kz_1": [0, "1/m"]
+   }
+  },
+  {
+   "file": "v0.2.25/slanted-guide-end.yaml",
+   "study": "one",
+   "seconds": 2,
+   "values": {
+    "first": [0.00011863289025787263, ""],
+    "every": [0.019498085820972916, ""],
+    "leaves": [0.9805019141790271, ""]
+   }
+  },
+  {
+   "file": "v0.2.25/sound-barrier-cylinder-rows.yaml",
+   "study": "s",
+   "hFactor": 3,
+   "seconds": 0.9,
+   "values": {
+    "solver freq": [1550, "Hz"],
+    "solver sigma2d_fwd": [7.271071521845078, "m"],
+    "solver sigma2d_back": [20.13349499446274, "m"],
+    "solver sigma2d_total": [0.9462351771847379, "m"]
+   }
+  },
+  {
+   "file": "v0.2.25/sound-source-in-graded-air.yaml",
+   "study": "s_k",
+   "seconds": 1.1,
+   "values": {
+    "solver freq": [3000, "Hz"]
+   }
+  },
+  {
+   "file": "v0.2.25/stretched-film-ring-in-tube.yaml",
+   "study": "one",
+   "hFactor": 3,
+   "seconds": 1.8,
+   "values": {
+    "loss": [0.0013132735815723823, ""],
+    "u_big": [5.575734210153515, "um"]
+   }
+  },
+  {
+   "file": "v0.2.25/strip-transducer-under-water.yaml",
+   "study": "driven",
+   "hFactor": 3,
+   "seconds": 0.8,
+   "values": {
+    "P_w": [14.75046047314796, "W/cm^2"],
+    "G": [0.2950092094629331, "S/m"],
+    "B": [6.138404772939692, "S/m"]
+   }
+  },
+  {
+   "file": "v0.2.25/strips-on-sapphire-normal-drive.yaml",
+   "study": "driven",
+   "seconds": 0.3,
+   "values": {
+    "uy": [0.02168635465629311, "pm"]
+   }
+  },
+  {
+   "file": "v0.2.25/tapered-slot-antenna.yaml",
+   "study": "s",
+   "hFactor": 6,
+   "seconds": 5.8,
+   "values": {
+    "refl": [-11.209720988355498, "dB"],
+    "Rin": [28.425073062042326, "ohm"],
+    "Xin": [0.2129283499678713, "ohm"],
+    "D": [7.693481680355033, "dB"],
+    "Gr": [7.008054481992112, "dB"]
+   },
+   "apart": {
+    "refl": {
+     "within": 0.001,
+     "why": "0.3.0 solved it iteratively (residual 1e-6), 0.3.21 directly: moved by 1.3e-6 of itself. Which one is taken depends on size and memory, so 1e-4 is allowed"
+    },
+    "Rin": {
+     "within": 0.003,
+     "why": "as refl: moved by 1.0e-6 of itself"
+    },
+    "Xin": {
+     "within": 0.003,
+     "why": "as refl; a small rest of an impedance of 28 ohm: moved by 7e-6 ohm; 1e-4 of the whole impedance allowed"
+    }
+   }
+  },
+  {
+   "file": "v0.2.25/tethered-ln-plate-heat.yaml",
+   "study": "heat_pulse",
+   "seconds": 1,
+   "values": {
+    "rise_t": [0.9392753180539263, "K"]
+   }
+  },
+  {
+   "file": "v0.2.25/tethered-ln-plate-heat.yaml",
+   "study": "steady",
+   "seconds": 0.3,
+   "values": {
+    "rise": [36.78344313831509, "K"],
+    "R_th": [36.783443138314844, "K/uW"],
+    "hottest": [36.8822297217215, "K"]
+   }
+  },
+  {
+   "file": "v0.2.25/two-coupled-resonators.yaml",
+   "study": "sweep",
+   "seconds": 0.2,
+   "values": {
+    "v_left": [-0.3048097440133744, "V"],
+    "v_right": [-0.34710856295028303, "V"]
+   }
+  },
+  {
+   "file": "v0.2.25/two-disc-magnets.yaml",
+   "study": "std",
+   "seconds": 0.5,
+   "values": {
+    "B_between": [0.5069046321197747, "T"],
+    "B_face": [0.6708459816010375, "T"],
+    "B_centre": [0.8383040522232076, "T"],
+    "F": [19.312469538856412, "N"]
+   }
+  },
+  {
+   "file": "v0.3.0/rubber-ring-in-groove.yaml",
+   "study": "press",
+   "hFactor": 3,
+   "seconds": 2.3,
+   "values": {
+    "f": [601.2499789172762, "N/m"],
+    "fx": [-90.04448502054765, "N/m"],
+    "w": [0.7330390723188718, "mm"],
+    "p": [1.0695268684446926, "MPa"]
+   }
+  },
+  {
+   "file": "v0.3.10/ln-film-on-silicon-100ghz.yaml",
+   "study": "driven",
+   "hFactor": 3,
+   "seconds": 2.9,
+   "values": {
+    "G": [0.19280998811420597, "S/m"],
+    "B": [6.8335500776625375, "S/m"],
+    "u": [2.342443944575101, "pm"]
+   }
+  },
+  {
+   "file": "v0.3.10/tes-chip-pulses.yaml",
+   "study": "steady",
+   "hFactor": 3,
+   "seconds": 0.8,
+   "values": {
+    "solver T_max": [0.09204647065687295, "K"],
+    "solver T_min": [0.020014753885500197, "K"],
+    "solver Q_total": [0, "W"],
+    "solver P_convection": [5.293955920339377e-22, "W"],
+    "solver P_error": [0, "1"]
+   }
+  }
+ ]
+}

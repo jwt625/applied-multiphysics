@@ -1,0 +1,87 @@
+# Silicon fin with a thin insulator between two aluminium walls and an aluminium roof, on buried oxide: loss of the slot mode
+# at 1550 nm. Geometry and permittivities from S. Zhu, T. Y. Liow, G. Q. Lo, D. L. Kwong, "Silicon-based horizontal
+# nanoplasmonic slot waveguides for on-chip integration", Opt. Express 19(9), 8888-8902 (2011), doi 10.1364/OE.19.008888:
+# fin height 340 nm and insulator Fig. 4, fin widths Table 1, metal permittivity (aluminium -232 + 47 i, copper -109 + 9.8 i)
+# and insulator index (oxide about 1.44, hafnia about 1.9) from the text.
+# Half cross-section: the wall at x = 0 is a mirror plane for the mode with its field across the fin.
+# Assumed: rectangular fin with the width at mid-height, no taper; metal and oxide end at conducting walls far away.
+schema: amp-spec/0
+id: al-si-plasmonic-slot
+title: Silicon fin between aluminium walls, slot mode loss
+description: 'Silicon core 50 nm wide and 340 nm high with 12 nm oxide between aluminium walls. Index and loss of the mode at 1550 nm with its field across the core.'
+params:
+  w_core: {value: 50, unit: nm, description: silicon width at mid-height}
+  h_core: {value: 340, unit: nm, description: silicon height}
+  t_side: {value: 12, unit: nm, description: insulator on the side walls}
+  t_top: {value: 10, unit: nm, description: insulator on top}
+  dt: {value: 0, unit: nm, description: error of both insulator thicknesses}
+  n_ins: {value: 1.44, unit: '1', description: index of the insulator}
+  eps_re: {value: -232, unit: '1', description: 'metal permittivity, real part'}
+  eps_im: {value: 47, unit: '1', description: 'metal permittivity, loss part'}
+  Wx: {value: 1, unit: um, description: half width of the window}
+  Tm: {value: 0.3, unit: um, description: metal above the insulator}
+  Wb: {value: 1, unit: um, description: buried oxide in the window}
+  lambda0: {value: 1.55, unit: um, description: vacuum wavelength}
+  n_shift: {value: 4.5, unit: '1', description: modes are searched below this index}
+geometry:
+  dim: 2
+  features:
+    - {id: core, type: rect, settings: {size: [w_core/2, h_core], center: [w_core/4, h_core/2]}}
+    - {id: coat, type: rect, settings: {size: [w_core/2 + t_side + dt, h_core + t_top + dt], center: [(w_core/2 + t_side + dt)/2, (h_core + t_top + dt)/2]}}
+    - {id: ins, type: difference, settings: {base: coat, tools: [core], keepTools: true}}
+    - {id: metr, type: rect, settings: {size: [Wx, h_core + t_top + dt + Tm], center: [Wx/2, (h_core + t_top + dt + Tm)/2]}}
+    - {id: metal, type: difference, settings: {base: metr, tools: [core, ins], keepTools: true}}
+    - {id: box, type: rect, settings: {size: [Wx, Wb], center: [Wx/2, -Wb/2]}}
+materials:
+  - {id: Si, ref: materials/silicon, T: {value: 293, unit: K}, select: ['dom:core']}
+  - {id: Ins, override: {n: n_ins}, select: ['dom:ins']}
+  - {id: Metal, override: {n: 'sqrt((sqrt(eps_re^2 + eps_im^2) + eps_re)/2)', kappa: 'sqrt((sqrt(eps_re^2 + eps_im^2) - eps_re)/2)'}, select: ['dom:metal']}
+  - {id: SiO2, override: {n: 1.44}, select: ['dom:box']}
+physics:
+  - id: ewg
+    type: em-modes
+    select: ['dom:core', 'dom:ins', 'dom:metal', 'dom:box']
+    settings: {order: 2, loss: true}
+    bcs:
+      - {id: walls, type: pec, select: ['bnd:metr.right', 'bnd:metr.top', 'bnd:box.right', 'bnd:box.bottom']}
+      - {id: mirror, type: pec, select: ['bnd:core.left', 'bnd:coat.left', 'bnd:metr.left', 'bnd:box.left']}
+mesh: {size: {hmax: 0.1 um, grading: 0.3}, refine: [{select: ['dom:ins'], h: 0.006 um}, {select: ['bnd:coat.right', 'bnd:coat.top'], h: 0.006 um}, {select: ['dom:core'], h: 0.02 um}, {select: ['bnd:metr.bottom'], h: 0.012 um}]}
+studies:
+  - {id: modes, type: mode, physics: [ewg], settings: {wavelength: lambda0, nModes: 5, neffShift: n_shift}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: loss_0, type: global, expr: ewg.lossDbPerM_0, unit: dB/um, label: 'Loss, first mode'}
+        - {id: n_0, type: global, expr: ewg.neff_0, unit: '1', label: 'Index, first mode'}
+        - {id: te_0, type: global, expr: ewg.teFraction_0, unit: '1', label: 'Share of field across the core, first mode'}
+        - {id: loss_1, type: global, expr: ewg.lossDbPerM_1, unit: dB/um, label: 'Loss, second mode'}
+        - {id: n_1, type: global, expr: ewg.neff_1, unit: '1', label: 'Index, second mode'}
+        - {id: te_1, type: global, expr: ewg.teFraction_1, unit: '1', label: 'Share of field across the core, second mode'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: E_map
+      type: plot2d
+      data: sol
+      steps: 0
+      items:
+        - {id: E_map_surf, type: surface, expr: ewg.normE, unit: V/m}
+provenance:
+  values:
+    params.w_core: {basis: paper_model_input, source: 'Zhu 2011, Table 1 (one of the listed widths)', date: '2026-12-26'}
+    params.h_core: {basis: paper_model_input, source: 'Zhu 2011, Fig. 4 and text', date: '2026-12-26'}
+    params.t_side: {basis: paper_model_input, source: 'Zhu 2011, text and Table 1', date: '2026-12-26'}
+    params.t_top: {basis: paper_model_input, source: 'Zhu 2011, Fig. 4 and text: about 10 nm', date: '2026-12-26'}
+    params.n_ins: {basis: paper_model_input, source: 'Zhu 2011: oxide about 1.44', date: '2026-12-26'}
+    params.eps_re: {basis: paper_model_input, source: 'Zhu 2011: aluminium at 1550 nm', date: '2026-12-26'}
+    params.eps_im: {basis: paper_model_input, source: 'Zhu 2011: aluminium at 1550 nm', date: '2026-12-26'}
+    params.Wx: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.Tm: {basis: user, date: '2026-12-26', note: 'modelling choice: about 19 field decay lengths of the metal'}
+    params.Wb: {basis: user, date: '2026-12-26', note: 'modelling choice: window'}
+    params.lambda0: {basis: paper_model_input, source: 'Zhu 2011: 1550 nm', date: '2026-12-26'}
+    params.n_shift: {basis: user, date: '2026-12-26', note: 'mode search only'}
+# eval: [MEAS-026]

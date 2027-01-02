@@ -1,0 +1,88 @@
+# Free rod of PZT-5A ceramic, poled along its axis, electrodes on both end faces short-circuited: resonances up to about 650 kHz.
+# Dimensions and material constants from N. Guo, "The Vibration Characteristics of Piezoelectric Discs", PhD thesis, Imperial College,
+# University of London (1989), p.117 (diameter 5.0 mm, length 10.07 mm) and p.227 Table A.1 (handbook constants).
+# One eighth is modelled: a quarter in angle (x, y >= 0) and the upper half (z >= 0), the mid-plane is at z = 0.
+# The search returns the 20 resonances nearest to f_near in ascending order. Modes that vary around the axis are found too;
+# they carry no electrode charge. The table of the charge per mode shows which resonances an electrical measurement can see.
+# Assumed: handbook constants for this batch; C66 = (C11 - C12)/2 = 22.8 GPa (listed 22.6); massless electrodes; no damping, no holder.
+schema: amp-spec/0
+id: pzt5a-rod-resonances
+title: Piezoelectric rod, resonances up to 650 kHz
+description: One eighth of a free PZT-5A rod with short-circuited end electrodes. Resonances and the electrode charge of each, compared with a rod measured in 1989.
+params:
+  R: {value: 2.5, unit: mm, description: rod radius}
+  H: {value: 10.07, unit: mm, description: rod length}
+  f_near: {value: 460, unit: kHz, description: frequency around which resonances are searched}
+  h_r: {value: R/6, description: mesh size across the rod}
+  h_z: {value: H/24, description: mesh size along the rod}
+  e31: {value: -5.4, unit: C/m^2, description: piezoelectric constant e31 (for the charge table; the material entry holds the same number)}
+  e33: {value: 15.8, unit: C/m^2, description: piezoelectric constant e33 (for the charge table; the material entry holds the same number)}
+geometry:
+  dim: 3
+  features:
+    - {id: rod, type: circle, settings: {center: [0 mm, 0 mm], radius: R}}
+    - {id: quad, type: rect, settings: {size: [2*R, 2*R], center: [R, R]}}
+    - {id: sec, type: intersection, settings: {inputs: [rod, quad]}}
+    - {id: body, type: extrude, settings: {layers: [{id: l, thickness: H/2, sketch: [sec], dz: h_z}]}}
+materials:
+  - id: pzt5a
+    override:
+      rho: {value: 7750, unit: kg/m^3}
+      C: {symmetry: hexagonal-6mm, unit: GPa, components: {C11: 121, C12: 75.4, C13: 75.2, C33: 111, C44: 21.1}}
+      e_piezo: {symmetry: hexagonal-6mm, unit: C/m^2, components: {e15: 12.3, e31: -5.4, e33: 15.8}}
+      eps_r: {symmetry: uniaxial, unit: '1', components: {perp: 916, par: 830}}
+    select: ['dom:body']
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:body']
+    settings: {model: 3d}
+    bcs:
+      - {id: px, type: roller, select: ['bnd:quad.left']}
+      - {id: py, type: roller, select: ['bnd:quad.bottom']}
+      - {id: mid, type: roller, select: ['bnd:body.bottom']}
+      - {id: free, type: free, select: ['bnd:rod.edge', 'bnd:body.top']}
+  - id: es
+    type: electrostatics
+    select: ['dom:body']
+    bcs:
+      - {id: electrodes, type: ground, select: ['bnd:body.bottom', 'bnd:body.top']}
+      - {id: sides, type: zero-charge, select: ['bnd:quad.left', 'bnd:quad.bottom', 'bnd:rod.edge']}
+couplings:
+  - {id: piezo, type: piezoelectric, from: solid, to: es}
+mesh: {size: {hmax: h_r}}
+studies:
+  - {id: eig, type: eigen, physics: [solid, es], settings: {nModes: 20, shift: f_near}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: eig}
+  evaluations:
+    - id: ev
+      data: sol
+      items:
+        - {id: q, type: integral, expr: 'e31*(solid.u.x*x + solid.u.y*y)/R', unit: C*m, over: ['bnd:rod.edge'], label: 'part of the electrode charge from radial motion (relative measure)'}
+        - {id: qz, type: integral, expr: 'e33*solid.u.z', unit: C*m, over: ['bnd:body.top'], label: 'part of the electrode charge from motion along the axis (relative measure)'}
+  tables:
+    - {id: tbl, from: ev}
+  plots:
+    - id: shape
+      type: plot3d
+      data: sol
+      steps: [0]
+      items:
+        - {id: u_vol, type: volume, expr: 'sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)', unit: nm}
+        - {id: u_vol_def, type: deformation, expr: solid.u, scale: auto}
+provenance:
+  values:
+    params.R: {basis: measured, source: 'Guo 1989, p.117: half of 5.0 mm', date: '2026-12-26'}
+    params.H: {basis: measured, source: 'Guo 1989, p.117', date: '2026-12-26'}
+    params.f_near: {basis: user, date: '2026-12-26', note: 'search frequency, no effect on the physics'}
+    params.h_r: {basis: user, date: '2026-12-26', note: 'modelling choice: about 1.1 GB and 7 s; the comparison with the measurement uses this mesh'}
+    params.h_z: {basis: user, date: '2026-12-26', note: 'modelling choice'}
+    params.e31: {basis: paper_model_input, source: 'Guo 1989, p.227 Table A.1', date: '2026-12-26'}
+    params.e33: {basis: paper_model_input, source: 'Guo 1989, p.227 Table A.1', date: '2026-12-26'}
+    materials.pzt5a.override.rho: {basis: paper_model_input, source: 'Guo 1989, p.227 Table A.1', date: '2026-12-26'}
+    materials.pzt5a.override.C: {basis: paper_model_input, source: 'Guo 1989, p.227 Table A.1, at constant electric field; C66 follows from C11 and C12', date: '2026-12-26'}
+    materials.pzt5a.override.e_piezo: {basis: paper_model_input, source: 'Guo 1989, p.227 Table A.1', date: '2026-12-26'}
+    materials.pzt5a.override.eps_r: {basis: paper_model_input, source: 'Guo 1989, p.227 Table A.1, clamped', date: '2026-12-26'}
+# eval: [MEAS-017]

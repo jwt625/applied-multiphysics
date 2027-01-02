@@ -1,0 +1,140 @@
+# One period of a row of aluminium fingers on a lithium niobate strip on a silicon plate; motion and electric field solved together.
+# Mesh error: the wave that the fingers drive lies at 5.590 GHz on this mesh, 5.588 GHz with elements of 0.15 um and 0.12 um in the metal, 5.578 GHz with two layers in the silicon and four in the lithium niobate.
+# Field in the air left out: it moves this wave by 0.05 %. Runs of 2026-12-28.
+schema: amp-spec/0
+id: ln-transducer-cell-on-silicon
+title: Lithium niobate transducer on a silicon plate, one period
+description: "One period, 1.122 um, of a transducer: fingers from two aluminium rails alternate on a lithium niobate strip that lies on a hanging silicon plate. A voltage between the rails pulls the crystal one way under one finger and the other way under the next. Six waves near 5.6 GHz are solved with the rails connected; the one at 5.59 GHz is the wave that the fingers drive. The second study applies 1 V and follows the current from 5.4 to 5.86 GHz: the conductance of one period peaks at 0.51 mS at that wave, with a smaller peak near 5.8 GHz. The height of the peaks depends on the mechanical loss, for which an example value of 0.002 is used."
+params:
+  a: {value: 1.122, unit: um, description: period of the fingers}
+  w_si: {value: 2, unit: um, description: width of the silicon plate}
+  w_ln: {value: 1.5, unit: um, description: width of the lithium niobate strip}
+  t_si: {value: 0.22, unit: um, description: thickness of the silicon}
+  t_ln: {value: 0.3, unit: um, description: thickness of the lithium niobate}
+  t_al: {value: 0.05, unit: um, description: thickness of the aluminium}
+  w_f: {value: 0.361, unit: um, description: width of a finger}
+  l_f: {value: 0.8, unit: um, description: length of a finger}
+  w_r: {value: 0.2, unit: um, description: width of the two rails}
+  y_r: {value: 0.6, unit: um, description: middle of the rails}
+  y_f: {value: 0.1, unit: um, description: middle of the fingers}
+  eta: {value: 0.002, unit: '1', description: mechanical loss factor of the driven study}
+  h: {value: 0.22, unit: um, description: largest mesh element}
+  h_al: {value: 0.18, unit: um, description: mesh element in the metal}
+geometry:
+  dim: 3
+  features:
+    - {id: si, type: rect, settings: {size: [a, w_si], center: [0 um, 0 um]}}
+    - {id: ln, type: rect, settings: {size: [a, w_ln], center: [0 um, 0 um]}}
+    - {id: rail_a, type: rect, settings: {size: [a, w_r], center: [0 um, y_r]}}
+    - {id: rail_b, type: rect, settings: {size: [a, w_r], center: [0 um, -y_r]}}
+    - {id: fin_a, type: rect, settings: {size: [w_f, l_f], center: [0 um, y_f]}}
+    - {id: fin_r, type: rect, settings: {size: [w_f/2, l_f], center: [a/2 - w_f/4, -y_f]}}
+    - {id: fin_l, type: rect, settings: {size: [w_f/2, l_f], center: [-a/2 + w_f/4, -y_f]}}
+    - {id: comb_a, type: union, settings: {inputs: [rail_a, fin_a]}}
+    - {id: comb_b, type: union, settings: {inputs: [rail_b, fin_r, fin_l]}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_si
+        layers:
+          - {id: plate, thickness: t_si, sketch: [si], nz: 1}
+          - {id: strip, thickness: t_ln, sketch: [ln], nz: 2}
+          - {id: al, thickness: t_al, sketch: [comb_a, comb_b], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, override: {loss_factor: eta}, select: ['dom:ln']}
+  - {id: Si, ref: materials/silicon, T: {value: 300, unit: K}, override: {loss_factor: eta}, select: ['dom:si']}
+  - {id: Al, ref: materials/aluminum, override: {loss_factor: eta}, select: ['dom:comb_a', 'dom:comb_b']}
+physics:
+  - id: solid
+    type: elastic
+    select: ['dom:s']
+    settings: {model: 3d}
+    bcs:
+      - {id: along, type: periodic, select: ['bnd:si.left', 'bnd:si.right', 'bnd:ln.left', 'bnd:ln.right', 'bnd:rail_a.left', 'bnd:rail_a.right', 'bnd:rail_b.left', 'bnd:rail_b.right', 'bnd:fin_r.right', 'bnd:fin_l.left']}
+  - id: es
+    type: electrostatics
+    select: ['dom:ln', 'dom:si']
+    bcs:
+      - {id: gnd, type: ground, select: ['bnd:comb_a.al.bottom']}
+      - {id: sig, type: terminal, select: ['bnd:comb_b.al.bottom'], settings: {V: 1 V}}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [0 deg, -90 deg, -90 deg]}}
+mesh:
+  size: {hmax: h, grading: 0.5}
+  refine:
+    - {select: ['dom:comb_a', 'dom:comb_b'], h: h_al}
+studies:
+  - {id: modes, type: eigen, physics: [solid, es], settings: {nModes: 6, shift: 5.6 GHz}}
+  - {id: driven, type: frequency, physics: [solid, es], settings: {values: [5.4 GHz, 5.54 GHz, 5.57 GHz, 5.58 GHz, 5.585 GHz, 5.59 GHz, 5.595 GHz, 5.6 GHz, 5.625 GHz, 5.65 GHz, 5.7 GHz, 5.76 GHz, 5.8 GHz, 5.86 GHz]}}
+results:
+  datasets:
+    - {id: sol, type: solution, data: modes}
+    - {id: sol_f, type: solution, data: driven}
+    - {id: row, type: array, label: three periods, data: sol, copies: [3]}
+    - {id: row_f, type: array, label: three periods when driven, data: sol_f, copies: [3]}
+  evaluations:
+    - id: ev_Y
+      data: sol_f
+      steps: all
+      items:
+        - {id: G, type: global, expr: solid.Y_sig_abs*cos(solid.Y_sig_phase), unit: uS, label: conductance of one period}
+        - {id: Y, type: global, expr: solid.Y_sig_abs, unit: uS, label: magnitude of the admittance of one period}
+  tables:
+    - {id: tbl_Y, from: ev_Y}
+  plots:
+    - id: wave
+      type: plot3d
+      label: Wave that the fingers drive, three periods
+      data: row
+      steps: 1
+      items:
+        - {id: wave_s, type: surface, expr: sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2), unit: nm}
+        - {id: wave_d, type: deformation, expr: solid.u, scale: auto}
+    - id: volt
+      type: plot3d
+      label: Electric potential of this wave
+      data: row
+      steps: 1
+      view: {hide: ['dom:comb_a', 'dom:comb_b']}
+      items:
+        - {id: volt_s, type: surface, expr: es.V, unit: V}
+        - {id: volt_d, type: deformation, expr: solid.u, scale: auto}
+    - id: cond
+      type: plot1d
+      label: Admittance of one period over the frequency
+      items: [{id: c, type: tablegraph, table: tbl_Y}]
+    - id: driven_u
+      type: plot3d
+      label: Motion at 1 V, three periods
+      data: row_f
+      steps: {values: [5.59], unit: GHz}
+      items:
+        - {id: driven_u_s, type: surface, expr: solid.normu, unit: nm}
+        - {id: driven_u_d, type: deformation, expr: solid.u_im, scale: auto}
+provenance:
+  values:
+    params.a: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_si: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_ln: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_si: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_ln: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.t_al: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_f: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.l_f: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.w_r: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.y_r: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.y_f: {basis: user, date: '2026-12-28', note: 'design value of the author'}
+    params.eta: {basis: user, date: '2026-12-28', note: 'example value, not measured: it makes the peak finite'}
+    params.h: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    params.h_al: {basis: user, date: '2026-12-28', note: 'modelling choice; mesh study at the head of this file'}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, y along the row of fingers, z along the fingers'}
+    materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
+    materials.Si.ref: {basis: derived, source: 'materials/silicon.yaml: E 162.58 GPa and nu 0.2231, average over all directions of the stiffness measured by Hall 1967; rho 2329 kg/m^3 (Hall 1967)', date: '2026-12-28'}
+    materials.Si.T: {basis: user, date: '2026-12-28', note: 'room temperature'}
+    materials.Al.ref: {basis: handbook, source: 'materials/aluminum.yaml: rho, E, nu', date: '2026-12-28'}
+assumptions:
+  - {text: "The lower faces of the metal are ideal electrodes; the field in the air is left out, which moves the wave of the fingers by 0.05 percent", paths: [physics.es]}
+  - {text: "Endless row of equal periods that all move alike", paths: [physics.solid.bcs.along]}
+  - {text: "Silicon with the same stiffness in all directions, the average of the crystal, and as an insulator", paths: [materials.Si]}
+missing:
+  - {what: "measured loss of the crystal, the silicon and the metal (eta is an example value)", needed_for: [solution]}

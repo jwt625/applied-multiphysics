@@ -1,0 +1,70 @@
+# Room acoustics, box modes. Eval gate AC-02: rigid box 1.0 x 0.8 x 0.6 m, c 343 m/s;
+# lowest modes 171.500, 214.375, 274.534, 285.833 Hz from f = (c/2) sqrt((l/Lx)^2 + (m/Ly)^2 + (n/Lz)^2).
+# The driven-room variant is not defined yet (see missing).
+schema: amp-spec/0
+id: box-acoustics
+title: Room acoustics, box modes
+description: Standing-wave modes of a rigid rectangular room.
+params:
+  Lx: {value: 1.0, unit: m, range: [0.4, 2], description: "length of the room, along x"}
+  Ly: {value: 0.8, unit: m, range: [0.4, 2], description: "depth of the room, along y"}
+  Lz: {value: 0.6, unit: m, range: [0.4, 2], description: "height of the room, along z"}
+geometry:
+  dim: 3
+  features:
+    - {id: room, type: box, settings: {size: ["Lx", "Ly", "Lz"], center: ["Lx/2", "Ly/2", "Lz/2"]}}
+materials:
+  - {id: air, override: {c: {value: 343, unit: m/s}, rho: {value: 1.2, unit: kg/m^3}}, select: ["dom:room"]}
+physics:
+  - id: ac
+    type: acoustics
+    select: ["dom:room"]
+    bcs:
+      - id: walls
+        type: sound-hard
+        label: "All six walls"
+        select: ["bnd:room.xmin", "bnd:room.xmax", "bnd:room.ymin", "bnd:room.ymax", "bnd:room.zmin", "bnd:room.zmax"]
+mesh:
+  size: {hmax: "min(Lx, Ly, Lz)/3"}
+studies:
+  - {id: eig, type: eigen, physics: [ac], settings: {nModes: 11}}
+results:
+  datasets:
+    - {id: sol_eig, type: solution, data: eig}
+  evaluations:
+    - id: ev_eig
+      data: sol_eig
+      items:
+        - {id: f_mode1, type: global, expr: ac.f_1, unit: Hz, label: "first mode of the room (solver index 1; index 0 is the f = 0 constant-pressure mode)"}
+        - {id: f_mode2, type: global, expr: ac.f_2, unit: Hz}
+        - {id: f_mode3, type: global, expr: ac.f_3, unit: Hz}
+        - {id: f_mode4, type: global, expr: ac.f_4, unit: Hz}
+        - {id: f_mode5, type: global, expr: ac.f_5, unit: Hz}
+        - {id: f_mode6, type: global, expr: ac.f_6, unit: Hz}
+        - {id: f_mode7, type: global, expr: ac.f_7, unit: Hz}
+        - {id: f_mode8, type: global, expr: ac.f_8, unit: Hz}
+        - {id: f_mode9, type: global, expr: ac.f_9, unit: Hz}
+        - {id: f_mode10, type: global, expr: ac.f_10, unit: Hz}
+  tables:
+    - {id: tbl_eig, from: ev_eig}
+  plots:
+    - id: p_mode
+      type: plot3d
+      data: sol_eig
+      steps: 1
+      items:
+        - {id: p_mode_surf, type: surface, expr: ac.p, unit: Pa}
+provenance:
+  values:
+    params.Lx: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/AC-02.yaml)", date: 2026-11-06}
+    params.Ly: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/AC-02.yaml)", date: 2026-11-06}
+    params.Lz: {basis: benchmark, source: "synthetic eval case input (eval/cases/a/AC-02.yaml)", date: 2026-11-06}
+    materials.air.override.c: {basis: benchmark, source: "eval/cases/a/AC-02.yaml materials.air.c (synthetic case input)", date: 2026-11-06}
+    materials.air.override.rho: {basis: benchmark, source: "eval/cases/a/AC-02.yaml materials.air.rho (synthetic case input; does not enter the eigenfrequencies)", date: 2026-11-06}
+    studies.eig.settings.nModes: {basis: user, date: 2026-11-06, note: "the ten compared modes plus the zero-frequency constant-pressure mode of an all-rigid room"}
+    mesh.size.hmax: {basis: user, date: 2026-11-06, note: "modelling choice, to be set by the convergence study"}
+assumptions:
+  - {text: "Box corner at the origin; position does not affect the eigenfrequencies", paths: [geometry.features.room]}
+missing:
+  - {what: "driven-room variant (source position, strength, frequency range): not defined", needed_for: [solution]}
+# eval: [AC-02]   (paired eval cases; amp-spec/0 has no field for this yet)

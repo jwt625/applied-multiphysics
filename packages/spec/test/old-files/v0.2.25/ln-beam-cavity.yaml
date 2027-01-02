@@ -1,0 +1,173 @@
+# Seven cells of a hanging lithium niobate beam. The middle cells are shorter, so light and vibrations stay there. Half the beam is solved.
+# Mesh of this file: 86 894 unknowns for light, 31 138 for the vibrations. Errors below: own runs of 2026-12-28.
+# Confined light, 190.07 THz: the same within 0.01 % with 168 086 unknowns (smaller cells, 10 pieces per period on the outline, 3 layers).
+# Larger box of 1.5 um and 1.2 um: 189.66 THz, 0.2 % lower. Two more cells of 0.6 um at the ends: 191.51 THz, 0.8 % higher.
+# Share of its electric energy (estimated with one mean permittivity) per ring of cells from the middle: 25, 39, 22 and 14 %; 59 % is in the crystal.
+# Confined vibration, 2.772 GHz: 1.8 % too high against 67 209 unknowns (2.723 GHz; 14 pieces per period, 4 layers). That value still falls
+# a little with more layers. Larger box: 0.2 % higher. Two more cells at the ends: 2.775 GHz. Share of the motion per ring: 48, 48, 4 and 0 %.
+# The other waves near these two belong to the box or run along the whole beam; they move with the box and the number of cells.
+schema: amp-spec/0
+id: ln-beam-cavity
+title: Lithium niobate beam with a cavity for light and vibrations
+description: "Seven cells of a freely hanging lithium niobate beam of 250 nm with holes and wavy sides. The cells are 0.6 um long at the ends and get shorter to 0.5 um in the middle. The outer cells act as mirrors, so one wave of light at 190 THz stays near the middle, with its field across the beam, and one vibration at 2.77 GHz stays within the three middle cells. The beam looks the same after half a turn about its middle, also its crystal. So only half of it is solved, once for waves that repeat after the turn and once for waves that change sign; the pictures show the whole beam. This light repeats and this vibration changes sign, so the vibration does not shift the light to first order. Set m_motion to 0 and the search frequency to look for vibrations that can."
+params:
+  a_0: {value: 0.5, unit: um, description: period of the middle cell}
+  a_1: {value: 0.55, unit: um, description: period of the two cells beside it}
+  a_2: {value: 0.6, unit: um, description: period of the next two cells}
+  a_3: {value: 0.6, unit: um, description: period of the two outer cells}
+  x_end: {value: a_0/2 + a_1 + a_2 + a_3, description: half the length of the beam}
+  w: {value: 1, unit: um, description: mean width of the beam at the upper face}
+  wave: {value: 0.1, unit: um, description: height of the waves on each side}
+  hx: {value: 0.38, unit: um, description: holes along the beam at the upper face}
+  hy: {value: 0.8, unit: um, description: holes across the beam at the upper face}
+  t_LN: {value: 0.25, unit: um, description: film thickness}
+  tilt: {value: 12, unit: deg, description: angle of all etched walls from the vertical}
+  y_air: {value: 1.2, unit: um, description: metal wall from the middle of the beam}
+  z_air: {value: 0.8, unit: um, description: air above and below the film}
+  m_light: {value: 0, unit: '1', description: 'light: 0 = repeats after half a turn about the middle, 1 = changes sign'}
+  m_motion: {value: 1, unit: '1', description: 'vibrations: 0 = repeat after half a turn about the middle, 1 = change sign'}
+  f_s: {value: 190, unit: THz, description: search frequency for light}
+  f_m: {value: 2.78, unit: GHz, description: search frequency for the vibrations}
+  h_LN: {value: 0.25, unit: um, description: largest mesh element in the beam}
+  h_air: {value: 0.6, unit: um, description: largest mesh element in the air}
+geometry:
+  dim: 3
+  features:
+    - {id: cell, type: polygon, settings: {points: [[-x_end, 0 um], [0 um, 0 um], [x_end, 0 um], [x_end, y_air], [-x_end, y_air]]}}
+    - id: out
+      type: polygon
+      settings:
+        points:
+          [['-x_end', '0 um'], ['x_end', '0 um'], ['x_end', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['a_0/2 + a_1 + a_2 + a_3/2 + a_3*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['a_0/2 + a_1 + a_2 + a_3/2 + a_3*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['a_0/2 + a_1 + a_2 + a_3/2 + a_3*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['a_0/2 + a_1 + a_2 + a_3/2 + a_3*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['a_0/2 + a_1 + a_2 + a_3/2 + a_3*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['a_0/2 + a_1 + a_2/2 + a_2*(6/6 - 0.5)', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['a_0/2 + a_1 + a_2/2 + a_2*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['a_0/2 + a_1 + a_2/2 + a_2*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['a_0/2 + a_1 + a_2/2 + a_2*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['a_0/2 + a_1 + a_2/2 + a_2*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['a_0/2 + a_1 + a_2/2 + a_2*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['a_0/2 + a_1/2 + a_1*(6/6 - 0.5)', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['a_0/2 + a_1/2 + a_1*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['a_0/2 + a_1/2 + a_1*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['a_0/2 + a_1/2 + a_1*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['a_0/2 + a_1/2 + a_1*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['a_0/2 + a_1/2 + a_1*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['a_0*(6/6 - 0.5)', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['a_0*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['a_0*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['a_0*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['a_0*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['a_0*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['-(a_0/2 + a_1/2) + a_1*(6/6 - 0.5)', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['-(a_0/2 + a_1/2) + a_1*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['-(a_0/2 + a_1/2) + a_1*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['-(a_0/2 + a_1/2) + a_1*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['-(a_0/2 + a_1/2) + a_1*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['-(a_0/2 + a_1/2) + a_1*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['-(a_0/2 + a_1 + a_2/2) + a_2*(6/6 - 0.5)', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['-(a_0/2 + a_1 + a_2/2) + a_2*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['-(a_0/2 + a_1 + a_2/2) + a_2*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['-(a_0/2 + a_1 + a_2/2) + a_2*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['-(a_0/2 + a_1 + a_2/2) + a_2*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['-(a_0/2 + a_1 + a_2/2) + a_2*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['-(a_0/2 + a_1 + a_2 + a_3/2) + a_3*(6/6 - 0.5)', 'w/2 - wave*cos(2*pi*6/6)'],
+           ['-(a_0/2 + a_1 + a_2 + a_3/2) + a_3*(5/6 - 0.5)', 'w/2 - wave*cos(2*pi*5/6)'], ['-(a_0/2 + a_1 + a_2 + a_3/2) + a_3*(4/6 - 0.5)', 'w/2 - wave*cos(2*pi*4/6)'], ['-(a_0/2 + a_1 + a_2 + a_3/2) + a_3*(3/6 - 0.5)', 'w/2 - wave*cos(2*pi*3/6)'],
+           ['-(a_0/2 + a_1 + a_2 + a_3/2) + a_3*(2/6 - 0.5)', 'w/2 - wave*cos(2*pi*2/6)'], ['-(a_0/2 + a_1 + a_2 + a_3/2) + a_3*(1/6 - 0.5)', 'w/2 - wave*cos(2*pi*1/6)'], ['-x_end', 'w/2 - wave*cos(2*pi*0/6)']]
+    - {id: h_l3, type: ellipse, settings: {center: [-(a_0/2 + a_1 + a_2 + a_3/2), 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: h_l2, type: ellipse, settings: {center: [-(a_0/2 + a_1 + a_2/2), 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: h_l1, type: ellipse, settings: {center: [-(a_0/2 + a_1/2), 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: h_0, type: ellipse, settings: {center: [0 um, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: h_r1, type: ellipse, settings: {center: [a_0/2 + a_1/2, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: h_r2, type: ellipse, settings: {center: [a_0/2 + a_1 + a_2/2, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: h_r3, type: ellipse, settings: {center: [a_0/2 + a_1 + a_2 + a_3/2, 0 um], semiAxes: [hx/2, hy/2]}}
+    - {id: beam, type: difference, settings: {base: out, tools: [h_l3, h_l2, h_l1, h_0, h_r1, h_r2, h_r3]}}
+    - {id: gap, type: difference, settings: {base: cell, tools: [beam], keepTools: true}}
+    - id: s
+      type: extrude
+      settings:
+        z0: -t_LN/2 - z_air
+        layers:
+          - {id: below_2, thickness: 0.7*z_air, sketch: [cell], nz: 1}
+          - {id: below_1, thickness: 0.3*z_air, sketch: [cell], nz: 1}
+          - id: ln
+            thickness: t_LN
+            sketch: [beam, gap]
+            nz: 2
+            slopes:
+              - {of: beam, angle: tilt, walls: ['bnd:h_l3.edge', 'bnd:h_l2.edge', 'bnd:h_l1.edge', 'bnd:h_0.edge', 'bnd:h_r1.edge', 'bnd:h_r2.edge', 'bnd:h_r3.edge', 'bnd:out.e2', 'bnd:out.e3', 'bnd:out.e4', 'bnd:out.e5', 'bnd:out.e6', 'bnd:out.e7', 'bnd:out.e8', 'bnd:out.e9', 'bnd:out.e10', 'bnd:out.e11', 'bnd:out.e12', 'bnd:out.e13', 'bnd:out.e14', 'bnd:out.e15', 'bnd:out.e16', 'bnd:out.e17', 'bnd:out.e18', 'bnd:out.e19', 'bnd:out.e20', 'bnd:out.e21', 'bnd:out.e22', 'bnd:out.e23', 'bnd:out.e24', 'bnd:out.e25', 'bnd:out.e26', 'bnd:out.e27', 'bnd:out.e28', 'bnd:out.e29', 'bnd:out.e30', 'bnd:out.e31', 'bnd:out.e32', 'bnd:out.e33', 'bnd:out.e34', 'bnd:out.e35', 'bnd:out.e36', 'bnd:out.e37', 'bnd:out.e38', 'bnd:out.e39', 'bnd:out.e40', 'bnd:out.e41', 'bnd:out.e42', 'bnd:out.e43']}
+          - {id: above_1, thickness: 0.3*z_air, sketch: [cell], nz: 1}
+          - {id: above_2, thickness: 0.7*z_air, sketch: [cell], nz: 1}
+materials:
+  - {id: LN, ref: materials/linbo3-congruent, T: {value: 300, unit: K}, override: {mu_r: 1}, select: ['dom:beam']}
+  - {id: air, override: {eps_r: 1, mu_r: 1}, select: ['dom:gap', 'dom:cell']}
+physics:
+  - id: em
+    type: emw
+    select: ['dom:s']
+    settings: {crystals: [{material: LN, x: [0, -1, -1], z: [1, 0, 0]}]}
+    bcs:
+      - {id: turn, type: periodic, select: ['bnd:cell.e0', 'bnd:cell.e1', 'bnd:out.e0'], settings: {m: m_light}}
+      - {id: box, type: pec, select: ['bnd:cell.e2', 'bnd:cell.e3', 'bnd:cell.e4', 'bnd:out.e1', 'bnd:out.e44', 'bnd:s.top', 'bnd:s.bottom']}
+  - id: solid
+    type: elastic
+    select: ['dom:beam']
+    settings: {model: 3d}
+    bcs:
+      - {id: turn_u, type: periodic, select: ['bnd:cell.e0', 'bnd:cell.e1', 'bnd:out.e0'], settings: {m: m_motion}}
+      - {id: ends, type: fixed, select: ['bnd:cell.e2', 'bnd:cell.e4', 'bnd:out.e1', 'bnd:out.e44']}
+  - id: es
+    type: electrostatics
+    select: ['dom:beam', 'dom:gap', 'dom:cell']
+    bcs:
+      - {id: ground, type: ground, select: ['bnd:cell.e2', 'bnd:cell.e3', 'bnd:cell.e4', 'bnd:out.e1', 'bnd:out.e44', 'bnd:s.top', 'bnd:s.bottom']}
+couplings:
+  - {id: pz, type: piezoelectric, from: solid, to: es, settings: {euler: [-45 deg, 90 deg, 90 deg]}}
+mesh:
+  size: {hmax: h_air, grading: 0.6}
+  refine:
+    - {select: ['dom:beam'], h: h_LN}
+studies:
+  - {id: light, type: eigen, physics: [em], settings: {nModes: 4, shift: f_s}}
+  - {id: motion, type: eigen, physics: [solid, es], settings: {nModes: 6, shift: f_m}}
+results:
+  datasets:
+    - {id: light_half, type: solution, data: light}
+    - {id: motion_half, type: solution, data: motion}
+    - {id: light_all, type: array, label: whole beam with light, data: light_half, copies: [2]}
+    - {id: motion_all, type: array, label: whole beam in motion, data: motion_half, copies: [2]}
+    - {id: middle, type: cutline, label: along the middle of the beam, data: light_half, from: [-x_end, 0 um, 0 um], to: [x_end, 0 um, 0 um], n: 421}
+  plots:
+    - id: light_confined
+      type: plot3d
+      label: Light held in the middle of the beam
+      data: light_all
+      steps: 2
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items: [{id: e1, type: surface, expr: em.E_re.y, unit: V/m, colormap: balance}]
+    - id: motion_confined
+      type: plot3d
+      label: Vibration held in the middle of the beam
+      data: motion_all
+      steps: 4
+      view: {hide: ['dom:gap', 'dom:cell']}
+      items:
+        - {id: s1, type: surface, expr: "sqrt(solid.u.x^2 + solid.u.y^2 + solid.u.z^2)", label: motion, unit: nm}
+        - {id: d1, type: deformation, expr: solid.u, scale: auto}
+    - id: light_line
+      type: plot1d
+      label: Light along the middle of the beam
+      items: [{id: l1, type: linegraph, data: middle, x: x, expr: em.normE, unit: V/m, steps: 2}]
+provenance:
+  values:
+    params.a_0: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.a_1: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.a_2: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.a_3: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.w: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.wave: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.hx: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.hy: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.t_LN: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.tilt: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.y_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.z_air: {basis: user, date: '2026-12-28', note: 'modelling choice'}
+    params.m_light: {basis: user, date: '2026-12-28', note: 'the class of the confined light'}
+    params.m_motion: {basis: user, date: '2026-12-28', note: 'the class of the confined vibration'}
+    params.f_s: {basis: user, date: '2026-12-28', note: 'only waves near it are searched, and the index is read there'}
+    params.f_m: {basis: user, date: '2026-12-28', note: 'only vibrations near it are searched'}
+    params.h_LN: {basis: user, date: '2026-12-28', note: 'mesh choice; mesh study at the head of this file'}
+    params.h_air: {basis: user, date: '2026-12-28', note: 'mesh choice; mesh study at the head of this file'}
+    physics.em.settings.crystals: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, z in the film at 45 degrees to the beam; the same as couplings.pz'}
+    couplings.pz.settings.euler: {basis: user, date: '2026-12-28', note: 'crystal x normal to the film, z in the film at 45 degrees to the beam'}
+    materials.LN.ref: {basis: measured, source: 'materials/linbo3-congruent.yaml: n (Zelmon 1997 fits), C and e_piezo (Ogi 2002 Table III, column Present, one set), eps_r clamped (Weis-Gaylord 1985 Table 1), rho (Weis-Gaylord p.194)', date: '2026-12-28'}
+    materials.LN.T: {basis: user, date: '2026-12-28', note: 'room temperature'}
+    materials.LN.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: lithium niobate is not magnetic'}
+    materials.air.override.eps_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum (materials/air.yaml eps_r is N/A)'}
+    materials.air.override.mu_r: {basis: user, date: '2026-12-28', note: 'assumption: air as vacuum'}
+assumptions:
+  - {text: "Mesh error: light within 0.1 percent; the vibration about 2 percent too high", paths: [mesh]}
+  - {text: "Seven cells hold the light only in part: two more cells move it by 0.8 percent and the vibration by 0.1 percent", paths: [geometry]}
+  - {text: "Metal box around the air. It holds waves of its own near the confined light; a larger box moves the confined light by 0.2 percent", paths: [physics.em.bcs.box]}
+  - {text: "Ends of the beam are clamped, and the metal box is grounded", paths: [physics.solid.bcs.ends, physics.es.bcs.ground]}
+  - {text: "No loss: a life time of the light or of the vibration is not calculated", paths: [physics]}
+  - {text: "The air carries the electric field and no sound", paths: [physics.solid]}

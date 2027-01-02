@@ -1,0 +1,134 @@
+schema: amp-spec/0
+id: bow-tie-antenna
+title: Bow-tie antenna fed by a pair of strips
+description: Two sectors of 60 degrees on opposite faces of a gap of 2 mm, fed from the side by a pair of strips. Rounded corners lead from the strips into the sectors. Reflection from 0.5 to 1.5 GHz and the realized gain in all directions.
+params:
+  f0: {value: 1 GHz, description: frequency of the single run}
+  r_a: {value: 80 mm, description: radius of the sectors and length of the strips}
+  t_g: {value: 2 mm, description: gap between the two faces}
+  w1: {value: 2 mm, description: width of the upper strip}
+  w2: {value: 6 mm, description: width of the lower strip}
+  d_xy: {value: 150 mm, description: open space beside the antenna}
+  d_z: {value: 150 mm, description: open space above and below the antenna}
+  h_a: {value: 18 mm, description: cell size at the sectors}
+  t_n: {value: 1.5 mm, description: height of the first cells above and below}
+  h_m: {value: 4 mm, description: cell size at the strips and the port}
+geometry:
+  dim: 3
+  features:
+    - {id: inner, type: circle, settings: {center: [0 mm, 0 mm], radius: "r_a + d_xy"}}
+    - {id: disk, type: circle, settings: {center: [0 mm, 0 mm], radius: r_a}}
+    - {id: tri1, type: polygon, settings: {points: [["0 mm", "0 mm"], ["-0.69282*r_a", "1.2*r_a"], ["0.69282*r_a", "1.2*r_a"]]}}
+    - {id: tri2, type: polygon, settings: {points: [["0 mm", "0 mm"], ["-0.69282*r_a", "-1.2*r_a"], ["0.69282*r_a", "-1.2*r_a"]]}}
+    - {id: arm1, type: intersection, settings: {inputs: [disk, tri1]}}
+    - {id: arm2, type: intersection, settings: {inputs: [disk, tri2]}}
+    - {id: wedge1, type: polygon, settings: {points: [["0 mm", "0 mm"], ["0.5*r_a", "0 mm"], ["0.5*r_a", "0.288675*r_a"], ["0.25*r_a", "0.433013*r_a"]]}}
+    - {id: round1, type: circle, settings: {center: ["0.5*r_a", "0.288675*r_a"], radius: "0.2893*r_a"}}
+    - {id: corner1, type: difference, settings: {base: wedge1, tools: [round1]}}
+    - {id: wedge2, type: polygon, settings: {points: [["0 mm", "0 mm"], ["0.5*r_a", "0 mm"], ["0.5*r_a", "-0.288675*r_a"], ["0.25*r_a", "-0.433013*r_a"]]}}
+    - {id: round2, type: circle, settings: {center: ["0.5*r_a", "-0.288675*r_a"], radius: "0.2893*r_a"}}
+    - {id: corner2, type: difference, settings: {base: wedge2, tools: [round2]}}
+    - {id: strip1, type: rect, settings: {size: [r_a, w1], center: ["r_a/2", 0 mm]}}
+    - {id: strip2, type: rect, settings: {size: [r_a, w2], center: ["r_a/2", 0 mm]}}
+    - {id: upper, type: union, settings: {inputs: [arm1, corner1, strip1]}}
+    - {id: lower, type: union, settings: {inputs: [arm2, corner2, strip2]}}
+    - {id: above, type: difference, settings: {base: inner, tools: [upper], keepTools: true}}
+    - {id: below, type: difference, settings: {base: inner, tools: [lower], keepTools: true}}
+    - {id: feed0, type: rect, settings: {size: [4 mm, w2], center: ["r_a - 2[mm]", 0 mm]}}
+    - {id: gap0, type: difference, settings: {base: inner, tools: [feed0], keepTools: true}}
+    - id: st
+      type: extrude
+      settings:
+        z0: "-t_g/2 - d_z"
+        layers:
+          - {id: under4, thickness: "d_z - 21*t_n", sketch: [inner], nz: 1}
+          - {id: under3, thickness: "16*t_n", sketch: [inner], nz: 1}
+          - {id: under2, thickness: "4*t_n", sketch: [inner], nz: 1}
+          - {id: under, thickness: t_n, sketch: [below], nz: 1}
+          - {id: g0, thickness: "t_g/2", sketch: [gap0], nz: 1}
+          - {id: g1, thickness: "t_g/2", sketch: [gap0], nz: 1}
+          - {id: over, thickness: t_n, sketch: [above], nz: 1}
+          - {id: over2, thickness: "4*t_n", sketch: [inner], nz: 1}
+          - {id: over3, thickness: "16*t_n", sketch: [inner], nz: 1}
+          - {id: over4, thickness: "d_z - 21*t_n", sketch: [inner], nz: 1}
+materials:
+  - {id: vacuum, select: ["dom:st"], override: {eps_r: {value: 1, unit: "1"}}}
+physics:
+  - {id: em, type: emw, select: ["dom:st"], bcs: [
+      {id: metal, type: pec, select: ["bnd:upper.over.bottom", "bnd:lower.under.top"]},
+      {id: feed, type: port, select: ["bnd:feed0.right.g0", "bnd:feed0.right.g1"], settings: {mode: lumped, direction: z, Z0: 50 ohm, outline: [[r_a, "-w2/2", "-t_g/2"], [r_a, "w2/2", "-t_g/2"], [r_a, "w1/2", "t_g/2"], [r_a, "-w1/2", "t_g/2"]]}},
+      {id: open, type: scattering, select: ["bnd:inner.under4.bottom", "bnd:inner.over4.top", "bnd:inner.edge"]}]}
+mesh: {size: {hmax: 80 mm, grading: 0.95}, refine: [{select: ["dom:upper", "dom:lower"], h: h_a}, {select: ["bnd:strip1.bottom", "bnd:strip1.top", "bnd:strip2.bottom", "bnd:strip2.top"], h: h_m}, {select: ["dom:feed0"], h: 2 mm}]}
+studies:
+  - {id: s, type: frequency, label: "one frequency", physics: [em], settings: {values: ["f0"]}}
+  - {id: spectrum, type: parametric, label: "11 frequencies, 4 to 5 min", physics: [em], settings: {study: s, sweep: [{param: f0, range: {start: 0.5 GHz, stop: 1.5 GHz, n: 11}}]}}
+views:
+  geometry: {camera: {from: iso, zoom: 2.2}, base: none, show: ["bnd:upper.over.bottom", "bnd:lower.under.top", "bnd:feed0.right.g0", "bnd:feed0.right.g1"]}
+  mesh: {elements: {where: "fz < 0.5"}, color: quality}
+results:
+  datasets:
+    - {id: sol_s, type: solution, data: s}
+    - {id: sol_f, type: solution, data: spectrum}
+  evaluations:
+    - id: ev_s
+      data: sol_s
+      items:
+        - {id: refl, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Rin, type: global, expr: em.Zin_1_re, unit: ohm, label: "input resistance"}
+        - {id: Xin, type: global, expr: em.Zin_1_im, unit: ohm, label: "input reactance"}
+        - {id: D, type: global, expr: em.D_max_dBi, unit: dB, label: "largest directivity (dBi)"}
+        - {id: Gr, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_f
+      data: sol_f
+      items:
+        - {id: refl_f, type: global, expr: em.S11_dB, unit: dB, label: "reflection"}
+        - {id: Gr_f, type: global, expr: em.Gr_max_dBi, unit: dB, label: "largest realized gain (dBi)"}
+    - id: ev_z
+      data: sol_f
+      items:
+        - {id: R_f, type: global, expr: em.Zin_1_re, unit: ohm, label: "input resistance"}
+        - {id: X_f, type: global, expr: em.Zin_1_im, unit: ohm, label: "input reactance"}
+  tables:
+    - {id: tbl_s, from: ev_s}
+    - {id: tbl_f, from: ev_f}
+    - {id: tbl_z, from: ev_z}
+  plots:
+    - id: pattern
+      label: Realized gain
+      type: plot1d
+      data: sol_s
+      items:
+        - {id: Gr_dir, type: farfield, quantity: realizedGain}
+    - id: field
+      label: Electric field between the faces
+      type: plot3d
+      data: sol_s
+      items:
+        - {id: E_mid, type: slice, expr: em.normE, unit: V/m, normal: z, at: [0 mm], range: {rule: manual, min: 0 V/m, max: 300 V/m}}
+    - id: reflection
+      label: Reflection and realized gain
+      type: plot1d
+      items:
+        - {id: S_f, type: tablegraph, table: tbl_f}
+    - id: impedance
+      label: Input impedance
+      type: plot1d
+      items:
+        - {id: Z_f, type: tablegraph, table: tbl_z}
+provenance:
+  values:
+    params.f0: {basis: user, date: 2026-12-27, note: "modelling input"}
+    params.r_a: {basis: user, date: 2026-12-27, note: "design"}
+    params.t_g: {basis: user, date: 2026-12-27, note: "design"}
+    params.w1: {basis: user, date: 2026-12-27, note: "design"}
+    params.w2: {basis: user, date: 2026-12-27, note: "design"}
+    params.d_xy: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.d_z: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_a: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.t_n: {basis: user, date: 2026-12-27, note: "modelling choice"}
+    params.h_m: {basis: user, date: 2026-12-27, note: "modelling choice"}
+assumptions:
+  - {text: "All metal is a perfect conductor without thickness, in empty space", paths: [physics.em.bcs]}
+  - {text: "The feed is an even resistive sheet across the gap at the end of the strips; its sides slope straight from the 6 mm of the lower to the 2 mm of the upper strip. The current in it is not even, so it also takes up power that no wave carries (about half of the power sent in at 0.5 GHz, 3 % at 1.5 GHz); the realized gain counts this as a loss", paths: [physics.em.bcs]}
+  - {text: "Error, sum of the changes under refinements of this model itself, not a distance to an outside result: 0.12, 0.08, 0.08, 0.08 and 0.06 in the complex reflection at 0.5, 0.8, 0.9, 1 and 1.5 GHz; in the realized gain 0.5 dB, at 1.5 GHz 1.3 dB. Of that, 210 instead of 150 mm of open space gives 0.05, 0.03, 0.03, 0.02 and 0.02 and up to 0.4 dB, at 1.5 GHz 0.8 dB; the rest are finer cells, each direction alone, partly found with less open space or coarser cells elsewhere. All directions refined together need more memory than available. The power in the far field reads up to 8 % above the power through the open boundary between 0.5 and 0.9 GHz and up to 7 % below it from 1 GHz on, which is up to 0.3 dB in the gain", paths: [mesh]}
+missing: []
