@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Own models as files and as links. A file is the YAML text of the model as it stands, comments included; a link holds
 // the whole text after the "#", which a browser does not send to the server.
-import { parseYaml, SCHEMA_ID } from '@amp/spec';
+import { convertData, FormatError, formatOf, parseYaml, tooNew } from '@amp/spec';
 import { parseStrict } from '@amp/spec/yaml-edit';
 
 /** Largest file that is opened, characters. The largest model of the library has about 60,000. */
@@ -12,9 +12,11 @@ export function notAModel(text: string): string {
 	if (text.length > FILE_MAX) return 'the file is too large for a model';
 	const y = parseYaml(text), i = y.issues[0];
 	if (i) return `line ${i.line ?? 'N/A'}: ${i.message}`;
-	const d = y.data as Record<string, unknown> | null;
-	if (!d || typeof d !== 'object' || Array.isArray(d) || typeof d.schema !== 'string') return 'this is not a model file of this site';
-	if (d.schema !== SCHEMA_ID) return /^amp-spec\//.test(d.schema) ? `the file has the model format ${d.schema}, this version of the site reads ${SCHEMA_ID}` : 'this is not a model file of this site';
+	const from = formatOf(y.data);
+	if (from === null) return 'this is not a model file of this site';
+	const newer = tooNew(from);
+	if (newer) return newer;
+	try { convertData(y.data); } catch (e) { if (e instanceof FormatError) return e.message; throw e; }
 	try { parseStrict(text); } catch (e) { return (e as Error).message; }
 	return '';
 }

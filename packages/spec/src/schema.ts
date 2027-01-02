@@ -13,8 +13,7 @@ import { units, expressionRefs, FIELD_SYMBOLS, type ScopeValue, type Dim } from 
 import type { Registry, Registration, RegKind, SpaceDim } from './registry.ts';
 import { buildResultsSchema } from './results.ts';
 import { viewsSchema } from './view.ts';
-
-export const SCHEMA_ID = 'amp-spec/0';
+import { KNOWN_FORMATS, SCHEMA_ID } from './format.ts';
 
 // ---- quantity scope (params resolved by the caller; parse is synchronous) ------------------------------------
 let activeScope: ReadonlyMap<string, ScopeValue> | null = null;
@@ -350,7 +349,7 @@ export const GENERIC_PARTS = {
 
 function specFromParts<P extends Parts>(p: P) {
   return z.strictObject({
-    schema: z.literal(SCHEMA_ID),
+    schema: z.enum(KNOWN_FORMATS as [string, ...string[]]),
     id: nodeId,
     title: freeText(200).min(1),
     description: freeText(20000).optional(),
@@ -514,7 +513,7 @@ export function specJsonSchema(reg: Registry): Record<string, unknown> {
     defs[k] = { $ref: `#/$defs/${base}`, ...rest };
   }
   Object.assign(defs, forms);
-  return { $id: 'urn:amp-spec:0', title: SCHEMA_ID, ...js };
+  return { $id: `urn:${SCHEMA_ID.replace('/', ':')}`, title: SCHEMA_ID, ...js };
 }
 
 // ---- schema lookup by path (audit S6 groundwork) ---------------------------------------------------------------

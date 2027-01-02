@@ -115,7 +115,7 @@ test('files and links: a model comes back byte for byte; what is not a model say
 	assert.equal(notAModel(t), '');
 	assert.match(notAModel('a: 1'), /not a model file/);
 	assert.match(notAModel('- [1'), /^line \d+/);
-	assert.match(notAModel(t.replace('amp-spec/0', 'amp-spec/7')), /amp-spec\/7.*amp-spec\/0/);
+	assert.match(notAModel(t.replace(/amp-spec\/\d/, 'amp-spec/7')), /newer version of the site/);
 	assert.equal(fileName('../a b'), 'a-b.yaml');
 });
 

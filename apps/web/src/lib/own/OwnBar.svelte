@@ -1,15 +1,17 @@
 <script lang="ts">
 	// SPDX-License-Identifier: GPL-3.0-or-later
 	// What the visitor must know about the saving of the open model, one line under the header: not saved, changed in
-	// another tab, went on as a copy, Undo starts anew.
+	// another tab, went on as a copy, Undo starts anew; and about the changes of a link that do not fit as they were made.
 	import Tool from '../ui/Tool.svelte';
 	import { own } from './store.svelte';
 	import { drafts } from './drafts.svelte';
-	let { ondownload }: { ondownload: () => void } = $props();
+	let { ondownload = () => {}, linkOnly = false }: { ondownload?: () => void; /** a page that keeps no models */ linkOnly?: boolean } = $props();
 	let read = $state('');
 	const msg = $derived.by((): { key: string; text: string; bad?: boolean; act?: 'reload' | 'file' | 'keep' | 'original' | 'bring' } | null => {
+		if (linkOnly) return drafts.link;
 		if (drafts.earlier === 'back') return { key: 'back', text: 'Your changes of this example from before the reload are in place.', act: 'original' };
 		if (drafts.earlier === 'offer') return { key: 'offer', text: 'You changed this example before in this tab. This is the original.', act: 'bring' };
+		if (drafts.link) return drafts.link;
 		if (!own.mine) return null;
 		const s = own.state;
 		if (s.state === 'full' || s.state === 'blocked') return { key: s.state, text: `Not saved. ${s.reason}`, bad: true, act: 'file' };
@@ -27,7 +29,7 @@
 	<div class="bar" class:bad={msg.bad} role={msg.bad ? 'alert' : 'status'}>
 		<span>{msg.text}</span>
 		{#if msg.act === 'reload'}<button type="button" onclick={() => own.showOther()}>Show the other state</button>{:else if msg.act === 'keep'}<button type="button" onclick={() => own.keepOpen()}>Keep it</button>{:else if msg.act === 'original'}<button type="button" onclick={() => drafts.original()}>Show the original</button>{:else if msg.act === 'bring'}<button type="button" onclick={() => drafts.bring()}>Bring the changes back</button>{:else if msg.act === 'file'}<button type="button" onclick={ondownload}>Download</button>{/if}
-		{#if !msg.bad && msg.act !== 'keep'}<Tool icon="close" name="Close" kind="bare" onclick={() => (read = msg!.key)} />{/if}
+		{#if (!msg.bad || msg === drafts.link) && msg.act !== 'keep'}<Tool icon="close" name="Close" kind="bare" onclick={() => (read = msg!.key)} />{/if}
 	</div>
 {/if}
 

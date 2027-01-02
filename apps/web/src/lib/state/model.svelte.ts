@@ -4,9 +4,10 @@
 // redo and revert append operations. Nothing else writes the text.
 // Actors are bound here, not taken from callers (audit S10): `apply` is always `user`; `applyAgent` binds
 // `agent:<session>` for the agent panel (L9) and requires a reason. The log is a true private field (#log).
-import { applyPatch, createOpLog, isValidActor, parseSpecText, parseYaml, replayJSONL, type OpLog, type OpMeta, type ParseResult, type Registry } from '@amp/spec';
+import { applyPatch, convertData, convertLog, convertText, createOpLog, formatOf, isValidActor, parseSpecText, parseYaml, replayJSONL, type OpLog, type OpMeta, type ParseResult, type Registry, tooNew } from '@amp/spec';
 import type { JsonPatchOp, Operation } from '@amp/spec/types';
-import { diffPatch, encodeShare } from './diff';
+import { diffPatch } from './diff';
+import { encodeLink, linkEdits } from './link';
 import { originsAfter } from './origins';
 
 /** steps of one gesture are one operation, also after a pause in the middle; the first step of the next one opens its own */
@@ -37,7 +38,9 @@ export class ModelState {
 		this.reg = reg;
 	}
 
-	static async open(id: string, text: string, reg: Registry): Promise<ModelState> {
+	/** A text of an earlier format is brought up to date here. Where it was read from, it stays as it is until something is saved. */
+	static async open(id: string, given: string, reg: Registry): Promise<ModelState> {
+		const { text } = convertText(given);
 		const m = new ModelState(id, text, reg);
 		m.#log = await createOpLog(text, { registry: reg });
 		m.originalData = m.#log.data;
@@ -46,11 +49,13 @@ export class ModelState {
 	}
 
 	/** A saved model with its operations. When they do not lead to its text by the rules of this version, the text is opened alone: Undo then starts here. */
-	static async reopen(id: string, text: string, log: string | undefined, reg: Registry): Promise<{ model: ModelState; undo: boolean }> {
-		const r = log ? await replayJSONL(log, { registry: reg }).catch(() => null) : null;
-		if (!r?.ok || !r.log || r.log.text !== text) return { model: await ModelState.open(id, text, reg), undo: false };
-		const start = r.log.genesis.text ?? text, m = new ModelState(id, start, reg);
-		m.#log = r.log;
+	static async reopen(id: string, given: string, log: string | undefined, reg: Registry): Promise<{ model: ModelState; undo: boolean }> {
+		const { text } = convertText(given), same = log && text === given ? await replayJSONL(log, { registry: reg }).catch(() => null) : null;
+		// written in an earlier format, or by a version whose check said something else about one of the steps
+		const ops = same?.ok ? same.log : log ? await convertLog(log, (t) => convertText(t).text, diffPatch, { registry: reg }).catch(() => null) : null;
+		if (!ops || ops.text !== text) return { model: await ModelState.open(id, text, reg), undo: false };
+		const start = ops.genesis.text ?? text, m = new ModelState(id, start, reg);
+		m.#log = ops;
 		m.originalData = parseYaml(start).data;
 		m.refresh();
 		return { model: m, undo: true };
@@ -228,9 +233,11 @@ export class ModelState {
 	async applyYaml(newText: string): Promise<{ op: Operation | null; error?: string; reformatted: boolean }> {
 		const y = parseYaml(newText);
 		if (!y.doc || y.issues.length) return { op: null, error: y.issues.map((i) => `${i.line ?? ''}:${i.col ?? ''} ${i.message}`).join('\n') || 'YAML does not parse', reformatted: false };
+		const newer = tooNew(formatOf(y.data) ?? 0);
+		if (newer) return { op: null, error: newer, reformatted: false };
 		let patch: JsonPatchOp[];
 		try {
-			patch = diffPatch(this.data, y.data);
+			patch = diffPatch(this.data, formatOf(y.data) === null ? y.data : convertData(y.data).data);
 		} catch (e) {
 			return { op: null, error: (e as Error).message, reformatted: false };
 		}
@@ -240,11 +247,11 @@ export class ModelState {
 
 	/** Patch from the original model to the current one (share URL). */
 	sharePatch(): JsonPatchOp[] {
-		return diffPatch(this.originalData, this.data);
+		return linkEdits(this.originalData, this.data);
 	}
 
 	shareCode(): string {
-		return encodeShare(this.sharePatch());
+		return encodeLink(this.sharePatch(), this.#log.genesis.specHash);
 	}
 
 	jsonl(): string {

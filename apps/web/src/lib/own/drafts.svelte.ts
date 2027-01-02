@@ -3,7 +3,10 @@
 // not lose it: the text of the YAML tab that is not applied, and the edits of a library model. Models of the visitor are
 // kept by themselves (store.svelte.ts). Where the browser refuses to keep a draft, it asks before the page closes.
 import type { ModelState } from '../state/model.svelte';
-import { decodeShare, diffPatch } from '../state/diff';
+import { applyPatch } from '@amp/spec';
+import { diffPatch } from '../state/diff';
+import { linkSays, type LinkSays } from '../state/link';
+import { openLink } from './open-link';
 
 /** short name of a long text (a link code, a model text); not a checksum for safety */
 export function shortHash(s: string): string {
@@ -23,6 +26,8 @@ export class Drafts {
 	yaml = $state.raw<{ text: string; base: string } | null>(null);
 	/** edits of this library model made before in this tab: in place again after a reload, else offered */
 	earlier = $state<'' | 'back' | 'offer'>('');
+	/** what the page says about the link, or about edits of before the reload that do not fit */
+	link = $state.raw<LinkSays>(null);
 	#yamlAt = '';
 	#editsAt = '';
 	#yamlKept = true;
@@ -43,14 +48,23 @@ export class Drafts {
 		this.#yamlKept = write(YAML + this.#yamlAt, d && JSON.stringify(d));
 	}
 
+	/** Lay the changes in `code` over the example `id`; why not, when they are not made. */
+	async lay(model: ModelState, id: string, code: string, from: 'link' | 'tab' = 'link'): Promise<string> {
+		const r = await openLink(code, id, model.data, model.reg);
+		this.link = linkSays(r, from);
+		if ('no' in r) return r.why;
+		try { await model.apply(r.patch, from === 'tab' ? 'edits made before the reload' : 'from share URL'); } catch (e) { this.link = linkSays({ no: 'unclear', why: '' }, from); return (e as Error).message; }
+		return '';
+	}
 	/** Keep the edits of a library model from now on. `code`: edits that came with the address. `reload`: this page was open before. */
 	async follow(model: ModelState, at: string, code: string, reload: boolean): Promise<{ stop: () => void; error?: string }> {
-		this.#model = model; this.#editsAt = at;
+		this.#model = model; this.#editsAt = at; this.link = null;
 		const kept = read(EDITS + at);
 		let error: string | undefined;
 		if (kept && kept !== code) this.earlier = reload ? 'back' : 'offer';
 		const use = this.earlier === 'back' ? kept! : code;
-		if (use) try { await model.apply(decodeShare(use), this.earlier === 'back' ? 'edits made before the reload' : 'from share URL'); } catch (e) { error = (e as Error).message; this.earlier = ''; }
+		if (use) error = (await this.lay(model, model.id, use, this.earlier === 'back' ? 'tab' : 'link')) || undefined;
+		if (this.link && this.earlier === 'back') this.earlier = '';
 		let due = false;
 		const save = () => { due = false; this.#editsKept = write(EDITS + at, model.sharePatch().length ? model.shareCode() : null); };
 		const off = model.onEdit(() => { if (this.earlier === 'offer') this.earlier = ''; due = true; if (!model.dragging) save(); });
@@ -60,11 +74,15 @@ export class Drafts {
 		addEventListener('pagehide', leave);
 		return { stop: () => { off(); leave(); removeEventListener('pointerup', leave); removeEventListener('pagehide', leave); }, ...(error ? { error } : {}) };
 	}
-	/** the offered edits, over the model as it stands */
+	/** the offered edits: the example with them, as it was left */
 	async bring(): Promise<void> {
 		const code = read(EDITS + this.#editsAt);
 		this.earlier = '';
-		if (code) await this.#model?.edit(() => decodeShare(code), 'edits made before');
+		const m = this.#model;
+		if (!code || !m) return;
+		const r = await openLink(code, m.id, m.originalData, m.reg);
+		this.link = linkSays(r, 'tab');
+		if (!('no' in r)) await m.edit((d) => diffPatch(d, applyPatch(m.originalData, r.patch).doc), 'edits made before');
 	}
 	/** the model of the library as it is published; Undo brings the edits back */
 	async original(): Promise<void> {

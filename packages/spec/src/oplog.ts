@@ -12,8 +12,9 @@
 // The hash chain detects corruption, not forgery: it has no key, so anyone can reseal a modified log. Replay
 // therefore re-derives inverse, invalidations, validation and the actor/reason rules from the patch and the text.
 
-import { parseStrict, setIn, insertIn, deleteIn, renameIn } from './yaml-edit.mjs';
-import { applyPatch, invertPatch, checkPatchShape, type JsonPatchOp, type PatchStep } from './patch.ts';
+import { parseStrict } from './yaml-edit.mjs';
+import { spliceSteps } from './format.ts';
+import { applyPatch, invertPatch, checkPatchShape, type JsonPatchOp } from './patch.ts';
 import { canonicalJson, sha256Hex, specHash, jsonEqual } from './canonical.ts';
 import { invalidationsFor, type Artifact } from './invalidation.ts';
 import { validateSpec, type ValidateOptions } from './validate.ts';
@@ -125,18 +126,6 @@ export function applyDelta(text: string, d: TextDelta, dir: 'forward' | 'inverse
   return text.slice(0, d.at) + inn + text.slice(d.at + out.length);
 }
 
-/** Replay primitive patch steps on the YAML text by comment-preserving splices (C7: never a whole-file rewrite). */
-export function spliceSteps(text: string, steps: readonly PatchStep[]): string {
-  let t = text;
-  for (const s of steps) {
-    if (s.kind === 'set') t = setIn(t, s.keys, s.value);
-    else if (s.kind === 'insert') t = insertIn(t, s.keys, s.index, s.value);
-    else if (s.kind === 'rename') t = renameIn(t, s.keys, s.to);
-    else t = deleteIn(t, s.keys, { prune: false });
-  }
-  return t;
-}
-
 const parseData = (text: string): unknown => parseStrict(text).toJS();
 
 function checkMeta(meta: OpMeta): void {
@@ -241,6 +230,33 @@ const replacedPaths = (p: readonly JsonPatchOp[]): string | null => {
   return rest.length && p[0]!.op === 'replace' && rest.every((o) => o.op === 'replace') ? rest.map((o) => o.path).join('\n') : null;
 };
 
+/** Puts a finished change on the log as its newest operation. */
+async function append(st: Internal, kind: OpKind, meta: OpMeta & { ts: string }, patch: JsonPatchOp[], inverse: JsonPatchOp[], validation: Operation['validation'], newText: string, newData: unknown, target?: number, coalesced?: number): Promise<Operation> {
+  const after = await specHash(newData);
+  const op: Operation = {
+    seq: st.ops.length + 1,
+    ts: meta.ts,
+    actor: meta.actor,
+    ...(meta.reason !== undefined ? { reason: meta.reason } : {}),
+    kind,
+    ...(target !== undefined ? { target } : {}),
+    ...(coalesced !== undefined && coalesced > 1 ? { coalesced } : {}),
+    patch, inverse,
+    before: st.specHash, after,
+    validation,
+    invalidates: invalidationsFor(patch, st.data, newData),
+    text: textDelta(st.text, newText),
+    textHash: await sha256Hex(newText),
+    prev: st.head,
+    hash: '',
+  };
+  op.hash = await hashRecord(op);
+  st.ops.push(op);
+  st.text = newText; st.data = newData; st.specHash = after; st.head = op.hash;
+  track(st, op);
+  return op;
+}
+
 function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   const validate = makeValidator(opts);
   const clock = opts.clock ?? (() => isoNow());
@@ -256,29 +272,7 @@ function wrap(st: Internal, genesis: Genesis, opts: OpLogOptions): OpLog {
   async function commit(kind: OpKind, meta: OpMeta, patch: JsonPatchOp[], inverse: JsonPatchOp[], newText: string, newData: unknown, target?: number, coalesced?: number): Promise<Operation> {
     const validation = validate(newData);
     if (opts.requireValid && !validation.ok) throw new OpLogError(`edit refused: result does not validate:\n${validation.errors.join('\n')}`);
-    const after = await specHash(newData);
-    const op: Operation = {
-      seq: st.ops.length + 1,
-      ts: meta.ts ?? clock(),
-      actor: meta.actor,
-      ...(meta.reason !== undefined ? { reason: meta.reason } : {}),
-      kind,
-      ...(target !== undefined ? { target } : {}),
-      ...(coalesced !== undefined && coalesced > 1 ? { coalesced } : {}),
-      patch, inverse,
-      before: st.specHash, after,
-      validation,
-      invalidates: invalidationsFor(patch, st.data, newData),
-      text: textDelta(st.text, newText),
-      textHash: await sha256Hex(newText),
-      prev: st.head,
-      hash: '',
-    };
-    op.hash = await hashRecord(op);
-    st.ops.push(op);
-    st.text = newText; st.data = newData; st.specHash = after; st.head = op.hash;
-    track(st, op);
-    return op;
+    return append(st, kind, { ...meta, ts: meta.ts ?? clock() }, patch, inverse, validation, newText, newData, target, coalesced);
   }
 
   /** Patch applied by splicing the current text; returns the new text and data (verified equal to the patch result). */
@@ -473,4 +467,34 @@ export async function replayJSONL(jsonl: string, opts: OpLogOptions & { text?: s
   }
   if (opts.expectHead !== undefined && st.head !== opts.expectHead) errors.push(`head ${st.head.slice(0, 12)}... is not the expected head ${opts.expectHead.slice(0, 12)}... (truncated or rewritten log)`);
   return { ok: errors.length === 0, errors, log: errors.length ? null : wrap(st, genesis, opts) };
+}
+
+/**
+ * The log of a model whose text is brought to another format: every text it passes through is converted, and each
+ * operation leads from one converted text to the next, so Undo and Redo work as before. `convert` gives the same text
+ * for the same text. `diff`: patch between two data, for edits whose own patch does not fit the new form. Throws when
+ * the log is damaged or an operation does not fit; the model itself does not need its log.
+ */
+export async function convertLog(jsonl: string, convert: (text: string) => string, diff: (a: unknown, b: unknown) => JsonPatchOp[], opts: OpLogOptions = {}): Promise<OpLog> {
+  const [genesis, ...ops] = jsonl.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l) as unknown) as [Genesis, ...Operation[]];
+  if (genesis?.kind !== 'genesis' || genesis.schema !== OPLOG_SCHEMA || genesis.text === undefined) throw new OpLogError('the log does not hold the text it starts from');
+  const chain = await verifyChain(genesis, ops);
+  if (!chain.ok || (await sha256Hex(genesis.text)) !== genesis.textHash) throw new OpLogError(chain.errors[0] ?? 'genesis: text hash mismatch');
+  // Undo and Redo come back to texts that were there before
+  const done = new Map<string, { text: string; data: unknown }>();
+  const made = (hash: string, text: string) => { let r = done.get(hash); if (!r) { const t = convert(text); done.set(hash, (r = { text: t, data: parseData(t) })); } return r; };
+  let was = genesis.text;
+  const first = made(genesis.textHash, was), start = await makeGenesis(first.text, first.data, genesis.ts, true), st = newInternal(first.text, first.data, start.specHash, start.hash), validate = makeValidator(opts);
+  const leads = (patch: JsonPatchOp[], to: unknown): boolean => { try { return jsonEqual(applyPatch(st.data, patch).doc, to); } catch { return false; } };
+  for (const op of ops) {
+    checkMeta({ actor: op.actor, ...(op.reason !== undefined ? { reason: op.reason } : {}) });
+    was = applyDelta(was, op.text, 'forward');
+    if ((await sha256Hex(was)) !== op.textHash) throw new OpLogError(`op ${op.seq}: text hash mismatch`);
+    const target = op.target !== undefined ? st.ops[op.target - 1] : undefined, to = made(op.textHash, was);
+    if (op.kind === 'edit' ? op.target !== undefined : !target || (op.kind === 'undo' && st.undo.at(-1) !== op.target) || (op.kind === 'redo' && st.redo.at(-1) !== op.target) || (op.kind === 'revert' && revertBlocker(st, target.seq) !== null)) throw new OpLogError(`op ${op.seq}: ${op.kind} without a valid target`);
+    const patch = op.kind === 'edit' ? (leads(op.patch, to.data) ? op.patch : diff(st.data, to.data)) : structuredClone(op.kind === 'redo' ? target!.patch : target!.inverse);
+    if (!leads(patch, to.data)) throw new OpLogError(`op ${op.seq}: does not fit the new format`);
+    await append(st, op.kind, { actor: op.actor, ...(op.reason !== undefined ? { reason: op.reason } : {}), ts: op.ts }, patch, invertPatch(st.data, patch), validate(to.data), to.text, to.data, op.target, op.coalesced);
+  }
+  return wrap(st, start, opts);
 }

@@ -73,7 +73,8 @@ export function setOp(data: unknown, pointer: string, value: unknown): JsonPatch
 export const pointer = (keys: ReadonlyArray<string | number>): string => keys.map((k) => `/${esc(k)}`).join('');
 
 // share-by-URL: base64url of the JSON patch from the original spec (DevLog-011 s.1.7)
-export function encodeShare(patch: JsonPatchOp[]): string {
+/** Links until 0.3.21 held such a patch itself; state/link.ts makes and reads the links of today. */
+export function encodeShare(patch: unknown): string {
 	const bytes = new TextEncoder().encode(JSON.stringify(patch));
 	let s = '';
 	for (const b of bytes) s += String.fromCharCode(b);

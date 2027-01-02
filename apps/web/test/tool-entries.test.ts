@@ -93,7 +93,7 @@ test('a button that makes something has its tool in the list', () => {
 		'workbench/Workbench.svelte': [7, 'entries of the menus, drawn and imported shapes, repeats, rows, renames'],
 		'workbench/SweepEditor.svelte': [2, 'sweep'], 'workbench/Bottom.svelte': [1, 'pin-probes'], 'workbench/ParamTable.svelte': [1, 'origin of a parameter'], 'workbench/MaterialForm.svelte': [1, 'values of a material'],
 		'gfx/Graphics.svelte': [6, 'cut-line, cut-point, save-plot, array, revolve, mirror'], 'gfx/Plot1D.svelte': [1, 'step of a plot'], 'measured/MeasuredTab.svelte': [1, 'values of a measured condition'],
-		'own/store.svelte.ts': [3, 'title'], 'own/drafts.svelte.ts': [1, 'edits before a reload'], 'play/Play.svelte': [4, 'values of the controls in Play']
+		'own/store.svelte.ts': [3, 'title'], 'own/drafts.svelte.ts': [1, 'edits of a link or of before a reload'], 'play/Play.svelte': [3, 'values of the controls in Play']
 	};
 	const seen: Record<string, number> = {};
 	for (const f of readdirSync(src, { recursive: true }) as string[]) if (/\.svelte(\.ts)?$/.test(f)) { const n = (read(f).match(/\bmodel\.(apply|edit)\(|\bapplyTreeOp\(/g) ?? []).length; if (n) seen[f] = n; }

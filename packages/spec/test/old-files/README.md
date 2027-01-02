@@ -27,7 +27,9 @@ Model files as earlier releases had them. Every later release has to open all of
 3. New physics, coupling or kind of study: add a cheap file for it to the sample (`numbers.json`, `solves`, with empty `values`) and run `node --no-warnings apps/web/test/old-files-store.ts`, which fills in what is empty.
 
 ## When the format gets a new version
-The tests have to open the files the way the site does, converters included. Three places read a file: `open` in `old-files.test.ts`, `solveOld` in `apps/web/test/old-files-solve.ts`, `faults` in `old-links.test.ts`. Put the converter there, not into the files.
+The tests open the files the way the site does, converters included (`packages/spec/src/format.ts`), and go to the newest format that has a converter, also while the site still writes the one before. Three places do it: `open` in `old-files.test.ts`, `solveOld` in `apps/web/test/old-files-solve.ts`, `faults` and the operations for Undo in `old-links.test.ts`. A rule goes into the converter, never into the files.
+
+Links over a library model (`#d=`) up to 0.3.21 name entries by number. Each of the set either reaches the entry it was made on or is listed in `SAID` in `old-links.test.ts`: none of its edits is made then, and the page says so.
 
 ## When a number moves
 The narrow limits hold on the kind of computer that made the numbers (`made.computer`); any other kind is held to `elsewhere`.

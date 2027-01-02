@@ -32,6 +32,56 @@ Steps 4 to 8 start after the repairs of DevLog-108, and after the solver changes
 
 Announced to the owner, no objection: S-parameter names that cannot meet; rules for face and edge names and default mesh settings frozen within format 1; old result names readable for good; settings that nothing reads removed; sign and unit conventions written into the format; version of the site and a checksum of each library material saved with the file.
 
+## Step 5: design of `amp-spec/1` (2027-01-02)
+Numbers M, S: review of the names; D: decisions of the owner above. "Files": of the 297 examples. A converter never changes a result; what it cannot know stops with a message.
+
+### Changes
+| From | Today | In format 1 | Converter 0 to 1 | Files |
+|---|---|---|---|---|
+| M1 | `S21_111`: modes 1 and 11, or 11 and 1 | separators as soon as one number has two digits: `S21_1_11`, `S_12_1`; else as today | rewrites a name in a formula when one reading is possible; with two, the one that 0.3.21 gives (the later one written) | 0 (2 ask for 12 modes) |
+| M2 | an id may make a fixed name (`P_in`, `P_loss`) or one name twice | refused, the message names both | gives the entry a new id, `in` to `in_2`, with everything that refers to it; formulas keep the value they read today | 0 |
+| M3 | `-` in ids | letters, digits, `_` | `-` to `_`, with all references | 0 |
+| M3 | `rotation: 30` is radians | unit required but for 0; angle fields are marked in the schema | writes `30 rad` | 0 |
+| M4 | names of faces and edges (`bnd:a/e3`, `a&b`, `#2`) follow from the code | rule written down; a stored list of the names with positions of all examples is a test | none | 0 |
+| M4 | default mesh settings, strengths of absorbing layers and the other numbers of 2.2 and 2.3 in the review of the defaults | frozen within format 1, listed in the text of the format | none | 0 |
+| M5 | no place for other data | `extensions: {<program>: ...}`, up to 100 kB, kept, never read | none | 0 |
+| M5, D1 | nothing says who wrote the file | `saved: {site, date, library: {silicon: <checksum>}}`, written on save, download and link; absent is allowed | none: the page writes it with the next save | 0 |
+| M6 | entries that nothing reads (list in the review) | not in the schema | removed with their origins; `generalized-alpha`, `complex` and `dim: 1` never ran: a message names them | 0 |
+| S1, D3 | crystal directions in 7 places and 3 forms | `orientation` on the material entry: directions of the crystal axes in model axes, or `isotropic` | `cut`, `propagation` and `euler` become directions; the values are compared to 1e-12 with what each physics uses today; one material with two orientations becomes two entries | 62, one by the rule for two |
+| D2 | crystal without directions in a solid: average, or full crystal beside a piezoelectric coupling | the check asks for `orientation` | writes what the file does today; the list of crystals is frozen in the converter | up to 82 |
+| S3 | elastic port `mode`, `P` | `excitedMode`, `power` as in the other ports; both count from 0 | `mode` less 1 | 1 |
+| S5 | `thickness`, `length`, `outOfPlane` | `thickness` | renamed | 1 |
+| S6 | `model: 3d`, `axisym` | only plane stress or plane strain | dropped where the geometry says the same | 70 |
+| S7 | `physics` of a sweep repeats that of its study | stays; a difference is refused | writes the physics of the study | 0 |
+| S8 | `amg-pcg`, `ams` | `auto`, `direct`, `iterative` | renamed | 2 |
+| S9, S10, S15 | `T_amb`; `photoelastic` in a coupling; `tension.T` | `T_ext`; `p_pe` of the material; `tension.force` | renamed, moved | 3 |
+| S11 | result `normU` | `normu` | renamed in formulas | 11 |
+| S12 | `mesh.refine` has no id; origins point to it by number | optional id, usable in paths | ids `r1`, `r2`, ... where an origin points to an entry | 76 |
+| S13 | `direction` is an angle, a vector or a letter; `vector` | `angle`, `direction`, `axis` | renamed by what the value is | counted in part 2 |
+| S14 | colour range `p1-99` | `robust` | renamed | 0 |
+| S16, S17 | 287 settings without a text; order of periodic pairs; signs, peak values and counting base stand in code headers only | texts in the schema, conventions in the format text | none | 0 |
+| 0.3.21 | `.norm`, length of a vector | part of the format | none | 0 |
+
+**Left for later:** S2, a number on each port: an addition, possible at any time; until then the order in the list counts, and the format says so. S4, absorbing layer of a mode study as a condition: its strength has no certain counterpart, so old results would move; it stays a setting.
+
+**Old result names** (`normU`, `_re`, `_im`, `ExIm`, joined S-parameter names with one reading) stay readable in formulas for good, as a closed list in the format text. New results do not get them.
+
+**D4:** the page writes the physics choices into new files only. Old ones keep the defaults, which are frozen. **D5:** stated on the site; the tolerance belongs to the solver work.
+
+### Frame
+- `packages/spec/src/format.ts`: `SPEC_VERSION` (what the site opens and writes), one list of rules per version. A rule turns the data into a JSON patch; the frame makes the same change in the text, so comments and spelling stay. Versions follow one another. A released converter is never changed and uses nothing of the code of today.
+- Converted when read: examples, files, links with a whole model, models kept in the browser, a whole model typed or pasted in the YAML tab. The record in the browser or the file on disk stays as it is until the next save. The operations for Undo are converted with it, each text they pass through; if one does not fit, the model opens and Undo starts there.
+- A newer format: a plain message, and the text can be saved as a file.
+- **Switch:** `SPEC_VERSION` stays 0 until part 2 is complete. A release in between would otherwise save files that say 1 and do not follow the final rules. The check accepts both numbers until then; the tests bring the old files to format 1 already.
+
+### Links
+- New: `{format, base, edits}`. Entries by id, with the type of the entry; lists without ids only when they are as they were; `base` is the start of the checksum of the example. When the example has changed since, the edits go to the same entries and the page says that it has changed. When one of them cannot be placed, none is made and the page says so.
+- Old: numbers, without the version they were made on. `link-history.json` holds the ids of the entries in all 596 versions of the 297 examples up to 0.3.21 (462 kB, 52 kB packed, loaded only for an old link). A number counts when every version that the link fits gives the same entry; otherwise the message.
+- At the change to format 1 the last examples of format 0 stay on the site for links (2.4 MB, 0.5 MB packed, one file per example, loaded only for such a link): the edits are made there, both sides are converted, the difference goes onto the example of today.
+
+### Part 2, in this order
+1. New schema and conventions; engine names with the old ones readable. 2. Rules of the converter, each with a made-up file, as no example uses many of them. 3. Crystal orientation. 4. Examples converted, last examples of format 0 kept, names of faces stored. 5. `saved`, note on library values, old libraries on the site. 6. `SPEC_VERSION` 1, released as one.
+
 ## Log
 - 2027-01-01 22:21 PST Plan written, reviews 1 and 2 started side by side.
 - 2027-01-01 22:29 PST Review 1 done: 6 must, 17 should, 10 leave (audits/2027-01-01-model-format-names-and-structure.md). Coordinator confirmed in the code that S-parameter names of modes 1 and 11 collide (wave2d/index.ts:431, em3d/driven.ts:214). Review 2 is running; the owner gets one table of decisions after it.
@@ -82,3 +132,10 @@ So a changed default, a changed library value and a renamed result are seen only
 **Run time**: quick tests 15 s more, divided over the jobs (3 s files, 1 s links, 11 s the 51 short solves; 27 s of processor time); slow tests 117 s more, spread over the seven days; the whole sample 115 s in one process, 2.4 GB at most.
 
 - 2027-01-02 00:23 PST Step 4 ended: `pnpm check` exit 0; quick tests 370 of 370 files, 2339 run, 0 failed, 306 slow ones left out (51 of them new). `packages/eval/scripts/slow-tests.json` has the new times.
+- 2027-01-02 00:24 PST Step 5, part 1 started: design, frame of the converter, links. No example, engine name or physics code is changed in this part.
+- 2027-01-02 00:41 PST Part 1 built. Design above. Frame: `packages/spec/src/format.ts`, `convertLog` in `oplog.ts`; used in `apps/web/src/lib/sims.ts`, `own/files.ts`, `state/model.svelte.ts`, `state/own-models.ts`. Links: `state/link.ts`, `own/open-link.ts`, `scripts/link-history.ts`.
+  - **Every old link tried:** for each of the 596 versions of the 297 examples, one edit at every entry and one entry more or less in every list, as an old and as a new link over the example of today: no edit landed on another entry. Old links: 33,536 tried, 1,625 refused with the message (452 of them made on the version of today, which an old link does not tell). New links: 33,536 tried, 222 refused, none of them made on the version of today. The script was not kept; `link.test.ts` and `old-links.test.ts` hold the cases.
+  - Time to bring a model up to date: 79 ms for the longest example (30 kB), 6 ms for a middle one; with 100 operations for Undo 5.0 s and 1.1 s (1.7 s and 0.5 s without a new format). To be made faster in part 2, when there are more rules: most of it is reading the text again after each splice.
+  - Found on the way: a saved model lost its Undo as soon as a new version said something else about one of its steps, since the stored check was compared. The operations are now checked by the texts they lead to, and stay.
+  - Looked at in a browser at 1440 and 390 px: old, new, damaged and newer links in the workbench and in Play, records of 0.3.0 with Undo, a newer file, the YAML tab. The same in a copy with `SPEC_VERSION` 1, in which the quick tests of the web app and of the format pass as well (3 that read folders left out of the copy apart). A record stays as it was until the first edit.
+- 2027-01-02 01:01 PST All web tests, slow ones included: 134 of 134 files, 976 run, 0 failed. Quick tests: the time budget of the CI was at its limit, since two new test files had no recorded time (5 s is assumed); their times and those of the new files are in `slow-tests.json`.

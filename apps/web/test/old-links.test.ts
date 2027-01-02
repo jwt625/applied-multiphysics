@@ -5,12 +5,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { applyPatch, parseSpecText, parseYaml, replayJSONL, resolveDotted } from '@amp/spec';
-import type { JsonPatchOp } from '@amp/spec/types';
+import { applyPatch, convertData, convertLog, convertText, formatOf, NEWEST, parseSpecText, parseYaml, replayJSONL, resolveDotted, validateSpec } from '@amp/spec';
 import { physicsRegistry } from '@amp/physics';
 import { decodeView } from '../src/lib/gfx/view-link.ts';
 import { decodeText, notAModel } from '../src/lib/own/files.ts';
-import { decodeShare, getAt } from '../src/lib/state/diff.ts';
+import { diffPatch, getAt } from '../src/lib/state/diff.ts';
+import { readLink, type History } from '../src/lib/state/link.ts';
+import HISTORY from '../src/lib/state/link-history.json' with { type: 'json' };
 import { OwnModels, type Store } from '../src/lib/state/own-models.ts';
 
 interface Stored {
@@ -22,29 +23,37 @@ interface Stored {
 }
 const DIR = new URL('../../../packages/spec/test/old-files/stored/', import.meta.url), reg = physicsRegistry();
 const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
-const faults = (text: string): string => parseSpecText(text, reg).issues.filter((i) => i.severity !== 'notice').map((i) => `${i.dotted}: ${i.message}`).join('; ');
+const faults = (text: string): string => parseSpecText(convertText(text, NEWEST).text, reg).issues.filter((i) => i.severity !== 'notice').map((i) => `${i.dotted}: ${i.message}`).join('; ');
 
 /**
- * A link over a library model holds the edits by the number of the entry and is laid over the library of this version.
- * These do not arrive where they were made, because the library model has other entries or another order since then
- * (found 2027-01-01). A repair takes them off this list; no other one may join it.
+ * A link of these releases holds its edits by the number of the entry and does not say on which version of the example
+ * it was made. For these, the number stands for another entry in other versions: none of their edits is made and the page
+ * says so. Every other link puts its edits at the entries they were made on.
  */
-const ASTRAY: string[] = ['v0.2.0', 'v0.2.10'].flatMap((t) => [`${t} heat-plate-fin: a condition`, `${t} acoustic-duct: a plot`]);
+const SAID: Record<string, string[]> = {
+  'v0.2.0': ['heat-plate-fin: a condition', 'acoustic-duct: a plot'],
+  'v0.2.10': ['heat-plate-fin: a condition', 'acoustic-duct: a plot'],
+  'v0.3.0': ['acoustic-duct: a plot'],
+  'v0.3.21': ['acoustic-duct: a plot'],
+};
 
 for (const f of readdirSync(DIR).sort()) {
   const s = JSON.parse(readFileSync(new URL(f, DIR), 'utf8')) as Stored;
-  test(`${s.release}: links over library models`, () => {
-    const astray: string[] = [], why: string[] = [];
+  test(`${s.release}: links over library models`, async () => {
+    const astray: string[] = [], said: string[] = [];
     for (const l of s.over) {
       const name = `${s.release} ${l.model}: ${l.edit}`;
+      const file = parseYaml(readFileSync(new URL(`../../../sims/${l.model}.yaml`, import.meta.url), 'utf8')).data;
+      const today = convertData(file).data, r = await readLink(l.code, { data: today, base: async (n) => (formatOf(file) === n ? file : null), history: async () => (HISTORY as unknown as Record<string, History>)[l.model]!, faults: (d) => validateSpec(d, reg).issues.filter((i) => i.severity !== 'notice').length });
+      if ('no' in r) { assert.equal(r.no, 'unclear', name); said.push(`${l.model}: ${l.edit}`); continue; }
       try {
-        const text = readFileSync(new URL(`../../../sims/${l.model}.yaml`, import.meta.url), 'utf8'), was = parseYaml(text).data;
-        const now = applyPatch(was, decodeShare(l.code) as JsonPatchOp[]).doc;
+        const now = applyPatch(today, r.patch).doc;
         for (const x of l.sets) { const at = resolveDotted(now, x.at); assert.ok(at, `${x.at} is not there`); assert.deepEqual(getAt(now, at.map((k) => `/${k}`).join('')), x.value, x.at); }
-        const bad = faults(JSON.stringify(now)); assert.equal(bad, '');
-      } catch (e) { astray.push(name); why.push(`${name}: ${(e as Error).message.split('\n')[0]}`); }
+        assert.equal(faults(JSON.stringify(now)), '');
+      } catch (e) { astray.push(`${name}: ${(e as Error).message.split('\n')[0]}`); }
     }
-    assert.deepEqual(astray, ASTRAY.filter((a) => a.startsWith(`${s.release} `)), why.join('\n'));
+    assert.deepEqual(astray, []);
+    assert.deepEqual(said, SAID[s.release] ?? []);
   });
   test(`${s.release}: what a link says about the picture`, () => { for (const v of s.views) assert.deepEqual(decodeView(v.code), v.view); });
   if (s.carried.length) test(`${s.release}: links that carry a model`, () => {
@@ -63,6 +72,12 @@ for (const f of readdirSync(DIR).sort()) {
       const back = await replayJSONL(o.record.log!, { registry: reg });
       assert.ok(back.ok && back.log, `${r.title}: ${back.errors.join('; ')}`);
       assert.deepEqual([back.log.text, back.log.ops.length], [o.record.text, r.operations], r.title);
+      // brought to the newest format, with the same operations
+      const to = (t: string): string => convertText(t, NEWEST).text, up = await convertLog(o.record.log!, to, diffPatch, { registry: reg });
+      assert.deepEqual([up.text, up.ops.length, up.canRedo], [to(o.record.text), r.operations, back.log.canRedo], r.title);
+      assert.ok((await replayJSONL(up.toJSONL(), { registry: reg })).ok, `${r.title}: the converted log holds`);
+      while (up.canUndo) await up.undo({ actor: 'user' });
+      assert.equal(up.text, to(up.genesis.text!), `${r.title}: back to the start in the newest format`);
       while (back.log.canUndo) await back.log.undo({ actor: 'user' });
       assert.equal(sha(back.log.text), r.before, `${r.title}: back to the start`);
     }
