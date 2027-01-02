@@ -1,0 +1,27 @@
+# DevLog-109: a stable model format for 1.0.0
+
+Owner, 2027-01-01: "Once all rebuild works without workaround, we should mark this as a milestone and release 1.0.0", and "yes, start the format review and plan the updates for 1.0.0".
+
+## Promise (proposed)
+Every model saved with 1.0 or later opens in every later version. It covers the model file and the models kept in the browser; not run logs, evaluation cases or internal code. Numbers may change when a solver fault is repaired or a material value is corrected; the changelog says so.
+
+## State at 0.3.20
+- `amp-spec/0`, strict: an unknown field or another version number is refused. No converter in the app (`packages/spec/scripts/migrate-results.ts` was run once on the files of the repo).
+- The results section was restructured under the same version number.
+- Files of 0.2.0, 0.2.10, 0.2.25, 0.3.0, 0.3.10 and 0.3.16 (190 to 297 each) all pass the format check of 0.3.20. They were not solved again.
+- A file does not record the version of the site, the defaults it relied on or the material values.
+
+## Plan
+- [ ] 1 Review of every field, type, unit and name; list of renames and removals. Changes nothing.
+- [ ] 2 Review of hidden defaults: what the engine fills in when a file leaves it out, and which of it the file should state. Changes nothing.
+- [ ] 3 Decisions of the owner on both lists, in one short table.
+- [ ] 4 Fixed set of old files (from the releases above) as a test: every release opens all of them and solves a sample to the same numbers. First, so that it guards steps 5 to 7.
+- [ ] 5 `amp-spec/1` with a chain of converters, 0 to 1 first: files, links, models kept in the browser. The original stays as it is until the visitor saves; comments in the file stay.
+- [ ] 6 A saved file records the version of the site and the library values it used; a note when the library has changed since.
+- [ ] 7 Plain message for a file from a newer version.
+- [ ] 8 Short public description of the format and its rules, JSON Schema published with it.
+- [ ] 9 All examples converted; then the last rebuild of all 297 models on that build.
+Steps 4 to 8 start after the repairs of DevLog-108, and after the solver changes of DevLog-107 as far as they touch settings.
+
+## Log
+- 2027-01-01 22:21 PST Plan written, reviews 1 and 2 started side by side.
