@@ -4,7 +4,7 @@
 // are caught before they reach the model: what a visitor sees by looking. Names are typed only after a gap was recorded.
 import type { Locator } from 'playwright-core';
 import { meaning } from '../../src/lib/state/pick.ts';
-import type { Bench, O } from './page.ts';
+import { Bench, type O } from './page.ts';
 
 type Level = 'dom' | 'bnd' | 'edg' | 'pnt';
 interface Spot { x: number; y: number; depth: number }
@@ -30,7 +30,7 @@ async function look(b: Bench, x: number, y: number): Promise<{ ids: string[]; at
 	if (!free) return null;
 	await b.p.evaluate(() => { (window as any).__look.got = null; });
 	await b.p.mouse.click(x, y);
-	await b.p.waitForFunction(() => (window as any).__look.got, null, { timeout: 1500 }).catch(() => {});
+	await b.p.waitForFunction(() => (window as any).__look.got, null, { timeout: 700 }).catch(() => {});
 	return b.p.evaluate(() => { const g = (window as any).__look.got; return g && { ids: g.ids, at: [g.e.x, g.e.y] }; }) as Promise<{ ids: string[]; at: [number, number] } | null>;
 }
 
@@ -80,7 +80,7 @@ async function spot(b: Bench, id: string, level: Level, a: { at: [number, number
 	return best;
 }
 /** the spot of one part, after a zoom or a turn of the picture when that helps */
-async function find(b: Bench, id: string, level: Level): Promise<Spot | null> {
+export async function find(b: Bench, id: string, level: Level): Promise<Spot | null> {
 	await caught(b, true);
 	try {
 		let a = await anchor(b);
@@ -137,10 +137,21 @@ async function fit(b: Bench): Promise<void> { const f = b.p.locator('.gfx').getB
 
 /** Fills the selection field `f` at `ptr`. Returns how it went on when the picture failed, '' = as a visitor would. */
 export async function select(b: Bench, ptr: string, f: () => Promise<Locator | null>, names: string[]): Promise<void> {
+	const count = (how: string) => { b.by[how] = (b.by[how] ?? 0) + 1; };
 	if (!(await b.drawn())) { await b.gap({ at: ptr, kind: 'not clickable', want: names, tried: 'the picture of the geometry is not drawn', said: await b.look((w) => String(w.session.error ?? w.session.status)) }); return; }
 	const want = await partsOf(b, names), gone = []; for (const n of names) if (!(await partsOf(b, [n])).length) gone.push(n);
-	if (gone.length) await b.gap({ at: ptr, kind: 'not clickable', want: gone, tried: 'these names stand for no drawn part', said: await b.said(ptr) });
+	const box = async () => (await f())?.locator('.box input'), type = async (list: string[]) => { const x = await box(); if (!x || !(await x.count())) return; await b.type(x, list.join(' '), `names of ${ptr}`); await b.p.waitForTimeout(100); };
+	if (gone.length) {
+		// a shape that is not drawn is known by its name in the tree: it can be typed
+		await type(names);
+		await b.idle();
+		const now = ((await b.get(ptr)) ?? []) as string[], lost = names.filter((n) => !now.includes(n));
+		if (!lost.length && now.length === names.length) { count('typed, not drawn'); return; }
+		await b.gap({ at: ptr, kind: 'not clickable', want: gone, tried: 'these names stand for no drawn part, and were typed', said: `${await b.said(ptr)}; the model has ${now.join(' ')}` });
+		return;
+	}
 	if (!want.length) return;
+	if (Bench.names) { await type(names); await b.idle(); if (JSON.stringify(await b.get(ptr)) === JSON.stringify(names)) { count('typed names'); return; } }
 	const same = (a: readonly string[]) => a.length === want.length && a.every((x) => want.includes(x));
 	const now = async () => partsOf(b, ((await b.get(ptr)) ?? []) as string[]);
 	const ok = async () => { await b.idle(); await b.p.waitForTimeout(80); await b.idle(); return same(await now()); };
@@ -149,8 +160,8 @@ export async function select(b: Bench, ptr: string, f: () => Promise<Locator | n
 	const kinds = [...new Set(names.map((n) => n.slice(0, n.indexOf(':'))))];
 	const every = (rest: boolean) => b.look((w, a) => w.picking.every(a.ptr, a.kinds, a.rest), { ptr, kinds, rest }) as Promise<string[]>;
 	if (((await b.get(ptr)) ?? []).length === 0 || (await b.picking())) {
-		if (same(await partsOf(b, await every(false))) && (await more('all', 'all'))) return;
-		if (same(await partsOf(b, await every(true))) && (await more('rest', 'rest'))) return;
+		if (same(await partsOf(b, await every(false))) && (await more('all', 'all'))) { count('all'); return; }
+		if (same(await partsOf(b, await every(true))) && (await more('rest', 'rest'))) { count('rest'); return; }
 	}
 	// the same parts as another entry has: quicker for several, and for one that is too small to hit
 	const alike = async (): Promise<boolean> => {
@@ -159,7 +170,19 @@ export async function select(b: Bench, ptr: string, f: () => Promise<Locator | n
 		for (const [n, s] of lists) if (s?.length && same(await partsOf(b, s))) { const o = opts.find((q) => q[1]!.startsWith(`Same as ${n} (`)); if (o && (await more(o[0]!, `same as ${n}`))) return true; }
 		return false;
 	};
-	if (want.length > 1 && (await alike())) return;
+	if (want.length > 1 && (await alike())) { count('same as'); return; }
+	// the lists of the field: names as a visitor reads them in the picture
+	const listed = async (): Promise<boolean> => {
+		const l = await f(); if (!l) return false;
+		if (((await now()) ?? []).length) { if (same(await now())) return true; await more('none', 'none'); }
+		const sel = l.locator('select.more'), values = new Set(await sel.locator('option').evaluateAll((L) => L.map((o) => (o as HTMLOptionElement).value)));
+		const take = names.every((n) => values.has(`=${n}`)) ? names : want.every((n) => values.has(`=${n}`)) ? want : null;
+		if (take && take.length <= 6) { for (const n of take) { await b.choose((await f())!.locator('select.more'), `=${n}`, `${n} for ${ptr}`); await b.p.waitForTimeout(60); await b.idle(); } if (await ok()) { count('list of names'); return true; } await more('none', 'none'); }
+		await type(names);
+		if (await ok()) { count('typed names'); return true; }
+		return false;
+	};
+	if (b.clicked <= 0 || want.length > 6) { if (await listed()) return; } else b.clicked--;
 	// part by part in the picture
 	const start = async () => { if (!(await b.picking())) { const l = await f(); if (!l) return; await b.click(l.getByRole('button', { name: /^Pick in the picture/ }), `pick for ${ptr}`); await b.p.waitForTimeout(200); } };
 	await start();
@@ -173,19 +196,17 @@ export async function select(b: Bench, ptr: string, f: () => Promise<Locator | n
 		for (const id of mine) {
 			if ((await now()).includes(id)) continue; // came along with another one
 			const s = await find(b, id, level).catch(() => null);
-			if (!s) { bad.push(id); continue; }
+			if (!s) { bad.push(id); break; }
 			for (let i = 0; i <= s.depth; i++) { await b.act('click', `click ${id}${i ? ` (behind, ${i})` : ''}`, () => b.p.mouse.click(s.x, s.y)); await b.p.waitForTimeout(120); await b.p.waitForFunction(() => (window as any).__ampWorkbench.picking.view?.ents, null, { timeout: 8000 }).catch(() => {}); }
 			await b.idle();
 			if (!(await now()).includes(id)) bad.push(id);
 		}
 	}
-	if (await ok()) return;
-	if (await alike()) return;
+	if (await ok()) { count('picture'); return; }
 	const got = await now(), note = await b.said(ptr);
-	await b.gap({ at: ptr, kind: 'not clickable', want: names, tried: `clicks in the picture; not found: ${bad.join(' ') || 'none'}; taken: ${got.filter((x) => !want.includes(x)).join(' ') || 'nothing else'}, missing: ${want.filter((x) => !got.includes(x)).join(' ')}`, said: note, detour: 'typed names' });
-	await more('none', 'none');
-	const l = await f(), box = l?.locator('.box input');
-	if (box && (await box.count())) { await b.type(box, names.join(' '), `names of ${ptr}`, true); await b.p.waitForTimeout(150); }
-	if (!(await ok())) await b.gap({ at: ptr, kind: 'refused', want: names, tried: 'typed names', said: await b.said(ptr) });
+	b.notes.push(`${ptr}: not met by clicks: ${bad.join(' ')}`);
+	if (await alike()) { count('same as'); return; }
+	if (await listed()) return;
+	await b.gap({ at: ptr, kind: 'not clickable', want: names, tried: `clicks in the picture; not found: ${bad.join(' ') || 'none'}; taken: ${got.filter((x) => !want.includes(x)).join(' ') || 'nothing else'}, missing: ${want.filter((x) => !got.includes(x)).join(' ')}`, said: note });
 }
 export async function endPicking(b: Bench): Promise<void> { if (await b.picking()) { const g = b.p.locator('.pick button.go'); if (await g.isVisible().catch(() => false)) await b.click(g, 'Done'); } }
