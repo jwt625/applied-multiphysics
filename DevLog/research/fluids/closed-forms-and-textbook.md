@@ -154,19 +154,24 @@ What this does not show:
 - Tables III to X give the start-up at t = 4, 8, 12 for Re 1000 and 5000. That is 3D in time, outside step 3. Minus signs in those tables need a check against the page images.
 - Missing: nothing for the steady case. Table I of the same paper has a misprint (0.2579868 for 0.0257987 at y = 0.5).
 
-**FB-02 Natural convection in a cube, Ra 1e4, 1e5 and 1e6, steady. Step 3 (no solid). Grade B. Effort L. Evaluation case CP-46.**
+**FB-02 Natural convection in a cube, Ra 1e3 to 1e6, steady. Step 3 (no solid). Grade A. Effort L. Evaluation case CP-46.**
 - Tests: 3D flow with two-way heat coupling.
 - Geometry and conditions: cube, two opposite vertical walls hot and cold, other four insulated, no slip, air Pr 0.71, Boussinesq. Reynolds number N/A (Ra given on the side length); laminar steady at these Ra.
+- Reference: Tric, Labrosse, Betrouni 2000 (original read 2027-01-02), spectral, 81^3 nodes, accuracy stated by the authors 0.03 to 0.05 %, estimated from the largest velocities. Comparison: Wakashima, Saitoh 2004 (original read 2027-01-02), finite differences, extrapolated.
 
-| Ra | Mean Nu on the hot wall, four earlier papers | Second Nu value from two earlier papers; plane not confirmed, not the mean over x = 0.5 |
-|---|---|---|
-| 1e4 | 2.05, 2.06, 2.08, 2.10 | 2.25, 2.30 |
-| 1e5 | 4.34, 4.37, 4.38, 4.36 | 4.61, 4.67 |
+| Ra | Mean Nu of the wall, Tric | Same, Wakashima | Nu of the wall on the symmetry plane, Tric |
+|---|---|---|---|
+| 1e3 | 1.0700 | N/A | 1.0873 |
+| 1e4 | 2.0542 | 2.0624 | 2.2505 |
+| 1e5 | 4.3370 | 4.3665 | 4.6127 |
+| 1e6 | 8.6407 | 8.6973 | 8.8771 |
 
-- Original read 2027-01-02, Wakashima and Saitoh 2004, Table 2: mean Nu on the hot wall 2.0624, 4.3665, 8.6973 and on the plane x = 0.5 2.0636, 4.3648, 8.7097, at Ra 1e4, 1e5, 1e6. Use these, not the table above.
-- Source of the table: Li, Yang, Zhang, arXiv 1511.04633, Tables 1 and 2, which reprint Tric et al. 2000, Wakashima and Saitoh 2004, Peng et al. 2003, Fusegi et al. 1991 (and two of them in Table 2). Full text read. Basis: computed benchmark, second hand.
-- Caution: the references in the text and in the table heads are not the same list. Use the range, not a single column.
-- Missing: the original digits of Tric and Peng, and the definition of the second Nu value. The grid study at Ra 1e5 converges slowly: compare with Tric before a score is given there. Tolerances: see CP-46.
+- The second Nu value of Tric is the wall gradient averaged over the height only, at mid-depth, where the vertical symmetry plane meets the wall. It is larger than the mean of the wall. It is not the mean over the plane half-way between hot and cold wall, which Wakashima prints and which equals the wall mean in a steady state.
+- The two papers differ by 0.4 to 0.7 % in the wall mean, more than Tric states as its error. Tric is taken as right: converged on four grids, and supported by other solutions at Ra 1e5 and 1e6. At Ra 1e4 the choice rests on convergence alone. Details, tolerances and replaced values: CP-46.
+- Replaced: an earlier table from Li, Yang, Zhang, arXiv 1511.04633, which reprints four papers. Its second Nu values 2.25 and 4.61 are those of Tric; the other pair, 2.30 and 4.67, is not identified (Fusegi et al. as reprinted by Tric: 2.302 and 4.646). Peng et al. 2003 not read.
+- Missing: nothing for the case. Temperature gradient and vorticity at the centre come from Wakashima only and are compared, not gated, except the gradient at Ra 1e6.
+- Limits in CP-46, provisional until the 2D mesh study of CP-01: Nusselt numbers 0.1 %, at Ra 1e6 0.2 %; velocities 0.2 to 0.5 %.
+- Second reading 2027-01-02 01:10 PST: table and statements confirmed against the page images of both papers.
 
 **FB-03 Backward-facing step without inlet channel, Re 800, steady 2D. Step 1. Grade B. Effort S.**
 - Tests: long separated flow, outflow condition. FL-42 is a step with another set-up and is marked untestable; this one is fully defined.
@@ -231,7 +236,7 @@ What this does not show:
 
 | Paper | For | Priority |
 |---|---|---|
-| Tric et al. 2000 (Int. J. Heat Mass Transfer 43, 4043-4056) | FB-02: second independent solution, needed at Ra 1e5; also Ra 1e3 (not confirmed) | 1 |
+| Tric et al. 2000 (Int. J. Heat Mass Transfer 43, 4043-4056) | FB-02: fetched and read 2027-01-02, now the reference of CP-46 at Ra 1e3 to 1e6 | done |
 | Gartling 1990 | FB-03 profiles | 2 |
 | Johnson and Patel 1999, Flow past a sphere up to a Reynolds number of 300 | FB-04 wake | 2 |
 | Durst et al. 2005 | FB-06 definition | 2 |
