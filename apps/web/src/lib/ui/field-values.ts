@@ -139,6 +139,13 @@ export function setComponent(value: unknown, i: number, s: string, n: number, di
 	return own.every((p) => p === '') ? undefined : own;
 }
 
+/** The same for a vector of plain numbers, such as a direction: the first number typed sets the others to 0. A box that is
+ *  emptied later stays empty, so that the last one takes the vector out of the model. */
+export function setNumber(value: unknown, i: number, s: string, n: number, dim?: string): unknown {
+	const x = asList(setComponent(value, i, s, n, dim));
+	return value === undefined && Array.isArray(x) ? x.map((y) => (y === '' ? 0 : y)) : x;
+}
+
 /**
  * A list or another structure as written in the model file. `list`: the field takes a list, brackets may be left out.
  * `items`: what its elements are; a single point may be typed without the outer brackets.

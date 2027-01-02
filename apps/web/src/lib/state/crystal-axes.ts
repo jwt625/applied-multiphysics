@@ -44,14 +44,17 @@ function choices(kind: Kind, cuts: boolean, dim: number, guided: boolean): AxesC
 }
 
 const NAMES = ['x', 'y', 'z'] as const, UNIT: Record<string, Dir> = { x: a, y: b, z: c };
-const unit = (v: unknown): Dir | null => { const d = arr(v).map(Number), n = Math.hypot(...d); return d.length === 3 && n > 0 ? (d.map((x) => x / n) as unknown as Dir) : null; };
+const unit = (v: unknown): Dir | null => { const d = arr(v).map((x) => (x === '' ? NaN : Number(x))), n = Math.hypot(...d); return d.length === 3 && n > 0 ? (d.map((x) => x / n) as unknown as Dir) : null; };
 const cross = (p: Dir, q: Dir): Dir => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
 const signed = (s: unknown): Dir | null => { const m = /^([+-]?)([xyz])$/.exec(str(s)); return m ? (m[1] === '-' ? less(UNIT[m[2]!]!) : UNIT[m[2]!]!) : null; };
-/** the axes that an entry of `crystals` stands for; null: of another form, or not complete */
+/** the third axis to two that are perpendicular, as the solver wants them (elastic/crystal.ts); null while they are not */
+const third = (p: Dir, q: Dir): Dir | null => (Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2]) > 1e-6 ? null : cross(p, q));
+/** the axes that an entry of `crystals` stands for; null: of another form, not complete, or no axes of a crystal */
 function rowsOf(e: O): Rows | null {
-	if (e.cut !== undefined) { const y = signed(e.cut), z = signed(e.propagation); return y && z ? [cross(y, z), y, z] : null; }
+	if (e.cut !== undefined) { const y = signed(e.cut), z = signed(e.propagation); const x = y && z && third(y, z); return x ? [x, y, z] : null; }
 	const x = unit(e.x), y = unit(e.y), z = unit(e.z);
-	return x && y ? [x, y, cross(x, y)] : y && z ? [cross(y, z), y, z] : x && z ? [x, cross(z, x), z] : null;
+	const r = x && y ? [x, y, third(x, y)] : y && z ? [third(y, z), y, z] : x && z ? [x, third(z, x), z] : [null];
+	return r.every((d) => d) ? (r as unknown as Rows) : null;
 }
 const near = (p: Dir, q: Dir) => p.every((v, i) => Math.abs(v - q[i]!) < 1e-6);
 const same = (p: Rows, q: Rows) => p.every((r, i) => near(unit(r)!, unit(q[i]!)!));

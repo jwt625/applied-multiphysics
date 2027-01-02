@@ -21,7 +21,7 @@ function said(data: unknown, reg: Registry, study: string | null, ready?: Ready)
 
 /** the reason names a setting that the entry could have and has not: something to fill in next */
 function asks(why: string, data: unknown, reg: Registry, pointer: string): boolean {
-	if (!/\b(needs?|give|missing|required)\b/.test(why)) return false;
+	if (!/\b(needs?|give|missing|required|belong together)\b/.test(why)) return false;
 	const at = pointer.slice(0, pointer.lastIndexOf('/')), k = keysAt(data, at), own = k ? getKeys(data, k) : null;
 	return walkerOf(reg).fields(data, at, isObj(own) ? own : {}).some((f) => f.value === undefined && new RegExp(`\\b${f.key}\\b`).test(why));
 }

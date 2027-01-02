@@ -3,13 +3,15 @@
 // a linear axis, its decimal logarithm on a log axis, so every rule below holds for both. `home` is the range that
 // shows all values; a view never leaves it.
 
+import { isConstant, multiples, ROUNDING, TOO_NARROW } from '../gfx/axis-range.ts';
+
 export type Range = readonly [number, number];
 export type Mode = 'x' | 'y' | 'both';
 /** plotting area in px of the canvas */
 export interface Frame { left: number; top: number; w: number; h: number }
 
 /** smallest view: this part of home, and this part of the largest number on the axis */
-const MIN_PART = 1e-4, MIN_REL = 1e-11;
+const MIN_PART = 1e-4, MIN_REL = ROUNDING;
 /** a shorter drag (px) is a click */
 export const CLICK_PX = 5;
 
@@ -112,11 +114,11 @@ export const ZOOM_TIP = 'Show all values again, same as a double click\nDrag: zo
 export interface Tick { v: number; text: string }
 /** 1, 2 or 5 times a power of ten between two values, each label with the digits its step needs. */
 function evenTicks(a: number, b: number, target: number): Tick[] {
+	if (!Number.isFinite(b - a) || a > b) return [];
+	if (isConstant(a, b, TOO_NARROW)) return [{ v: a, text: label(a, Math.floor(Math.log10(Math.abs(a) || 1)) - 5) }];
 	const raw = (b - a) / Math.max(1, target), e = Math.floor(Math.log10(raw)), norm = raw / 10 ** e;
 	const m = norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10, step = m * 10 ** e, digits = m === 10 ? e + 1 : e;
-	const out: Tick[] = [];
-	for (let k = Math.ceil(a / step - 1e-9); k <= Math.floor(b / step + 1e-9); k++) { const v = k === 0 ? 0 : Number((k * step).toPrecision(14)); out.push({ v, text: label(v, digits) }); }
-	return out;
+	return multiples(a, b, step).map((x) => { const v = x === 0 ? 0 : Number(x.toPrecision(14)); return { v, text: label(v, digits) }; });
 }
 /** `digits`: power of ten of the last digit that counts */
 function label(v: number, digits: number): string {
@@ -130,6 +132,8 @@ function label(v: number, digits: number): string {
  *  even steps of the value once fewer than three of those are in view. */
 export function axisTicks(r: Range, log: boolean, target: number): Tick[] {
 	if (!log) return evenTicks(r[0], r[1], target);
+	// no number has a logarithm beyond these
+	if (!(r[0] >= -330 && r[1] <= 310 && r[0] <= r[1])) return [];
 	const d0 = Math.floor(r[0]), d1 = Math.ceil(r[1]), n = d1 - d0, every = n > 10 ? Math.ceil(n / 8) : 1;
 	const at = (mult: number[]) => { const out: Tick[] = []; for (let d = d0; d <= d1; d += every) for (const m of mult) { const v = Number(`${m}e${d}`), s = Math.log10(v); if (s >= r[0] - 1e-9 && s <= r[1] + 1e-9) out.push({ v, text: label(v, d) }); } return out; };
 	const tens = at([1]), more = n > 2 && tens.length > 2 ? tens : at([1, 2, 5]);
