@@ -15,6 +15,7 @@ No record can be run today: the solver has no flow. "Package" is the work packag
 | cassada2023-sic-microchannels | thermal resistance of silicon carbide channels | C | 6, 10 | for one of two channel layouts | power lost in pads and pins, estimated to move the result by up to 16 % |
 | tuckerman1981-vlsi-heat-sink | thermal resistance of three silicon heat sinks | C | 6, 10 | yes, within 9 % | channel count and length |
 | jung2019-manifold-cooler | pressure drop and mean temperature of a manifold cooler | C | 6, 10 | yes for the temperature | channel width: table and micrograph disagree |
+| amyx2024-cuw-microchannels | heater temperature and pressure drop of copper-tungsten channels with a fluorocarbon coolant | C | 6, 10 | within 14 % for the temperature, not for its change with flow | layer between heater and metal (the coolant data come from the maker's sheet) |
 | beck1964-gas-lens | gas heated in a tube that acts as a lens: heat taken up, lens strength | C | 4, 8, 10 | not for the lens strength | wall condition of the outlet tube |
 
 Calculated benchmarks from the same reading are evaluation cases, kept apart from measurements:
@@ -22,7 +23,7 @@ Calculated benchmarks from the same reading are evaluation cases, kept apart fro
 | Case | Paper | What is compared |
 |---|---|---|
 | CP-45 | Ramsak 2015 | step with heat in a solid slab below it |
-| CP-46 | Wakashima, Saitoh 2004 | natural convection in a cube, Ra 1e4 to 1e6 |
+| CP-46 | Tric, Labrosse, Betrouni 2000; compared with Wakashima, Saitoh 2004 | natural convection in a cube, Ra 1e3 to 1e6 |
 | CP-47 | Kuehn, Goldstein 1976, calculated part | natural convection between two cylinders |
 
 Read, no record:
@@ -30,7 +31,6 @@ Read, no record:
 | Paper | Reason |
 |---|---|
 | Cova 2023, finned cold plates, https://doi.org/10.1109/tcpmt.2023.3288888 | channel length and count, connector bore and funnel not stated; flow in the connectors probably turbulent where the pressure drop was measured (ESTIMATED) |
-| Amyx 2024, CuW microchannels, https://doi.org/10.1109/itherm55375.2024.10709546 | only the slides are open; channel length and count, base thickness and fluid values missing |
 | Marcuse, Miller 1964, tubular gas lens, https://doi.org/10.1002/j.1538-7305.1964.tb04107.x | theory; used in the record beck1964-gas-lens, the exact solution of the same problem is the better reference |
 
 Every record was read a second time, from the page images, by a reader who did not write it; what changed stands in the record. Blind files were not made. Limits were set before any simulation.

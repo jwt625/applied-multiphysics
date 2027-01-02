@@ -35,7 +35,7 @@ Numbers, conditions and sources: the four files in `DevLog/research/fluids/`. FC
 Findings that shape the scope
 - Whole coolers with every fin do not fit in a browser tab by any route. A strip or a periodic cell does; its heat transfer feeds the conduction model that exists.
 - Industrial pin-fin coolers are not laminar at rated flow. They are outside.
-- Photonics offers few flow examples. Transport of a dissolved species to a sensor is in no step; gas damping in gaps of 100 to 300 nm is not continuum flow.
+- Photonics offers few flow examples. Transport of a dissolved species to a sensor and binding there are in scope since 2027-01-02 as work package 11 (owner: yes if there is validation data; there is for transport and, by calculation only, for binding; not yet for a photonic read-out: `research/fluids/sensor-transport.md`). Gas damping in gaps of 100 to 300 nm is not continuum flow.
 - No flow name has to be settled before 1.0.0, provided the agreed format steps ship.
 
 Defaults taken by the coordinator, open to the owner's veto
@@ -61,10 +61,12 @@ Not audited, to be read again before use: FB-02, 04, 05, 06; PK-5 to PK-8; PH-4 
 - [x] Independent audit of numbers and sources
 
 Papers into validation examples
-- [x] All 15 papers read: 10 records (`research/paper-pool/F1/`), 3 evaluation cases (CP-45, CP-46, CP-47), 2 papers without a record (Cova 2023, Amyx 2024)
+- [x] All 15 papers read: 10 records (`research/paper-pool/F1/`), 3 evaluation cases (CP-45, CP-46, CP-47), Cova 2023 without a record
 - [x] Second reading by someone else
 - [x] Lists and set-ups corrected where the papers contradict them
-- [ ] Amyx 2024 (the paper, not the slides) and Tric 2000 from the owner
+- [x] Amyx 2024 (the paper, record at grade C) and Tric 2000 (now the reference of CP-46) read twice
+- [x] Validation data for transport to a sensor searched and audited
+- [ ] From the owner: Lynn 2019 with its supplement, then Compton 1993 and Amatore 2007 (`research/fluids/sensor-transport.md` section 6)
 - [ ] Blind files, once the flow solver is being built
 
 ## 6. Progress
@@ -87,3 +89,4 @@ Papers into validation examples
 - 2027-01-02 00:36 PST Owner fetched the first six papers; COMSOL runs wait ("I'll come back to comsol later. Focus on papers"). One reader per paper started: Leong, Humphrey, Qu and Jung become pool records (folder F1), Ramsak and Wakashima evaluation cases (CP-45, CP-46). A second reader checks each.
 - 2027-01-02 00:41 PST All 15 papers in the cache (12 from the owner, 3 open ones fetched). Read: Leong (A), Humphrey (B), Ramsak (CP-45), Wakashima (CP-46). Found: FB-02 held second-hand numbers that the original does not confirm; FB-07 is settled by CP-45; no work package covers air properties that follow the local temperature in the flow (needed for Leong).
 - 2027-01-02 00:52 PST All records and cases read twice. Grades: 1 A, 5 B, 4 C. Largest corrections by the second readers: Humphrey graded only at 60 and 90 degrees, because the paper's own plots disagree; Qu inlet 16.8 C in place of 15 C at Re 226; Cassada B to C, lost power not stated; reference values for the gas lens recomputed. Package 10 (properties that follow the computed temperature) added to the engine scope. No simulation was run.
+- 2027-01-02 01:18 PST Tric 2000 and Amyx 2024 obtained from the owner, read and read a second time. CP-46 rests on Tric (stated error 0.03 to 0.05 %); Wakashima's Nusselt numbers lie 0.4 to 0.8 % above it. Limits of CP-46 are provisional until the 2D mesh study of package 8. Amyx: grade C, report only, layer under the heater not described. Sensor transport: package 11 added. The auditor ran the present heat solver on an absorbing strip: within 0.13 %. Quick tests 2,315 run, 0 failed, 306 slow ones left out.
