@@ -3,6 +3,13 @@
 One entry per release of the site, newest first. Several changes go into one release; until then they stand under "Unreleased". Each entry starts with a short summary; the list below it names what is new, changed and fixed. The version is shown on the [About page](https://multiphys.app/about).
 Second number: large additions, such as a new kind of physics or study. Third number: small features, new example models and corrections. The first number becomes 1 when the model format is declared stable.
 
+## 0.3.19 - 2027-01-01
+
+The site has its own address: https://multiphys.app/. Links to the former address lead to the same page there.
+
+- Changed: the site moved from outside5sigma.com/applied-multiphysics to multiphys.app. The name stays.
+- Models, settings and keys that your browser kept at the former address do not come along: a browser keeps them for each address apart.
+
 ## 0.3.18 - 2027-01-01
 
 A page left open says when a new version is out and refreshes everything at the press of a button. "What is new" shows the last larger updates you have missed, up to four, and so does the About page.

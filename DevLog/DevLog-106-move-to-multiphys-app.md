@@ -13,7 +13,7 @@ Date: 2027-01-01. Owner's request: the site moves from outside5sigma.com/applied
 - [x] Worker, its unit test, check in Cloudflare's runtime
 - [x] Root build, base check
 - [x] Returning visitor of 0.3.18 and of 0.3.15
-- [ ] Rebase on 0.3.18, release 0.3.19
+- [x] Rebase on 0.3.18, version 0.3.19
 - [ ] Live check of both addresses and the blog
 - [ ] Homepage link of the repository; project link of the blog
 - [ ] 301 instead of 302, about a week after the release
@@ -21,3 +21,4 @@ Date: 2027-01-01. Owner's request: the site moves from outside5sigma.com/applied
 ## Progress
 - 2027-01-01 21:11: unit test 16 of 16; base check 27 of 27 on the root build of 0.3.17; 16 requests right in Cloudflare's runtime.
 - 2027-01-01 21:13: returning visitors, with real builds: 0.3.18 gets to the new address on the first visit, 0.3.15 on the second; old worker and files gone in both.
+- 2027-01-01 21:22: on 0.3.18 as 0.3.19: types, 2230 quick tests and 27 browser checks passed.

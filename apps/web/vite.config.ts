@@ -13,7 +13,7 @@ const repo = fileURLToPath(new URL('../..', import.meta.url));
 // import.meta.glob (src/lib/engine/materials-node-shim.ts)
 const materialsShim = fileURLToPath(new URL('./src/lib/engine/materials-node-shim.ts', import.meta.url));
 
-// Base path (DevLog-017): BASE_PATH=/applied-multiphysics serves the app under that prefix (outside5sigma.com subroute via a
+// Base path (DevLog-017): BASE_PATH=/name serves the app under that prefix (the site until 0.3.18: outside5sigma.com subroute via a
 // Cloudflare Worker, and the same paths on the Pages project). Files then live under build/<base>/ and build/ holds only
 // _headers (every rule prefixed with the base) and _redirects (/ -> base). Unset: root build, unchanged.
 const BASE = process.env.BASE_PATH ?? '';
