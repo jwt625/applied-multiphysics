@@ -59,3 +59,7 @@ test('video: a range outside the file is 416, an unknown form gives the whole fi
 	assert.equal(r.status, 416); assert.equal(r.headers.get('content-range'), 'bytes */10');
 	assert.equal((await get(VIDEO, { range: 'bytes=0-1,4-5' })).status, 200);
 });
+test('www leads to the same page without www', async () => {
+	const r = (await import('./www/worker.js')).default.fetch(new Request('https://www.multiphys.app/workbench?sim=a'));
+	assert.equal(r.status, 301); assert.equal(r.headers.get('location'), HOST + '/workbench?sim=a');
+});

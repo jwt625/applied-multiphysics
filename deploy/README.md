@@ -25,6 +25,7 @@ Only runs of the script count against the 100,000 requests per day of the free p
 | `worker.test.mjs` | Unit test: `node --test deploy/worker.test.mjs` |
 | `check-local.sh` | Runs the Worker with its files in Cloudflare's runtime on this machine and checks each kind of request |
 | `moved-check.mts` | A visitor of the former address after the move, in a browser |
+| `www/` | A Worker of its own that leads www.multiphys.app to multiphys.app. By hand, only when it changes: `npx wrangler@4.152.0 deploy --config deploy/www/wrangler.toml` |
 | `serve.mjs` | Small local server with the same rules (`_headers`, `_redirects`, clean URLs), for the browser checks |
 
 Build output (`apps/web/build/`): the files of the site and `_headers`. Limits of the free plan: 20,000 files per version, 25 MiB per file.
